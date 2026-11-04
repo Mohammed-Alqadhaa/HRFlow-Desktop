@@ -3,7 +3,7 @@
 ; Build: ISCC packaging\hrflow.iss   (after PyInstaller has produced dist\HRFlow)
 
 #define AppName "HRFlow Desktop"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define AppExe "HRFlow.exe"
 #define Root ".."
 

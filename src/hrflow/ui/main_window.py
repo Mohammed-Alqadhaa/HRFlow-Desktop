@@ -1,16 +1,20 @@
-"""Main window: sidebar navigation and pages."""
+"""Application shell: collapsible sidebar, pages with transitions, command palette and shortcuts."""
 
 from __future__ import annotations
 
+import contextlib
 import sys
 from pathlib import Path
+from typing import Any
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QCloseEvent, QIcon
+from PySide6.QtCore import QEvent, QObject, Qt, Signal
+from PySide6.QtGui import QCloseEvent, QIcon, QKeySequence, QPixmap, QResizeEvent, QShortcut
 from PySide6.QtWidgets import (
+    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QListWidget,
     QListWidgetItem,
     QMainWindow,
@@ -21,23 +25,20 @@ from PySide6.QtWidgets import (
 )
 
 from hrflow import APP_NAME, __version__
+from hrflow.app.history import History, RunRecord
+from hrflow.app.tasks import GROUPS, TASK_ICONS, TASKS, group_of
 from hrflow.i18n import tr
-from hrflow.profiles.store import ProfileStore
-from hrflow.ui.pages import HomePage, ProfilesPage, SettingsPage
-from hrflow.ui.task_panel import SectionPage, TaskPanel
+from hrflow.profiles.store import Profile, ProfileStore
+from hrflow.ui import icons, motion
+from hrflow.ui.components import NavButton, icon_button, icon_label, label
+from hrflow.ui.dashboard import Dashboard
+from hrflow.ui.pages import SettingsPage
+from hrflow.ui.task_panel import GroupPage, TaskPanel
+from hrflow.ui.theme import SIDEBAR_COLLAPSED, SIDEBAR_EXPANDED
+from hrflow.ui.widgets import FILE_FILTER
 from hrflow.utils.settings import Settings
 
-SECTIONS: list[tuple[str, str, list[str]]] = [
-    ("nav.inspector", "inspect", ["inspect", "validate"]),
-    ("nav.cleaner", "clean", ["clean"]),
-    ("nav.attendance", "attendance", ["attendance"]),
-    ("nav.leave", "leave", ["leave"]),
-    ("nav.payroll", "payroll", ["payroll"]),
-    ("nav.comparison", "compare", ["compare", "monthly"]),
-    ("nav.merger", "merge", ["merge"]),
-    ("nav.expiration", "expiry", ["contracts", "documents"]),
-    ("nav.reports", "reports", ["department"]),
-]
+AUTO_COLLAPSE_WIDTH = 1240
 
 
 def resource_dir() -> Path:
@@ -53,85 +54,386 @@ def examples_dir() -> Path | None:
     return None
 
 
+class Sidebar(QWidget):
+    navigate = Signal(str)
+    search = Signal()
+    user_toggled = Signal(bool)
+
+    def __init__(self, collapsed: bool) -> None:
+        super().__init__()
+        self.setObjectName("Sidebar")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.collapsed = collapsed
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(8, 10, 8, 10)
+        lay.setSpacing(2)
+        brand = QHBoxLayout()
+        brand.setContentsMargins(4, 0, 0, 6)
+        self.toggle = icon_button("menu", tr("nav.toggle"), self.toggle_collapsed, 36)
+        brand.addWidget(self.toggle)
+        self.logo = QLabel()
+        self.logo.setPixmap(
+            QPixmap(str(resource_dir() / "hrflow.png")).scaled(
+                22, 22, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation
+            )
+        )
+        brand.addWidget(self.logo)
+        self.brand = label(APP_NAME, "brand")
+        brand.addWidget(self.brand)
+        brand.addStretch(1)
+        lay.addLayout(brand)
+        self.search_btn = NavButton("search", tr("nav.search"), "search")
+        self.search_btn.setCheckable(False)
+        self.search_btn.setToolTip(f"{tr('nav.search')} (Ctrl+K)")
+        self.search_btn.clicked.connect(self.search.emit)
+        lay.addWidget(self.search_btn)
+        lay.addSpacing(6)
+        self.buttons: dict[str, NavButton] = {}
+        self._add(lay, "home", tr("nav.home"), "home")
+        for key, title, icon_name, _tasks in GROUPS:
+            self._add(lay, key, tr(title), icon_name)
+        lay.addStretch(1)
+        self._add(lay, "settings", tr("nav.settings"), "settings")
+        off = QHBoxLayout()
+        off.setContentsMargins(12, 8, 8, 2)
+        off.setSpacing(8)
+        self.offline_icon = icon_label("lock", "text3", 14)
+        off.addWidget(self.offline_icon)
+        self.offline = label(tr("app.offline_short"), "caption")
+        self.offline.setToolTip(tr("app.offline"))
+        off.addWidget(self.offline, 1)
+        lay.addLayout(off)
+        self.setFixedWidth(SIDEBAR_COLLAPSED if collapsed else SIDEBAR_EXPANDED)
+        self._apply_collapsed()
+
+    def _add(self, lay: QVBoxLayout, key: str, text: str, icon_name: str) -> None:
+        b = NavButton(key, text, icon_name)
+        b.clicked.connect(lambda _c=False, k=key: self.navigate.emit(k))
+        self.buttons[key] = b
+        lay.addWidget(b)
+
+    def select(self, key: str) -> None:
+        for k, b in self.buttons.items():
+            b.setChecked(k == key)
+
+    def _apply_collapsed(self) -> None:
+        for b in [*self.buttons.values(), self.search_btn]:
+            b.set_collapsed(self.collapsed)
+        self.brand.setVisible(not self.collapsed)
+        self.logo.setVisible(not self.collapsed)
+        self.offline.setVisible(not self.collapsed)
+
+    def set_collapsed(self, collapsed: bool, animate: bool = True) -> None:
+        if collapsed == self.collapsed:
+            return
+        self.collapsed = collapsed
+        target = SIDEBAR_COLLAPSED if collapsed else SIDEBAR_EXPANDED
+        if collapsed:
+            self._apply_collapsed()
+        if animate:
+            motion.animate_width(self, target, motion.SLOW, self._apply_collapsed)
+        else:
+            self.setFixedWidth(target)
+            self._apply_collapsed()
+
+    def toggle_collapsed(self) -> None:
+        self.set_collapsed(not self.collapsed)
+        self.user_toggled.emit(self.collapsed)
+
+
+class CommandPalette(QFrame):
+    """Ctrl+K launcher: type to find a task, a saved workflow or an action."""
+
+    chosen = Signal(str, object)
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.setObjectName("Palette")
+        self.setFixedWidth(560)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(10, 10, 10, 10)
+        lay.setSpacing(8)
+        self.input = QLineEdit()
+        self.input.setProperty("role", "search")
+        self.input.addAction(icons.icon("search", "text3", 16), QLineEdit.ActionPosition.LeadingPosition)
+        self.input.setPlaceholderText(tr("palette.placeholder"))
+        self.input.textChanged.connect(self._filter)
+        self.input.installEventFilter(self)
+        lay.addWidget(self.input)
+        self.list = QListWidget()
+        self.list.setProperty("surface", "plain")
+        self.list.setMinimumHeight(300)
+        self.list.itemActivated.connect(self._activate)
+        self.list.itemClicked.connect(self._activate)
+        lay.addWidget(self.list)
+        self.items: list[tuple[str, str, str, Any]] = []
+        self.hide()
+
+    def open(self, items: list[tuple[str, str, str, Any]]) -> None:
+        self.items = items
+        self.input.clear()
+        self._filter("")
+        parent = self.parentWidget()
+        if parent is not None:
+            self.move((parent.width() - self.width()) // 2, 70)
+        self.adjustSize()
+        self.show()
+        self.raise_()
+        motion.fade_in(self, motion.FAST)
+        self.input.setFocus()
+
+    def _filter(self, text: str) -> None:
+        t = text.strip().casefold()
+        self.list.clear()
+        for kind, title, icon_name, payload in self.items:
+            if t and t not in title.casefold():
+                continue
+            it = QListWidgetItem(icons.icon(icon_name, "text2", 16), title)
+            it.setData(Qt.ItemDataRole.UserRole, (kind, payload))
+            self.list.addItem(it)
+        if self.list.count():
+            self.list.setCurrentRow(0)
+
+    def _activate(self, item: QListWidgetItem) -> None:
+        kind, payload = item.data(Qt.ItemDataRole.UserRole)
+        self.hide()
+        self.chosen.emit(kind, payload)
+
+    def eventFilter(self, obj: QObject, e: QEvent) -> bool:
+        if obj is self.input and e.type() == QEvent.Type.KeyPress:
+            key = e.key()  # type: ignore[attr-defined]
+            if key in (Qt.Key.Key_Down, Qt.Key.Key_Up):
+                row = self.list.currentRow() + (1 if key == Qt.Key.Key_Down else -1)
+                self.list.setCurrentRow(max(0, min(row, self.list.count() - 1)))
+                return True
+            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.list.currentItem():
+                self._activate(self.list.currentItem())
+                return True
+            if key == Qt.Key.Key_Escape:
+                self.hide()
+                return True
+        return super().eventFilter(obj, e)
+
+
 class MainWindow(QMainWindow):
     settings_changed = Signal(object)
 
-    def __init__(self, settings: Settings, profiles: ProfileStore) -> None:
+    def __init__(self, settings: Settings, profiles: ProfileStore, history: History | None = None) -> None:
         super().__init__()
         self.settings = settings
         self.profiles = profiles
+        self.history = history or History()
+        motion.set_reduce_motion(settings.reduce_motion)
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         icon = resource_dir() / "hrflow.ico"
         if icon.exists():
             self.setWindowIcon(QIcon(str(icon)))
-        self.resize(1400, 860)
-        self.setMinimumSize(1000, 640)
+        self.resize(1440, 900)
+        self.setMinimumSize(1080, 660)
 
         root = QWidget()
+        root.setObjectName("AppRoot")
         h = QHBoxLayout(root)
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(0)
-        side = QFrame()
-        side.setObjectName("Sidebar")
-        side.setFixedWidth(230)
-        sl = QVBoxLayout(side)
-        sl.setContentsMargins(0, 0, 0, 8)
-        t = QLabel(APP_NAME)
-        t.setObjectName("AppTitle")
-        sl.addWidget(t)
-        st = QLabel(tr("app.tagline"))
-        st.setObjectName("AppSubtitle")
-        st.setWordWrap(True)
-        sl.addWidget(st)
-        self.nav = QListWidget()
-        self.nav.setObjectName("Nav")
-        sl.addWidget(self.nav, 1)
-        offline = QLabel("● " + tr("app.offline"))
-        offline.setObjectName("Muted")
-        offline.setWordWrap(True)
-        offline.setContentsMargins(16, 0, 16, 0)
-        sl.addWidget(offline)
-        h.addWidget(side)
+        self.sidebar = Sidebar(settings.sidebar_collapsed)
+        self.sidebar.navigate.connect(self.navigate)
+        self.sidebar.search.connect(self.open_palette)
+        self.sidebar.user_toggled.connect(self._sidebar_toggled)
+        h.addWidget(self.sidebar)
+        self.content = QWidget()
+        self.content.setObjectName("ContentLayer")
+        self.content.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        cl = QVBoxLayout(self.content)
+        cl.setContentsMargins(0, 0, 0, 0)
         self.stack = QStackedWidget()
-        h.addWidget(self.stack, 1)
+        cl.addWidget(self.stack)
+        h.addWidget(self.content, 1)
         self.setCentralWidget(root)
 
+        self.pages: dict[str, QWidget] = {}
         self.task_panels: dict[str, TaskPanel] = {}
-        self._add("nav.home", HomePage(SECTIONS, lambda i: self.nav.setCurrentRow(i + 1), examples_dir()))
-        for key, _icon, ids in SECTIONS:
-            page = SectionPage(key, ids, settings, profiles)
+        self.dashboard = Dashboard(self.history, profiles)
+        self.dashboard.inspect_file.connect(self.inspect_file)
+        self.dashboard.open_task.connect(self.open_task)
+        self.dashboard.open_record.connect(self.open_record)
+        self.dashboard.quick_run.connect(self.quick_run)
+        self.dashboard.manage_workflows.connect(lambda: self.open_settings("workflows"))
+        self._add_page("home", self.dashboard)
+        for key, title, icon_name, tasks in GROUPS:
+            page = GroupPage(key, title, icon_name, tasks, settings, profiles, self.history)
             for p in page.panels:
                 self.task_panels[p.spec.id] = p
-            self._add(key, page)
-        self.profiles_page = ProfilesPage(profiles)
-        self.profiles_page.changed.connect(self._profiles_changed)
-        self._add("nav.profiles", self.profiles_page)
-        self.settings_page = SettingsPage(settings)
+                p.history_changed.connect(self._history_changed)
+            self._add_page(key, page)
+        self.settings_page = SettingsPage(settings, profiles, self.history)
         self.settings_page.apply_requested.connect(self.settings_changed)
-        self._add("nav.settings", self.settings_page)
-        self.nav.currentRowChanged.connect(self._navigate)
-        self.nav.setCurrentRow(0)
+        self.settings_page.history_cleared.connect(self._history_changed)
+        self.settings_page.profiles_page.changed.connect(self._profiles_changed)
+        self.settings_page.profiles_page.run_requested.connect(self.quick_run)
+        self._add_page("settings", self.settings_page)
+        self.palette = CommandPalette(self)
+        self.palette.chosen.connect(self._palette_chosen)
+        self.current = ""
+        self.navigate("home")
+        self._shortcuts()
 
-    def _add(self, key: str, widget: QWidget) -> None:
-        it = QListWidgetItem(tr(key))
-        it.setData(Qt.ItemDataRole.UserRole, key)
-        self.nav.addItem(it)
+    # ------------------------------------------------------------------ navigation
+    def _add_page(self, key: str, widget: QWidget) -> None:
+        self.pages[key] = widget
         self.stack.addWidget(widget)
 
-    def _navigate(self, row: int) -> None:
-        self.stack.setCurrentIndex(row)
-        if self.stack.currentWidget() is self.profiles_page:
-            self.profiles_page.reload()
+    def navigate(self, key: str) -> None:
+        if key not in self.pages:
+            return
+        self.sidebar.select(key)
+        if key == self.current:
+            return
+        self.current = key
+        page = self.pages[key]
+        self.stack.setCurrentWidget(page)
+        motion.fade_in(page, motion.NORMAL)
+        if key == "settings":
+            self.settings_page.profiles_page.reload()
+
+    def navigate_to(self, key: str) -> None:
+        """Compatibility: accepts page keys or legacy ``nav.*`` keys."""
+        self.navigate({"nav.settings": "settings", "nav.home": "home"}.get(key, key))
+
+    def open_task(self, task_id: str) -> TaskPanel:
+        group = group_of(task_id)
+        self.navigate(group)
+        page = self.pages[group]
+        assert isinstance(page, GroupPage)
+        page.show_task(task_id)
+        return self.task_panels[task_id]
+
+    def open_settings(self, tab: str = "general") -> None:
+        self.navigate("settings")
+        self.settings_page.show_tab(tab)
+
+    def current_panel(self) -> TaskPanel | None:
+        page = self.pages.get(self.current)
+        return page.current() if isinstance(page, GroupPage) else None
+
+    # ------------------------------------------------------------------ dashboard actions
+    def inspect_file(self, path: str | None = None) -> None:
+        panel = self.open_task("inspect")
+        if path is None:
+            path, _ = QFileDialog.getOpenFileName(self, tr("dash.inspect_title"), "", FILE_FILTER)
+        if path:
+            panel.start_with({"data": [{"path": path}]})
+
+    def quick_run(self, profile: Profile, files: dict[str, list[str]] | None = None) -> None:
+        if profile.task not in TASKS:
+            return
+        panel = self.open_task(profile.task)
+        spec = TASKS[profile.task]
+        chosen: dict[str, list[dict[str, Any]]] = {}
+        for slot in spec.slots:
+            if not (slot.required or slot.id in profile.expected_columns):
+                continue
+            if files is not None:
+                paths = files.get(slot.id, [])
+            elif slot.multiple:
+                paths, _ = QFileDialog.getOpenFileNames(
+                    self, f"{profile.name} — {tr(slot.label)}", "", FILE_FILTER
+                )
+            else:
+                p, _ = QFileDialog.getOpenFileName(
+                    self, f"{profile.name} — {tr(slot.label)}", "", FILE_FILTER
+                )
+                paths = [p] if p else []
+            if not paths:
+                if slot.required:
+                    return
+                continue
+            chosen[slot.id] = [{"path": p} for p in paths]
+        panel.start_with(chosen, profile=profile)
+
+    def open_record(self, rec: RunRecord) -> None:
+        if rec.task in TASKS:
+            self.open_task(rec.task).open_record(rec)
+
+    def _history_changed(self) -> None:
+        self.dashboard.refresh()
 
     def _profiles_changed(self) -> None:
         for p in self.task_panels.values():
             p.reload_profiles()
+        self.dashboard.refresh()
 
-    def navigate_to(self, key: str) -> None:
-        for i in range(self.nav.count()):
-            if self.nav.item(i).data(Qt.ItemDataRole.UserRole) == key:
-                self.nav.setCurrentRow(i)
-                return
+    # ------------------------------------------------------------------ palette and shortcuts
+    def palette_items(self) -> list[tuple[str, str, str, Any]]:
+        items: list[tuple[str, str, str, Any]] = [
+            ("action", tr("dash.inspect_title"), "inspect", "inspect_file")
+        ]
+        for _g, _t, _i, tasks in GROUPS:
+            for tid in tasks:
+                items.append(("task", tr(TASKS[tid].title), TASK_ICONS[tid], tid))
+        for p in self.profiles.profiles():
+            items.append(("workflow", tr("palette.run_workflow", name=p.name), "bookmark", p))
+        items.append(("page", tr("nav.home"), "home", "home"))
+        items.append(("page", tr("nav.settings"), "settings", "settings"))
+        return items
+
+    def open_palette(self) -> None:
+        self.palette.open(self.palette_items())
+
+    def _palette_chosen(self, kind: str, payload: Any) -> None:
+        if kind == "task":
+            self.open_task(payload)
+        elif kind == "workflow":
+            self.quick_run(payload)
+        elif kind == "page":
+            self.navigate(payload)
+        elif payload == "inspect_file":
+            self.inspect_file()
+
+    def _shortcuts(self) -> None:
+        def sc(seq: str | QKeySequence.StandardKey, fn) -> None:
+            s = QShortcut(QKeySequence(seq), self)
+            s.setContext(Qt.ShortcutContext.WindowShortcut)
+            s.activated.connect(fn)
+
+        sc("Ctrl+K", self.open_palette)
+        sc("Ctrl+B", self.sidebar.toggle_collapsed)
+        sc("Ctrl+O", lambda: p.open_primary() if (p := self.current_panel()) else self.inspect_file())
+        sc("Ctrl+Return", lambda: (p := self.current_panel()) and p.run())
+        sc("F5", lambda: (p := self.current_panel()) and p.run())
+        sc("Ctrl+E", lambda: (p := self.current_panel()) and p.export())
+        sc("Ctrl+F", lambda: (p := self.current_panel()) and p.focus_search())
+        sc("Ctrl+I", lambda: (p := self.current_panel()) and p.toggle_inspector())
+        sc("Escape", self._escape)
+        sc("Ctrl+,", lambda: self.open_settings())
+        sc("Alt+Home", lambda: self.navigate("home"))
+        for i, (key, *_rest) in enumerate(GROUPS, start=1):
+            sc(f"Ctrl+{i}", lambda k=key: self.navigate(k))
+
+    def _sidebar_toggled(self, collapsed: bool) -> None:
+        from hrflow.utils.settings import save_settings
+
+        self.setProperty("sidebar_user", True)
+        self.settings.sidebar_collapsed = collapsed
+        with contextlib.suppress(OSError):
+            save_settings(self.settings)
+
+    def _escape(self) -> None:
+        if self.palette.isVisible():
+            self.palette.hide()
+            return
+        p = self.current_panel()
+        if p is not None and p.inspector_open:
+            p.set_inspector(False)
+
+    # ------------------------------------------------------------------ window
+    def resizeEvent(self, e: QResizeEvent) -> None:
+        super().resizeEvent(e)
+        if not self.property("sidebar_user"):
+            narrow = e.size().width() < AUTO_COLLAPSE_WIDTH
+            self.sidebar.set_collapsed(narrow or self.settings.sidebar_collapsed, animate=False)
+        if self.palette.isVisible():
+            self.palette.move((self.width() - self.palette.width()) // 2, 70)
 
     def busy(self) -> bool:
         return any(

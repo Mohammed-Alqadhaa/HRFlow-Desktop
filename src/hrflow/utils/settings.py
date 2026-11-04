@@ -23,6 +23,9 @@ class Settings:
     report_language: str = "auto"  # "auto" (= UI language) | "en" | "ar"
     write_numbers_as_numbers: bool = True
     confirm_before_export: bool = True
+    reduce_motion: bool = False
+    sidebar_collapsed: bool = False
+    keep_history: bool = True
 
     @property
     def max_file_bytes(self) -> int:

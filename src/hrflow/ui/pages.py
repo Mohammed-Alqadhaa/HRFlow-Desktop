@@ -1,138 +1,101 @@
-"""Home, Saved Profiles and Settings pages."""
+"""Settings page with two sections: preferences and saved workflows."""
 
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl, Signal
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QFileDialog,
     QFormLayout,
-    QFrame,
-    QGridLayout,
     QHBoxLayout,
     QInputDialog,
-    QLabel,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
     QMessageBox,
-    QPlainTextEdit,
-    QPushButton,
+    QScrollArea,
     QSpinBox,
+    QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from hrflow import APP_NAME, __version__
-from hrflow.app.tasks import TASKS
+from hrflow.app.history import History
+from hrflow.app.tasks import TASK_ICONS, TASKS
 from hrflow.i18n import tr
 from hrflow.profiles.store import ProfileStore
+from hrflow.ui import icons
+from hrflow.ui.components import Card, EmptyState, Segmented, button, icon_label, label, toast
 from hrflow.ui.widgets import show_error
 from hrflow.utils.appdirs import app_data_dir, log_dir
 from hrflow.utils.settings import Settings
+from hrflow.utils.text import isolate
 
 
-class HomePage(QWidget):
-    def __init__(
-        self,
-        sections: list[tuple[str, str, list[str]]],
-        navigate: Callable[[int], None],
-        examples_dir: Path | None,
-    ) -> None:
-        super().__init__()
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 18, 24, 18)
-        title = QLabel(tr("home.title"))
-        title.setObjectName("PageTitle")
-        lay.addWidget(title)
-        sub = QLabel(tr("home.subtitle"))
-        sub.setObjectName("Muted")
-        sub.setWordWrap(True)
-        lay.addWidget(sub)
-        steps = QLabel(tr("home.steps"))
-        steps.setWordWrap(True)
-        steps.setObjectName("Banner")
-        lay.addWidget(steps)
-        grid = QGridLayout()
-        grid.setSpacing(10)
-        n = 0
-        for idx, (key, _icon, task_ids) in enumerate(sections):
-            if not task_ids:
-                continue
-            desc = " · ".join(tr(TASKS[t].title) for t in task_ids)
-            btn = QPushButton(f"{tr(key)}\n{desc}")
-            btn.setObjectName("TaskCard")
-            btn.setMinimumHeight(70)
-            btn.setCursor(Qt.CursorShape.PointingHandCursor)
-            btn.clicked.connect(lambda _c=False, i=idx: navigate(i))
-            grid.addWidget(btn, n // 3, n % 3)
-            n += 1
-        lay.addLayout(grid)
-        privacy = QLabel("🔒 " + tr("home.privacy"))
-        privacy.setWordWrap(True)
-        privacy.setObjectName("Muted")
-        lay.addWidget(privacy)
-        if examples_dir and examples_dir.is_dir():
-            ex = QPushButton(tr("home.examples"))
-            ex.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(examples_dir))))
-            row = QHBoxLayout()
-            row.addWidget(ex)
-            row.addStretch(1)
-            lay.addLayout(row)
-        lay.addStretch(1)
+def _form() -> QFormLayout:
+    f = QFormLayout()
+    f.setHorizontalSpacing(24)
+    f.setVerticalSpacing(12)
+    f.setLabelAlignment(Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter)
+    f.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)
+    return f
 
 
 class ProfilesPage(QWidget):
+    """Saved workflows: list, details, run, rename, delete, import and export."""
+
     changed = Signal()
+    run_requested = Signal(object)
 
     def __init__(self, store: ProfileStore) -> None:
         super().__init__()
         self.store = store
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 18, 24, 18)
-        title = QLabel(tr("nav.profiles"))
-        title.setObjectName("PageTitle")
-        lay.addWidget(title)
-        info = QLabel(tr("profiles.info"))
-        info.setWordWrap(True)
-        info.setObjectName("Muted")
-        lay.addWidget(info)
-        body = QHBoxLayout()
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(14)
+        left = QVBoxLayout()
         self.list = QListWidget()
+        self.list.setMinimumWidth(260)
+        self.list.setMaximumWidth(340)
         self.list.currentRowChanged.connect(self._show)
-        body.addWidget(self.list, 1)
-        self.detail = QPlainTextEdit()
-        self.detail.setReadOnly(True)
-        body.addWidget(self.detail, 2)
-        lay.addLayout(body, 1)
-        row = QHBoxLayout()
-        for key, fn in (
-            ("profiles.rename", self.rename),
-            ("profiles.delete", self.delete),
-            ("profiles.import", self.import_),
-            ("profiles.export", self.export),
-        ):
-            b = QPushButton(tr(key))
-            b.clicked.connect(fn)
-            row.addWidget(b)
-        row.addStretch(1)
-        lay.addLayout(row)
+        left.addWidget(self.list, 1)
+        imp = button(tr("profiles.import"), None, "upload", on_click=self.import_)
+        left.addWidget(imp)
+        lay.addLayout(left)
+        self.detail_card = Card(padding=18, spacing=10)
+        lay.addWidget(self.detail_card, 1)
         self.reload()
+
+    def _clear_detail(self) -> None:
+        while self.detail_card.lay.count():
+            it = self.detail_card.lay.takeAt(0)
+            w = it.widget() if it else None
+            if w is not None:
+                w.deleteLater()
+            elif it is not None and it.layout() is not None:
+                _clear_layout(it.layout())
 
     def reload(self) -> None:
         self.list.clear()
         for p in self.store.profiles():
-            it = QListWidgetItem(f"{p.name}  —  {tr(TASKS[p.task].title) if p.task in TASKS else p.task}")
+            it = QListWidgetItem(
+                icons.icon(TASK_ICONS.get(p.task, "bookmark"), "text2", 16),
+                f"{p.name}\n{tr(TASKS[p.task].title) if p.task in TASKS else p.task}",
+            )
             it.setData(Qt.ItemDataRole.UserRole, p.id)
             self.list.addItem(it)
-        if not self.list.count():
-            self.detail.setPlainText(tr("profiles.empty"))
+        if self.list.count():
+            self.list.setCurrentRow(0)
+        else:
+            self._clear_detail()
+            self.detail_card.lay.addWidget(
+                EmptyState("bookmark", tr("profiles.empty_title"), tr("profiles.empty"))
+            )
 
     def _current(self) -> str | None:
         it = self.list.currentItem()
@@ -147,24 +110,45 @@ class ProfilesPage(QWidget):
         except Exception as exc:
             show_error(self, exc)
             return
-        lines = [
-            f"{tr('profiles.task')}: {tr(TASKS[p.task].title) if p.task in TASKS else p.task}",
-            f"{tr('profiles.created')}: {p.created}",
-            f"{tr('profiles.updated')}: {p.updated}",
-            "",
-        ]
+        self._clear_detail()
+        head = QHBoxLayout()
+        head.addWidget(icon_label(TASK_ICONS.get(p.task, "bookmark"), "accent_fg", 24))
+        col = QVBoxLayout()
+        col.setSpacing(0)
+        col.addWidget(label(p.name, "title"))
+        col.addWidget(label(tr(TASKS[p.task].title) if p.task in TASKS else p.task, "caption"))
+        head.addLayout(col, 1)
+        run = button(tr("dash.run_new_file"), "primary", "play", on_click=lambda: self.run_requested.emit(p))
+        head.addWidget(run)
+        self.detail_card.lay.addLayout(head)
+        form = _form()
+        form.addRow(label(tr("profiles.updated"), "caption"), label(p.updated or p.created))
         for slot, cols in p.expected_columns.items():
-            lines.append(f"{tr('profiles.expected_columns')} [{slot}]: {', '.join(cols)}")
-        lines.append("")
-        for slot, m in p.mappings.items():
-            lines.append(f"{tr('profiles.mappings')} [{slot}]:")
-            lines += [
-                f"   {tr('role.' + k) if not k.startswith('role.') else tr(k)} → {v}"
-                for k, v in m.items()
-                if v
-            ]
-        lines += ["", tr("profiles.options") + ":", json.dumps(p.options, ensure_ascii=False, indent=2)]
-        self.detail.setPlainText("\n".join(lines))
+            text = ", ".join(cols[:12]) + (" …" if len(cols) > 12 else "")
+            form.addRow(label(tr("profiles.expected_columns"), "caption"), label(isolate(text), wrap=True))
+            _ = slot
+        mapped = [
+            f"{tr('role.' + k)} → {', '.join(v) if isinstance(v, list) else v}"
+            for m in p.mappings.values()
+            for k, v in m.items()
+            if v
+        ]
+        form.addRow(label(tr("profiles.mappings"), "caption"), label("\n".join(mapped) or "—", wrap=True))
+        opts = {k: v for k, v in p.options.items() if k not in ("merge_alignment",)}
+        form.addRow(
+            label(tr("profiles.options"), "caption"),
+            label(json.dumps(opts, ensure_ascii=False)[:600], "caption", wrap=True),
+        )
+        self.detail_card.lay.addLayout(form)
+        self.detail_card.lay.addStretch(1)
+        actions = QHBoxLayout()
+        actions.addWidget(button(tr("profiles.rename"), None, "edit", on_click=self.rename))
+        actions.addWidget(button(tr("profiles.export"), None, "export", on_click=self.export))
+        actions.addStretch(1)
+        actions.addWidget(
+            button(tr("profiles.delete"), "danger", "trash", on_click=self.delete, icon_tone="error")
+        )
+        self.detail_card.lay.addLayout(actions)
 
     def rename(self) -> None:
         pid = self._current()
@@ -180,10 +164,9 @@ class ProfilesPage(QWidget):
 
     def delete(self) -> None:
         pid = self._current()
-        if not pid:
-            return
         if (
-            QMessageBox.question(self, tr("profiles.delete"), tr("profiles.delete_confirm"))
+            pid
+            and QMessageBox.question(self, tr("profiles.delete"), tr("profiles.delete_confirm"))
             == QMessageBox.StandardButton.Yes
         ):
             self.store.delete(pid)
@@ -191,7 +174,7 @@ class ProfilesPage(QWidget):
             self.changed.emit()
 
     def import_(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, tr("profiles.import"), "", "HRFlow profile (*.json)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("profiles.import"), "", "HRFlow workflow (*.json)")
         if path:
             try:
                 self.store.import_from(Path(path))
@@ -206,7 +189,7 @@ class ProfilesPage(QWidget):
             return
         p = self.store.get(pid)
         path, _ = QFileDialog.getSaveFileName(
-            self, tr("profiles.export"), f"{p.name}.json", "HRFlow profile (*.json)"
+            self, tr("profiles.export"), f"{p.name}.json", "HRFlow workflow (*.json)"
         )
         if path:
             try:
@@ -215,83 +198,155 @@ class ProfilesPage(QWidget):
                 show_error(self, exc)
 
 
+def _clear_layout(lay) -> None:
+    while lay.count():
+        it = lay.takeAt(0)
+        if it.widget() is not None:
+            it.widget().deleteLater()
+        elif it.layout() is not None:
+            _clear_layout(it.layout())
+
+
 class SettingsPage(QWidget):
     apply_requested = Signal(object)
+    history_cleared = Signal()
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(
+        self, settings: Settings, profiles: ProfileStore | None = None, history: History | None = None
+    ) -> None:
         super().__init__()
         self.settings = settings
+        self.history = history or History()
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 18, 24, 18)
-        title = QLabel(tr("nav.settings"))
-        title.setObjectName("PageTitle")
-        lay.addWidget(title)
-        card = QFrame()
-        card.setObjectName("Card")
-        form = QFormLayout(card)
+        lay.setContentsMargins(24, 18, 24, 16)
+        lay.setSpacing(14)
+        head = QHBoxLayout()
+        head.addWidget(icon_label("settings", "accent_fg", 26))
+        head.addWidget(label(tr("nav.settings"), "display"))
+        head.addStretch(1)
+        self.tabs = Segmented(
+            [("general", tr("settings.tab_general")), ("workflows", tr("settings.tab_workflows"))]
+        )
+        self.tabs.changed.connect(self.show_tab)
+        head.addWidget(self.tabs)
+        lay.addLayout(head)
+        self.stack = QStackedWidget()
+        lay.addWidget(self.stack, 1)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        general = QWidget()
+        g = QVBoxLayout(general)
+        g.setContentsMargins(0, 0, 8, 0)
+        g.setSpacing(14)
+        scroll.setWidget(general)
+        self.stack.addWidget(scroll)
+        self.profiles_page = ProfilesPage(profiles or ProfileStore())
+        self.stack.addWidget(self.profiles_page)
+
+        # Appearance
+        card = Card(padding=18, spacing=12)
+        card.lay.addWidget(label(tr("settings.appearance"), "subtitle"))
+        f = _form()
         self.lang = QComboBox()
         self.lang.addItem("English", "en")
         self.lang.addItem("العربية", "ar")
-        self.lang.setCurrentIndex(self.lang.findData(settings.language))
-        form.addRow(tr("settings.language"), self.lang)
+        self.lang.setCurrentIndex(max(self.lang.findData(settings.language), 0))
+        f.addRow(label(tr("settings.language"), "muted"), self.lang)
         self.theme = QComboBox()
         self.theme.addItem(tr("settings.dark"), "dark")
         self.theme.addItem(tr("settings.light"), "light")
-        self.theme.setCurrentIndex(self.theme.findData(settings.theme))
-        form.addRow(tr("settings.theme"), self.theme)
+        self.theme.setCurrentIndex(max(self.theme.findData(settings.theme), 0))
+        f.addRow(label(tr("settings.theme"), "muted"), self.theme)
+        self.motion = QCheckBox(tr("settings.reduce_motion"))
+        self.motion.setChecked(settings.reduce_motion)
+        f.addRow(label(tr("settings.motion"), "muted"), self.motion)
+        card.lay.addLayout(f)
+        g.addWidget(card)
+
+        # Reports and files
+        card = Card(padding=18, spacing=12)
+        card.lay.addWidget(label(tr("settings.reports_files"), "subtitle"))
+        f = _form()
         self.report_lang = QComboBox()
         self.report_lang.addItem(tr("settings.same_as_ui"), "auto")
         self.report_lang.addItem("English", "en")
         self.report_lang.addItem("العربية", "ar")
-        self.report_lang.setCurrentIndex(self.report_lang.findData(settings.report_language))
-        form.addRow(tr("settings.report_language"), self.report_lang)
+        self.report_lang.setCurrentIndex(max(self.report_lang.findData(settings.report_language), 0))
+        f.addRow(label(tr("settings.report_language"), "muted"), self.report_lang)
+        self.numbers = QCheckBox(tr("export.numbers"))
+        self.numbers.setChecked(settings.write_numbers_as_numbers)
+        f.addRow(label(tr("settings.excel_values"), "muted"), self.numbers)
+        out_row = QHBoxLayout()
+        self.out_dir = QLineEdit(settings.default_output_dir)
+        self.out_dir.setPlaceholderText(tr("settings.output_dir_hint"))
+        self.out_dir.setMinimumWidth(320)
+        out_row.addWidget(self.out_dir, 1)
+        out_row.addWidget(button(tr("settings.browse"), None, "folder", on_click=self._browse))
+        f.addRow(label(tr("settings.output_dir"), "muted"), out_row)
         self.max_mb = QSpinBox()
         self.max_mb.setRange(1, 4096)
         self.max_mb.setSuffix(" MB")
         self.max_mb.setValue(settings.max_file_mb)
-        form.addRow(tr("settings.max_file"), self.max_mb)
-        out_row = QHBoxLayout()
-        self.out_dir = QLineEdit(settings.default_output_dir)
-        self.out_dir.setPlaceholderText(tr("settings.output_dir_hint"))
-        browse = QPushButton(tr("settings.browse"))
-        browse.clicked.connect(self._browse)
-        out_row.addWidget(self.out_dir, 1)
-        out_row.addWidget(browse)
-        form.addRow(tr("settings.output_dir"), out_row)
-        self.numbers = QCheckBox(tr("export.numbers"))
-        self.numbers.setChecked(settings.write_numbers_as_numbers)
-        form.addRow(self.numbers)
-        lay.addWidget(card)
-        save = QPushButton(tr("settings.save"))
-        save.setObjectName("Primary")
-        save.clicked.connect(self._save)
-        row = QHBoxLayout()
-        row.addWidget(save)
-        row.addStretch(1)
-        lay.addLayout(row)
+        f.addRow(label(tr("settings.max_file"), "muted"), self.max_mb)
+        card.lay.addLayout(f)
+        g.addWidget(card)
 
-        about = QLabel(
-            tr(
-                "settings.about",
-                app=APP_NAME,
-                version=__version__,
-                data=str(app_data_dir()),
-                logs=str(log_dir()),
-            )
-        )
-        about.setWordWrap(True)
-        about.setObjectName("Muted")
-        about.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        lay.addWidget(about)
-        lay.addStretch(1)
+        # Privacy
+        card = Card(padding=18, spacing=12)
+        card.lay.addWidget(label(tr("settings.privacy"), "subtitle"))
+        self.keep_history = QCheckBox(tr("settings.keep_history"))
+        self.keep_history.setChecked(settings.keep_history)
+        row = QHBoxLayout()
+        row.addWidget(self.keep_history, 1)
+        row.addWidget(button(tr("settings.clear_history"), None, "trash", on_click=self._clear_history))
+        card.lay.addLayout(row)
+        card.lay.addWidget(label(tr("settings.privacy_note"), "caption", wrap=True))
+        g.addWidget(card)
+
+        about = Card(padding=18, spacing=6)
+        about.lay.addWidget(label(f"{APP_NAME} {__version__}", "subtitle"))
+        for text in (
+            tr("settings.about_short"),
+            tr("settings.data_at", path=isolate(str(app_data_dir()))),
+            tr("settings.logs_at", path=isolate(str(log_dir()))),
+        ):
+            lab = label(text, "caption", wrap=True)
+            lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            about.lay.addWidget(lab)
+        g.addWidget(about)
+        g.addStretch(1)
+
+        for w in (self.lang, self.theme, self.report_lang):
+            w.currentIndexChanged.connect(lambda _i: self._save())
+        for c in (self.motion, self.numbers, self.keep_history):
+            c.toggled.connect(lambda _on: self._save())
+        self.max_mb.editingFinished.connect(self._save)
+        self.out_dir.editingFinished.connect(self._save)
+
+    def show_tab(self, key: str) -> None:
+        self.tabs.set_current(key)
+        self.stack.setCurrentIndex(0 if key == "general" else 1)
+        if key == "workflows":
+            self.profiles_page.reload()
 
     def _browse(self) -> None:
         d = QFileDialog.getExistingDirectory(self, tr("settings.output_dir"), self.out_dir.text())
         if d:
             self.out_dir.setText(d)
+            self._save()
 
-    def _save(self) -> None:
-        s = Settings(
+    def _clear_history(self) -> None:
+        if (
+            QMessageBox.question(self, tr("settings.clear_history"), tr("settings.clear_history_confirm"))
+            == QMessageBox.StandardButton.Yes
+        ):
+            self.history.clear()
+            self.history_cleared.emit()
+            toast(self, tr("settings.history_cleared"), "success")
+
+    def values(self) -> Settings:
+        return Settings(
             language=self.lang.currentData(),
             theme=self.theme.currentData(),
             max_file_mb=self.max_mb.value(),
@@ -300,5 +355,10 @@ class SettingsPage(QWidget):
             report_language=self.report_lang.currentData(),
             write_numbers_as_numbers=self.numbers.isChecked(),
             confirm_before_export=self.settings.confirm_before_export,
+            reduce_motion=self.motion.isChecked(),
+            sidebar_collapsed=self.settings.sidebar_collapsed,
+            keep_history=self.keep_history.isChecked(),
         ).validate()
-        self.apply_requested.emit(s)
+
+    def _save(self) -> None:
+        self.apply_requested.emit(self.values())

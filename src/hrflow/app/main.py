@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
         return run_self_test(args.self_test)
 
     from PySide6.QtCore import Qt
-    from PySide6.QtGui import QFont, QIcon
+    from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication
 
     from hrflow.i18n import set_language
@@ -53,35 +53,39 @@ def main(argv: list[str] | None = None) -> int:
     icon = resource_dir() / "hrflow.ico"
     if icon.exists():
         app.setWindowIcon(QIcon(str(icon)))
-    app.setFont(QFont("Segoe UI", 10))
     settings = load_settings()
     profiles = ProfileStore()
     holder: dict[str, MainWindow] = {}
 
-    def build() -> None:
+    def build(page: str | None = None) -> None:
         set_language(settings.language)
         app.setLayoutDirection(
             Qt.LayoutDirection.RightToLeft if settings.language == "ar" else Qt.LayoutDirection.LeftToRight
         )
-        apply_theme(app, settings.theme)
+        apply_theme(app, settings.theme, settings.language)
         old = holder.get("w")
         win = MainWindow(settings, profiles)
         win.settings_changed.connect(on_settings)
         if old is not None:
             win.setGeometry(old.geometry())
+            if old.isMaximized():
+                win.showMaximized()
             old.close()
             old.deleteLater()
         holder["w"] = win
+        if page:
+            win.navigate_to(page)
         win.show()
 
     def on_settings(new) -> None:
+        from PySide6.QtWidgets import QMessageBox
+
+        from hrflow.i18n import tr
+        from hrflow.ui import motion
+
         win = holder.get("w")
-        relayout = new.language != settings.language
-        if relayout and win is not None and win.busy():
-            from PySide6.QtWidgets import QMessageBox
-
-            from hrflow.i18n import tr
-
+        rebuild = new.language != settings.language or new.theme != settings.theme
+        if rebuild and win is not None and win.busy():
             QMessageBox.information(win, APP_NAME, tr("settings.wait_busy"))
             return
         for f in (
@@ -91,20 +95,15 @@ def main(argv: list[str] | None = None) -> int:
             "default_output_dir",
             "report_language",
             "write_numbers_as_numbers",
+            "reduce_motion",
+            "keep_history",
         ):
             setattr(settings, f, getattr(new, f))
         save_settings(settings)
+        motion.set_reduce_motion(settings.reduce_motion)
         log.info("settings saved")
-        if relayout:
-            build()
-            holder["w"].navigate_to("nav.settings")
-        else:
-            apply_theme(app, settings.theme)
-            from PySide6.QtWidgets import QMessageBox
-
-            from hrflow.i18n import tr
-
-            QMessageBox.information(holder["w"], APP_NAME, tr("settings.saved"))
+        if rebuild:
+            build("nav.settings")
 
     build()
     log.info("app started version=%s", __version__)

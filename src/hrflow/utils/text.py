@@ -67,3 +67,9 @@ def safe_sheet_name(name: str, used: set[str] | None = None) -> str:
         i += 1
     used.add(cleaned)
     return cleaned
+
+
+def isolate(text: str) -> str:
+    """Wrap text in Unicode first-strong isolates so file names, IDs and numbers keep
+    their own direction inside Arabic (right-to-left) sentences."""
+    return f"⁨{text}⁩" if text else text

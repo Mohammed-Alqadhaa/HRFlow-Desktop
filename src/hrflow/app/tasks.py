@@ -918,3 +918,55 @@ def run_task(task_id: str, inputs: TaskInputs, progress: Progress = NULL_PROGRES
                 if role.required and not (inputs.cols(slot.id, role.id)):
                     raise ConfigError("err.role_required", role=role.label)
     return spec.run(inputs, progress)
+
+
+# --------------------------------------------------------------------------- presentation metadata
+# Options shown by default; every other option sits under "Advanced options".
+ESSENTIAL_OPTIONS: dict[str, tuple[str, ...]] = {
+    "inspect": (),
+    "validate": ("date_format", "reference_date"),
+    "clean": ("remove_empty_rows", "trim_whitespace", "normalize_digits", "date_format"),
+    "compare": (),
+    "monthly": ("period_end",),
+    "merge": (),
+    "attendance": ("working_days", "shift_start", "shift_end", "grace_late", "period_start", "period_end"),
+    "leave": ("all_approved",),
+    "payroll": ("change_threshold_pct",),
+    "contracts": ("reference_date", "periods"),
+    "documents": ("layout", "reference_date", "periods"),
+    "department": ("sheet_per_group", "allow_sensitive"),
+}
+
+TASK_ICONS: dict[str, str] = {
+    "inspect": "inspect",
+    "validate": "shield",
+    "clean": "employees",
+    "compare": "compare",
+    "monthly": "history",
+    "merge": "merge",
+    "attendance": "attendance",
+    "leave": "expiry",
+    "payroll": "payroll",
+    "contracts": "file",
+    "documents": "expiry",
+    "department": "reports",
+}
+
+# Sidebar groups: key, label key, icon, tasks (in display order).
+GROUPS: list[tuple[str, str, str, tuple[str, ...]]] = [
+    ("inspect", "nav.inspect", "inspect", ("inspect", "validate")),
+    ("attendance", "nav.attendance_leave", "attendance", ("attendance", "leave")),
+    ("employees", "nav.employee_data", "employees", ("clean",)),
+    ("compare", "nav.compare_merge", "compare", ("compare", "monthly", "merge")),
+    ("payroll", "nav.payroll", "payroll", ("payroll",)),
+    ("expiry", "nav.expiry", "expiry", ("contracts", "documents")),
+    ("reports", "nav.reports", "reports", ("department",)),
+]
+
+
+def group_of(task_id: str) -> str:
+    return next(g for g, _l, _i, tasks in GROUPS if task_id in tasks)
+
+
+def is_essential(task_id: str, option_id: str) -> bool:
+    return option_id in ESSENTIAL_OPTIONS.get(task_id, ())

@@ -1,263 +1,462 @@
-"""Guided workflow for one task: import -> preview -> map columns -> options -> run -> review -> export."""
+"""Unified task workspace: Import → Configure → Run → Review → Export.
+
+Layout: a compact configuration rail, a central table (data / issues / results /
+changes) with one-click issue filters and search, and a contextual inspector.
+"""
 
 from __future__ import annotations
 
+import contextlib
 import logging
+import time
+from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
-    QGroupBox,
     QHBoxLayout,
     QInputDialog,
-    QLabel,
+    QLineEdit,
+    QMenu,
     QMessageBox,
     QProgressBar,
-    QPushButton,
     QScrollArea,
-    QSplitter,
-    QTabWidget,
+    QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from hrflow.app.tasks import TASKS, TaskInputs, run_task, suggest_mapping
-from hrflow.core.models import Dataset, TaskResult
+from hrflow.app.history import History, InputRef, RunRecord, record_from_result
+from hrflow.app.tasks import TASK_ICONS, TASKS, TaskInputs, run_task, suggest_mapping
+from hrflow.core.models import Dataset, Finding, Severity, TaskResult
 from hrflow.i18n import tr
 from hrflow.profiles.store import Profile, ProfileStore
+from hrflow.reports.excel import changes_frame
+from hrflow.reports.localize import table_title
+from hrflow.ui import icons, motion
+from hrflow.ui.components import (
+    Banner,
+    ChipBar,
+    EmptyState,
+    Expander,
+    Segmented,
+    Stepper,
+    button,
+    icon_button,
+    icon_label,
+    label,
+    toast,
+)
 from hrflow.ui.export_dialog import run_export
+from hrflow.ui.inspector import Inspector
 from hrflow.ui.merge_panel import MergePanel
-from hrflow.ui.models import FrameModel
-from hrflow.ui.results import ResultsView, make_table
-from hrflow.ui.widgets import FileSlot, RoleMapper, show_error
+from hrflow.ui.models import ROW_HEADER, FindingsModel, FrameModel
+from hrflow.ui.tables import DataTable
+from hrflow.ui.theme import CONFIG_WIDTH, INSPECTOR_WIDTH, set_props
+from hrflow.ui.widgets import DropFrame, FileSlot, OptionsForm, RoleMapper, show_error
 from hrflow.ui.workers import Worker, start
 from hrflow.utils.settings import Settings
 
 log = logging.getLogger(__name__)
+SEV_KEYS = [Severity.ERROR, Severity.REVIEW, Severity.WARNING, Severity.INFO]
+STEPS = ["step.import", "step.configure", "step.run", "step.review", "step.export"]
 
 
 class TaskPanel(QWidget):
+    history_changed = Signal()
+
     def __init__(
-        self, task_id: str, settings: Settings, profiles: ProfileStore, parent: QWidget | None = None
+        self,
+        task_id: str,
+        settings: Settings,
+        profiles: ProfileStore,
+        parent: QWidget | None = None,
+        history: History | None = None,
     ) -> None:
         super().__init__(parent)
         self.spec = TASKS[task_id]
         self.settings = settings
         self.profiles = profiles
+        self.history = history or History()
         self.result: TaskResult | None = None
+        self.record_id: str | None = None
         self._worker: Worker | None = None
         self._dismissed_profiles: set[str] = set()
+        self._suggested: Profile | None = None
+        self._pending: dict[str, Any] | None = None
+        self._active_profile: str | None = None
+        self._run_started = 0.0
+        self._exported = False
+        self._marks: dict[str, dict[int, dict[str, str]]] = {}
+        self._tips: dict[str, dict[tuple[int, str], str]] = {}
+        self._current_ds: Dataset | None = None
+        self.inspector_open = False
 
-        outer = QHBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        split = QSplitter(Qt.Orientation.Horizontal)
-        outer.addWidget(split)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(10)
 
-        # ---------------- left: setup
+        # ---- top row: stepper + saved workflows
+        top = QHBoxLayout()
+        top.setSpacing(8)
+        self.stepper = Stepper([tr(s) for s in STEPS])
+        top.addWidget(self.stepper, 1)
+        self.profile_btn = button(tr("profile.workflows"), None, "bookmark")
+        self.profile_btn.setToolTip(tr("profile.workflows_tip"))
+        self.profile_btn.clicked.connect(self._show_profile_menu)
+        top.addWidget(self.profile_btn)
+        root.addLayout(top)
+        self.banner = Banner("info", "", tr("profile.apply_short"), self._apply_suggested, closable=True)
+        self.banner.closed.connect(self._dismiss_suggestion)
+        self.banner.setVisible(False)
+        root.addWidget(self.banner)
+
+        body = QHBoxLayout()
+        body.setSpacing(0)
+        root.addLayout(body, 1)
+
+        # ---- configuration rail
+        self.config = QFrame()
+        self.config.setProperty("surface", "config")
+        self.config.setFixedWidth(CONFIG_WIDTH)
+        cl = QVBoxLayout(self.config)
+        cl.setContentsMargins(0, 0, 14, 0)
+        cl.setSpacing(10)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setMinimumWidth(500)
-        left = QWidget()
-        scroll.setWidget(left)
-        lay = QVBoxLayout(left)
-        lay.setContentsMargins(4, 4, 10, 4)
-        desc = QLabel(tr(self.spec.description))
-        desc.setWordWrap(True)
-        desc.setObjectName("Muted")
-        lay.addWidget(desc)
-
-        prof = QHBoxLayout()
-        prof.addWidget(QLabel(tr("profile.label")))
-        self.profile_combo = QComboBox()
-        self.profile_combo.setMinimumContentsLength(12)
-        self.profile_combo.setSizeAdjustPolicy(
-            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
-        )
-        prof.addWidget(self.profile_combo, 1)
-        apply_btn = QPushButton(tr("profile.apply"))
-        apply_btn.clicked.connect(self._apply_selected_profile)
-        prof.addWidget(apply_btn)
-        lay.addLayout(prof)
-        prof2 = QHBoxLayout()
-        prof2.addStretch(1)
-        save_btn = QPushButton(tr("profile.save"))
-        save_btn.clicked.connect(self.save_profile)
-        prof2.addWidget(save_btn)
-        lay.addLayout(prof2)
-        self.banner = QLabel()
-        self.banner.setObjectName("Banner")
-        self.banner.setWordWrap(True)
-        self.banner.setVisible(False)
-        self.banner_btn = QPushButton(tr("profile.apply_suggested"))
-        self.banner_btn.setVisible(False)
-        self.banner_btn.clicked.connect(self._apply_suggested)
-        lay.addWidget(self.banner)
-        lay.addWidget(self.banner_btn)
-        self._suggested: Profile | None = None
+        inner = QWidget()
+        lay = QVBoxLayout(inner)
+        lay.setContentsMargins(0, 0, 6, 0)
+        lay.setSpacing(14)
+        scroll.setWidget(inner)
+        cl.addWidget(scroll, 1)
 
         self.slots: dict[str, FileSlot] = {}
         self.mappers: dict[str, RoleMapper] = {}
-        for i, slot in enumerate(self.spec.slots, start=1):
+        self.mapping_boxes: dict[str, Expander] = {}
+        for slot in self.spec.slots:
             fs = FileSlot(slot, settings.max_file_bytes)
             fs.changed.connect(lambda s=slot.id: self._slot_changed(s))
-            fs.preview_requested.connect(self._show_preview)
-            step = QLabel(tr("step.import", n=i))
-            step.setObjectName("Muted")
+            fs.preview_requested.connect(self._show_dataset)
             lay.addWidget(fs)
             self.slots[slot.id] = fs
             if slot.roles:
-                box = QGroupBox(tr("step.mapping", file=tr(slot.label)))
-                bl = QVBoxLayout(box)
                 mapper = RoleMapper(slot.roles)
-                bl.addWidget(mapper)
-                box.setVisible(False)
+                mapper.changed.connect(lambda s=slot.id: self._mapping_changed(s))
+                exp = Expander(
+                    tr("map.columns")
+                    if len(self.spec.slots) == 1
+                    else tr("map.columns_of", slot=tr(slot.label)),
+                    mapper,
+                    icon_name="columns",
+                )
+                exp.setVisible(False)
                 self.mappers[slot.id] = mapper
-                mapper.setProperty("box", box)
-                lay.addWidget(box)
+                self.mapping_boxes[slot.id] = exp
+                lay.addWidget(exp)
 
         self.merge_panel: MergePanel | None = None
+        self.merge_box: Expander | None = None
         if self.spec.custom == "merge":
             self.merge_panel = MergePanel()
-            self.merge_panel.setVisible(False)
-            lay.addWidget(self.merge_panel)
+            self.merge_box = Expander(tr("merge.alignment"), self.merge_panel, icon_name="columns")
+            self.merge_box.setVisible(False)
+            lay.addWidget(self.merge_box)
 
-        from hrflow.ui.widgets import OptionsForm
-
-        self.options = OptionsForm(self.spec.options)
+        self.options = OptionsForm(self.spec.options, self.spec.id)
         if self.spec.options:
-            ob = QGroupBox(tr("step.options"))
-            ol = QVBoxLayout(ob)
-            ol.addWidget(self.options)
-            lay.addWidget(ob)
+            opt_head = QHBoxLayout()
+            opt_head.addWidget(icon_label("settings", "text2", 16))
+            opt_head.addWidget(label(tr("step.options"), "subtitle"), 1)
+            lay.addLayout(opt_head)
+            lay.addWidget(self.options)
+        lay.addStretch(1)
 
+        self.needs = label("", "caption", wrap=True)
+        self.needs.setProperty("tone", "review")
+        cl.addWidget(self.needs)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 100)
+        self.progress.setVisible(False)
+        cl.addWidget(self.progress)
+        self.stage = label("", "caption")
+        cl.addWidget(self.stage)
         run_row = QHBoxLayout()
-        self.run_btn = QPushButton(tr("task.run"))
-        self.run_btn.setObjectName("Primary")
-        self.run_btn.setMinimumHeight(36)
-        self.run_btn.clicked.connect(self.run)
+        self.run_btn = button(tr("task.run"), "primary", "play", tr("task.run_tip"), self.run)
+        self.run_btn.setMinimumHeight(38)
         run_row.addWidget(self.run_btn, 1)
-        self.cancel_btn = QPushButton(tr("common.cancel"))
-        self.cancel_btn.clicked.connect(self.cancel)
+        self.cancel_btn = button(tr("common.cancel"), None, None, "", self.cancel)
         self.cancel_btn.setVisible(False)
         run_row.addWidget(self.cancel_btn)
-        lay.addLayout(run_row)
-        self.progress = QProgressBar()
-        self.progress.setVisible(False)
-        lay.addWidget(self.progress)
-        self.stage = QLabel("")
-        self.stage.setObjectName("Muted")
-        lay.addWidget(self.stage)
-        lay.addStretch(1)
-        split.addWidget(scroll)
+        cl.addLayout(run_row)
+        body.addWidget(self.config)
 
-        # ---------------- right: preview + results
-        right = QWidget()
-        rl = QVBoxLayout(right)
-        rl.setContentsMargins(10, 4, 4, 4)
-        top = QHBoxLayout()
-        self.export_btn = QPushButton(tr("export.button"))
-        self.export_btn.setObjectName("Primary")
+        # ---- centre: toolbar, banners, chips, table
+        centre = QWidget()
+        centre_lay = QVBoxLayout(centre)
+        centre_lay.setContentsMargins(16, 0, 16, 0)
+        centre_lay.setSpacing(8)
+        bar = QHBoxLayout()
+        bar.setSpacing(8)
+        self.config_btn = icon_button("panel", tr("ws.setup"), self.toggle_config)
+        self.config_btn.setCheckable(True)
+        self.config_btn.setChecked(True)
+        bar.addWidget(self.config_btn)
+        self.config_open = True
+        self.views = Segmented()
+        self.views.add("data", tr("view.data"), "table")
+        self.views.add("issues", tr("view.issues"), "review")
+        self.views.add("results", tr("view.results"), "check")
+        self.views.add("changes", tr("view.changes"), "edit")
+        self.views.changed.connect(self.set_view)
+        bar.addWidget(self.views)
+        self.source_combo = QComboBox()
+        self.source_combo.setVisible(False)
+        self.source_combo.currentIndexChanged.connect(self._source_changed)
+        bar.addWidget(self.source_combo)
+        self.output_combo = QComboBox()
+        self.output_combo.setVisible(False)
+        self.output_combo.currentIndexChanged.connect(self._output_changed)
+        bar.addWidget(self.output_combo)
+        bar.addStretch(1)
+        self.search = QLineEdit()
+        self.search.setProperty("role", "search")
+        self.search.setPlaceholderText(tr("view.search"))
+        self.search.setClearButtonEnabled(True)
+        self.search.addAction(icons.icon("search", "text3", 16), QLineEdit.ActionPosition.LeadingPosition)
+        self.search.setMaximumWidth(220)
+        self.search.setToolTip(tr("view.search_tip"))
+        self.search.setAccessibleName(tr("view.search"))
+        self._search_timer = QTimer(self)
+        self._search_timer.setSingleShot(True)
+        self._search_timer.setInterval(220)
+        self._search_timer.timeout.connect(self._apply_search)
+        self.search.textChanged.connect(lambda _t: self._search_timer.start())
+        bar.addWidget(self.search)
+        self.inspector_btn = icon_button("panel", tr("insp.toggle"), self.toggle_inspector)
+        self.inspector_btn.setCheckable(True)
+        bar.addWidget(self.inspector_btn)
+        self.export_btn = button(
+            tr("export.button_short"), "primary", "export", tr("export.tip"), self.export
+        )
         self.export_btn.setEnabled(False)
-        self.export_btn.clicked.connect(self.export)
-        top.addStretch(1)
-        top.addWidget(self.export_btn)
-        rl.addLayout(top)
-        self.tabs = QTabWidget()
-        self.preview_model = FrameModel()
-        self.preview_view = make_table(self.preview_model)
-        pv = QWidget()
-        pvl = QVBoxLayout(pv)
-        pvl.setContentsMargins(0, 0, 0, 0)
-        self.preview_label = QLabel(tr("preview.empty"))
-        self.preview_label.setObjectName("Muted")
-        pvl.addWidget(self.preview_label)
-        pvl.addWidget(self.preview_view, 1)
-        self.tabs.addTab(pv, tr("tab.preview"))
-        self.results = ResultsView()
-        self.tabs.addTab(self.results, tr("tab.results"))
-        rl.addWidget(self.tabs, 1)
-        split.addWidget(right)
-        split.setSizes([520, 860])
-        split.setCollapsible(0, False)
-        split.setStretchFactor(1, 1)
-        self.reload_profiles()
+        bar.addWidget(self.export_btn)
+        centre_lay.addLayout(bar)
 
-    # ------------------------------------------------------------------ data
+        self.status_banner = Banner(
+            "success", "", tr("results.show_issues"), lambda: self.views.set_current("issues", emit=True)
+        )
+        self.status_banner.setVisible(False)
+        centre_lay.addWidget(self.status_banner)
+        self.metrics = label("", "caption")
+        self.metrics.setVisible(False)
+        centre_lay.addWidget(self.metrics)
+        self.chips = ChipBar()
+        self.chips.changed.connect(self._chip_changed)
+        self.chips.setVisible(False)
+        centre_lay.addWidget(self.chips)
+
+        self.table_frame = DropFrame("table")
+        self.table_frame.files_dropped.connect(self._drop_files)
+        tl = QVBoxLayout(self.table_frame)
+        tl.setContentsMargins(1, 1, 1, 1)
+        self.stack = QStackedWidget()
+        tl.addWidget(self.stack)
+        first = self.spec.slots[0]
+        self.empty = EmptyState(
+            "upload",
+            tr("ws.empty_title"),
+            tr("ws.empty_caption", file=tr(first.label)),
+            tr("file.browse"),
+            lambda: self.slots[first.id].choose(),
+        )
+        self.stack.addWidget(self.empty)
+        self.data_model = FrameModel(show_row=True)
+        self.data_view = DataTable(self.data_model)
+        self.findings_model = FindingsModel()
+        self.issues_view = DataTable(self.findings_model)
+        self.output_model = FrameModel()
+        self.output_view = DataTable(self.output_model)
+        self.changes_model = FrameModel()
+        self.changes_view = DataTable(self.changes_model)
+        self.no_issues = EmptyState("success", tr("ws.no_issues"), tr("ws.no_issues_caption"), compact=True)
+        for w in (self.data_view, self.issues_view, self.output_view, self.changes_view, self.no_issues):
+            self.stack.addWidget(w)
+        centre_lay.addWidget(self.table_frame, 1)
+        self.data_view.selectionModel().currentRowChanged.connect(lambda *_: self._data_selected())
+        self.data_view.horizontalHeader().sectionClicked.connect(self._column_clicked)
+        self.issues_view.selectionModel().currentRowChanged.connect(lambda *_: self._finding_selected())
+        self.issues_view.doubleClicked.connect(lambda _i: self._jump_from_finding())
+        body.addWidget(centre, 1)
+
+        # ---- inspector
+        self.inspector = Inspector()
+        self.inspector.setFixedWidth(0)
+        self.inspector.setVisible(False)
+        self.inspector.closed.connect(lambda: self.set_inspector(False))
+        self.inspector.jump_to_row.connect(self._jump_to_row)
+        body.addWidget(self.inspector)
+
+        self.view = "data"
+        self._update_views()
+        self._update_state()
+
+    # ------------------------------------------------------------------ datasets
     def datasets(self, slot: str) -> list[Dataset]:
         return self.slots[slot].datasets
 
-    def _show_preview(self, ds: Dataset) -> None:
-        self.preview_model.set_frame(ds.df.head(5000))
-        more = f" — {tr('preview.first', n='5,000')}" if ds.height > 5000 else ""
-        self.preview_label.setText(f"{ds.label}: {ds.height:,} × {len(ds.columns)}{more}")
-        self.tabs.setCurrentIndex(0)
+    def all_datasets(self) -> list[Dataset]:
+        return [d for s in self.spec.slots for d in self.datasets(s.id)]
+
+    def _refresh_sources(self) -> None:
+        dss = self.all_datasets()
+        self.source_combo.blockSignals(True)
+        self.source_combo.clear()
+        for d in dss:
+            self.source_combo.addItem(icons.icon("file", "text2", 14), d.label, d.label)
+        if self._current_ds is not None:
+            self.source_combo.setCurrentIndex(max(self.source_combo.findData(self._current_ds.label), 0))
+        self.source_combo.blockSignals(False)
+
+    def _show_dataset(self, ds: Dataset) -> None:
+        self._current_ds = ds
+        self.data_model.set_frame(ds.df)
+        self.data_model.set_marks(self._marks.get(ds.label, {}), self._tips.get(ds.label, {}))
+        self.data_view.fit_columns()
+        self._refresh_sources()
+        self.set_view("data")
+        self.views.set_current("data")
+        if self.inspector_open:
+            self.inspector.show_summary(self.all_datasets(), self.result)
+
+    def _source_changed(self, _i: int) -> None:
+        lab = self.source_combo.currentData()
+        ds = next((d for d in self.all_datasets() if d.label == lab), None)
+        if ds is not None and ds is not self._current_ds:
+            self._show_dataset(ds)
+
+    def _drop_files(self, paths: list[str]) -> None:
+        empty_slots = [s for s in self.spec.slots if not self.datasets(s.id)] or list(self.spec.slots)
+        if len(paths) > 1 and not self.spec.slots[0].multiple:
+            for s, p in zip(empty_slots, paths, strict=False):
+                self.slots[s.id].add_files([p])
+        else:
+            self.slots[empty_slots[0].id].add_files(paths)
 
     def _slot_changed(self, slot_id: str) -> None:
         dss = self.datasets(slot_id)
         mapper = self.mappers.get(slot_id)
         if mapper is not None:
-            box = mapper.property("box")
             if dss:
                 spec = next(s for s in self.spec.slots if s.id == slot_id)
                 mapper.set_columns(dss[0].columns, suggest_mapping(spec, dss[0]))
-            box.setVisible(bool(dss))
-        if self.merge_panel is not None and slot_id == "files":
+            self.mapping_boxes[slot_id].setVisible(bool(dss))
+        if self.merge_panel is not None and self.merge_box is not None and slot_id == "files":
             self.merge_panel.set_datasets(dss)
-            self.merge_panel.setVisible(len(dss) >= 1)
-        if dss:
+            self.merge_box.setVisible(len(dss) >= 1)
+            self.merge_box.set_expanded(len(dss) >= 2)
+        if not dss and self._current_ds is not None and self._current_ds not in self.all_datasets():
+            self._current_ds = None
+            others = self.all_datasets()
+            if others:
+                self._show_dataset(others[0])
+            else:
+                self.data_model.set_frame(self.data_model.frame.clear())
+        self._reset_result()
+        self._refresh_sources()
+        if dss and self._pending is None:
             self._check_profiles(slot_id, dss[0])
-        self.result = None
-        self.export_btn.setEnabled(False)
+        self._update_views()
+        self._update_state()
+        self._maybe_run_pending()
 
-    # ------------------------------------------------------------------ profiles
+    def _mapping_changed(self, slot_id: str) -> None:
+        mapper = self.mappers[slot_id]
+        box = self.mapping_boxes[slot_id]
+        missing = mapper.missing_required()
+        got, total = mapper.matched()
+        if missing:
+            box.set_summary(tr("map.missing_n", count=len(missing)), "review")
+            if self.datasets(slot_id):
+                box.set_expanded(True)
+        else:
+            box.set_summary(tr("map.matched", got=got, total=total), "success")
+        self._update_state()
+
+    # ------------------------------------------------------------------ profiles (saved workflows)
     def reload_profiles(self) -> None:
-        self.profile_combo.clear()
-        self.profile_combo.addItem(tr("profile.none"), None)
-        for p in self.profiles.profiles(self.spec.id):
-            self.profile_combo.addItem(p.name, p.id)
+        self.profile_btn.setText(
+            tr("profile.workflows_n", count=len(self.profiles.profiles(self.spec.id)))
+            if self.profiles.profiles(self.spec.id)
+            else tr("profile.workflows")
+        )
 
-    def _check_profiles(self, slot_id: str, ds: Dataset) -> None:
-        matches = [
-            m
-            for m in self.profiles.match(self.spec.id, slot_id, ds.columns)
-            if m.profile.id not in self._dismissed_profiles
-        ]
-        if not matches:
-            self.banner.setVisible(False)
-            self.banner_btn.setVisible(False)
-            return
-        m = matches[0]
-        self._suggested = m.profile
-        text = tr("profile.suggest", name=m.profile.name, score=int(m.score * 100))
-        if not m.exact:
-            text += "\n" + tr(
-                "profile.structure_changed",
-                missing=", ".join(m.missing) or "-",
-                unexpected=", ".join(m.unexpected) or "-",
+    def profile_ids(self) -> list[str]:
+        return [p.id for p in self.profiles.profiles(self.spec.id)]
+
+    def _show_profile_menu(self) -> None:
+        m = QMenu(self)
+        profs = self.profiles.profiles(self.spec.id)
+        for p in profs:
+            act = QAction(
+                icons.icon("bookmark", "accent_fg" if p.id == self._active_profile else "text2", 16),
+                p.name,
+                m,
             )
-        self.banner.setText(text)
-        self.banner.setVisible(True)
-        self.banner_btn.setVisible(True)
+            act.triggered.connect(lambda _c=False, pid=p.id: self._apply_profile_id(pid))
+            m.addAction(act)
+        if profs:
+            m.addSeparator()
+        save = QAction(icons.icon("plus", "text", 16), tr("profile.save"), m)
+        save.triggered.connect(self.save_profile)
+        m.addAction(save)
+        m.exec(self.profile_btn.mapToGlobal(self.profile_btn.rect().bottomLeft()))
 
-    def _apply_suggested(self) -> None:
-        if self._suggested:
-            self.apply_profile(self._suggested)
-            self.banner.setVisible(False)
-            self.banner_btn.setVisible(False)
-
-    def _apply_selected_profile(self) -> None:
-        pid = self.profile_combo.currentData()
-        if not pid:
-            return
+    def _apply_profile_id(self, pid: str) -> None:
         try:
             self.apply_profile(self.profiles.get(pid))
         except Exception as exc:
             show_error(self, exc)
 
-    def apply_profile(self, prof: Profile) -> None:
+    def _check_profiles(self, slot_id: str, ds: Dataset) -> None:
+        matches = [
+            m
+            for m in self.profiles.match(self.spec.id, slot_id, ds.columns)
+            if m.profile.id not in self._dismissed_profiles and m.profile.id != self._active_profile
+        ]
+        if not matches:
+            self.banner.setVisible(False)
+            return
+        m = matches[0]
+        self._suggested = m.profile
+        text = tr("profile.suggest", name=m.profile.name, score=int(m.score * 100))
+        tone = "info"
+        if not m.exact:
+            text += " " + tr(
+                "profile.structure_changed_short",
+                missing=", ".join(m.missing) or "-",
+                unexpected=", ".join(m.unexpected) or "-",
+            )
+            tone = "review"
+        self.banner.set_text(text)
+        self.banner.set_tone(tone)
+        self.banner.setVisible(True)
+        motion.fade_in(self.banner)
+
+    def _dismiss_suggestion(self) -> None:
+        if self._suggested:
+            self._dismissed_profiles.add(self._suggested.id)
+
+    def _apply_suggested(self) -> None:
+        if self._suggested:
+            self.apply_profile(self._suggested)
+            self.banner.setVisible(False)
+
+    def apply_profile(self, prof: Profile, confirm: bool = True) -> bool:
         issues: list[str] = []
         for slot_id, expected in prof.expected_columns.items():
             dss = self.datasets(slot_id) if slot_id in self.slots else []
@@ -274,42 +473,57 @@ class TaskPanel(QWidget):
                             unexpected=", ".join(extra) or "-",
                         )
                     )
-        if issues:
+        if issues and confirm:
             ans = QMessageBox.question(
                 self, tr("profile.confirm_title"), tr("profile.confirm_changed") + "\n\n" + "\n".join(issues)
             )
             if ans != QMessageBox.StandardButton.Yes:
-                return
-        for slot_id, mapping in prof.mappings.items():
+                return False
+        self._apply_setup(prof.mappings, prof.options)
+        self._active_profile = prof.id
+        self._dismissed_profiles.add(prof.id)
+        toast(self, tr("profile.applied", name=prof.name), "success")
+        return True
+
+    def _apply_setup(
+        self,
+        mappings: dict[str, Any],
+        options: dict[str, Any],
+        merge_alignment: list | None = None,
+        merge_keys: list | None = None,
+    ) -> None:
+        for slot_id, mapping in mappings.items():
             mapper = self.mappers.get(slot_id)
             dss = self.datasets(slot_id) if slot_id in self.slots else []
             if mapper is not None and dss:
                 cols = dss[0].columns
                 clean: dict[str, Any] = {}
                 for role, v in mapping.items():
-                    if isinstance(v, list):
-                        clean[role] = [c for c in v if c in cols]
-                    else:
-                        clean[role] = v if v in cols else None
+                    clean[role] = (
+                        [c for c in v if c in cols] if isinstance(v, list) else (v if v in cols else None)
+                    )
                 mapper.set_columns(cols, clean)
-        self.options.set_values(prof.options)
-        if self.merge_panel is not None and "merge_alignment" in prof.options:
-            names = {d.label: i for i, d in enumerate(self.datasets("files"))}
-            align = {}
-            for item in prof.options.get("merge_alignment", []):
+        self.options.set_values(options)
+        alignment_items = merge_alignment if merge_alignment is not None else options.get("merge_alignment")
+        if self.merge_panel is not None and alignment_items:
+            align: dict[tuple[int, str], str | None] = {}
+            for item in alignment_items:
                 for i, d in enumerate(self.datasets("files")):
                     if item.get("source") in d.columns:
                         align[(i, item["source"])] = item.get("target") or None
-            _ = names
             self.merge_panel.set_datasets(self.datasets("files"), alignment=align)
-            keys = prof.options.get("merge_keys") or []
-            self.merge_panel.keys.set_items(
-                [self.merge_panel.keys.item(i).text() for i in range(self.merge_panel.keys.count())], keys
-            )
-        idx = self.profile_combo.findData(prof.id)
-        if idx >= 0:
-            self.profile_combo.setCurrentIndex(idx)
-        self._dismissed_profiles.add(prof.id)
+            keys = merge_keys if merge_keys is not None else options.get("merge_keys") or []
+            self.merge_panel.keys.set_items(self.merge_panel.keys.items(), keys)
+
+    def _merge_extra(self) -> dict[str, Any]:
+        if self.merge_panel is None:
+            return {}
+        return {
+            "merge_alignment": [
+                {"source": col, "target": t or ""} for (_i, col), t in self.merge_panel.alignment().items()
+            ],
+            "merge_keys": self.merge_panel.key_columns(),
+        }
 
     def save_profile(self) -> None:
         if not any(self.datasets(s.id) for s in self.spec.slots):
@@ -318,12 +532,7 @@ class TaskPanel(QWidget):
         name, ok = QInputDialog.getText(self, tr("profile.save"), tr("profile.name_prompt"))
         if not ok or not name.strip():
             return
-        options = self.options.values()
-        if self.merge_panel is not None:
-            options["merge_alignment"] = [
-                {"source": col, "target": t or ""} for (_i, col), t in self.merge_panel.alignment().items()
-            ]
-            options["merge_keys"] = self.merge_panel.key_columns()
+        options = {**self.options.values(), **self._merge_extra()}
         prof = Profile(
             name=name.strip(),
             task=self.spec.id,
@@ -338,9 +547,74 @@ class TaskPanel(QWidget):
         except Exception as exc:
             show_error(self, exc)
             return
+        self._active_profile = prof.id
         self.reload_profiles()
-        self.profile_combo.setCurrentIndex(self.profile_combo.findData(prof.id))
-        QMessageBox.information(self, tr("profile.save"), tr("profile.saved", name=prof.name))
+        self.history_changed.emit()
+        toast(self, tr("profile.saved_short", name=prof.name), "success")
+
+    # ------------------------------------------------------------------ quick run / reopen
+    def start_with(
+        self,
+        files: dict[str, list[dict[str, Any]]],
+        mappings: dict[str, Any] | None = None,
+        options: dict[str, Any] | None = None,
+        extra: dict[str, Any] | None = None,
+        profile: Profile | None = None,
+    ) -> None:
+        """Load files into slots, then apply the setup and run automatically."""
+        for fs in self.slots.values():
+            if fs.datasets:
+                fs.clear()
+        self._pending = {
+            "slots": set(files),
+            "mappings": mappings or {},
+            "options": options or {},
+            "extra": extra or {},
+            "profile": profile,
+        }
+        for slot_id, refs in files.items():
+            fs = self.slots[slot_id]
+            if fs.spec.multiple:
+                for ref in refs:
+                    fs.add_files([ref["path"]], sheet=ref.get("sheet"), encoding=ref.get("encoding"))
+            else:
+                ref = refs[0]
+                fs.add_files(
+                    [ref["path"]],
+                    sheet=ref.get("sheet"),
+                    encoding=ref.get("encoding"),
+                    header_row=ref.get("header_row"),
+                )
+
+    def _maybe_run_pending(self) -> None:
+        p = self._pending
+        if not p or any(fs.busy() for fs in self.slots.values()):
+            return
+        if not all(self.datasets(s) for s in p["slots"]):
+            return
+        self._pending = None
+        if p["profile"] is not None:
+            self.apply_profile(p["profile"], confirm=True)
+        else:
+            extra = p["extra"]
+            self._apply_setup(
+                p["mappings"], p["options"], extra.get("merge_alignment"), extra.get("merge_keys")
+            )
+        self.banner.setVisible(False)
+        self.run()
+
+    def open_record(self, rec: RunRecord) -> bool:
+        missing = rec.missing_files()
+        if missing:
+            QMessageBox.warning(self, tr("dash.reopen"), tr("dash.files_missing", files=", ".join(missing)))
+            return False
+        files: dict[str, list[dict[str, Any]]] = {}
+        for ref in rec.inputs:
+            files.setdefault(ref.slot, []).append(
+                {"path": ref.path, "sheet": ref.sheet, "encoding": ref.encoding, "header_row": ref.header_row}
+            )
+        self.start_with(files, rec.mapping, rec.options, rec.extra)
+        return True
 
     # ------------------------------------------------------------------ run
     def inputs(self) -> TaskInputs:
@@ -355,32 +629,39 @@ class TaskPanel(QWidget):
             t.extra["key_columns"] = self.merge_panel.key_columns()
         return t
 
-    def run(self) -> None:
-        if any(fs.busy() for fs in self.slots.values()):
-            return
+    def missing_inputs(self) -> list[str]:
         missing = [tr(s.label) for s in self.spec.slots if s.required and not self.datasets(s.id)]
         if self.spec.custom == "merge" and len(self.datasets("files")) < 2:
             missing.append(tr("merge.need_two"))
         for sid, mapper in self.mappers.items():
             if self.datasets(sid):
                 missing += mapper.missing_required()
-        if missing:
-            QMessageBox.warning(
-                self, tr("task.cannot_run"), tr("task.missing_inputs") + "\n• " + "\n• ".join(missing)
-            )
+        return missing
+
+    def run(self) -> None:
+        if self._worker is not None or any(fs.busy() for fs in self.slots.values()):
             return
-        inputs = self.inputs()
+        missing = self.missing_inputs()
+        if missing:
+            self.needs.setText(tr("task.needs", items=", ".join(missing)))
+            self.needs.setVisible(True)
+            motion.fade_in(self.needs)
+            return
         self.run_btn.setEnabled(False)
         self.cancel_btn.setVisible(True)
-        self.progress.setVisible(True)
+        set_props(self.progress, state="")
         self.progress.setValue(0)
+        self.progress.setVisible(True)
+        self.stage.setText(tr("task.running"))
         self.export_btn.setEnabled(False)
-        w = Worker(lambda progress, t: run_task(self.spec.id, t, progress), inputs)
+        self._run_started = time.perf_counter()
+        w = Worker(lambda progress, t: run_task(self.spec.id, t, progress), self.inputs())
         w.signals.progress.connect(self._on_progress)
         w.signals.done.connect(self._on_done)
         w.signals.failed.connect(self._on_failed)
         w.signals.cancelled.connect(self._on_cancelled)
         self._worker = start(w)
+        self._update_state()
 
     def cancel(self) -> None:
         if self._worker:
@@ -388,64 +669,499 @@ class TaskPanel(QWidget):
             self.stage.setText(tr("task.cancelling"))
 
     def _on_progress(self, f: float, stage: str) -> None:
-        self.progress.setValue(int(f * 100))
+        motion.progress_to(self.progress, int(f * 100))
         if stage:
             self.stage.setText(tr(stage))
 
     def _finish(self) -> None:
         self._worker = None
-        self.run_btn.setEnabled(True)
         self.cancel_btn.setVisible(False)
-        self.progress.setVisible(False)
+        self._update_state()
 
     def _on_done(self, result: TaskResult) -> None:
-        self._finish()
+        self._worker = None
+        self.cancel_btn.setVisible(False)
+        set_props(self.progress, state="done")
+        motion.progress_to(self.progress, 100, motion.NORMAL)
+        QTimer.singleShot(900, lambda: self.progress.setVisible(self._worker is not None))
+        secs = time.perf_counter() - self._run_started
+        self.stage.setText(tr("task.finished_in", secs=f"{secs:.1f}"))
         self.result = result
-        self.stage.setText(tr("task.finished"))
-        self.results.show_result(result)
-        self.tabs.setCurrentIndex(1)
+        self._exported = False
+        self._build_marks(result)
+        self._show_result(result)
+        self._remember(result)
         self.export_btn.setEnabled(True)
+        self._update_state()
+        tone = "success" if not (result.count(Severity.ERROR) or result.count(Severity.REVIEW)) else "review"
+        toast(self, tr("task.done_toast", task=tr(self.spec.title), secs=f"{secs:.1f}"), tone)
 
     def _on_failed(self, exc: BaseException) -> None:
-        self._finish()
+        self.progress.setVisible(False)
         self.stage.setText(tr("task.failed"))
+        self._finish()
         show_error(self, exc)
 
     def _on_cancelled(self) -> None:
-        self._finish()
+        self.progress.setVisible(False)
         self.stage.setText(tr("task.cancelled"))
+        self._finish()
+
+    def _remember(self, result: TaskResult) -> None:
+        if not self.settings.keep_history:
+            return
+        refs: list[InputRef] = []
+        for s in self.spec.slots:
+            for ds in self.datasets(s.id):
+                refs.append(
+                    InputRef(
+                        s.id,
+                        ds.source.path,
+                        ds.source.sheet if ds.source.file_type != "csv" else None,
+                        ds.source.encoding if ds.source.file_type == "csv" else None,
+                        None,
+                        ds.label,
+                    )
+                )
+        mapping = {sid: m.mapping() for sid, m in self.mappers.items() if self.datasets(sid)}
+        try:
+            rec = self.history.add(
+                record_from_result(
+                    self.spec.id,
+                    result,
+                    refs,
+                    mapping,
+                    self.options.values(),
+                    self._merge_extra(),
+                    self._active_profile,
+                )
+            )
+            self.record_id = rec.id
+        except OSError:
+            log.warning("history not saved")
+            self.record_id = None
+        self.history_changed.emit()
+
+    # ------------------------------------------------------------------ results
+    def _reset_result(self) -> None:
+        self.result = None
+        self.record_id = None
+        self._marks, self._tips = {}, {}
+        self.export_btn.setEnabled(False)
+        self.status_banner.setVisible(False)
+        self.metrics.setVisible(False)
+        self.chips.setVisible(False)
+        self.findings_model.set_findings([])
+        self.output_model.set_frame(self.output_model.frame.clear())
+        self.output_combo.clear()
+        self.data_model.set_marks({})
+        self.progress.setVisible(False)
+        self.stage.setText("")
+
+    def _build_marks(self, result: TaskResult) -> None:
+        rank = {Severity.ERROR: 0, Severity.REVIEW: 1, Severity.WARNING: 2, Severity.INFO: 3}
+        marks: dict[str, dict[int, dict[str, str]]] = {}
+        tips: dict[str, dict[tuple[int, str], str]] = {}
+        for f in result.findings:
+            if f.row is None or f.severity == Severity.INFO:
+                continue
+            col = f.column or "*"
+            cell = marks.setdefault(f.source, {}).setdefault(f.row, {})
+            old = cell.get(col)
+            if old is None or rank[f.severity] < rank[Severity(old)]:
+                cell[col] = f.severity.value
+            key = (f.row, col)
+            t = tips.setdefault(f.source, {})
+            t[key] = (t[key] + "\n" if key in t else "") + f.message()
+        self._marks, self._tips = marks, tips
+
+    def _show_result(self, result: TaskResult) -> None:
+        errors, reviews = result.count(Severity.ERROR), result.count(Severity.REVIEW)
+        if not result.complete:
+            self.status_banner.set_tone("error")
+            self.status_banner.set_text(tr("results.incomplete"))
+        elif errors or reviews:
+            self.status_banner.set_tone("review")
+            self.status_banner.set_text(tr("results.with_unresolved", errors=errors, reviews=reviews))
+        else:
+            self.status_banner.set_tone("success")
+            self.status_banner.set_text(tr("results.clean"))
+        if self.status_banner.action:
+            self.status_banner.action.setVisible(bool(errors or reviews))
+        self.status_banner.setVisible(True)
+        motion.fade_in(self.status_banner)
+        st = result.stats
+        parts = [
+            tr("metric.input", n=f"{st.get('input_records', 0):,}"),
+            tr("metric.output", n=f"{st.get('output_records', 0):,}"),
+        ]
+        if st.get("proposed_changes"):
+            parts.append(tr("metric.changes", n=f"{st['proposed_changes']:,}"))
+        parts += [f"{tr('sev.' + s.value)} {result.count(s):,}" for s in SEV_KEYS if result.count(s)]
+        self.metrics.setText("  ·  ".join(parts))
+        self.metrics.setVisible(True)
+
+        self.findings_model.set_findings(result.findings)
+        self.output_combo.blockSignals(True)
+        self.output_combo.clear()
+        for o in result.outputs:
+            self.output_combo.addItem(f"{table_title(o.key)}  ({o.df.height:,})", o.key)
+        primary = result.primary_output()
+        if primary is not None:
+            self.output_combo.setCurrentIndex(max(self.output_combo.findData(primary.key), 0))
+        self.output_combo.blockSignals(False)
+        self._output_changed(self.output_combo.currentIndex())
+        if result.changes:
+            self.changes_model.set_frame(changes_frame(result, _lang()))
+            self.changes_view.fit_columns()
+        if self._current_ds is not None:
+            self.data_model.set_marks(
+                self._marks.get(self._current_ds.label, {}), self._tips.get(self._current_ds.label, {})
+            )
+        self.views.buttons["issues"].setText(f"{tr('view.issues')}  {len(result.findings):,}")
+        self._update_views()
+        target = "issues" if (errors or reviews or not result.outputs) and result.findings else "results"
+        self.views.set_current(target)
+        self.set_view(target)
+        if self.inspector_open:
+            self.inspector.show_summary(self.all_datasets(), result)
+
+    def _output_changed(self, _i: int) -> None:
+        if self.result is None:
+            return
+        key = self.output_combo.currentData()
+        out = next((o for o in self.result.outputs if o.key == key), None)
+        if out is not None:
+            self.output_model.set_frame(out.df, localize=not out.user_data)
+            self.output_view.fit_columns()
+            self._apply_search()
+
+    # ------------------------------------------------------------------ views, chips, search
+    def _update_views(self) -> None:
+        has_data = bool(self.all_datasets())
+        has_result = self.result is not None
+        self.views.buttons["issues"].setVisible(has_result)
+        self.views.buttons["results"].setVisible(has_result and bool(self.result and self.result.outputs))
+        self.views.buttons["changes"].setVisible(has_result and bool(self.result and self.result.changes))
+        if not has_result:
+            self.views.buttons["issues"].setText(tr("view.issues"))
+        self.views.setVisible(has_data)
+        self.search.setVisible(has_data)
+        self.inspector_btn.setVisible(has_data)
+        self.source_combo.setVisible(has_data and len(self.all_datasets()) > 1 and self.view == "data")
+        if not has_data:
+            self.stack.setCurrentWidget(self.empty)
+        elif not has_result and self.view != "data":
+            self.set_view("data")
+
+    def set_view(self, view: str) -> None:
+        self.view = view
+        if not self.all_datasets():
+            self.stack.setCurrentWidget(self.empty)
+            return
+        self.output_combo.setVisible(view == "results")
+        self.source_combo.setVisible(view == "data" and len(self.all_datasets()) > 1)
+        if view == "issues":
+            if self.result is not None and not self.result.findings:
+                self.stack.setCurrentWidget(self.no_issues)
+            else:
+                self.stack.setCurrentWidget(self.issues_view)
+                self.issues_view.fit_columns(max_w=260)
+                self.issues_view.setColumnWidth(0, 150)
+        elif view == "results":
+            self.stack.setCurrentWidget(self.output_view)
+        elif view == "changes":
+            self.stack.setCurrentWidget(self.changes_view)
+        else:
+            self.stack.setCurrentWidget(self.data_view)
+        self._set_chips()
+        self._apply_search()
+        motion.fade_in(self.stack.currentWidget(), motion.FAST)
+
+    def _set_chips(self) -> None:
+        r = self.result
+        if r is None or self.view not in ("issues", "data"):
+            self.chips.setVisible(False)
+            return
+        if self.view == "issues":
+            chips: list[tuple[str, str, int, str | None]] = [("all", tr("chip.all"), len(r.findings), None)]
+            chips += [
+                (f"sev:{s.value}", tr("sev." + s.value), r.count(s), s.value) for s in SEV_KEYS if r.count(s)
+            ]
+            counts: dict[str, int] = {}
+            for f in r.findings:
+                if f.severity in (Severity.ERROR, Severity.REVIEW):
+                    counts[f.code] = counts.get(f.code, 0) + 1
+            for code, n in sorted(counts.items(), key=lambda x: -x[1])[:4]:
+                chips.append((f"code:{code}", tr("code." + code), n, None))
+            self.chips.set_chips(chips, self.findings_model._key)
+        else:
+            n = self.data_model.issue_row_count()
+            if not n:
+                self.chips.setVisible(False)
+                return
+            self.chips.set_chips(
+                [
+                    ("rows:all", tr("chip.all_rows"), self.data_model.total_rows(), None),
+                    ("rows:issues", tr("chip.issue_rows"), n, "review"),
+                ],
+                "rows:issues" if self.data_model._issue_rows is not None else "rows:all",
+            )
+        self.chips.setVisible(True)
+
+    def _chip_changed(self, key: str) -> None:
+        if key.startswith("rows:"):
+            self.data_model.set_issue_filter(key == "rows:issues")
+        else:
+            self.findings_model.set_filter(key)
+
+    def filter_issues(self, key: str) -> None:
+        """Public entry for one-click filters (used by the dashboard and tests)."""
+        self.views.set_current("issues")
+        self.set_view("issues")
+        self.chips.select(key)
+
+    def _apply_search(self) -> None:
+        text = self.search.text()
+        if self.view == "issues":
+            self.findings_model.set_filter(self.findings_model._key, text)
+        elif self.view == "results":
+            self.output_model.set_search(text)
+        elif self.view == "changes":
+            self.changes_model.set_search(text)
+        else:
+            self.data_model.set_search(text)
+
+    # ------------------------------------------------------------------ inspector
+    def toggle_inspector(self) -> None:
+        self.set_inspector(not self.inspector_open)
+
+    def set_inspector(self, on: bool) -> None:
+        if on == self.inspector_open:
+            return
+        self.inspector_open = on
+        self.inspector_btn.setChecked(on)
+        if on:
+            if self.inspector.mode in ("empty", "summary"):
+                self.inspector.show_summary(self.all_datasets(), self.result)
+            self.inspector.setVisible(True)
+            # Give the table room: hide the setup rail when the window is not wide enough.
+            if self.config_open and self.width() < CONFIG_WIDTH + INSPECTOR_WIDTH + 760:
+                self.set_config(False)
+            motion.animate_width(self.inspector, INSPECTOR_WIDTH, motion.SLOW)
+        else:
+            motion.animate_width(
+                self.inspector, 0, motion.SLOW, lambda: self.inspector.setVisible(self.inspector_open)
+            )
+
+    def toggle_config(self) -> None:
+        self.set_config(not self.config_open)
+
+    def set_config(self, on: bool) -> None:
+        if on == self.config_open:
+            return
+        self.config_open = on
+        self.config_btn.setChecked(on)
+        if on:
+            self.config.setVisible(True)
+            motion.animate_width(self.config, CONFIG_WIDTH, motion.SLOW)
+        else:
+            motion.animate_width(
+                self.config, 0, motion.SLOW, lambda: self.config.setVisible(self.config_open)
+            )
+
+    def _dataset_by_label(self, lab: str) -> Dataset | None:
+        return next((d for d in self.all_datasets() if d.label == lab), None)
+
+    def _finding_selected(self) -> None:
+        idx = self.issues_view.currentIndex()
+        if not idx.isValid():
+            return
+        f = self.findings_model.finding(idx.row())
+        rec = Inspector.record(self._dataset_by_label(f.source), f.row)
+        related = [
+            o
+            for o in (self.result.findings if self.result else [])
+            if o.row == f.row and o.source == f.source and f.row is not None
+        ]
+        self.inspector.show_finding(f, rec, related)
+        self.set_inspector(True)
+
+    def _data_selected(self) -> None:
+        idx = self.data_view.currentIndex()
+        if not idx.isValid():
+            return
+        rec = self.data_model.row_dict(idx.row())
+        src = self.data_model.source_row(idx.row())
+        fs: list[Finding] = []
+        if self.result is not None and self._current_ds is not None:
+            fs = [f for f in self.result.findings if f.row == src and f.source == self._current_ds.label]
+        self.inspector.show_row(rec, src, fs)
+        if self.inspector_open or fs:
+            self.set_inspector(True)
+
+    def _column_clicked(self, section: int) -> None:
+        if self._current_ds is None:
+            return
+        from hrflow.validation import inference as I
+
+        name = self.data_model.column_name(section)
+        if name == ROW_HEADER:
+            return
+        s = self._current_ds.df[name]
+        ct = I.infer_column(s)
+        missing = int((s.is_null() | (s.str.strip_chars() == "")).sum())
+        examples = ", ".join(str(v) for v in s.drop_nulls().unique(maintain_order=True).head(4).to_list())
+        info = [
+            (tr("insp.type"), tr("dtype." + ct.type)),
+            (tr("insp.filled"), f"{ct.non_empty:,}"),
+            (tr("insp.missing"), f"{missing:,}"),
+            (tr("insp.unique"), f"{s.drop_nulls().n_unique():,}"),
+            (tr("insp.examples"), examples),
+        ]
+        if ct.leading_zeros:
+            info.append((tr("insp.leading_zeros"), tr("common.yes")))
+        self.inspector.show_column(name, info)
+        self.set_inspector(True)
+
+    def _jump_from_finding(self) -> None:
+        idx = self.issues_view.currentIndex()
+        if idx.isValid():
+            f = self.findings_model.finding(idx.row())
+            if f.row is not None:
+                self._jump_to_row(f.row, f.source)
+
+    def _jump_to_row(self, row: int, source: str | None = None) -> None:
+        if source is None:
+            idx = self.issues_view.currentIndex()
+            source = self.findings_model.finding(idx.row()).source if idx.isValid() else None
+        ds = self._dataset_by_label(source) if source else self._current_ds
+        if ds is None:
+            return
+        if ds is not self._current_ds:
+            self._show_dataset(ds)
+        self.views.set_current("data")
+        self.set_view("data")
+        r = self.data_model.view_row_of_source(row)
+        if r is None:
+            self.data_model.set_issue_filter(False)
+            self.data_model.set_search("")
+            self.search.clear()
+            r = self.data_model.view_row_of_source(row)
+        if r is not None:
+            self.data_view.selectRow(r)
+            self.data_view.scrollTo(self.data_model.index(r, 0))
+
+    # ------------------------------------------------------------------ state & export
+    def _update_state(self) -> None:
+        required_loaded = all(self.datasets(s.id) for s in self.spec.slots if s.required)
+        missing = self.missing_inputs()
+        running = self._worker is not None
+        self.run_btn.setEnabled(not running and not any(fs.busy() for fs in self.slots.values()))
+        self.needs.setVisible(bool(missing) and required_loaded)
+        if missing and required_loaded:
+            self.needs.setText(tr("task.needs", items=", ".join(missing)))
+        done = -1
+        if required_loaded:
+            done = 0
+            if not missing:
+                done = 1
+                if self.result is not None:
+                    done = 3 if self._exported else 2
+                    if self._exported:
+                        done = 4
+        active = min(done + 1, len(STEPS) - 1)
+        if running:
+            active = 2
+        self.stepper.set_state(done, active)
 
     def export(self) -> None:
         if self.result is None:
             return
-        protected = [d.source.path for s in self.spec.slots for d in self.datasets(s.id)]
-        run_export(self, self.result, self.settings, protected)
+        protected = [d.source.path for d in self.all_datasets()]
+        run_export(self, self.result, self.settings, protected, self._exported_to)
+
+    def _exported_to(self, path: str) -> None:
+        self._exported = True
+        if self.record_id:
+            with contextlib.suppress(OSError):
+                self.history.mark_exported(self.record_id, path)
+            self.history_changed.emit()
+        self._update_state()
+
+    def open_primary(self) -> None:
+        empty = next((s for s in self.spec.slots if not self.datasets(s.id)), self.spec.slots[0])
+        self.slots[empty.id].choose()
+
+    def focus_search(self) -> None:
+        if self.search.isVisible():
+            self.search.setFocus()
+            self.search.selectAll()
 
 
-class SectionPage(QWidget):
-    """A navigation section containing one or more task panels as tabs."""
+def _lang() -> str:
+    from hrflow.i18n import language
+
+    return language()
+
+
+class GroupPage(QWidget):
+    """A navigation group: page header plus one workspace per task (switched with a segmented control)."""
 
     def __init__(
-        self, title_key: str, task_ids: list[str], settings: Settings, profiles: ProfileStore
+        self,
+        key: str,
+        title_key: str,
+        icon_name: str,
+        task_ids: tuple[str, ...],
+        settings: Settings,
+        profiles: ProfileStore,
+        history: History,
     ) -> None:
         super().__init__()
+        self.key = key
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(16, 12, 16, 12)
-        title = QLabel(tr(title_key))
-        title.setObjectName("PageTitle")
-        lay.addWidget(title)
+        lay.setContentsMargins(24, 18, 24, 16)
+        lay.setSpacing(12)
+        head = QHBoxLayout()
+        head.setSpacing(12)
+        head.addWidget(icon_label(icon_name, "accent_fg", 26))
+        titles = QVBoxLayout()
+        titles.setSpacing(0)
+        self.title = label(tr(title_key), "display")
+        self.subtitle = label("", "caption")
+        titles.addWidget(self.title)
+        titles.addWidget(self.subtitle)
+        head.addLayout(titles)
+        head.addStretch(1)
+        self.tabs = Segmented()
+        for tid in task_ids:
+            self.tabs.add(tid, tr(TASKS[tid].title), TASK_ICONS[tid])
+        self.tabs.setVisible(len(task_ids) > 1)
+        self.tabs.changed.connect(self.show_task)
+        head.addWidget(self.tabs)
+        lay.addLayout(head)
+        self.stack = QStackedWidget()
         self.panels: list[TaskPanel] = []
-        if len(task_ids) == 1:
-            p = TaskPanel(task_ids[0], settings, profiles)
+        for tid in task_ids:
+            p = TaskPanel(tid, settings, profiles, history=history)
             self.panels.append(p)
-            lay.addWidget(p, 1)
-        else:
-            tabs = QTabWidget()
-            for tid in task_ids:
-                p = TaskPanel(tid, settings, profiles)
-                self.panels.append(p)
-                tabs.addTab(p, tr(TASKS[tid].title))
-            lay.addWidget(tabs, 1)
+            self.stack.addWidget(p)
+        lay.addWidget(self.stack, 1)
+        self.show_task(task_ids[0])
+
+    def show_task(self, task_id: str) -> None:
+        p = next(p for p in self.panels if p.spec.id == task_id)
+        self.tabs.set_current(task_id)
+        self.subtitle.setText(tr("short." + task_id))
+        if self.stack.currentWidget() is not p:
+            self.stack.setCurrentWidget(p)
+            motion.fade_in(p, motion.NORMAL)
+
+    def current(self) -> TaskPanel:
+        w = self.stack.currentWidget()
+        assert isinstance(w, TaskPanel)
+        return w
 
 
-__all__ = ["QFrame", "SectionPage", "TaskPanel"]
+__all__ = ["TASK_ICONS", "GroupPage", "Path", "TaskPanel"]

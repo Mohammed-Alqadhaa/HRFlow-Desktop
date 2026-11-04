@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hrflow-desktop"
-version = "1.0.0"
+version = "1.1.0"
 description = "Offline Windows desktop tool for cleaning, validating, comparing and reconciling HR spreadsheets."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -72,7 +72,7 @@ ignore = [
 max-line-length = 130  # formatter wraps at 110; long QSS/regex literals may exceed it
 
 [tool.ruff.lint.per-file-ignores]
-"src/hrflow/i18n/*catalog.py" = ["E501"]
+"src/hrflow/i18n/*catalog*.py" = ["E501"]
 "tests/**" = ["S", "B"]
 "scripts/**" = ["S"]
 "benchmarks/**" = ["S"]

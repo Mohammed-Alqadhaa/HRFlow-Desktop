@@ -1,4 +1,4 @@
-"""Reusable form widgets: file slots, column mapping and task options."""
+"""Form widgets: file cards, column mapping, and task options with progressive disclosure."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QDate, Qt, Signal
-from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtGui import QAction, QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -20,25 +20,32 @@ from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QMenu,
     QMessageBox,
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
-from hrflow.app.tasks import OptionSpec, RoleSpec, SlotSpec
+from hrflow.app.tasks import OptionSpec, RoleSpec, SlotSpec, is_essential
 from hrflow.core.errors import EncodingConfirmationRequired, HRFlowError
 from hrflow.core.models import Dataset
 from hrflow.i18n import tr
 from hrflow.importers.loader import ImportRequest, file_sheets, load
+from hrflow.ui import icons, motion
+from hrflow.ui.components import Expander, InfoTip, button, icon_button, icon_label, label
+from hrflow.ui.theme import set_props
 from hrflow.ui.workers import Worker, start
+from hrflow.utils.text import isolate
 
 log = logging.getLogger(__name__)
 FILE_FILTER = "Spreadsheets (*.xlsx *.xlsm *.xls *.csv *.txt)"
@@ -57,7 +64,8 @@ def compact_combo() -> QComboBox:
     """A combo box whose minimum width does not grow with long column names."""
     c = QComboBox()
     c.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-    c.setMinimumContentsLength(14)
+    c.setMinimumContentsLength(12)
+    c.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
     return c
 
 
@@ -74,14 +82,16 @@ class EncodingDialog(QDialog):
     def __init__(self, exc: EncodingConfirmationRequired, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("enc.title"))
-        self.setMinimumWidth(620)
+        self.setMinimumWidth(600)
         lay = QVBoxLayout(self)
-        info = QLabel(tr("enc.text", file=Path(exc.path).name))
-        info.setWordWrap(True)
-        lay.addWidget(info)
+        lay.setContentsMargins(20, 18, 20, 18)
+        lay.setSpacing(12)
+        lay.addWidget(label(tr("enc.title"), "title"))
+        lay.addWidget(label(tr("enc.text", file=isolate(Path(exc.path).name)), "muted", wrap=True))
         self.combo = QComboBox()
         for enc in exc.candidates:
-            self.combo.addItem(tr("enc." + enc) if tr("enc." + enc) != "enc." + enc else enc, enc)
+            name = tr("enc." + enc)
+            self.combo.addItem(name if name != "enc." + enc else enc, enc)
         if exc.suggested:
             self.combo.setCurrentIndex(max(0, self.combo.findData(exc.suggested)))
         lay.addWidget(self.combo)
@@ -92,6 +102,7 @@ class EncodingDialog(QDialog):
         self.combo.currentIndexChanged.connect(self._update)
         self._update()
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        bb.button(QDialogButtonBox.StandardButton.Ok).setProperty("variant", "primary")
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
@@ -108,7 +119,8 @@ class SheetPickDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(tr("sheet.pick_title"))
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel(tr("sheet.pick_text", file=Path(file).name)))
+        lay.setContentsMargins(20, 18, 20, 18)
+        lay.addWidget(label(tr("sheet.pick_text", file=isolate(Path(file).name)), wrap=True))
         self.list = QListWidget()
         for name, visible in sheets:
             it = QListWidgetItem(name + ("" if visible else f" ({tr('sheet.hidden')})"))
@@ -130,165 +142,177 @@ class SheetPickDialog(QDialog):
         ]
 
 
-class DropZone(QFrame):
+class DropFrame(QFrame):
+    """A frame accepting dropped files (used by file cards and the empty workspace)."""
+
     files_dropped = Signal(list)
 
-    def __init__(self, text: str, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setObjectName("DropZone")
+    def __init__(self, surface: str = "drop") -> None:
+        super().__init__()
+        self.setProperty("surface", surface)
         self.setAcceptDrops(True)
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(10, 8, 10, 8)
-        self.label = QLabel(text)
-        self.label.setObjectName("Muted")
-        self.label.setWordWrap(True)
-        lay.addWidget(self.label, 1)
-        self.button = QPushButton(tr("file.choose"))
-        lay.addWidget(self.button)
 
     def dragEnterEvent(self, e: QDragEnterEvent) -> None:
         if e.mimeData().hasUrls():
-            self.setProperty("active", True)
-            self.style().polish(self)
+            set_props(self, active=True)
             e.acceptProposedAction()
 
     def dragLeaveEvent(self, e) -> None:
-        self.setProperty("active", False)
-        self.style().polish(self)
+        set_props(self, active=False)
 
     def dropEvent(self, e: QDropEvent) -> None:
-        self.setProperty("active", False)
-        self.style().polish(self)
+        set_props(self, active=False)
         paths = [u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
         if paths:
             self.files_dropped.emit(paths)
 
 
-class FileSlot(QFrame):
-    """Import area for one input: choose/drop file(s), sheet, header row, progress and cancel."""
+class FileSlot(QWidget):
+    """One input: drop/browse, sheet choice, progress with cancel, compact loaded summary."""
 
     changed = Signal()
     preview_requested = Signal(object)
 
     def __init__(self, spec: SlotSpec, max_bytes: int, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setObjectName("Card")
         self.spec = spec
         self.max_bytes = max_bytes
         self.datasets: list[Dataset] = []
-        self._requests: list[ImportRequest] = []
         self._worker: Worker | None = None
         self._sheets: list[tuple[str, bool]] = []
         self._file: str | None = None
         self._encoding: str | None = None
+        self._header: int | None = None
+        self._pending: tuple[list[ImportRequest], bool] = ([], True)
 
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(12, 10, 12, 10)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(6)
         head = QHBoxLayout()
-        title = QLabel(tr(spec.label) + ("" if spec.required else f"  ({tr('common.optional')})"))
-        title.setObjectName("SectionTitle")
-        head.addWidget(title, 1)
-        self.clear_btn = QPushButton(tr("file.clear"))
-        self.clear_btn.clicked.connect(self.clear)
-        self.clear_btn.setVisible(False)
-        head.addWidget(self.clear_btn)
-        lay.addLayout(head)
+        head.setSpacing(6)
+        self.title = label(tr(spec.label), "subtitle")
+        head.addWidget(self.title)
+        if not spec.required:
+            head.addWidget(label(tr("common.optional"), "caption"))
         if spec.help:
-            h = QLabel(tr(spec.help))
-            h.setObjectName("Help")
-            h.setWordWrap(True)
-            lay.addWidget(h)
+            head.addWidget(InfoTip(tr(spec.help)))
+        head.addStretch(1)
+        outer.addLayout(head)
 
-        self.drop = DropZone(tr("file.drop_many") if spec.multiple else tr("file.drop"))
-        self.drop.button.clicked.connect(self.choose)
+        # empty state: drop zone
+        self.drop = DropFrame()
+        self.drop.setCursor(Qt.CursorShape.PointingHandCursor)
         self.drop.files_dropped.connect(self.add_files)
-        lay.addWidget(self.drop)
+        dl = QHBoxLayout(self.drop)
+        dl.setContentsMargins(12, 10, 10, 10)
+        dl.setSpacing(10)
+        dl.addWidget(icon_label("upload", "accent_fg", 20))
+        dl.addWidget(label(tr("file.drop_short_many" if spec.multiple else "file.drop_short"), "muted"), 1)
+        self.browse = button(tr("file.browse"), None, on_click=self.choose)
+        self.browse.setAccessibleName(f"{tr('file.browse')} - {tr(spec.label)}")
+        dl.addWidget(self.browse)
+        self.drop.mouseReleaseEvent = self._drop_clicked  # type: ignore[method-assign]
+        outer.addWidget(self.drop)
 
-        opts = QHBoxLayout()
-        self.sheet_label = QLabel(tr("file.sheet"))
+        # loaded state: compact card
+        self.card = DropFrame("card")
+        self.card.files_dropped.connect(self.add_files)
+        cl = QVBoxLayout(self.card)
+        cl.setContentsMargins(12, 10, 8, 10)
+        cl.setSpacing(6)
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(icon_label("file", "accent_fg", 20))
+        names = QVBoxLayout()
+        names.setSpacing(0)
+        self.name = label("", "body")
+        self.info = label("", "caption")
+        names.addWidget(self.name)
+        names.addWidget(self.info)
+        row.addLayout(names, 1)
+        self.notice_icon = QLabel()
+        self.notice_icon.setVisible(False)
+        row.addWidget(self.notice_icon)
+        self.menu_btn = icon_button("more", tr("file.more"), self._show_menu, 28)
+        row.addWidget(self.menu_btn)
+        cl.addLayout(row)
         self.sheet_combo = compact_combo()
+        self.sheet_combo.setAccessibleName(tr("file.sheet"))
         self.sheet_combo.currentIndexChanged.connect(self._sheet_changed)
-        self.header_label = QLabel(tr("file.header_row"))
-        self.header_spin = QSpinBox()
-        self.header_spin.setRange(0, 100)
-        self.header_spin.setSpecialValueText(tr("file.auto"))
-        self.header_spin.setValue(0)
-        self.header_spin.setToolTip(tr("file.header_help"))
-        self.header_spin.editingFinished.connect(self._reload_single)
-        for w in (self.sheet_label, self.sheet_combo, self.header_label, self.header_spin):
-            opts.addWidget(w)
-        opts.addStretch(1)
-        lay.addLayout(opts)
+        self.sheet_row = QWidget()
+        sr = QHBoxLayout(self.sheet_row)
+        sr.setContentsMargins(30, 0, 0, 0)
+        sr.addWidget(label(tr("file.sheet"), "caption"))
+        sr.addWidget(self.sheet_combo, 1)
+        cl.addWidget(self.sheet_row)
         self.files_list = QListWidget()
-        self.files_list.setMaximumHeight(110)
-        self.files_list.itemDoubleClicked.connect(self._preview_item)
-        lay.addWidget(self.files_list)
+        self.files_list.setProperty("surface", "plain")
+        self.files_list.setMaximumHeight(120)
+        self.files_list.itemClicked.connect(self._preview_item)
+        cl.addWidget(self.files_list)
+        outer.addWidget(self.card)
 
         prog = QHBoxLayout()
+        prog.setSpacing(8)
         self.progress = QProgressBar()
         self.progress.setRange(0, 100)
-        self.cancel_btn = QPushButton(tr("common.cancel"))
-        self.cancel_btn.clicked.connect(self.cancel)
+        self.cancel_btn = icon_button("close", tr("common.cancel"), self.cancel, 24)
         prog.addWidget(self.progress, 1)
         prog.addWidget(self.cancel_btn)
-        lay.addLayout(prog)
-        self.info = QLabel("")
-        self.info.setObjectName("Muted")
-        self.info.setWordWrap(True)
-        lay.addWidget(self.info)
+        outer.addLayout(prog)
         self._set_busy(False)
         self._refresh()
 
     # ------------------------------------------------------------------ state
+    def _drop_clicked(self, e: QMouseEvent) -> None:
+        if e.button() == Qt.MouseButton.LeftButton:
+            self.choose()
+
     def _set_busy(self, busy: bool) -> None:
         self.progress.setVisible(busy)
         self.cancel_btn.setVisible(busy)
         self.drop.setEnabled(not busy)
-        self.sheet_combo.setEnabled(not busy)
-        self.header_spin.setEnabled(not busy)
+        self.card.setEnabled(not busy)
         if busy:
             self.progress.setValue(0)
+            self.info.setText(tr("file.loading"))
 
     def busy(self) -> bool:
         return self._worker is not None
 
     def _refresh(self) -> None:
+        loaded = bool(self.datasets)
+        self.drop.setVisible(not loaded)
+        self.card.setVisible(loaded)
         single = not self.spec.multiple
-        has_sheets = single and len(self._sheets) > 1
-        self.sheet_label.setVisible(has_sheets)
-        self.sheet_combo.setVisible(has_sheets)
-        self.header_label.setVisible(single and self._file is not None)
-        self.header_spin.setVisible(single and self._file is not None)
-        self.files_list.setVisible(self.spec.multiple and bool(self.datasets))
-        self.clear_btn.setVisible(bool(self.datasets) or self._file is not None)
-        if single and self.datasets:
+        self.sheet_row.setVisible(single and len(self._sheets) > 1)
+        self.files_list.setVisible(self.spec.multiple and loaded)
+        if not loaded:
+            self.info.setText("")
+            return
+        if single:
             ds = self.datasets[0]
-            self.info.setText(
-                tr(
-                    "file.loaded",
-                    file=ds.label,
-                    rows=f"{ds.height:,}",
-                    cols=len(ds.columns),
-                    header=ds.source.header_row,
-                )
-                + (f"  ·  {tr('file.encoding')}: {ds.source.encoding}" if ds.source.encoding else "")
-                + (f"  ·  {tr('file.notices', count=len(ds.notices))}" if ds.notices else "")
-            )
-            self.info.setToolTip("\n".join(n.message() for n in ds.notices))
-        elif self.spec.multiple and self.datasets:
-            self.info.setText(
-                tr(
-                    "file.loaded_many",
-                    count=len(self.datasets),
-                    rows=f"{sum(d.height for d in self.datasets):,}",
-                )
-            )
+            self.name.setText(isolate(ds.source.file_name))
+            self.name.setToolTip(ds.source.path)
+            parts = [tr("file.rows_cols", rows=f"{ds.height:,}", cols=len(ds.columns))]
+            if ds.source.header_row > 1:
+                parts.append(tr("file.header_at", row=ds.source.header_row))
+            if ds.source.encoding and ds.source.encoding not in ("utf-8", "utf-8-sig"):
+                parts.append(ds.source.encoding)
+            self.info.setText(" · ".join(parts))
+            notices = [n.message() for n in ds.notices]
+            self.notice_icon.setVisible(bool(notices))
+            if notices:
+                self.notice_icon.setPixmap(icons.pixmap("info", "accent_fg", 16))
+                self.notice_icon.setToolTip("\n".join(notices))
         else:
-            self.info.setText(tr("file.none"))
-        self.files_list.clear()
-        if self.spec.multiple:
+            self.name.setText(tr("file.loaded_many_short", count=len(self.datasets)))
+            self.info.setText(tr("file.rows_total", rows=f"{sum(d.height for d in self.datasets):,}"))
+            self.files_list.clear()
             for d in self.datasets:
-                self.files_list.addItem(f"{d.label} — {d.height:,} × {len(d.columns)}")
+                it = QListWidgetItem(icons.icon("table", "text2", 14), f"{isolate(d.label)}  ·  {d.height:,}")
+                it.setToolTip(d.source.path)
+                self.files_list.addItem(it)
 
     def clear(self) -> None:
         self.cancel()
@@ -296,24 +320,63 @@ class FileSlot(QFrame):
         self._file = None
         self._sheets = []
         self._encoding = None
+        self._header = None
         self.sheet_combo.blockSignals(True)
         self.sheet_combo.clear()
         self.sheet_combo.blockSignals(False)
         self._refresh()
         self.changed.emit()
 
+    def _show_menu(self) -> None:
+        m = QMenu(self)
+        add = QAction(
+            icons.icon("plus" if self.spec.multiple else "refresh", "text", 16),
+            tr("file.add_more" if self.spec.multiple else "file.replace"),
+            m,
+        )
+        add.triggered.connect(self.choose)
+        m.addAction(add)
+        if not self.spec.multiple:
+            hdr = QAction(icons.icon("table", "text", 16), tr("file.header_row_menu"), m)
+            hdr.triggered.connect(self._ask_header)
+            m.addAction(hdr)
+        else:
+            rem_sel = QAction(icons.icon("close", "text", 16), tr("file.remove_selected"), m)
+            rem_sel.triggered.connect(self.remove_selected)
+            m.addAction(rem_sel)
+        m.addSeparator()
+        rm = QAction(icons.icon("trash", "error", 16), tr("file.clear"), m)
+        rm.triggered.connect(self.clear)
+        m.addAction(rm)
+        m.exec(self.menu_btn.mapToGlobal(self.menu_btn.rect().bottomLeft()))
+
+    def _ask_header(self) -> None:
+        value, ok = QInputDialog.getInt(
+            self, tr("file.header_row_menu"), tr("file.header_help"), self._header or 0, 0, 100
+        )
+        if ok:
+            self._header = value or None
+            self._reload_single()
+
     # ------------------------------------------------------------------ input
     def choose(self) -> None:
-        start_dir = ""
+        if self.busy():
+            return
         if self.spec.multiple:
-            paths, _ = QFileDialog.getOpenFileNames(self, tr("file.choose"), start_dir, FILE_FILTER)
+            paths, _ = QFileDialog.getOpenFileNames(self, tr(self.spec.label), "", FILE_FILTER)
         else:
-            path, _ = QFileDialog.getOpenFileName(self, tr("file.choose"), start_dir, FILE_FILTER)
+            path, _ = QFileDialog.getOpenFileName(self, tr(self.spec.label), "", FILE_FILTER)
             paths = [path] if path else []
         if paths:
             self.add_files(paths)
 
-    def add_files(self, paths: list[str]) -> None:
+    def add_files(
+        self,
+        paths: list[str],
+        sheet: str | None = None,
+        encoding: str | None = None,
+        header_row: int | None = None,
+    ) -> None:
         if self.busy():
             return
         if not self.spec.multiple:
@@ -327,24 +390,27 @@ class FileSlot(QFrame):
                 return
             if self.spec.multiple:
                 names = [s for s, _v in sheets]
-                if len(sheets) > 1:
+                if sheet is not None:
+                    names = [sheet]
+                elif len(sheets) > 1:
                     dlg = SheetPickDialog(p, sheets, self)
                     if dlg.exec() != QDialog.DialogCode.Accepted:
                         continue
                     names = dlg.selected()
-                requests += [ImportRequest(p, sheet=n or None) for n in names]
+                requests += [ImportRequest(p, sheet=n or None, encoding=encoding) for n in names]
             else:
                 self._file = p
-                self._encoding = None
+                self._encoding = encoding
+                self._header = header_row
                 self._sheets = sheets if kind != "csv" else []
                 self.sheet_combo.blockSignals(True)
                 self.sheet_combo.clear()
                 for name, visible in self._sheets:
                     self.sheet_combo.addItem(name + ("" if visible else f" ({tr('sheet.hidden')})"), name)
                 first_visible = next((i for i, (_n, v) in enumerate(self._sheets) if v), 0)
-                self.sheet_combo.setCurrentIndex(first_visible)
+                idx = self.sheet_combo.findData(sheet) if sheet else first_visible
+                self.sheet_combo.setCurrentIndex(max(idx, 0))
                 self.sheet_combo.blockSignals(False)
-                self.header_spin.setValue(0)
                 requests = [self._single_request()]
         if requests:
             self._run(requests, replace=not self.spec.multiple)
@@ -352,11 +418,21 @@ class FileSlot(QFrame):
     def _single_request(self) -> ImportRequest:
         assert self._file is not None
         sheet = self.sheet_combo.currentData() if self._sheets else None
-        header = self.header_spin.value() or None
-        return ImportRequest(self._file, sheet=sheet, encoding=self._encoding, header_row=header)
+        return ImportRequest(self._file, sheet=sheet, encoding=self._encoding, header_row=self._header)
+
+    def requests(self) -> list[ImportRequest]:
+        """How the current datasets were imported (used to reopen recent work)."""
+        return [
+            ImportRequest(
+                d.source.path,
+                d.source.sheet if d.source.file_type != "csv" else None,
+                d.source.encoding if d.source.file_type == "csv" else None,
+            )
+            for d in self.datasets
+        ]
 
     def _sheet_changed(self) -> None:
-        self.header_spin.setValue(0)
+        self._header = None
         self._reload_single()
 
     def _reload_single(self) -> None:
@@ -369,16 +445,19 @@ class FileSlot(QFrame):
         max_bytes = self.max_bytes
 
         def job(progress, reqs):
-            out = []
-            for i, r in enumerate(reqs):
-                out.append(load(r, progress.sub(i / len(reqs), (i + 1) / len(reqs)), max_bytes))
-            return out
+            return [
+                load(r, progress.sub(i / len(reqs), (i + 1) / len(reqs)), max_bytes)
+                for i, r in enumerate(reqs)
+            ]
 
         self._pending = (requests, replace)
         self._set_busy(True)
-        self.info.setText(tr("file.loading"))
+        if not self.datasets:
+            self.drop.setVisible(False)
+            self.card.setVisible(True)
+            self.name.setText(isolate(Path(requests[0].path).name))
         w = Worker(job, requests)
-        w.signals.progress.connect(lambda f, _s: self.progress.setValue(int(f * 100)))
+        w.signals.progress.connect(lambda f, _s: motion.progress_to(self.progress, int(f * 100)))
         w.signals.done.connect(self._loaded)
         w.signals.failed.connect(self._failed)
         w.signals.cancelled.connect(self._cancelled)
@@ -392,10 +471,7 @@ class FileSlot(QFrame):
         self._worker = None
         self._set_busy(False)
         _reqs, replace = self._pending
-        if replace:
-            self.datasets = datasets
-        else:
-            self.datasets = [*self.datasets, *datasets]
+        self.datasets = datasets if replace else [*self.datasets, *datasets]
         self._refresh()
         self.changed.emit()
         if datasets:
@@ -427,7 +503,6 @@ class FileSlot(QFrame):
         self._worker = None
         self._set_busy(False)
         self._refresh()
-        self.info.setText(tr("file.cancelled"))
 
     def _preview_item(self, item: QListWidgetItem) -> None:
         row = self.files_list.row(item)
@@ -442,36 +517,68 @@ class FileSlot(QFrame):
             self.changed.emit()
 
 
-class CheckList(QListWidget):
-    """Multi-column picker (checkable list)."""
+class _StayOpenMenu(QMenu):
+    def mouseReleaseEvent(self, e: QMouseEvent) -> None:
+        action = self.activeAction()
+        if action is not None and action.isCheckable():
+            action.trigger()
+            return
+        super().mouseReleaseEvent(e)
+
+
+class MultiPicker(QPushButton):
+    """Compact multi-column chooser: a button summarising the choice, with a checkable menu."""
 
     changed = Signal()
 
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setMaximumHeight(130)
-        self.itemChanged.connect(lambda _i: self.changed.emit())
+    def __init__(self) -> None:
+        super().__init__()
+        self.setStyleSheet("text-align: left;")
+        self._items: list[str] = []
+        self._checked: list[str] = []
+        self._menu = _StayOpenMenu(self)
+        self.setMenu(self._menu)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setMinimumWidth(120)
+        self._update_text()
 
     def set_items(self, items: list[str], checked: list[str]) -> None:
-        self.blockSignals(True)
-        self.clear()
+        self._items = list(items)
+        self._checked = [c for c in items if c in checked]
+        self._menu.clear()
         for c in items:
-            it = QListWidgetItem(c)
-            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            it.setCheckState(Qt.CheckState.Checked if c in checked else Qt.CheckState.Unchecked)
-            self.addItem(it)
-        self.blockSignals(False)
+            act = QAction(c, self._menu)
+            act.setCheckable(True)
+            act.setChecked(c in self._checked)
+            act.toggled.connect(lambda on, col=c: self._toggle(col, on))
+            self._menu.addAction(act)
+        self._update_text()
+
+    def _toggle(self, col: str, on: bool) -> None:
+        if on and col not in self._checked:
+            self._checked = [c for c in self._items if c in {*self._checked, col}]
+        elif not on and col in self._checked:
+            self._checked.remove(col)
+        self._update_text()
+        self.changed.emit()
+
+    def _update_text(self) -> None:
+        if not self._checked:
+            self.setText(tr("map.none_selected"))
+        else:
+            text = ", ".join(self._checked)
+            self.setText(text if len(text) <= 34 else tr("map.n_selected", count=len(self._checked)))
+        self.setToolTip("\n".join(self._checked))
 
     def checked(self) -> list[str]:
-        return [
-            self.item(i).text()
-            for i in range(self.count())
-            if self.item(i).checkState() == Qt.CheckState.Checked
-        ]
+        return list(self._checked)
+
+    def items(self) -> list[str]:
+        return list(self._items)
 
 
-class RoleMapper(QFrame):
-    """Column mapping for one slot: one combo per single role, a check list per multi role."""
+class RoleMapper(QWidget):
+    """Column mapping for one slot."""
 
     changed = Signal()
 
@@ -479,28 +586,33 @@ class RoleMapper(QFrame):
         super().__init__(parent)
         self.roles = roles
         self.form = QFormLayout(self)
-        self.form.setContentsMargins(4, 4, 4, 4)
-        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-        self.widgets: dict[str, QComboBox | CheckList] = {}
+        self.form.setContentsMargins(4, 2, 4, 2)
+        self.form.setHorizontalSpacing(12)
+        self.form.setVerticalSpacing(8)
+        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
+        self.form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        self.widgets: dict[str, QComboBox | MultiPicker] = {}
         for r in roles:
-            label = tr(r.label) + (" *" if r.required else "")
-            w: QComboBox | CheckList
+            w: QComboBox | MultiPicker
             if r.multi:
-                checklist = CheckList()
-                checklist.changed.connect(self.changed)
-                w = checklist
+                picker = MultiPicker()
+                picker.changed.connect(self.changed)
+                w = picker
             else:
                 combo = compact_combo()
                 combo.currentIndexChanged.connect(lambda _i: self.changed.emit())
                 w = combo
+            w.setAccessibleName(tr(r.label))
             self.widgets[r.id] = w
-            self.form.addRow(label, w)
+            lab = label(tr(r.label) + (" *" if r.required else ""), "muted")
+            lab.setWordWrap(True)
+            self.form.addRow(lab, w)
 
     def set_columns(self, columns: list[str], mapping: dict[str, Any]) -> None:
         for r in self.roles:
             w = self.widgets[r.id]
             value = mapping.get(r.id)
-            if isinstance(w, CheckList):
+            if isinstance(w, MultiPicker):
                 w.set_items(columns, value if isinstance(value, list) else ([value] if value else []))
             else:
                 w.blockSignals(True)
@@ -514,14 +626,18 @@ class RoleMapper(QFrame):
         self.changed.emit()
 
     def mapping(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        for rid, w in self.widgets.items():
-            out[rid] = w.checked() if isinstance(w, CheckList) else w.currentData()
-        return out
+        return {
+            rid: (w.checked() if isinstance(w, MultiPicker) else w.currentData())
+            for rid, w in self.widgets.items()
+        }
 
     def missing_required(self) -> list[str]:
         m = self.mapping()
         return [tr(r.label) for r in self.roles if r.required and not m.get(r.id)]
+
+    def matched(self) -> tuple[int, int]:
+        m = self.mapping()
+        return sum(1 for r in self.roles if m.get(r.id)), len(self.roles)
 
 
 class DaysWidget(QWidget):
@@ -529,19 +645,22 @@ class DaysWidget(QWidget):
         super().__init__(parent)
         lay = QGridLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        self.boxes: dict[int, QCheckBox] = {}
+        lay.setHorizontalSpacing(6)
+        self.boxes: dict[int, QPushButton] = {}
         for i, (d, key) in enumerate(WEEKDAYS):
-            cb = QCheckBox(tr(key + ".short"))
-            cb.setToolTip(tr(key))
-            self.boxes[d] = cb
-            lay.addWidget(cb, i // 4, i % 4)
+            b = button(tr(key + ".short"), "chip")
+            b.setCheckable(True)
+            b.setToolTip(tr(key))
+            b.setAccessibleName(tr(key))
+            self.boxes[d] = b
+            lay.addWidget(b, 0, i)
 
     def set_value(self, days: list[int]) -> None:
-        for d, cb in self.boxes.items():
-            cb.setChecked(d in days)
+        for d, b in self.boxes.items():
+            b.setChecked(d in days)
 
     def value(self) -> list[int]:
-        return [d for d, cb in self.boxes.items() if cb.isChecked()]
+        return [d for d, b in self.boxes.items() if b.isChecked()]
 
 
 class OptDate(QWidget):
@@ -551,7 +670,8 @@ class OptDate(QWidget):
         super().__init__(parent)
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        self.enabled = QCheckBox(tr("opt.use_date"))
+        self.enabled = QCheckBox()
+        self.enabled.setToolTip(tr("opt.use_date"))
         self.edit = QDateEdit()
         self.edit.setCalendarPopup(True)
         self.edit.setDisplayFormat("yyyy-MM-dd")
@@ -579,29 +699,62 @@ class OptDate(QWidget):
         return dt.date(q.year(), q.month(), q.day()).isoformat()
 
 
-class OptionsForm(QFrame):
-    def __init__(self, options: tuple[OptionSpec, ...], parent: QWidget | None = None) -> None:
+class OptionsForm(QWidget):
+    """Common options first; the rest under an "Advanced options" expander."""
+
+    def __init__(
+        self, options: tuple[OptionSpec, ...], task_id: str = "", parent: QWidget | None = None
+    ) -> None:
         super().__init__(parent)
         self.specs = options
-        self.form = QFormLayout(self)
-        self.form.setContentsMargins(4, 4, 4, 4)
-        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self.widgets: dict[str, QWidget] = {}
-        for o in options:
-            w = self._make(o)
-            self.widgets[o.id] = w
-            if o.help:
-                w.setToolTip(tr(o.help))
-            if o.kind == "bool":
-                self.form.addRow(w)
-            else:
-                self.form.addRow(tr(o.label), w)
-            if (o.help and o.kind in ("multiline", "choice")) or (o.help and o.kind == "bool"):
-                h = QLabel(tr(o.help))
-                h.setObjectName("Help")
-                h.setWordWrap(True)
-                self.form.addRow(h)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(8)
+        essential = [o for o in options if is_essential(task_id, o.id)]
+        advanced = [o for o in options if not is_essential(task_id, o.id)]
+        if essential:
+            lay.addWidget(self._form(essential))
+        self.advanced: Expander | None = None
+        if advanced:
+            box = self._form(advanced)
+            self.advanced = Expander(
+                tr("opt.advanced"), box, expanded=False, summary=tr("opt.n_settings", count=len(advanced))
+            )
+            lay.addWidget(self.advanced)
         self.reset()
+
+    def _form(self, opts: list[OptionSpec]) -> QWidget:
+        w = QWidget()
+        form = QFormLayout(w)
+        form.setContentsMargins(4, 2, 4, 2)
+        form.setHorizontalSpacing(12)
+        form.setVerticalSpacing(8)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        for o in opts:
+            widget = self._make(o)
+            widget.setAccessibleName(tr(o.label))
+            self.widgets[o.id] = widget
+            if o.kind == "bool":
+                row = QHBoxLayout()
+                row.addWidget(widget, 1)
+                if o.help:
+                    row.addWidget(InfoTip(tr(o.help)))
+                form.addRow(row)
+                continue
+            name_w = QWidget()
+            name = QHBoxLayout(name_w)
+            name.setContentsMargins(0, 0, 0, 0)
+            name.setSpacing(4)
+            lab = label(tr(o.label), "muted")
+            lab.setWordWrap(True)
+            name.addWidget(lab)
+            if o.help:
+                name.addWidget(InfoTip(tr(o.help)))
+            name.addStretch(1)
+            form.addRow(name_w, widget)
+        return w
 
     def _make(self, o: OptionSpec) -> QWidget:
         if o.kind == "bool":
@@ -612,21 +765,27 @@ class OptionsForm(QFrame):
         if o.kind == "int":
             sp = QSpinBox()
             sp.setRange(o.minimum, o.maximum)
+            sp.setMaximumWidth(120)
             return sp
         if o.kind == "choice":
             cmb = compact_combo()
-            for value, label in o.choices:
-                cmb.addItem(tr(label), value)
+            for value, lab in o.choices:
+                cmb.addItem(tr(lab), value)
             return cmb
         if o.kind == "multiline":
             te = QPlainTextEdit()
-            te.setMaximumHeight(90)
+            te.setMaximumHeight(80)
+            te.setPlaceholderText(tr(o.help) if o.help else "")
             return te
         if o.kind in ("date", "optdate"):
             return OptDate(optional=o.kind == "optdate")
         if o.kind == "days":
             return DaysWidget()
-        return QLineEdit()
+        le = QLineEdit()
+        if o.kind == "time":
+            le.setMaximumWidth(120)
+            le.setInputMask("99:99")
+        return le
 
     def _confirm(self, cb: QCheckBox, on: bool, key: str) -> None:
         if not on:
@@ -653,8 +812,7 @@ class OptionsForm(QFrame):
             elif isinstance(w, QSpinBox):
                 w.setValue(int(v or 0))
             elif isinstance(w, QComboBox):
-                i = w.findData(v)
-                w.setCurrentIndex(max(i, 0))
+                w.setCurrentIndex(max(w.findData(v), 0))
             elif isinstance(w, QPlainTextEdit):
                 w.setPlainText(str(v or ""))
             elif isinstance(w, OptDate):
@@ -681,3 +839,15 @@ class OptionsForm(QFrame):
             elif isinstance(w, QLineEdit):
                 out[o.id] = w.text()
         return out
+
+
+__all__ = [
+    "DropFrame",
+    "FileSlot",
+    "MultiPicker",
+    "OptionsForm",
+    "QFrame",
+    "RoleMapper",
+    "compact_combo",
+    "show_error",
+]
