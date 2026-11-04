@@ -49,7 +49,7 @@ no employee data in logs or profiles; exact arithmetic for money.
 | Responsiveness | No UI freeze during processing | Measured ≤ 47 ms event-loop gaps at 100k rows ([benchmarks](BENCHMARKS.md)) |
 | Scale | 1k–100k rows benchmarked | Done; Excel report export at 100k rows is the slowest step (38 s on low-end proxy) |
 | Memory | Suitable for 4 GB RAM | ~320–380 MB engine peak at 100k rows |
-| Installer | Standalone, per-user, offline, uninstall | Verified on development PC (not a clean VM) |
+| Installer | Standalone, per-user, offline, uninstall | Verified on development PC and a fresh GitHub Actions Windows Server VM |
 | Security | See [SECURITY.md](../SECURITY.md) | Security tests pass |
 | Accessibility of language | Arabic RTL and English LTR | Implemented; Arabic report sheets are RTL |
 

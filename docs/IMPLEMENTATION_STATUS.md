@@ -38,7 +38,7 @@ Last updated: 2026-11-04 · Version 1.0.0 · Current phase: **6 — Delivery (co
 | 19 | Responsive on low-resource hardware | **Partly verified** | ≤ 47 ms UI gaps at 100k rows on 2 efficiency cores (N100-class proxy). No physical 4 GB / dual-core PC was available. |
 | 20 | Automated tests pass | Met | 185 passed |
 | 21 | Security tests pass | Met | 26 passed |
-| 22 | Windows installer verified | **Met on development PC** | Install → launch → self-test → uninstall passed; **not** repeated on a clean Windows installation |
+| 22 | Windows installer verified | Met | Install → launch → self-test → uninstall passed on the development PC (Windows 11) and on a freshly provisioned GitHub Actions Windows Server 2025 VM; not yet on a clean consumer Windows 10/11 image |
 | 23 | Documentation complete | Met | README, PRD, architecture, user guides EN/AR, developer guide, security, test report, benchmarks, changelog |
 | 24 | GitHub contains the source | Met | Private repository `HRFlow-Desktop` |
 | 25 | Known limitations documented | Met | See below |
@@ -56,16 +56,16 @@ Last updated: 2026-11-04 · Version 1.0.0 · Current phase: **6 — Delivery (co
 * Formula cells use the value cached by Excel; formulas without a cached value are read as empty.
 * Hijri dates are supported only when a Hijri format is chosen explicitly (Umm al-Qura, ≈ 1343–1500 AH).
 * The installer and executable are not code-signed (SmartScreen may warn).
-* Installer testing was done on the development PC, not on a clean Windows image.
+* Installer testing ran on the development PC and on a fresh GitHub Actions Windows Server 2025 VM, not on a clean consumer Windows 10/11 image.
 * Settings change of language rebuilds the main window; it is blocked while a task is running.
 * PDF reports list at most 300 exceptions (the Excel report contains all of them).
 
 ## Next tasks (suggested)
 
-* Code-signing certificate and a clean-VM installer test in CI.
+* Code-signing certificate; installer test on a clean consumer Windows 10/11 image.
 * Faster Excel writer for > 100k-row outputs (e.g. Rust-based writer) if users need it.
 * Optional per-employee working-day calendars in the attendance shift schedule.
 
 ## Blockers
 
-None. Unavailable resources (documented above): physical low-spec PC, clean Windows VM, code-signing certificate.
+None. Unavailable resources (documented above): physical low-spec PC, clean consumer Windows 10/11 image, code-signing certificate.
