@@ -1,0 +1,80 @@
+# Architecture
+
+HRFlow Desktop is a **modular monolith**: one Python process with a Qt (PySide6) user interface
+and a pure-Python/Polars processing engine. There is no server, database, browser front-end or
+network component.
+
+```
+┌──────────────────────────── PySide6 UI (hrflow.ui) ────────────────────────────┐
+│ MainWindow ─ sidebar ─ SectionPage ─ TaskPanel (generic guided workflow)        │
+│   FileSlot (import, sheet, header row, progress, cancel, encoding dialog)       │
+│   RoleMapper (column mapping) · OptionsForm · MergePanel                        │
+│   ResultsView (cards, findings filter, before/after, tables) · PreExportDialog  │
+│   Worker (QRunnable on QThreadPool) ── Progress(callback, cancel_event)         │
+└───────────────┬────────────────────────────────────────────────┬───────────────┘
+                │ TaskInputs (datasets, column mapping, options) │ TaskResult
+┌───────────────▼────────────── Task registry (hrflow.app.tasks) ┴───────────────┐
+│ TaskSpec: slots, column roles, options, run() → typed engine config            │
+└───────┬───────────┬──────────┬──────────┬──────────┬──────────┬───────────────┘
+        ▼           ▼          ▼          ▼          ▼          ▼
+  importers   validation   cleaning   comparison  attendance  leave · payroll ·
+  (calamine,  (values,     (cleaner)  (compare,   (auditor)   merging · expiration ·
+   csv, table  inference,              monthly)               reports/department
+   builder)    inspection,
+               rules)
+        └──────────────── core (models, helpers, roles, progress, errors) ────────┘
+                                   │
+                         reports (excel, csv, pdf, review, localize) · profiles · i18n · utils
+```
+
+## Key design decisions
+
+| Decision | Reason |
+|---|---|
+| **All imported cells are text** (`pl.String`) plus a hidden `__row__` column with the source row number. | Identifiers keep leading zeros; nothing is converted silently; every finding can point to its source row. Typed parsing (dates, numbers, times) is an explicit, reported step. |
+| **Engines return `TaskResult`** (inputs, rules, findings, changes, output tables, stats). | One generic UI, review dialog and report writer serve every feature. Findings carry a code + parameters, never final text, so they render in English or Arabic. |
+| **Four severities**: error / needs review / rule warning / info. | Matches the requirement to separate definite errors, possible anomalies and configurable business-rule results. |
+| **Deterministic rules only** (no AI, no fuzzy matching). | Reproducible and explainable; each finding has a message template documenting the rule. |
+| **Exact decimals for money** (`decimal.Decimal`). | Payroll totals, differences and thresholds must not suffer floating-point error. |
+| **Ambiguous dates are never guessed.** | Auto mode accepts only unambiguous dates; others are reported until the user picks a format. |
+| **Polars** for vectorised checks, **python-calamine** for reading Excel, **xlsxwriter** for writing. | Calamine is fast, reads only values (no macros, no formula evaluation). xlsxwriter's `strings_to_formulas=False` prevents formula injection. |
+| **Portable Polars runtime** selected at start-up (`hrflow/__init__.py`). | Runs on CPUs without AVX2 (common on low-cost office PCs); same speed for this workload. |
+| **Background workers + cooperative cancellation** (`Progress.update()` raises `Cancelled`). | UI stays responsive; long operations can be cancelled between steps. |
+| **Atomic exports** (temp file in destination folder + `os.replace`). | A failed or cancelled export never leaves a broken file or overwrites a good one. |
+| **Profiles store structure only** (JSON). | Reusable configuration without ever persisting employee data. |
+
+## Module overview
+
+| Package | Responsibility |
+|---|---|
+| `hrflow.core` | `Dataset`, `Finding`, `Change`, `TaskResult`, `Severity`; progress/cancellation; column-role synonyms (EN/AR) and auto-mapping; vectorised helpers (duplicates, blanks, keys). |
+| `hrflow.importers` | Content sniffing and archive safety checks, CSV encoding detection (BOM / UTF-8 / confirmation for legacy code pages), delimiter sniffing, calamine Excel reader, header-row detection and chunked table building. |
+| `hrflow.validation` | Text→value parsers (dates incl. Hijri Umm al-Qura, times incl. ص/م, decimals incl. Arabic-Indic digits), column type inference, file inspection, logical validation rules. |
+| `hrflow.cleaning` | Safe formatting changes, suggestions, unresolved errors, change log. |
+| `hrflow.comparison` | Key-based comparison (composite keys, duplicate/missing key handling); month-to-month HR classification. |
+| `hrflow.merging` | Column alignment (names + roles, EN/AR), merge with source columns, duplicate/conflict reporting. |
+| `hrflow.attendance` | Punch-log and daily layouts, day assignment with configurable boundary (overnight shifts), schedules, leave, holidays, rules. |
+| `hrflow.leave` | Leave parsing with explicit approval semantics; reconciliation with attendance and master data. |
+| `hrflow.payroll` | Payroll input pre-check with Decimal arithmetic. |
+| `hrflow.expiration` | Contract and document expiry classification. |
+| `hrflow.reports` | Department reports, pre-export review, localisation of result tables, Excel/CSV/PDF writers, export entry point. |
+| `hrflow.profiles` | Saved file profiles (JSON) and structure matching. |
+| `hrflow.i18n` | English/Arabic catalogs for UI text and finding explanations. |
+| `hrflow.ui` | Qt widgets, models over Polars frames, theme (dark/light), workers. |
+| `hrflow.app` | Entry point, task registry, installed-app self-test. |
+
+## Data flow of one task
+
+1. `FileSlot` validates the path (`utils.paths`), sniffs the type, and imports in a `Worker`.
+   `table_builder` detects the header row, de-duplicates headers and builds a frame in chunks.
+2. `suggest_mapping()` proposes columns per role (synonyms, or inferred types for multi-column roles).
+3. `run_task()` checks required inputs, converts UI values to a typed config and calls the engine.
+4. The engine returns a `TaskResult`; `ResultsView` shows it; `build_review()` summarises it.
+5. `export_result()` validates the destination (never an input file), writes atomically, and the
+   writers localise result tables while leaving the user's own columns untouched.
+
+## Threading model
+
+Only the worker thread touches the engine. Results travel back through Qt signals (queued to the
+GUI thread). Polars releases the GIL for most operations; pure-Python loops yield the GIL every
+5 ms, so the event loop keeps running (measured: ≤ 47 ms gaps at 100,000 rows on two efficiency cores).
