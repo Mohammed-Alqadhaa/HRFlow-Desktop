@@ -1,0 +1,85 @@
+"""Arabic / English translations.
+
+All user-visible text goes through :func:`tr`. Engines never produce final text;
+they produce message keys and parameters, so findings and reports can be shown in
+either language.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from hrflow.i18n.catalog import UI_STRINGS
+from hrflow.i18n.findings_catalog import MESSAGES, TITLES
+
+FINDINGS: dict[str, tuple[str, str]] = dict(MESSAGES)
+UI: dict[str, tuple[str, str]] = {**UI_STRINGS, **{"code." + k: v for k, v in TITLES.items()}}
+_KEY_LIKE = re.compile(r"^[a-z_]+\.[a-z_.]+$")
+
+_current = "en"
+
+
+def set_language(lang: str) -> None:
+    global _current
+    _current = lang if lang in ("en", "ar") else "en"
+
+
+def language() -> str:
+    return _current
+
+
+def is_rtl(lang: str | None = None) -> bool:
+    return (lang or _current) == "ar"
+
+
+class _SafeDict(dict):
+    def __missing__(self, key: str) -> str:
+        return "{" + key + "}"
+
+
+def _param(v: Any, lang: str) -> Any:
+    if v is None:
+        return ""
+    if isinstance(v, str) and _KEY_LIKE.match(v) and v in UI:
+        entry = UI[v]
+        return entry[1] if lang == "ar" and entry[1] else entry[0]
+    return v
+
+
+def _fmt(template: str, params: dict[str, Any], lang: str = "en") -> str:
+    try:
+        return template.format_map(_SafeDict({k: _param(v, lang) for k, v in params.items()}))
+    except (ValueError, IndexError):
+        return template
+
+
+def tr(key: str, lang: str | None = None, **params: Any) -> str:
+    lang = lang or _current
+    entry = UI.get(key) or FINDINGS.get(key)
+    if entry is None:
+        return key
+    template = entry[1] if lang == "ar" and entry[1] else entry[0]
+    return _fmt(template, params, lang)
+
+
+def has_key(key: str) -> bool:
+    return key in UI or key in FINDINGS
+
+
+def finding_message(code: str, params: dict[str, Any], lang: str | None = None) -> str:
+    lang = lang or _current
+    entry = FINDINGS.get(code)
+    if entry is None:
+        return code
+    template = entry[1] if lang == "ar" and entry[1] else entry[0]
+    return _fmt(template, params, lang)
+
+
+def value_text(value: Any, lang: str | None = None) -> str:
+    """Localised text for rule/stat values (booleans become Yes/No)."""
+    if isinstance(value, bool):
+        return tr("common.yes" if value else "common.no", lang)
+    if value is None:
+        return "-"
+    return str(value)

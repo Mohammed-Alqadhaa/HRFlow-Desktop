@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hrflow-desktop"
+version = "1.0.0"
+description = "Offline Windows desktop tool for cleaning, validating, comparing and reconciling HR spreadsheets."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Mohammed Alqadhaa" }]
+dependencies = [
+    "PySide6-Essentials>=6.7",
+    "polars>=1.20",
+    "polars-runtime-compat",  # portable runtime for CPUs without AVX2 (selected at startup)
+    "python-calamine>=0.3",
+    "xlsxwriter>=3.2",
+    "openpyxl>=3.1",
+    "reportlab>=4.2",
+    "arabic-reshaper>=3.0",
+    "python-bidi>=0.5",
+    "hijridate>=2.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-qt>=4.4",
+    "pytest-timeout>=2.3",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "psutil>=6",
+    "pyinstaller>=6.10",
+]
+
+[project.scripts]
+hrflow = "hrflow.app.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hrflow = ["resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --timeout=300"
+qt_api = "pyside6"
+markers = [
+    "slow: long-running tests (large synthetic files)",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = [
+    "S101",   # assert is fine in tests
+    "RUF001", # Arabic characters in strings are intentional
+    "RUF002",
+    "RUF003",
+    "S311",   # random used only for synthetic test data
+    "E741",   # "I" is used as a module alias for validation.inference
+]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 130  # formatter wraps at 110; long QSS/regex literals may exceed it
+
+[tool.ruff.lint.per-file-ignores]
+"src/hrflow/i18n/*catalog.py" = ["E501"]
+"tests/**" = ["S", "B"]
+"scripts/**" = ["S"]
+"benchmarks/**" = ["S"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/hrflow"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+no_implicit_optional = true
