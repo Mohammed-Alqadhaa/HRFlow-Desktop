@@ -1,0 +1,112 @@
+{
+  "date": "2026-11-04T09:07:57",
+  "machine": {
+    "cpu": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "ram_gb": 31.8,
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10"
+  },
+  "profile": "pcore_2threads",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "polars_runtime": "auto",
+  "engine": [
+    {
+      "rows": 1000,
+      "timings_s": {
+        "import_xlsx": 0.027,
+        "import_csv": 0.012,
+        "import_attendance_xlsx": 0.009,
+        "inspect": 0.137,
+        "clean": 0.077,
+        "validate": 0.033,
+        "compare": 0.015,
+        "attendance_audit": 0.024,
+        "export_xlsx_clean": 0.201,
+        "export_csv_clean": 0.01,
+        "export_pdf_clean": 0.287
+      },
+      "attendance_rows": 893,
+      "compare_changed_cells": 50,
+      "peak_memory_mb": 87.1
+    },
+    {
+      "rows": 10000,
+      "timings_s": {
+        "import_xlsx": 0.224,
+        "import_csv": 0.071,
+        "import_attendance_xlsx": 0.057,
+        "inspect": 0.213,
+        "clean": 0.26,
+        "validate": 0.13,
+        "compare": 0.058,
+        "attendance_audit": 0.173,
+        "export_xlsx_clean": 1.091,
+        "export_csv_clean": 0.072,
+        "export_pdf_clean": 0.3
+      },
+      "attendance_rows": 8978,
+      "compare_changed_cells": 500,
+      "peak_memory_mb": 113.4
+    },
+    {
+      "rows": 50000,
+      "timings_s": {
+        "import_xlsx": 1.167,
+        "import_csv": 0.367,
+        "import_attendance_xlsx": 0.326,
+        "inspect": 0.6,
+        "clean": 1.342,
+        "validate": 0.654,
+        "compare": 0.212,
+        "attendance_audit": 0.816,
+        "export_xlsx_clean": 5.745,
+        "export_csv_clean": 0.461,
+        "export_pdf_clean": 0.305
+      },
+      "attendance_rows": 45743,
+      "compare_changed_cells": 2500,
+      "peak_memory_mb": 246.3
+    },
+    {
+      "rows": 100000,
+      "timings_s": {
+        "import_xlsx": 2.36,
+        "import_csv": 0.857,
+        "import_attendance_xlsx": 0.595,
+        "inspect": 0.985,
+        "clean": 2.364,
+        "validate": 1.169,
+        "compare": 0.411,
+        "attendance_audit": 1.679,
+        "export_xlsx_clean": 11.032,
+        "export_csv_clean": 0.854,
+        "export_pdf_clean": 0.301
+      },
+      "attendance_rows": 91024,
+      "compare_changed_cells": 5000,
+      "peak_memory_mb": 379.6
+    }
+  ],
+  "ui": [
+    {
+      "rows": 10000,
+      "task_seconds": 0.25,
+      "ticks": 15,
+      "max_gap_ms": 21,
+      "p95_gap_ms": 21,
+      "timer_interval_ms": 16
+    },
+    {
+      "rows": 100000,
+      "task_seconds": 2.16,
+      "ticks": 132,
+      "max_gap_ms": 42,
+      "p95_gap_ms": 32,
+      "timer_interval_ms": 16
+    }
+  ]
+}
