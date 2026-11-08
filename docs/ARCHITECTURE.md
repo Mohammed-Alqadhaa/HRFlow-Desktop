@@ -93,11 +93,15 @@ GUI thread). Polars releases the GIL for most operations; pure-Python loops yiel
   dynamic properties (`variant`, `role`, `surface`, `tone`) instead of per-widget styles; a small
   line-icon set recoloured per theme and mirrored for right-to-left; 100–220 ms animations that are
   skipped entirely when *Reduce motion* is on.
-* **Shell** (`main_window.py`): collapsible sidebar with seven task groups (`app/tasks.py::GROUPS`),
-  dashboard, settings, Ctrl+K command palette and window-level shortcuts that act on the current task.
+* **Shell** (`main_window.py`, `nav.py`): top bar (search, settings, light/dark switch), collapsible
+  sidebar with the seven task groups (`app/tasks.py::GROUPS`) arranged in three categories — painted
+  `NavItem`s with a colour per page, a `NavIndicator` that glides and changes colour, and status pills
+  computed from the run history — dashboard (rebuilt when shown), settings, Ctrl+K command palette
+  and window-level shortcuts that act on the current task.
 * **Workspace** (`task_panel.py`): one `TaskPanel` per task, built the first time the task is opened
-  (keeps start-up at ~3 s). Setup rail on one side, the table in the centre, the `Inspector` on the
-  other side. Tables use `QTableView` with lazy models (`models.py`): `FrameModel` formats only the
+  (keeps start-up at ~3 s). Its Workflows / Options / Run buttons sit in the page header; input files
+  are cards in a row; result cards, the results table and the `Inspector` follow, with column
+  matching and options in a closable card. Tables use `QTableView` with lazy models (`models.py`): `FrameModel` formats only the
   visible block of a Polars frame, highlights cells with findings, and filters/searches with Polars
   expressions; `FindingsModel` filters by severity, finding code and text.
 * **Recent work** (`app/history.py`): after each run a `RunRecord` with file paths, sheets, mapping,

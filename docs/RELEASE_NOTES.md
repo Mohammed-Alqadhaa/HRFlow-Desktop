@@ -1,3 +1,85 @@
+# HRFlow Desktop 1.1.0 — Release Candidate 3 (simplified design)
+
+**Date:** 2026-11-08 · **Installer:** `HRFlow-Desktop-1.1.0-rc.3-Setup.exe` · **Status:** release candidate for product-owner
+review — 1.0.0 remains the stable release; rc.1 and rc.2 are unchanged.
+
+rc.3 follows the product owner's feedback on rc.2 — *"make it simple … I don't want it to be
+confusing"* — and a reference dashboard they supplied: near-black surfaces, one violet accent, few
+plain sections, hairline borders. Tasks, rules, findings, reports and every safety and privacy
+guarantee are unchanged.
+
+## What changed
+
+* **Night Violet theme:** near-black dark theme and a clean white light theme, one violet accent,
+  thin borders instead of glows and shadows; no zebra striping in tables.
+* **Top bar:** search with its Ctrl K hint, Settings, and a sun/moon light/dark switch (it keeps you
+  on the page you are on).
+* **Dashboard, simplified:** page title with *Inspect a file* (and *Quick run* for saved workflows);
+  four stat cards with one line of scope each (runs card shows the change against the previous 7
+  days); an *Activity* bar chart (last 7 / 30 days, hover card with runs and issues found);
+  *Findings* donut by severity for the latest run of each task with a 2×2 legend and *View details*;
+  a *Recent runs* table (task, file, date, rows, errors, to review, status) with a task filter and
+  one-click reopen. Before the first run the same layout shows zeros and "No runs yet" — no sample
+  figures. The hero band, glows, timeline and quick-action grid are gone.
+* **Task pages, restructured:** the same header as the dashboard with **Workflows**, **Options**
+  and **Run** on the right; input files as cards side by side; after a run, four result cards
+  (*Rows checked*, *Errors*, *To review*, *Warnings* — click to filter); one full-width results card
+  with views, search, details panel and Export; column matching and options in an **Options** card
+  that closes after a run (Ctrl+L or the Options button reopens it). The left setup rail, the
+  numbered step bar and the red result banner were removed (the banner remains for incomplete runs).
+* **Elegant Sidebar** (chosen from three directions built in the app — Elegant Sidebar, Card
+  Navigation, Rich Nav Rail): pages grouped under *Files*, *People* and *Pay & reports*; each page has
+  its own colour and a tinted icon tile; the selected tile fills with its colour and a glowing band
+  glides to it and takes on that colour; a small status pill from the latest run (red errors, amber to
+  review, green *Clean*); animated hover, press and keyboard focus; collapses to coloured icons with
+  status dots.
+* **Settings** uses the same header and plain section cards.
+
+## Gallery
+
+| v1.1-rc.2 | v1.1-rc.3 |
+|---|---|
+| ![rc.2 home](screenshots/v1.1-rc.2/01_dashboard_dark_en.png) | ![rc.3 home](screenshots/01_dashboard_dark_en.png) |
+| ![rc.2 light home](screenshots/v1.1-rc.2/14_dashboard_light_en_1366.png) | ![rc.3 light home](screenshots/14_dashboard_light_en_1366.png) |
+| ![rc.2 Arabic home](screenshots/v1.1-rc.2/11_dashboard_dark_ar.png) | ![rc.3 Arabic home](screenshots/11_dashboard_dark_ar.png) |
+| ![rc.2 attendance](screenshots/v1.1-rc.2/07_attendance_highlights_en.png) | ![rc.3 attendance](screenshots/07_attendance_highlights_en.png) |
+| ![rc.2 payroll Arabic](screenshots/v1.1-rc.2/12_payroll_ar.png) | ![rc.3 payroll Arabic](screenshots/12_payroll_ar.png) |
+
+First run: [English dark](screenshots/00_first_run_dark_en.png) ·
+[Arabic light 1366×768](screenshots/00_first_run_light_ar_1366.png). 1920×1080:
+[dashboard](screenshots/17_dashboard_dark_en_1920.png). Scaling 125 % / 150 %:
+[`screenshots/scale/`](screenshots/scale/). Animations: [`motion/`](motion/).
+
+## Measured impact (installed copies, same PC, 3 launches each)
+
+| | rc.2 | rc.3 |
+|---|---:|---:|
+| First start after install | 3.8 s | 3.3 s |
+| Warm start (window visible) | 1.4–1.5 s | 1.4 s |
+| Working set after start | 162 MB | 163–164 MB |
+| CPU time for start-up | 1.5–1.8 s | 1.4–1.6 s |
+
+Longest event-loop gap while animations run: 5–23 ms, 35–38 ms when task results first appear
+(rc.2: 66 ms) — the dashboard is now rebuilt when it is next shown instead of while you work in a
+task ([`motion_timing.json`](motion/motion_timing.json)). Dashboard rebuild with 40 history
+records: 94–119 ms.
+
+## Verification
+
+205 automated tests passed; Ruff and mypy clean. Installer: install → launch → self-test 16/16 →
+uninstall passed; rc.2 → rc.3 upgrade in place passed. Details: [TEST_REPORT.md](TEST_REPORT.md).
+
+## Known limitations
+
+* Not yet reviewed by the product owner — this candidate is for that review.
+* Changing language or theme rebuilds the window; files open in a task must be loaded again.
+* At 1366×768 the Options card of tasks with many options scrolls; the Findings legend shortens long
+  labels with "…" on narrow windows.
+* Animation smoothness was measured on the development PC only, not on a low-spec PC.
+* Installer not code-signed; not tested on a clean consumer Windows 10/11 image.
+
+---
+
 # HRFlow Desktop 1.1.0 — Release Candidate 2 (visual redesign)
 
 **Date:** 2026-11-08 · **Installer:** `HRFlow-Desktop-1.1.0-rc.2-Setup.exe` · **Status:** release
@@ -39,16 +121,16 @@ designed alongside, not inverted.
 
 | v1.1-rc.1 | v1.1-rc.2 |
 |---|---|
-| ![rc.1 home](screenshots/v1.1-rc.1/01_dashboard_dark_en.png) | ![rc.2 home](screenshots/01_dashboard_dark_en.png) |
-| ![rc.1 light home](screenshots/v1.1-rc.1/14_dashboard_light_en_1366.png) | ![rc.2 light home](screenshots/14_dashboard_light_en_1366.png) |
-| ![rc.1 Arabic home](screenshots/v1.1-rc.1/11_dashboard_dark_ar.png) | ![rc.2 Arabic home](screenshots/11_dashboard_dark_ar.png) |
-| ![rc.1 issues](screenshots/v1.1-rc.1/04_inspector_en.png) | ![rc.2 issues](screenshots/04_inspector_en.png) |
-| ![rc.1 payroll Arabic](screenshots/v1.1-rc.1/12_payroll_ar.png) | ![rc.2 payroll Arabic](screenshots/12_payroll_ar.png) |
+| ![rc.1 home](screenshots/v1.1-rc.1/01_dashboard_dark_en.png) | ![rc.2 home](screenshots/v1.1-rc.2/01_dashboard_dark_en.png) |
+| ![rc.1 light home](screenshots/v1.1-rc.1/14_dashboard_light_en_1366.png) | ![rc.2 light home](screenshots/v1.1-rc.2/14_dashboard_light_en_1366.png) |
+| ![rc.1 Arabic home](screenshots/v1.1-rc.1/11_dashboard_dark_ar.png) | ![rc.2 Arabic home](screenshots/v1.1-rc.2/11_dashboard_dark_ar.png) |
+| ![rc.1 issues](screenshots/v1.1-rc.1/04_inspector_en.png) | ![rc.2 issues](screenshots/v1.1-rc.2/04_inspector_en.png) |
+| ![rc.1 payroll Arabic](screenshots/v1.1-rc.1/12_payroll_ar.png) | ![rc.2 payroll Arabic](screenshots/v1.1-rc.2/12_payroll_ar.png) |
 
-First run: [English dark](screenshots/00_first_run_dark_en.png) ·
-[Arabic light 1366×768](screenshots/00_first_run_light_ar_1366.png). 1920×1080:
-[dashboard](screenshots/17_dashboard_dark_en_1920.png). Scaling 125 % / 150 %:
-[`screenshots/scale/`](screenshots/scale/). Original 1.0 screens: [`screenshots/v1.0/`](screenshots/v1.0/).
+First run: [English dark](screenshots/v1.1-rc.2/00_first_run_dark_en.png) ·
+[Arabic light 1366×768](screenshots/v1.1-rc.2/00_first_run_light_ar_1366.png). 1920×1080:
+[dashboard](screenshots/v1.1-rc.2/17_dashboard_dark_en_1920.png). Scaling 125 % / 150 %:
+[`screenshots/v1.1-rc.2/scale/`](screenshots/v1.1-rc.2/scale/). Original 1.0 screens: [`screenshots/v1.0/`](screenshots/v1.0/).
 
 ## Measured impact (installed copies, same PC)
 

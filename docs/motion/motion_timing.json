@@ -1,14 +1,14 @@
 {
  "01_dashboard_entrance.gif": {
-  "max_gap_ms": 21.0,
+  "max_gap_ms": 18.0,
   "p95_gap_ms": 0.0
  },
  "02_page_switch.gif": {
-  "max_gap_ms": 24.0,
+  "max_gap_ms": 23.0,
   "p95_gap_ms": 0.0
  },
  "03_run_and_complete.gif": {
-  "max_gap_ms": 66.0,
+  "max_gap_ms": 38.0,
   "p95_gap_ms": 0.0
  },
  "04_filter_issues.gif": {
@@ -16,11 +16,11 @@
   "p95_gap_ms": 0.0
  },
  "05_details_panel.gif": {
-  "max_gap_ms": 12.0,
+  "max_gap_ms": 10.0,
   "p95_gap_ms": 0.0
  },
  "06_sidebar_collapse.gif": {
-  "max_gap_ms": 15.0,
+  "max_gap_ms": 14.0,
   "p95_gap_ms": 0.0
  },
  "07_sidebar_expand.gif": {

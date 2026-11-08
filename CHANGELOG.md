@@ -3,6 +3,34 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [1.1.0-rc.3] - 2026-11-08
+
+Simplified design after product-owner feedback on rc.2 (behaviour, rules and reports unchanged).
+
+### Added
+- Top bar with search, Settings and a light/dark switch that keeps the current page.
+- Elegant Sidebar (`ui/nav.py`): pages grouped by Files, People, Pay & reports; a colour per page;
+  a selection band that glides and changes colour; live status pills from the latest run.
+- Result cards on every task page (rows checked, errors, to review, warnings; click to filter).
+- Dashboard *Recent runs* table with task filter, *Activity* chart with 7/30-day period and hover
+  card, *Findings* donut by severity.
+- 5 GUI tests (205 in total).
+
+### Changed
+- Night Violet theme: near-black surfaces, one violet accent, hairline borders, no table striping.
+- Dashboard reduced to title, four stat cards, two charts and one table (hero band, timeline and
+  quick-action grid removed).
+- Task pages: header actions (Workflows, Options, Run), input files as cards in a row, full-width
+  results, options in a closable card; step bar and result banner removed (banner kept for
+  incomplete runs).
+- Settings and card headings without icon badges; simpler empty states.
+- The dashboard is rebuilt when it is next shown, not after every run (35–38 ms instead of
+  97–119 ms longest pause when results appear).
+
+### Fixed
+- Collapsed sidebar items pushed out of view at small sizes (button minimum width).
+- Arabic menu labels aligned to the wrong edge (absolute text alignment).
+
 ## [1.1.0-rc.2] - 2026-11-08
 
 Visual redesign of the 1.1 interface (behaviour, rules and reports unchanged).

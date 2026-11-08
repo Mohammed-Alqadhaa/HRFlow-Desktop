@@ -11,42 +11,50 @@ fixed rules that are explained next to each finding.
 
 ## 1. Getting around
 
-* **Sidebar** (left; right in Arabic): *Home*, *Inspect File*, *Attendance & Leave*, *Employee Data*,
-  *Compare & Merge*, *Payroll Check*, *Expiry Checks*, *Reports* and *Settings*. Collapse it to icons
-  with the button at its top or **Ctrl+B**; on narrow windows it collapses automatically.
-* **Home** shows only real information from your own recent runs. Key figures — open items,
-  errors, contracts expiring within 30 days, runs this week — each say which runs they cover. Charts
-  show runs per day, issue types and expiry windows; below are *Needs attention* (latest runs that
-  still have errors or items to review), *Recent work* and quick actions. *Quick run* in the top band
-  runs a saved workflow. Click **Open** on a recent item to reload the same files and settings and run again.
-  Before your first run these cards show a short empty state instead of sample data.
-* **Search** (**Ctrl+K**) finds any task, saved workflow or action by name.
+* **Sidebar** (left; right in Arabic): *Dashboard*, then the pages grouped under **Files**
+  (*Inspect File*, *Compare & Merge*), **People** (*Employee Data*, *Attendance & Leave*, *Expiry
+  Checks*) and **Pay & reports** (*Payroll Check*, *Reports*), and *Settings*. Each page has its own
+  colour, and a small badge shows the result of its latest run — red for errors, amber for items to
+  review, green *Clean*. Collapse it to icons with the arrow at its top or **Ctrl+B**; on narrow
+  windows it collapses automatically.
+* **Top bar:** **Search** (**Ctrl+K**) finds any task, saved workflow or action by name; the gear opens
+  Settings; the sun/moon switch changes between the light and dark theme.
+* **Dashboard** shows only real information from your own recent runs: four key figures (open
+  items, errors, contracts expiring within 30 days, runs in the last 7 days), each saying which runs
+  it covers; an *Activity* chart (last 7 or 30 days — point at a bar for details); *Findings* by
+  severity for the latest run of each task, with *View details*; and *Recent runs* — click a row or
+  **Open** to reload the same files and settings and run again, or filter by task. *Inspect a file* and
+  *Quick run* (saved workflows) are at the top right. Before your first run the cards show zeros and
+  "No runs yet" instead of sample data.
 
 ## 2. The workflow (same for every task)
 
-The step bar at the top of each task shows where you are:
+Every task page has the same layout: the title with **Workflows**, **Options** and **Run** at the top
+right, your input files as cards across the top, then the results. The steps are always
 **Import → Configure → Run → Review → Export**.
 
-1. **Import.** Drag an Excel (`.xlsx`, `.xlsm`, `.xls`) or CSV file onto the drop area of the *setup*
-   panel or click **Browse…** (**Ctrl+O**). Large files show progress and can be cancelled. The file
+1. **Import.** Drag an Excel (`.xlsx`, `.xlsm`, `.xls`) or CSV file onto a file card or click
+   **Browse…** (**Ctrl+O**). Large files show progress and can be cancelled. The file
    card's **⋯** menu lets you replace the file, add more files or set the **Header row** (title rows
    above the headers are skipped automatically). If a file has several worksheets you are asked which one.
-2. **Preview.** The file appears in the central table (*Data* view) straight away.
-3. **Configure.** Under **Columns**, HRFlow has already matched the employee ID, department, date…
+2. **Preview.** The file appears in the results card (*Data* view) straight away.
+3. **Configure.** Open **Options** (**Ctrl+L**). Under **Columns**, HRFlow has already matched the employee ID, department, date…
    (English and Arabic headers are recognised); a counter shows how many are matched and which
    required ones are missing. Essential **Options** are shown; less common ones are under
    **Advanced options**. The ⓘ icons explain each setting.
-4. **Run** (**Ctrl+Enter**). Processing happens in the background; the window stays usable. If
-   something is missing, the bar under the button says exactly what (*Still needed: …*).
-5. **Review.** The status line states the outcome in plain words (e.g. *Errors: 3 · To review: 12*).
-   Switch the view with **Data / Issues / Results / Changes**, filter with the chips (by severity or
+4. **Run** (**Ctrl+Enter** or the **Run** button). Processing happens in the background; the window
+   stays usable. If something is missing, a line under the file cards says exactly what
+   (*Still needed: …*).
+5. **Review.** Four cards show *Rows checked*, *Errors*, *To review* and *Warnings*; click one to see
+   only those issues. Switch the view with **Data / Issues / Results / Changes**, filter with the chips (by severity or
    issue type), search with **Ctrl+F**, and open the **Details** panel (**Ctrl+I**) to see the full
    explanation, file, row, column and the other issues of the same row. **Show in data** jumps to the
    row in the original file, where problem cells are highlighted.
 6. **Export** (**Ctrl+E**) opens *Review before export*: counts, unresolved items, files and rules
    used, then the choice of Excel report, PDF summary or CSV table.
 
-Hide the setup panel with **Ctrl+L** to give the table more room. Your original files are **never
+The **Options** card closes after a run so the table gets the full width; reopen it with **Options**
+or **Ctrl+L**. Your original files are **never
 modified**. Reports are written to a new file and only appear once complete (a failed export never
 leaves a half-written file).
 
