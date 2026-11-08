@@ -12,8 +12,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QAction
+from PySide6.QtCore import QPointF, Qt, QTimer, Signal
+from PySide6.QtGui import QAction, QPainter, QPaintEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -32,11 +32,11 @@ from PySide6.QtWidgets import (
 from hrflow.app.history import History, InputRef, RunRecord, record_from_result
 from hrflow.app.tasks import TASK_ICONS, TASKS, TaskInputs, run_task, suggest_mapping
 from hrflow.core.models import Dataset, Finding, Severity, TaskResult
-from hrflow.i18n import tr
+from hrflow.i18n import is_rtl, tr
 from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.reports.excel import changes_frame
 from hrflow.reports.localize import table_title
-from hrflow.ui import icons, motion
+from hrflow.ui import icons, motion, theme
 from hrflow.ui.components import (
     Banner,
     ChipBar,
@@ -54,6 +54,7 @@ from hrflow.ui.export_dialog import run_export
 from hrflow.ui.inspector import Inspector
 from hrflow.ui.merge_panel import MergePanel
 from hrflow.ui.models import ROW_HEADER, FindingsModel, FrameModel
+from hrflow.ui.paint import IconChip, glow
 from hrflow.ui.tables import DataTable
 from hrflow.ui.theme import CONFIG_WIDTH, INSPECTOR_WIDTH, set_props
 from hrflow.ui.widgets import DropFrame, FileSlot, OptionsForm, RoleMapper, show_error
@@ -1143,6 +1144,16 @@ class GroupPage(QWidget):
 
     panel_created = Signal(object)
 
+    def paintEvent(self, e: QPaintEvent) -> None:
+        # soft brand light behind the page header (the workspace itself paints over it)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        dark = theme.current() == "dark"
+        x = 60.0 if is_rtl() else self.width() - 60.0
+        glow(p, QPointF(x, -60), 300, theme.qcolor("glow_a"), 46 if dark else 36)
+        glow(p, QPointF(self.width() / 2, -120), 260, theme.qcolor("glow_b"), 18 if dark else 16)
+        p.end()
+
     def __init__(
         self,
         key: str,
@@ -1160,7 +1171,7 @@ class GroupPage(QWidget):
         lay.setSpacing(12)
         head = QHBoxLayout()
         head.setSpacing(12)
-        head.addWidget(icon_label(icon_name, "accent_fg", 26))
+        head.addWidget(IconChip(icon_name, "accent", 44, 22))
         titles = QVBoxLayout()
         titles.setSpacing(0)
         self.title = label(tr(title_key), "display")

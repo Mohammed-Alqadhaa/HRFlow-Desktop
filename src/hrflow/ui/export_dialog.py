@@ -198,6 +198,7 @@ class PreExportDialog(QDialog):
         lock.setPixmap(icons.pixmap("lock", "text3", 14))
         safe.addWidget(lock)
         safe.addWidget(label(tr("export.originals_safe_short"), "caption"))
+        safe.addStretch(1)
         footer.addLayout(safe, 1)
         cancel = button(tr("common.cancel"), None, on_click=self.reject)
         self.ok = button(tr("export.choose_location"), "primary", "export", on_click=self.accept)

@@ -48,6 +48,7 @@ class RunRecord:
     exported: str | None = None
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     when: str = field(default_factory=lambda: dt.datetime.now().isoformat(timespec="seconds"))
+    codes: dict[str, int] = field(default_factory=dict)  # finding code -> count (never values)
 
     @property
     def unresolved(self) -> int:
@@ -73,6 +74,10 @@ def record_from_result(
 ) -> RunRecord:
     counts = {s.value: result.count(s) for s in Severity}
     expiry = {k: int(v) for k, v in result.extra_stats if k in EXPIRY_KEYS and isinstance(v, int)}
+    codes: dict[str, int] = {}
+    for f in result.findings:
+        if f.severity in (Severity.ERROR, Severity.REVIEW, Severity.WARNING):
+            codes[f.code] = codes.get(f.code, 0) + 1
     return RunRecord(
         task,
         inputs,
@@ -83,6 +88,7 @@ def record_from_result(
         _json_safe(options),
         _json_safe(extra or {}),
         profile_id,
+        codes=codes,
     )
 
 
@@ -96,9 +102,10 @@ class History:
         try:
             raw = json.loads(self.path.read_text(encoding="utf-8"))
             out = []
+            known = set(RunRecord.__dataclass_fields__)
             for r in raw:
                 r["inputs"] = [InputRef(**i) for i in r.get("inputs", [])]
-                out.append(RunRecord(**r))
+                out.append(RunRecord(**{k: v for k, v in r.items() if k in known}))
             return out
         except (OSError, ValueError, TypeError):
             return []

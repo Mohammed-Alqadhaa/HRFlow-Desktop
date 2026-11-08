@@ -30,7 +30,8 @@ from hrflow.app.tasks import TASK_ICONS, TASKS
 from hrflow.i18n import tr
 from hrflow.profiles.store import ProfileStore
 from hrflow.ui import icons
-from hrflow.ui.components import Card, EmptyState, Segmented, button, icon_label, label, toast
+from hrflow.ui.components import Card, EmptyState, Segmented, button, label, section_head, toast
+from hrflow.ui.paint import IconChip
 from hrflow.ui.widgets import show_error
 from hrflow.utils.appdirs import app_data_dir, log_dir
 from hrflow.utils.settings import Settings
@@ -112,7 +113,7 @@ class ProfilesPage(QWidget):
             return
         self._clear_detail()
         head = QHBoxLayout()
-        head.addWidget(icon_label(TASK_ICONS.get(p.task, "bookmark"), "accent_fg", 24))
+        head.addWidget(IconChip(TASK_ICONS.get(p.task, "bookmark"), "violet", 34, 17))
         col = QVBoxLayout()
         col.setSpacing(0)
         col.addWidget(label(p.name, "title"))
@@ -221,7 +222,7 @@ class SettingsPage(QWidget):
         lay.setContentsMargins(24, 18, 24, 16)
         lay.setSpacing(14)
         head = QHBoxLayout()
-        head.addWidget(icon_label("settings", "accent_fg", 26))
+        head.addWidget(IconChip("settings", "accent", 44, 22))
         head.addWidget(label(tr("nav.settings"), "display"))
         head.addStretch(1)
         self.tabs = Segmented(
@@ -246,7 +247,7 @@ class SettingsPage(QWidget):
 
         # Appearance
         card = Card(padding=18, spacing=12)
-        card.lay.addWidget(label(tr("settings.appearance"), "subtitle"))
+        card.lay.addLayout(section_head(tr("settings.appearance"), "", "edit", "violet"))
         f = _form()
         self.lang = QComboBox()
         self.lang.addItem("English", "en")
@@ -266,7 +267,7 @@ class SettingsPage(QWidget):
 
         # Reports and files
         card = Card(padding=18, spacing=12)
-        card.lay.addWidget(label(tr("settings.reports_files"), "subtitle"))
+        card.lay.addLayout(section_head(tr("settings.reports_files"), "", "export", "accent"))
         f = _form()
         self.report_lang = QComboBox()
         self.report_lang.addItem(tr("settings.same_as_ui"), "auto")
@@ -294,7 +295,7 @@ class SettingsPage(QWidget):
 
         # Privacy
         card = Card(padding=18, spacing=12)
-        card.lay.addWidget(label(tr("settings.privacy"), "subtitle"))
+        card.lay.addLayout(section_head(tr("settings.privacy"), "", "shield", "success"))
         self.keep_history = QCheckBox(tr("settings.keep_history"))
         self.keep_history.setChecked(settings.keep_history)
         row = QHBoxLayout()
@@ -305,7 +306,7 @@ class SettingsPage(QWidget):
         g.addWidget(card)
 
         about = Card(padding=18, spacing=6)
-        about.lay.addWidget(label(f"{APP_NAME} {__version__}", "subtitle"))
+        about.lay.addLayout(section_head(f"{APP_NAME} {__version__}", "", "info", "teal"))
         for text in (
             tr("settings.about_short"),
             tr("settings.data_at", path=isolate(str(app_data_dir()))),

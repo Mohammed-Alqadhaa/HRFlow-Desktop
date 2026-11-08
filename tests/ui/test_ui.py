@@ -243,7 +243,7 @@ def test_dashboard_reflects_history_and_reopens(qtbot, tmp_path, examples, histo
     qtbot.waitUntil(lambda: clean.result is not None, timeout=60000)
     w.navigate("home")
     assert len(w.dashboard.attention_rows) >= 1  # the clean run has unresolved items
-    assert w.dashboard.metric_tiles[0].value.text() == "2"
+    assert w.dashboard.kpis["runs"].value.text() == "2"
     clean.slots["data"].clear()
     w.dashboard.attention_rows[0].click()  # reopen: reloads the file and runs again
     qtbot.waitUntil(lambda: clean.result is not None, timeout=60000)

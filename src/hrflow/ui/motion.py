@@ -10,10 +10,18 @@ import contextlib
 from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtCore import QEasingCurve, QObject, QPropertyAnimation, QVariantAnimation
+from PySide6.QtCore import (
+    QEasingCurve,
+    QObject,
+    QParallelAnimationGroup,
+    QPoint,
+    QPropertyAnimation,
+    QTimer,
+    QVariantAnimation,
+)
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QWidget
 
-FAST = 100  # hover/press, chip state
+FAST = 120  # hover/press, chip state
 NORMAL = 170  # fades, notifications
 SLOW = 220  # panels and page transitions
 
@@ -133,3 +141,102 @@ def progress_to(bar: QWidget, value: int, ms: int = FAST) -> None:
         bar.setValue(value)  # type: ignore[attr-defined]
         return
     tween(bar, current, value, ms, lambda v: bar.setValue(int(v)), key="_hrflow_progress")  # type: ignore[attr-defined]
+
+
+ENTRANCE = 260  # staged entrances of page content
+COUNT = 700  # number count-up on key figures
+
+
+def slide_fade_in(widget: QWidget, delay: int = 0, dy: int = 12, ms: int = ENTRANCE) -> None:
+    """Fade a widget in while it rises ``dy`` px into place (after an optional delay)."""
+    if _reduce:
+        widget.setGraphicsEffect(None)  # type: ignore[arg-type]
+        return
+    effect = QGraphicsOpacityEffect(widget)
+    effect.setOpacity(0.0)
+    widget.setGraphicsEffect(effect)
+
+    def start() -> None:
+        with contextlib.suppress(RuntimeError):  # widget deleted before the delay elapsed
+            final = widget.pos()
+            group = QParallelAnimationGroup(widget)
+            fade = QPropertyAnimation(effect, b"opacity")
+            fade.setStartValue(0.0)
+            fade.setEndValue(1.0)
+            fade.setDuration(ms)
+            fade.setEasingCurve(QEasingCurve.Type.OutCubic)
+            group.addAnimation(fade)
+            if dy:
+                rise = QPropertyAnimation(widget, b"pos")
+                rise.setStartValue(QPoint(final.x(), final.y() + dy))
+                rise.setEndValue(final)
+                rise.setDuration(ms)
+                rise.setEasingCurve(QEasingCurve.Type.OutCubic)
+                group.addAnimation(rise)
+
+            def done() -> None:
+                with contextlib.suppress(RuntimeError):
+                    if widget.graphicsEffect() is effect:
+                        widget.setGraphicsEffect(None)  # type: ignore[arg-type]
+                    parent = widget.parentWidget()
+                    parent_layout = parent.layout() if parent is not None else None
+                    if parent_layout is not None:
+                        parent_layout.invalidate()
+
+            group.finished.connect(done)
+            _keep(widget, group, "_hrflow_enter")
+            group.start(QParallelAnimationGroup.DeletionPolicy.DeleteWhenStopped)
+
+    if delay > 0:
+        QTimer.singleShot(delay, widget, start)
+    else:
+        start()
+
+
+def stagger_in(widgets: list[QWidget], step: int = 45, first: int = 0, dy: int = 12) -> None:
+    """Staged entrance: each widget slides and fades in ``step`` ms after the previous one."""
+    for i, w in enumerate(widgets):
+        slide_fade_in(w, first + i * step, dy)
+
+
+def count_up(
+    owner: QObject, end: float, apply: Callable[[float], None], ms: int = COUNT, start: float = 0.0
+) -> None:
+    """Animate a key figure from ``start`` to ``end``; ``apply`` formats and shows each frame."""
+    tween(
+        owner,
+        float(start),
+        float(end),
+        ms,
+        lambda v: apply(float(v)),
+        key="_hrflow_count",
+        easing=QEasingCurve.Type.OutQuart,
+    )
+
+
+class HoverProgress(QObject):
+    """A 0..1 value that eases towards 1 on hover/press and back to 0, repainting its widget.
+
+    Painted components use it for soft hover lighting and lift without style-sheet churn.
+    """
+
+    def __init__(self, widget: QWidget, ms: int = 140) -> None:
+        super().__init__(widget)
+        self.widget = widget
+        self.ms = ms
+        self.value = 0.0
+
+    def _set(self, v: Any) -> None:
+        self.value = float(v)
+        self.widget.update()
+
+    def to(self, target: float) -> None:
+        tween(
+            self,
+            self.value,
+            float(target),
+            self.ms,
+            self._set,
+            key="_hrflow_hover",
+            easing=QEasingCurve.Type.OutCubic,
+        )

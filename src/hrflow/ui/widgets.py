@@ -42,7 +42,7 @@ from hrflow.core.models import Dataset
 from hrflow.i18n import tr
 from hrflow.importers.loader import ImportRequest, file_sheets, load
 from hrflow.ui import icons, motion
-from hrflow.ui.components import Expander, InfoTip, button, icon_button, icon_label, label
+from hrflow.ui.components import Expander, InfoTip, button, icon_button, label
 from hrflow.ui.theme import set_props
 from hrflow.ui.workers import Worker, start
 from hrflow.utils.text import isolate
@@ -206,7 +206,9 @@ class FileSlot(QWidget):
         dl = QHBoxLayout(self.drop)
         dl.setContentsMargins(12, 10, 10, 10)
         dl.setSpacing(10)
-        dl.addWidget(icon_label("upload", "accent_fg", 20))
+        from hrflow.ui.paint import IconChip
+
+        dl.addWidget(IconChip("upload", "accent", 32, 16))
         dl.addWidget(label(tr("file.drop_short_many" if spec.multiple else "file.drop_short"), "muted"), 1)
         self.browse = button(tr("file.browse"), None, on_click=self.choose)
         self.browse.setAccessibleName(f"{tr('file.browse')} - {tr(spec.label)}")
@@ -222,14 +224,15 @@ class FileSlot(QWidget):
         cl.setSpacing(6)
         row = QHBoxLayout()
         row.setSpacing(10)
-        row.addWidget(icon_label("file", "accent_fg", 20))
+        from hrflow.ui.components import ElideLabel
+        from hrflow.ui.paint import IconChip
+
+        row.addWidget(IconChip("table", "accent", 34, 17))
         names = QVBoxLayout()
-        names.setSpacing(0)
-        self.name = label("", "body")
-        self.info = label("", "caption")
-        for lab in (self.name, self.info):  # long file names must not widen the setup rail
-            lab.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-            lab.setMinimumWidth(0)
+        names.setSpacing(1)
+        # long file names must not widen the setup rail: they elide (full text in the tooltip)
+        self.name = ElideLabel("", "subtitle", mode=Qt.TextElideMode.ElideMiddle)
+        self.info = ElideLabel("", "caption")
         names.addWidget(self.name)
         names.addWidget(self.info)
         row.addLayout(names, 1)

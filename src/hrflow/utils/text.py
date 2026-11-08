@@ -73,3 +73,18 @@ def isolate(text: str) -> str:
     """Wrap text in Unicode first-strong isolates so file names, IDs and numbers keep
     their own direction inside Arabic (right-to-left) sentences."""
     return f"⁨{text}⁩" if text else text
+
+
+_RLM = "‏"
+
+
+def rtl_paragraph(text: str) -> str:
+    """Make an Arabic UI sentence that starts with a Latin word (e.g. "Excel أو CSV…") lay out
+    right-to-left: Qt picks the paragraph direction from the first strong character."""
+    for ch in text:
+        bidi = unicodedata.bidirectional(ch)
+        if bidi in ("R", "AL"):
+            return text
+        if bidi == "L":
+            return _RLM + text if any(unicodedata.bidirectional(c) in ("R", "AL") for c in text) else text
+    return text

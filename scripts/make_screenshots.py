@@ -111,10 +111,23 @@ def main() -> None:
         hide_toasts(w)
         shot(w, f"scale_{scale}_clean.png")
         w.navigate("home")
+        w.dashboard.refresh()
         shot(w, f"scale_{scale}_home.png")
         return
 
+    # first run: no history yet (welcome, task shortcuts, how it works)
+    w = window(app, "en", "dark")
+    shot(w, "00_first_run_dark_en.png")
+    w.close()
+    w = window(app, "ar", "light", (1366, 768))
+    shot(w, "00_first_run_light_ar_1366.png")
+    w.close()
+
     populate(app)
+    w = window(app, "en", "dark", (1920, 1080))
+    w.dashboard.refresh()
+    shot(w, "17_dashboard_dark_en_1920.png")
+    w.close()
     w = window(app, "en", "dark")
     w.dashboard.refresh()
     shot(w, "01_dashboard_dark_en.png")

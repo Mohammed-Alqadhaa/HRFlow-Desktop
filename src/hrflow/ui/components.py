@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QEasingCurve, QPoint, QRect, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -21,9 +21,12 @@ from PySide6.QtWidgets import (
 from hrflow.i18n import is_rtl, tr
 from hrflow.ui import icons, motion, theme
 from hrflow.ui.theme import set_props
+from hrflow.utils.text import rtl_paragraph
 
 
 def label(text: str = "", role: str | None = None, tone: str | None = None, wrap: bool = False) -> QLabel:
+    if text and is_rtl():
+        text = rtl_paragraph(text)
     lab = QLabel(text)
     if role:
         lab.setProperty("role", role)
@@ -31,6 +34,50 @@ def label(text: str = "", role: str | None = None, tone: str | None = None, wrap
         lab.setProperty("tone", tone)
     lab.setWordWrap(wrap)
     return lab
+
+
+class ElideLabel(QLabel):
+    """Single-line label that shrinks with an ellipsis (full text in its tooltip).
+
+    Used for file names, paths and long captions so they never force a minimum width.
+    """
+
+    def __init__(
+        self,
+        text: str = "",
+        role: str | None = None,
+        tone: str | None = None,
+        mode: Qt.TextElideMode = Qt.TextElideMode.ElideRight,
+    ) -> None:
+        super().__init__(text)
+        if role:
+            self.setProperty("role", role)
+        if tone:
+            self.setProperty("tone", tone)
+        self.mode = mode
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.setMinimumWidth(24)
+
+    def minimumSizeHint(self) -> QSize:
+        return QSize(24, super().minimumSizeHint().height())
+
+    def paintEvent(self, e: QPaintEvent) -> None:
+        p = QPainter(self)
+        fm = self.fontMetrics()
+        cr = self.contentsRect()
+        text = fm.elidedText(self.text(), self.mode, cr.width())
+        self.setToolTip(
+            self.text() if text != self.text() else self.toolTip() if self.property("tip_fixed") else ""
+        )
+        align = self.alignment()
+        self.style().drawItemText(
+            p, cr, int(align), self.palette(), self.isEnabled(), text, self.foregroundRole()
+        )
+        p.end()
+
+
+def elide(text: str, role: str | None = "caption", tone: str | None = None) -> ElideLabel:
+    return ElideLabel(text, role, tone)
 
 
 def button(
@@ -97,6 +144,25 @@ def hbox(
     if stretch_at is not None and stretch_at >= len(widgets):
         lay.addStretch(1)
     return lay
+
+
+def section_head(
+    title: str, scope: str = "", icon_name: str | None = None, tone: str = "accent"
+) -> QHBoxLayout:
+    """Card heading: tinted icon chip, title and an optional one-line scope."""
+    from hrflow.ui.paint import IconChip
+
+    row = QHBoxLayout()
+    row.setSpacing(10)
+    if icon_name:
+        row.addWidget(IconChip(icon_name, tone, 28, 15))
+    col = QVBoxLayout()
+    col.setSpacing(0)
+    col.addWidget(label(title, "subtitle"))
+    if scope:
+        col.addWidget(label(scope, "caption"))
+    row.addLayout(col, 1)
+    return row
 
 
 class Card(QFrame):
@@ -236,16 +302,11 @@ class EmptyState(QWidget):
         lay.setContentsMargins(16, 24 if not compact else 12, 16, 24 if not compact else 12)
         lay.setSpacing(8)
         lay.addStretch(1)
-        size = 30 if compact else 40
-        circle = QLabel()
-        circle.setFixedSize(size + 24, size + 24)
-        circle.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        circle.setPixmap(icons.pixmap(icon_name, "accent_fg", size))
-        circle.setStyleSheet(
-            f"background: {theme.color('accent_tint')}; border-radius: {(size + 24) // 2}px;"
-        )
-        lay.addWidget(circle, 0, Qt.AlignmentFlag.AlignHCenter)
-        t = label(title, "subtitle")
+        from hrflow.ui.paint import EmptyArt
+
+        self.art = EmptyArt(icon_name, 84 if compact else 132)
+        lay.addWidget(self.art, 0, Qt.AlignmentFlag.AlignHCenter)
+        t = label(title, "title" if not compact else "subtitle")
         t.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(t)
         if caption:
@@ -553,6 +614,7 @@ class NavButton(QPushButton):
         self.setIconSize(QSize(18, 18))
         self.setAccessibleName(text)
         self.setToolTip(text)
+        self.hover = motion.HoverProgress(self)
         self.refresh_icon()
         self.toggled.connect(lambda _on: self.refresh_icon())
 
@@ -561,19 +623,68 @@ class NavButton(QPushButton):
 
     def set_collapsed(self, collapsed: bool) -> None:
         self.setText("" if collapsed else self.full_text)
-        self.setStyleSheet("padding: 7px 0; text-align: center;" if collapsed else "")
+        self.setStyleSheet("padding: 8px 0; text-align: center;" if collapsed else "")
+
+    def enterEvent(self, e) -> None:
+        self.hover.to(1.0)
+        super().enterEvent(e)
+
+    def leaveEvent(self, e) -> None:
+        self.hover.to(0.0)
+        super().leaveEvent(e)
 
     def paintEvent(self, e: QPaintEvent) -> None:
-        super().paintEvent(e)
-        if self.isChecked():
+        h = self.hover.value
+        if h > 0.01 and not self.isChecked():
             p = QPainter(self)
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(theme.qcolor("accent"))
-            h = 16
-            x = self.width() - 4 if is_rtl() else 1
-            p.drawRoundedRect(QRect(x, (self.height() - h) // 2, 3, h), 1.5, 1.5)
+            p.setBrush(theme.qcolor("subtle_hover", int(255 * h)))
+            p.drawRoundedRect(self.rect().adjusted(1, 1, -1, -1), 10, 10)
             p.end()
+        super().paintEvent(e)
+
+
+class NavIndicator(QWidget):
+    """The selected-page pill behind the sidebar buttons; it glides to the new selection."""
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+
+    def glide_to(self, rect: QRect, animate: bool = True) -> None:
+        if not animate or motion.reduced() or not self.isVisible() or self.geometry().isEmpty():
+            self.setGeometry(rect)
+            self.show()
+            return
+        anim = QPropertyAnimation(self, b"geometry", self)
+        anim.setStartValue(self.geometry())
+        anim.setEndValue(rect)
+        anim.setDuration(motion.SLOW)
+        anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+        motion._keep(self, anim, "_glide")
+        anim.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
+
+    def paintEvent(self, e: QPaintEvent) -> None:
+        from PySide6.QtGui import QLinearGradient
+
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        r = self.rect().adjusted(0, 0, -1, -1)
+        rtl = is_rtl()
+        g = QLinearGradient(r.topRight() if rtl else r.topLeft(), r.topLeft() if rtl else r.topRight())
+        dark = theme.current() == "dark"
+        g.setColorAt(0.0, theme.qcolor("accent", 70 if dark else 46))
+        g.setColorAt(1.0, theme.qcolor("accent", 16 if dark else 12))
+        p.setPen(QPen(theme.qcolor("accent", 46 if dark else 40), 1))
+        p.setBrush(g)
+        p.drawRoundedRect(r, 10, 10)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(theme.qcolor("accent_hover"))
+        h = 18
+        x = r.right() - 3 if rtl else r.left() + 1
+        p.drawRoundedRect(QRect(x, (self.height() - h) // 2, 3, h), 1.5, 1.5)
+        p.end()
 
 
 class MetricTile(Card):
@@ -627,9 +738,11 @@ class Toast(QFrame):
         self.setObjectName("Toast")
         lay = QHBoxLayout(self)
         lay.setContentsMargins(12, 10, 8, 10)
-        lay.setSpacing(10)
+        lay.setSpacing(12)
+        from hrflow.ui.paint import IconChip
+
         icon_name = {"error": "error", "review": "review", "success": "success"}.get(tone, "info")
-        lay.addWidget(icon_label(icon_name, tone if tone != "info" else "accent_fg", 18))
+        lay.addWidget(IconChip(icon_name, tone if tone != "info" else "accent", 30, 16))
         msg = label(text, wrap=len(text) > 70)
         msg.setMaximumWidth(440)
         lay.addWidget(msg, 1)
@@ -647,7 +760,7 @@ class Toast(QFrame):
         self._place()
         self.show()
         self.raise_()
-        motion.fade_in(self, motion.NORMAL)
+        motion.slide_fade_in(self, 0, 16, motion.SLOW)
         QTimer.singleShot(ms if not action else max(ms, 6000), self, self._dismiss)
 
     def _place(self) -> None:

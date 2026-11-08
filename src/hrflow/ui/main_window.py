@@ -8,18 +8,43 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QEvent, QObject, Qt, Signal
-from PySide6.QtGui import QCloseEvent, QIcon, QKeySequence, QPixmap, QResizeEvent, QShortcut
+from PySide6.QtCore import (
+    QEasingCurve,
+    QEvent,
+    QObject,
+    QPoint,
+    QPointF,
+    QPropertyAnimation,
+    QRectF,
+    Qt,
+    QTimer,
+    Signal,
+)
+from PySide6.QtGui import (
+    QCloseEvent,
+    QColor,
+    QFont,
+    QIcon,
+    QKeySequence,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPaintEvent,
+    QPen,
+    QResizeEvent,
+    QShortcut,
+)
 from PySide6.QtWidgets import (
     QFileDialog,
     QFrame,
+    QGraphicsDropShadowEffect,
     QHBoxLayout,
-    QLabel,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
     QMainWindow,
     QMessageBox,
+    QPushButton,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -28,10 +53,10 @@ from PySide6.QtWidgets import (
 from hrflow import APP_NAME, __version__
 from hrflow.app.history import History, RunRecord
 from hrflow.app.tasks import GROUPS, TASK_ICONS, TASKS, group_of
-from hrflow.i18n import tr
+from hrflow.i18n import is_rtl, tr
 from hrflow.profiles.store import Profile, ProfileStore
-from hrflow.ui import icons, motion
-from hrflow.ui.components import NavButton, icon_button, icon_label, label
+from hrflow.ui import icons, motion, theme
+from hrflow.ui.components import NavButton, NavIndicator, icon_button, icon_label, label
 from hrflow.ui.dashboard import Dashboard
 from hrflow.ui.pages import SettingsPage
 from hrflow.ui.task_panel import GroupPage, TaskPanel
@@ -55,6 +80,101 @@ def examples_dir() -> Path | None:
     return None
 
 
+class BrandMark(QPushButton):
+    """The HRFlow mark: an indigo-to-teal tile with a checked-list glyph."""
+
+    def __init__(self, size: int = 32) -> None:
+        super().__init__()
+        self.setFixedSize(size, size)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFlat(True)
+        self.setStyleSheet("border: none; background: transparent; padding: 0;")
+
+    def paintEvent(self, e: QPaintEvent) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        g = QLinearGradient(r.topLeft(), r.bottomRight())
+        g.setColorAt(0.0, theme.qcolor("violet"))
+        g.setColorAt(0.55, theme.qcolor("accent"))
+        g.setColorAt(1.0, theme.qcolor("teal"))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(g)
+        p.drawRoundedRect(r, 9, 9)
+        p.setPen(
+            QPen(
+                QColor(255, 255, 255, 235),
+                1.8,
+                Qt.PenStyle.SolidLine,
+                Qt.PenCapStyle.RoundCap,
+                Qt.PenJoinStyle.RoundJoin,
+            )
+        )
+        w = r.width()
+        x0, y0 = r.left() + w * 0.24, r.top() + w * 0.3
+        p.drawLine(QPointF(x0, y0), QPointF(x0 + w * 0.36, y0))
+        p.drawLine(QPointF(x0, y0 + w * 0.2), QPointF(x0 + w * 0.24, y0 + w * 0.2))
+        p.drawLine(QPointF(x0, y0 + w * 0.4), QPointF(x0 + w * 0.16, y0 + w * 0.4))
+        path = QPainterPath(QPointF(x0 + w * 0.34, y0 + w * 0.32))
+        path.lineTo(QPointF(x0 + w * 0.42, y0 + w * 0.4))
+        path.lineTo(QPointF(x0 + w * 0.56, y0 + w * 0.2))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawPath(path)
+        p.end()
+
+
+class SearchButton(QPushButton):
+    """Search field look-alike that opens the command palette; shows its shortcut."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.collapsed = False
+        self.setMinimumHeight(36)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setStyleSheet("border: none; background: transparent;")
+        self.setToolTip(f"{tr('nav.search')} (Ctrl+K)")
+        self.setAccessibleName(tr("nav.search"))
+        self.hover = motion.HoverProgress(self)
+
+    def enterEvent(self, e) -> None:
+        self.hover.to(1.0)
+        super().enterEvent(e)
+
+    def leaveEvent(self, e) -> None:
+        self.hover.to(0.0)
+        super().leaveEvent(e)
+
+    def paintEvent(self, e: QPaintEvent) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        h = self.hover.value
+        p.setPen(QPen(theme.qcolor("stroke_strong" if h > 0.5 else "stroke"), 1))
+        p.setBrush(theme.qcolor("input"))
+        p.drawRoundedRect(r, 10, 10)
+        rtl = is_rtl()
+        size = 15
+        x = (self.width() - size) / 2 if self.collapsed else (r.right() - 12 - size if rtl else r.left() + 11)
+        p.drawPixmap(QPointF(x, (self.height() - size) / 2), icons.pixmap("search", "text3", size))
+        if not self.collapsed:
+            p.setPen(theme.qcolor("text3"))
+            text_r = r.adjusted(36, 0, -64, 0) if not rtl else r.adjusted(64, 0, -36, 0)
+            align = (
+                Qt.AlignmentFlag.AlignRight if rtl else Qt.AlignmentFlag.AlignLeft
+            ) | Qt.AlignmentFlag.AlignVCenter
+            p.drawText(text_r, align, tr("nav.search"))
+            f = QFont(self.font())
+            f.setPointSizeF(7.6)
+            p.setFont(f)
+            kbd = QRectF(r.left() + 8 if rtl else r.right() - 52, r.center().y() - 9, 44, 18)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(theme.qcolor("subtle_hover"))
+            p.drawRoundedRect(kbd, 5, 5)
+            p.setPen(theme.qcolor("text2"))
+            p.drawText(kbd, Qt.AlignmentFlag.AlignCenter, "Ctrl K")
+        p.end()
+
+
 class Sidebar(QWidget):
     navigate = Signal(str)
     search = Signal()
@@ -65,50 +185,60 @@ class Sidebar(QWidget):
         self.setObjectName("Sidebar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.collapsed = collapsed
+        self.indicator = NavIndicator(self)
+        self.indicator.hide()
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(8, 10, 8, 10)
-        lay.setSpacing(2)
+        lay.setContentsMargins(12, 16, 12, 12)
+        lay.setSpacing(3)
         brand = QHBoxLayout()
-        brand.setContentsMargins(4, 0, 0, 6)
-        self.toggle = icon_button("menu", tr("nav.toggle"), self.toggle_collapsed, 36)
-        brand.addWidget(self.toggle)
-        self.logo = QLabel()
-        self.logo.setPixmap(
-            QPixmap(str(resource_dir() / "hrflow.png")).scaled(
-                22, 22, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation
-            )
-        )
+        brand.setContentsMargins(2, 0, 0, 12)
+        brand.setSpacing(10)
+        self.logo = BrandMark(32)
+        self.logo.setToolTip(tr("nav.toggle"))
+        self.logo.clicked.connect(self._logo_clicked)
         brand.addWidget(self.logo)
-        self.brand = label(APP_NAME, "brand")
-        brand.addWidget(self.brand)
-        brand.addStretch(1)
+        names = QVBoxLayout()
+        names.setSpacing(0)
+        self.brand = label("HRFlow", "brand")
+        self.brand_sub = label("Desktop", "caption")
+        names.addWidget(self.brand)
+        names.addWidget(self.brand_sub)
+        brand.addLayout(names, 1)
+        self.toggle = icon_button("menu", tr("nav.toggle"), self.toggle_collapsed, 32)
+        brand.addWidget(self.toggle)
         lay.addLayout(brand)
-        self.search_btn = NavButton("search", tr("nav.search"), "search")
-        self.search_btn.setCheckable(False)
-        self.search_btn.setToolTip(f"{tr('nav.search')} (Ctrl+K)")
+        self.search_btn = SearchButton()
         self.search_btn.clicked.connect(self.search.emit)
         lay.addWidget(self.search_btn)
-        lay.addSpacing(6)
+        lay.addSpacing(10)
+        self.section = label(tr("nav.workspace").upper(), "overline")
+        self.section.setContentsMargins(12, 4, 0, 4)
+        lay.addWidget(self.section)
         self.buttons: dict[str, NavButton] = {}
         self._add(lay, "home", tr("nav.home"), "home")
         for key, title, icon_name, _tasks in GROUPS:
             self._add(lay, key, tr(title), icon_name)
         lay.addStretch(1)
         self._add(lay, "settings", tr("nav.settings"), "settings")
-        off = QHBoxLayout()
-        off.setContentsMargins(12, 8, 8, 2)
+        lay.addSpacing(6)
+        self.offline_pill = QFrame()
+        self.offline_pill.setProperty("surface", "banner")
+        off = QHBoxLayout(self.offline_pill)
+        off.setContentsMargins(10, 7, 10, 7)
         off.setSpacing(8)
-        self.offline_icon = icon_label("lock", "text3", 14)
+        self.offline_icon = icon_label("lock", "success", 14)
         off.addWidget(self.offline_icon)
         self.offline = label(tr("app.offline_short"), "caption")
         self.offline.setToolTip(tr("app.offline"))
         off.addWidget(self.offline, 1)
-        lay.addLayout(off)
+        lay.addWidget(self.offline_pill)
+        self.selected = ""
         self.setFixedWidth(SIDEBAR_COLLAPSED if collapsed else SIDEBAR_EXPANDED)
         self._apply_collapsed()
 
     def _add(self, lay: QVBoxLayout, key: str, text: str, icon_name: str) -> None:
         b = NavButton(key, text, icon_name)
+        b.setMinimumHeight(38)
         b.clicked.connect(lambda _c=False, k=key: self.navigate.emit(k))
         self.buttons[key] = b
         lay.addWidget(b)
@@ -116,13 +246,40 @@ class Sidebar(QWidget):
     def select(self, key: str) -> None:
         for k, b in self.buttons.items():
             b.setChecked(k == key)
+        first = not self.selected
+        self.selected = key
+        self._place_indicator(animate=not first)
+
+    def _place_indicator(self, animate: bool = True) -> None:
+        b = self.buttons.get(self.selected)
+        if b is None or (not b.isVisible() and self.isVisible()):
+            return
+        self.indicator.lower()
+        self.indicator.glide_to(b.geometry(), animate)
+
+    def resizeEvent(self, e: QResizeEvent) -> None:
+        super().resizeEvent(e)
+        QTimer.singleShot(0, lambda: self._place_indicator(animate=False))
+
+    def showEvent(self, e) -> None:
+        super().showEvent(e)
+        QTimer.singleShot(0, lambda: self._place_indicator(animate=False))
+
+    def _logo_clicked(self) -> None:
+        if self.collapsed:
+            self.toggle_collapsed()
 
     def _apply_collapsed(self) -> None:
-        for b in [*self.buttons.values(), self.search_btn]:
+        for b in self.buttons.values():
             b.set_collapsed(self.collapsed)
-        self.brand.setVisible(not self.collapsed)
-        self.logo.setVisible(not self.collapsed)
-        self.offline.setVisible(not self.collapsed)
+        self.search_btn.collapsed = self.collapsed
+        self.search_btn.update()
+        for w in (self.brand, self.brand_sub, self.toggle, self.section, self.offline):
+            w.setVisible(not self.collapsed)
+        self.offline_pill.setProperty("surface", "flat" if self.collapsed else "banner")
+        self.offline_pill.style().unpolish(self.offline_pill)
+        self.offline_pill.style().polish(self.offline_pill)
+        QTimer.singleShot(0, lambda: self._place_indicator(animate=False))
 
     def set_collapsed(self, collapsed: bool, animate: bool = True) -> None:
         if collapsed == self.collapsed:
@@ -180,7 +337,21 @@ class CommandPalette(QFrame):
         self.adjustSize()
         self.show()
         self.raise_()
-        motion.fade_in(self, motion.FAST)
+        # depth: one soft shadow on this small transient panel; entrance: a short drop-in
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(48)
+        shadow.setOffset(0, 14)
+        shadow.setColor(theme.qcolor("shadow", 150 if theme.current() == "dark" else 60))
+        self.setGraphicsEffect(shadow)
+        if not motion.reduced():
+            end = self.pos()
+            anim = QPropertyAnimation(self, b"pos", self)
+            anim.setStartValue(QPoint(end.x(), end.y() - 10))
+            anim.setEndValue(end)
+            anim.setDuration(motion.NORMAL)
+            anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+            motion._keep(self, anim, "_drop_in")
+            anim.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
         self.input.setFocus()
 
     def _filter(self, text: str) -> None:
@@ -293,7 +464,7 @@ class MainWindow(QMainWindow):
         if isinstance(page, GroupPage):
             page.show_task(page.active_task)
         self.stack.setCurrentWidget(page)
-        motion.fade_in(page, motion.NORMAL)
+        motion.slide_fade_in(page, 0, 10, motion.SLOW)
         if key == "settings":
             self.settings_page.profiles_page.reload()
 
