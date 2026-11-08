@@ -88,7 +88,10 @@ class BrandMark(QPushButton):
         self.setFixedSize(size, size)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFlat(True)
-        self.setStyleSheet("border: none; background: transparent; padding: 0;")
+        # pin the size in the style sheet too: the global QPushButton min-height would override it
+        self.setStyleSheet(
+            f"border: none; background: transparent; padding: 0; min-height: {size}px; max-height: {size}px;"
+        )
 
     def paintEvent(self, e: QPaintEvent) -> None:
         p = QPainter(self)
@@ -131,7 +134,9 @@ class SearchButton(QPushButton):
         self.collapsed = False
         self.setMinimumHeight(36)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setStyleSheet("border: none; background: transparent;")
+        self.setStyleSheet(
+            "border: none; background: transparent; padding: 0; min-height: 36px; max-height: 36px;"
+        )
         self.setToolTip(f"{tr('nav.search')} (Ctrl+K)")
         self.setAccessibleName(tr("nav.search"))
         self.hover = motion.HoverProgress(self)
