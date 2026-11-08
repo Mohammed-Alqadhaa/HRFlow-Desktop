@@ -13,118 +13,134 @@ from PySide6.QtWidgets import QApplication, QWidget
 # Spacing scale (px), radii and fixed sizes.
 SPACE = {1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32}
 RADIUS = {"sm": 7, "md": 10, "lg": 14, "xl": 18}
-SIDEBAR_EXPANDED = 236
+SIDEBAR_EXPANDED = 252
 SIDEBAR_COLLAPSED = 64
 INSPECTOR_WIDTH = 320
 CONFIG_WIDTH = 330
 
-# "Midnight Indigo": layered navy surfaces, one indigo accent, teal for data highlights.
+# "Night Violet": near-black surfaces, one violet accent, quiet hairline borders.
 TOKENS: dict[str, dict[str, str]] = {
     "dark": {
-        "base": "#090E1C",
-        "sidebar": "#0C1225",
-        "layer": "#0D1428",
-        "card": "#111932",
-        "card2": "#0F162D",
-        "card_hover": "#16203E",
-        "card_pressed": "#0F172E",
-        "input": "#0D1429",
-        "stroke": "#1E2848",
-        "stroke_strong": "#2D3964",
+        "hue_violet": "#A08CFF",
+        "hue_teal": "#3CCFE0",
+        "hue_blue": "#74A3FF",
+        "hue_amber": "#F7BC4E",
+        "hue_green": "#4FDB92",
+        "hue_pink": "#F577B9",
+        "hue_orange": "#FF9D61",
+        "base": "#0B0B10",
+        "sidebar": "#0B0B10",
+        "layer": "#0D0D13",
+        "card": "#16161E",
+        "card2": "#121219",
+        "card_hover": "#1B1B25",
+        "card_pressed": "#121219",
+        "input": "#121219",
+        "stroke": "#24242F",
+        "stroke_strong": "#34343F",
         "highlight": "#FFFFFF",
-        "row_stroke": "#172039",
-        "row_hover": "#151E3B",
-        "row_alt": "#0F172F",
-        "text": "#E9ECF8",
-        "text2": "#A3ACCB",
-        "text3": "#6E7899",
-        "accent": "#6F7DFF",
-        "accent_hover": "#8591FF",
-        "accent_pressed": "#5965EC",
+        "row_stroke": "#1E1E28",
+        "row_hover": "#191922",
+        "row_alt": "#16161E",
+        "text": "#F3F3F7",
+        "text2": "#A4A4B5",
+        "text3": "#6E6E80",
+        "accent": "#7B5CFA",
+        "accent_hover": "#9077FF",
+        "accent_pressed": "#6545E6",
         "accent_text": "#FFFFFF",
-        "accent_tint": "#1B2352",
-        "accent_fg": "#A9B3FF",
-        "teal": "#2CC5D9",
-        "violet": "#8B6CFF",
-        "subtle_hover": "#172142",
-        "nav_selected": "#1A2252",
-        "sel": "#1E2A5E",
-        "focus": "#8591FF",
-        "disabled_bg": "#121A31",
-        "disabled_text": "#56607F",
+        "accent_tint": "#221A42",
+        "accent_fg": "#B6A5FF",
+        "teal": "#38C9DB",
+        "violet": "#A58CFF",
+        "subtle_hover": "#1A1A23",
+        "nav_selected": "#1C1C26",
+        "sel": "#2A2152",
+        "focus": "#9077FF",
+        "disabled_bg": "#16161E",
+        "disabled_text": "#55556A",
         "error": "#FF6B7A",
-        "error_tint": "#361A29",
-        "review": "#F5B547",
-        "review_tint": "#33270F",
-        "warning": "#79A6FF",
-        "warning_tint": "#15234A",
-        "info": "#9AA3C4",
-        "info_tint": "#151D37",
-        "success": "#2FD3A7",
-        "success_tint": "#0E2C2B",
-        "tooltip": "#18213F",
-        "scroll": "#26315A",
-        "scroll_hover": "#38457A",
-        "hero_a": "#17204B",
-        "hero_b": "#1A1E4C",
-        "hero_c": "#11294A",
-        "hero_stroke": "#283270",
-        "glow_a": "#7C6CFF",
-        "glow_b": "#2CC5D9",
+        "error_tint": "#341A23",
+        "review": "#F5C451",
+        "review_tint": "#2F2610",
+        "amber": "#F5C451",
+        "warning": "#8FA8FF",
+        "warning_tint": "#1A1F3A",
+        "info": "#9A9AAE",
+        "info_tint": "#18181F",
+        "success": "#4CD98C",
+        "success_tint": "#102A1D",
+        "tooltip": "#1E1E28",
+        "scroll": "#2A2A36",
+        "scroll_hover": "#3B3B49",
+        "hero_a": "#1A1530",
+        "hero_b": "#171528",
+        "hero_c": "#141424",
+        "hero_stroke": "#2A2442",
+        "glow_a": "#7B5CFA",
+        "glow_b": "#A58CFF",
         "shadow": "#000000",
     },
     "light": {
-        "base": "#EDF0F8",
-        "sidebar": "#E9EDF7",
-        "layer": "#F5F7FC",
+        "hue_violet": "#6D4AFF",
+        "hue_teal": "#0D98AC",
+        "hue_blue": "#2F6BE0",
+        "hue_amber": "#C27C00",
+        "hue_green": "#13905A",
+        "hue_pink": "#D33B88",
+        "hue_orange": "#DD651C",
+        "base": "#F5F5F9",
+        "sidebar": "#FFFFFF",
+        "layer": "#F5F5F9",
         "card": "#FFFFFF",
-        "card2": "#FBFCFF",
-        "card_hover": "#F7F8FE",
-        "card_pressed": "#EEF1F9",
+        "card2": "#FFFFFF",
+        "card_hover": "#FBFAFF",
+        "card_pressed": "#F1F1F6",
         "input": "#FFFFFF",
-        "stroke": "#E0E5F1",
-        "stroke_strong": "#C8D0E4",
+        "stroke": "#E6E6EE",
+        "stroke_strong": "#D3D3DE",
         "highlight": "#FFFFFF",
-        "row_stroke": "#EDF0F7",
-        "row_hover": "#F3F5FD",
-        "row_alt": "#FAFBFE",
-        "text": "#131A33",
-        "text2": "#525B7A",
-        "text3": "#7D86A3",
-        "accent": "#4F5BD8",
-        "accent_hover": "#5E6AE6",
-        "accent_pressed": "#414CC2",
+        "row_stroke": "#EFEFF4",
+        "row_hover": "#F7F5FF",
+        "row_alt": "#FFFFFF",
+        "text": "#16161F",
+        "text2": "#5C5C6F",
+        "text3": "#8B8B9D",
+        "accent": "#6D4AFF",
+        "accent_hover": "#7E61FF",
+        "accent_pressed": "#5A38EA",
         "accent_text": "#FFFFFF",
-        "accent_tint": "#ECEEFF",
-        "accent_fg": "#3F4AC4",
+        "accent_tint": "#F0ECFF",
+        "accent_fg": "#5A38EA",
         "teal": "#0E9CB0",
-        "violet": "#7457F0",
-        "subtle_hover": "#E7EAF7",
-        "nav_selected": "#E1E5FB",
-        "sel": "#E0E4FD",
-        "focus": "#4F5BD8",
-        "disabled_bg": "#EFF1F7",
-        "disabled_text": "#A2A9C0",
-        "error": "#D23B53",
+        "violet": "#8B6CFF",
+        "subtle_hover": "#F1F1F7",
+        "nav_selected": "#F2EFFF",
+        "sel": "#EAE4FF",
+        "focus": "#6D4AFF",
+        "disabled_bg": "#F1F1F5",
+        "disabled_text": "#A6A6B6",
+        "error": "#D9384F",
         "error_tint": "#FDECEF",
-        "review": "#A35E00",
-        "review_tint": "#FDF3E2",
-        "warning": "#2F62D0",
-        "warning_tint": "#E9F0FD",
-        "info": "#5B6380",
-        "info_tint": "#F0F2F8",
-        "success": "#0E8A5F",
-        "success_tint": "#E4F6EF",
+        "review": "#B07800",
+        "review_tint": "#FDF4E0",
+        "amber": "#F0B429",
+        "warning": "#4762D8",
+        "warning_tint": "#ECEFFD",
+        "info": "#5E5E72",
+        "info_tint": "#F2F2F6",
+        "success": "#14905A",
+        "success_tint": "#E5F6EC",
         "tooltip": "#FFFFFF",
-        "scroll": "#C6CCE0",
-        "scroll_hover": "#A6AFCA",
-        "hero_a": "#E8EAFF",
-        "hero_b": "#E9EEFF",
-        "hero_c": "#E2F4F8",
-        "hero_stroke": "#D5DAF5",
-        "glow_a": "#8B7BFF",
-        "glow_b": "#33C3D6",
-        "shadow": "#1B2550",
+        "scroll": "#CFCFDA",
+        "scroll_hover": "#ADADBE",
+        "hero_a": "#F1EDFF",
+        "hero_b": "#F3F0FF",
+        "hero_c": "#F0F0FA",
+        "hero_stroke": "#E2DCFA",
+        "glow_a": "#8B6CFF",
+        "glow_b": "#B9A6FF",
+        "shadow": "#1E1640",
     },
 }
 
@@ -192,8 +208,8 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QMainWindow, QWidget#AppRoot {{ background: {t["base"]}; }}
     QWidget#Sidebar {{ background: {t["sidebar"]}; }}
     QDialog {{ background: {t["layer"]}; }}
-    QWidget#ContentLayer {{ background: {t["layer"]}; border: 1px solid {t["stroke"]};
-        border-top-{lead}-radius: 16px; border-{trail}: none; border-bottom: none; }}
+    QWidget#ContentLayer {{ background: {t["layer"]}; border: none; border-{lead}: 1px solid {t["stroke"]}; }}
+    QWidget#TopBar {{ background: transparent; }}
     QWidget#Transparent, QScrollArea > QWidget > QWidget#Transparent {{ background: transparent; }}
     QScrollArea {{ background: transparent; border: none; }}
     QScrollArea > QWidget > QWidget {{ background: transparent; }}
@@ -208,6 +224,8 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QLabel[role="overline"] {{ color: {t["text3"]}; font-size: 8pt; font-weight: 600; }}
     QLabel[role="muted"] {{ color: {t["text2"]}; }}
     QLabel[role="metric"] {{ font-size: 22pt; font-weight: 600; }}
+    QLabel[role="stat"] {{ font-size: 20pt; font-weight: 600; }}
+    QLabel[role="th"] {{ color: {t["text3"]}; font-size: 9pt; }}
     QLabel[role="brand"] {{ font-size: 12pt; font-weight: 700; }}
     QLabel[tone="error"] {{ color: {t["error"]}; }}
     QLabel[tone="review"] {{ color: {t["review"]}; }}
@@ -215,13 +233,14 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QLabel[tone="success"] {{ color: {t["success"]}; }}
     QLabel[tone="accent"] {{ color: {t["accent_fg"]}; }}
     QLabel[tone="teal"] {{ color: {t["teal"]}; }}
+    QLabel[tone="amber"] {{ color: {t["amber"]}; }}
 
     QFrame[surface="card"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 14px; }}
     QFrame[surface="card"][clickable="true"]:hover {{ background: {t["card_hover"]};
         border-color: {t["stroke_strong"]}; }}
     QFrame[surface="flat"] {{ background: transparent; border: none; }}
-    QFrame[surface="inspector"] {{ background: {t["card2"]}; border: none;
-        border-{lead}: 1px solid {t["stroke"]}; }}
+    QFrame[surface="inspector"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 14px; }}
+    QFrame[surface="setup"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 14px; }}
     QFrame[surface="config"] {{ background: transparent; border: none;
         border-{trail}: 1px solid {t["stroke"]}; }}
     QFrame[surface="banner"] {{ border-radius: 12px; border: 1px solid {t["stroke"]}; background: {t["card"]}; }}
@@ -244,6 +263,8 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QPushButton:disabled {{ background: {t["disabled_bg"]}; color: {t["disabled_text"]};
         border-color: {t["stroke"]}; }}
     QPushButton:focus {{ outline: none; }}
+    QPushButton::menu-indicator {{ subcontrol-origin: padding; subcontrol-position: center {trail};
+        image: url({chevron}); width: 11px; height: 11px; }}
     QPushButton[variant="primary"] {{ background: {grad}; color: {t["accent_text"]};
         border: 1px solid {t["accent_pressed"]}; font-weight: 600; padding: 7px 16px; }}
     QPushButton[variant="primary"]:hover {{ background: {grad_hover}; border-color: {t["accent_hover"]}; }}
@@ -291,6 +312,11 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
         border: 1px solid {t["focus"]}; background: {t["card"]}; }}
     QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDateEdit:disabled {{
         color: {t["disabled_text"]}; background: {t["disabled_bg"]}; }}
+    QComboBox[variant="pill"] {{ background: {t["card2"]}; border: 1px solid {t["stroke_strong"]};
+        border-radius: 9px; padding: 5px 10px; min-height: 18px; color: {t["text"]}; }}
+    QFrame[surface="chip"] {{ background: {t["card2"]}; border: 1px solid {t["stroke_strong"]}; border-radius: 9px; }}
+    QFrame[surface="row"] {{ background: transparent; border: none; border-radius: 10px; }}
+    QFrame[surface="row"]:hover {{ background: {t["row_hover"]}; }}
     QLineEdit[role="search"] {{ padding-{lead}: 30px; border-radius: 10px; }}
     QComboBox::drop-down, QDateEdit::drop-down {{ border: none; width: 26px; }}
     QComboBox::down-arrow, QDateEdit::down-arrow {{ image: url({chevron}); width: 12px; height: 12px; }}
@@ -322,12 +348,13 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QTableView::item {{ padding: 0 10px; border-bottom: 1px solid {t["row_stroke"]}; }}
     QTableView::item:hover {{ background: {t["row_hover"]}; }}
     QTableView::item:selected {{ background: {t["sel"]}; color: {t["text"]}; }}
-    QTableView QTableCornerButton::section {{ background: {t["card2"]}; border: none; }}
-    QHeaderView {{ background: {t["card2"]}; }}
-    QHeaderView::section {{ background: {t["card2"]}; color: {t["text3"]}; font-weight: 600; font-size: 8.5pt;
+    QTableView QTableCornerButton::section {{ background: {t["card"]}; border: none; }}
+    QHeaderView {{ background: {t["card"]}; }}
+    QHeaderView::section {{ background: {t["card"]}; color: {t["text3"]}; font-weight: 600; font-size: 8.5pt;
         border: none; border-bottom: 1px solid {t["stroke"]}; padding: 9px 10px; }}
     QHeaderView::section:hover {{ color: {t["text"]}; background: {t["card_hover"]}; }}
     QFrame[surface="table"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 14px; }}
+    QFrame[surface="table"][active="true"] {{ border: 1px solid {t["accent"]}; }}
 
     QProgressBar {{ background: {t["stroke"]}; border: none; border-radius: 3px; max-height: 6px;
         min-height: 6px; text-align: center; color: transparent; }}

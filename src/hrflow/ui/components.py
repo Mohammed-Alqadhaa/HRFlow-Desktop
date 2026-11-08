@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRect, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEasingCurve, QPoint, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -76,8 +76,13 @@ class ElideLabel(QLabel):
         p.end()
 
 
-def elide(text: str, role: str | None = "caption", tone: str | None = None) -> ElideLabel:
-    return ElideLabel(text, role, tone)
+def elide(
+    text: str,
+    role: str | None = "caption",
+    tone: str | None = None,
+    mode: Qt.TextElideMode = Qt.TextElideMode.ElideRight,
+) -> ElideLabel:
+    return ElideLabel(text, role, tone, mode)
 
 
 def button(
@@ -149,13 +154,13 @@ def hbox(
 def section_head(
     title: str, scope: str = "", icon_name: str | None = None, tone: str = "accent"
 ) -> QHBoxLayout:
-    """Card heading: tinted icon chip, title and an optional one-line scope."""
-    from hrflow.ui.paint import IconChip
+    """Card heading: title and an optional one-line scope (plain, like the dashboard cards).
 
+    ``icon_name`` and ``tone`` are accepted for compatibility; headings no longer show an icon.
+    """
+    del icon_name, tone
     row = QHBoxLayout()
     row.setSpacing(10)
-    if icon_name:
-        row.addWidget(IconChip(icon_name, tone, 28, 15))
     col = QVBoxLayout()
     col.setSpacing(0)
     col.addWidget(label(title, "subtitle"))
@@ -163,6 +168,26 @@ def section_head(
         col.addWidget(label(scope, "caption"))
     row.addLayout(col, 1)
     return row
+
+
+def page_header(title: str, subtitle: str = "") -> tuple[QHBoxLayout, QLabel, QLabel]:
+    """Page heading shared by every page: large title and a short muted line under it.
+
+    Returns the row (add actions to its end), the title label and the subtitle label.
+    """
+    row = QHBoxLayout()
+    row.setSpacing(10)
+    col = QVBoxLayout()
+    col.setSpacing(2)
+    side = Qt.AlignmentFlag.AlignRight if is_rtl() else Qt.AlignmentFlag.AlignLeft
+    t = label(title, "display")
+    t.setAlignment(Qt.AlignmentFlag.AlignAbsolute | side | Qt.AlignmentFlag.AlignVCenter)
+    sub = label(subtitle, "muted")
+    sub.setAlignment(Qt.AlignmentFlag.AlignAbsolute | side | Qt.AlignmentFlag.AlignVCenter)
+    col.addWidget(t)
+    col.addWidget(sub)
+    row.addLayout(col, 1)
+    return row, t, sub
 
 
 class Card(QFrame):
@@ -302,10 +327,11 @@ class EmptyState(QWidget):
         lay.setContentsMargins(16, 24 if not compact else 12, 16, 24 if not compact else 12)
         lay.setSpacing(8)
         lay.addStretch(1)
-        from hrflow.ui.paint import EmptyArt
+        from hrflow.ui.paint import IconChip
 
-        self.art = EmptyArt(icon_name, 84 if compact else 132)
+        self.art = IconChip(icon_name, "accent", 44 if compact else 56, 22 if compact else 26)
         lay.addWidget(self.art, 0, Qt.AlignmentFlag.AlignHCenter)
+        lay.addSpacing(4)
         t = label(title, "title" if not compact else "subtitle")
         t.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(t)
@@ -595,95 +621,6 @@ class Stepper(QWidget):
                 else:
                     p.drawLine(left + w + 6, cy, left + w + gap - 6, cy)
                     x = left + w + gap
-        p.end()
-
-
-class NavButton(QPushButton):
-    """Sidebar entry: icon + label, accent indicator when selected, icon-only when collapsed."""
-
-    def __init__(self, key: str, text: str, icon_name: str) -> None:
-        text = text.replace("&", "&&")
-        super().__init__(text)
-        self.key = key
-        self.full_text = text
-        self.icon_name = icon_name
-        self.setProperty("variant", "nav")
-        self.setCheckable(True)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setMinimumHeight(38)
-        self.setIconSize(QSize(18, 18))
-        self.setAccessibleName(text)
-        self.setToolTip(text)
-        self.hover = motion.HoverProgress(self)
-        self.refresh_icon()
-        self.toggled.connect(lambda _on: self.refresh_icon())
-
-    def refresh_icon(self) -> None:
-        self.setIcon(icons.icon(self.icon_name, "accent_fg" if self.isChecked() else "text2", 18))
-
-    def set_collapsed(self, collapsed: bool) -> None:
-        self.setText("" if collapsed else self.full_text)
-        self.setStyleSheet("padding: 8px 0; text-align: center;" if collapsed else "")
-
-    def enterEvent(self, e) -> None:
-        self.hover.to(1.0)
-        super().enterEvent(e)
-
-    def leaveEvent(self, e) -> None:
-        self.hover.to(0.0)
-        super().leaveEvent(e)
-
-    def paintEvent(self, e: QPaintEvent) -> None:
-        h = self.hover.value
-        if h > 0.01 and not self.isChecked():
-            p = QPainter(self)
-            p.setRenderHint(QPainter.RenderHint.Antialiasing)
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(theme.qcolor("subtle_hover", int(255 * h)))
-            p.drawRoundedRect(self.rect().adjusted(1, 1, -1, -1), 10, 10)
-            p.end()
-        super().paintEvent(e)
-
-
-class NavIndicator(QWidget):
-    """The selected-page pill behind the sidebar buttons; it glides to the new selection."""
-
-    def __init__(self, parent: QWidget) -> None:
-        super().__init__(parent)
-        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-
-    def glide_to(self, rect: QRect, animate: bool = True) -> None:
-        if not animate or motion.reduced() or not self.isVisible() or self.geometry().isEmpty():
-            self.setGeometry(rect)
-            self.show()
-            return
-        anim = QPropertyAnimation(self, b"geometry", self)
-        anim.setStartValue(self.geometry())
-        anim.setEndValue(rect)
-        anim.setDuration(motion.SLOW)
-        anim.setEasingCurve(QEasingCurve.Type.OutCubic)
-        motion._keep(self, anim, "_glide")
-        anim.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
-
-    def paintEvent(self, e: QPaintEvent) -> None:
-        from PySide6.QtGui import QLinearGradient
-
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        r = self.rect().adjusted(0, 0, -1, -1)
-        rtl = is_rtl()
-        g = QLinearGradient(r.topRight() if rtl else r.topLeft(), r.topLeft() if rtl else r.topRight())
-        dark = theme.current() == "dark"
-        g.setColorAt(0.0, theme.qcolor("accent", 70 if dark else 46))
-        g.setColorAt(1.0, theme.qcolor("accent", 16 if dark else 12))
-        p.setPen(QPen(theme.qcolor("accent", 46 if dark else 40), 1))
-        p.setBrush(g)
-        p.drawRoundedRect(r, 10, 10)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(theme.qcolor("accent_hover"))
-        h = 18
-        x = r.right() - 3 if rtl else r.left() + 1
-        p.drawRoundedRect(QRect(x, (self.height() - h) // 2, 3, h), 1.5, 1.5)
         p.end()
 
 

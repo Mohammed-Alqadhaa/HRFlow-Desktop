@@ -30,7 +30,7 @@ from hrflow.app.tasks import TASK_ICONS, TASKS
 from hrflow.i18n import tr
 from hrflow.profiles.store import ProfileStore
 from hrflow.ui import icons
-from hrflow.ui.components import Card, EmptyState, Segmented, button, label, section_head, toast
+from hrflow.ui.components import Card, EmptyState, Segmented, button, label, page_header, section_head, toast
 from hrflow.ui.paint import IconChip
 from hrflow.ui.widgets import show_error
 from hrflow.utils.appdirs import app_data_dir, log_dir
@@ -219,17 +219,14 @@ class SettingsPage(QWidget):
         self.settings = settings
         self.history = history or History()
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 18, 24, 16)
-        lay.setSpacing(14)
-        head = QHBoxLayout()
-        head.addWidget(IconChip("settings", "accent", 44, 22))
-        head.addWidget(label(tr("nav.settings"), "display"))
-        head.addStretch(1)
+        lay.setContentsMargins(26, 18, 26, 18)
+        lay.setSpacing(16)
+        head, self.title, self.subtitle = page_header(tr("nav.settings"), tr("settings.subtitle"))
         self.tabs = Segmented(
             [("general", tr("settings.tab_general")), ("workflows", tr("settings.tab_workflows"))]
         )
         self.tabs.changed.connect(self.show_tab)
-        head.addWidget(self.tabs)
+        head.addWidget(self.tabs, 0, Qt.AlignmentFlag.AlignVCenter)
         lay.addLayout(head)
         self.stack = QStackedWidget()
         lay.addWidget(self.stack, 1)

@@ -16,6 +16,26 @@ from hrflow.ui import theme
 
 _P = {
     "home": ['<path d="M3.5 10.5 12 3.5l8.5 7"/>', '<path d="M5.5 9v11.5h4.5v-6h4v6h4.5V9"/>'],
+    "dashboard": [
+        '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/>',
+        '<rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/>',
+        '<rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/>',
+        '<rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+    ],
+    "sun": [
+        '<circle cx="12" cy="12" r="3.8"/>',
+        '<path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6'
+        'M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6"/>',
+    ],
+    "moon": ['<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/>'],
+    "trend_up": ['<path d="m3.5 16.5 6-6 4 4 7-7"/>', '<path d="M15 7.5h5.5V13"/>'],
+    "trend_down": ['<path d="m3.5 7.5 6 6 4-4 7 7"/>', '<path d="M15 16.5h5.5V11"/>'],
+    "calendar": [
+        '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>',
+        '<path d="M3.5 9.5h17"/>',
+        '<path d="M8 3v4"/>',
+        '<path d="M16 3v4"/>',
+    ],
     "inspect": [
         '<path d="M13 3.5H6.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2H11"/>',
         '<path d="M13 3.5v4.5h4.5"/>',

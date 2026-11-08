@@ -12,8 +12,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QPointF, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QPainter, QPaintEvent
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QProgressBar,
     QScrollArea,
+    QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -36,25 +37,27 @@ from hrflow.i18n import is_rtl, tr
 from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.reports.excel import changes_frame
 from hrflow.reports.localize import table_title
-from hrflow.ui import icons, motion, theme
+from hrflow.ui import icons, motion
 from hrflow.ui.components import (
     Banner,
+    Card,
     ChipBar,
     EmptyState,
     Expander,
     Segmented,
     Stepper,
     button,
+    elide,
     icon_button,
     icon_label,
     label,
+    page_header,
     toast,
 )
 from hrflow.ui.export_dialog import run_export
 from hrflow.ui.inspector import Inspector
 from hrflow.ui.merge_panel import MergePanel
 from hrflow.ui.models import ROW_HEADER, FindingsModel, FrameModel
-from hrflow.ui.paint import IconChip, glow
 from hrflow.ui.tables import DataTable
 from hrflow.ui.theme import CONFIG_WIDTH, INSPECTOR_WIDTH, set_props
 from hrflow.ui.widgets import DropFrame, FileSlot, OptionsForm, RoleMapper, show_error
@@ -64,6 +67,34 @@ from hrflow.utils.settings import Settings
 log = logging.getLogger(__name__)
 SEV_KEYS = [Severity.ERROR, Severity.REVIEW, Severity.WARNING, Severity.INFO]
 STEPS = ["step.import", "step.configure", "step.run", "step.review", "step.export"]
+
+
+class ResultStat(Card):
+    """One result figure (rows checked, errors, to review, warnings); click to filter."""
+
+    def __init__(self, title: str, icon_name: str) -> None:
+        super().__init__(clickable=True, padding=14, spacing=4)
+        self.setAccessibleName(title)
+        head = QHBoxLayout()
+        head.setSpacing(8)
+        head.addWidget(elide(title, "muted"), 1)
+        self.icon = icon_label(icon_name, "text3", 16)
+        head.addWidget(self.icon)
+        self.lay.addLayout(head)
+        self.value = label("0", "stat")
+        side = Qt.AlignmentFlag.AlignRight if is_rtl() else Qt.AlignmentFlag.AlignLeft
+        self.value.setAlignment(Qt.AlignmentFlag.AlignAbsolute | side | Qt.AlignmentFlag.AlignVCenter)
+        self.lay.addWidget(self.value)
+        self.scope = elide("", "caption")
+        self.lay.addWidget(self.scope)
+        self.icon_name = icon_name
+
+    def set(self, n: int, scope: str, tone: str | None) -> None:
+        self.value.setText(f"{n:,}")
+        set_props(self.value, tone=tone or "")
+        self.scope.setText(scope)
+        self.icon.setPixmap(icons.pixmap(self.icon_name, tone or "text3", 16))
+        motion.count_up(self, n, lambda v: self.value.setText(f"{round(v):,}"))
 
 
 class TaskPanel(QWidget):
@@ -98,65 +129,109 @@ class TaskPanel(QWidget):
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(10)
+        root.setSpacing(12)
 
-        # ---- top row: stepper + saved workflows
-        top = QHBoxLayout()
-        top.setSpacing(8)
+        # progress through Import → Configure → Run → Review → Export is tracked (and tested)
+        # but not drawn: the file cards, figures and the Run / Export buttons show where you are
         self.stepper = Stepper([tr(s) for s in STEPS])
-        top.addWidget(self.stepper, 1)
-        self.profile_btn = button(tr("profile.workflows"), None, "bookmark")
+        self.stepper.setVisible(False)
+
+        # ---- page actions (shown in the page header next to the title, like the dashboard)
+        self.action_bar = QWidget()
+        al = QHBoxLayout(self.action_bar)
+        al.setContentsMargins(0, 0, 0, 0)
+        al.setSpacing(8)
+        self.profile_btn = button(tr("profile.workflows"), "ghost", "bookmark")
         self.profile_btn.setToolTip(tr("profile.workflows_tip"))
         self.profile_btn.clicked.connect(self._show_profile_menu)
-        top.addWidget(self.profile_btn)
-        root.addLayout(top)
+        al.addWidget(self.profile_btn)
+        self.config_btn = button(tr("step.options"), "ghost", "settings", tr("ws.setup"), self.toggle_config)
+        self.config_btn.setCheckable(True)
+        self.config_btn.setChecked(True)
+        al.addWidget(self.config_btn)
+        self.config_open = True
+        self.cancel_btn = button(tr("common.cancel"), "ghost", None, "", self.cancel)
+        self.cancel_btn.setVisible(False)
+        al.addWidget(self.cancel_btn)
+        self.run_btn = button(tr("task.run"), "primary", "play", tr("task.run_tip"), self.run)
+        self.run_btn.setMinimumHeight(36)
+        self.run_btn.setMinimumWidth(110)
+        al.addWidget(self.run_btn)
+
         self.banner = Banner("info", "", tr("profile.apply_short"), self._apply_suggested, closable=True)
         self.banner.closed.connect(self._dismiss_suggestion)
         self.banner.setVisible(False)
         root.addWidget(self.banner)
 
+        # ---- input files: one card per file, side by side
+        self.files_row = QWidget()
+        fr = QHBoxLayout(self.files_row)
+        fr.setContentsMargins(0, 0, 0, 0)
+        fr.setSpacing(14)
+        self.slots: dict[str, FileSlot] = {}
+        for slot in self.spec.slots:
+            fs = FileSlot(slot, settings.max_file_bytes)
+            fs.changed.connect(lambda s=slot.id: self._slot_changed(s))
+            fs.preview_requested.connect(self._show_dataset)
+            fs.setMaximumWidth(560)
+            fr.addWidget(fs, 1, Qt.AlignmentFlag.AlignTop)
+            self.slots[slot.id] = fs
+        if len(self.spec.slots) <= 2:
+            fr.addStretch(1)
+        root.addWidget(self.files_row)
+
+        status = QHBoxLayout()
+        status.setSpacing(12)
+        self.needs = label("", "caption", wrap=True)
+        self.needs.setProperty("tone", "review")
+        status.addWidget(self.needs, 1)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 100)
+        self.progress.setVisible(False)
+        self.progress.setMaximumWidth(280)
+        status.addWidget(self.progress)
+        self.stage = label("", "caption")
+        status.addWidget(self.stage)
+        root.addLayout(status)
+
         body = QHBoxLayout()
-        body.setSpacing(0)
+        body.setSpacing(14)
         root.addLayout(body, 1)
 
-        # ---- configuration rail
+        # ---- options card (columns and task options); opened and closed from the header
         self.config = QFrame()
-        self.config.setProperty("surface", "config")
+        self.config.setProperty("surface", "setup")
         self.config.setFixedWidth(CONFIG_WIDTH)
         cl = QVBoxLayout(self.config)
-        cl.setContentsMargins(0, 0, 14, 0)
-        cl.setSpacing(10)
+        cl.setContentsMargins(16, 14, 10, 14)
+        cl.setSpacing(8)
+        head = QHBoxLayout()
+        head.setSpacing(8)
+        head.addWidget(label(tr("step.options"), "subtitle"), 1)
+        head.addWidget(icon_button("close", tr("ws.setup"), self.toggle_config, 28))
+        cl.addLayout(head)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         inner = QWidget()
         lay = QVBoxLayout(inner)
-        lay.setContentsMargins(2, 0, 18, 0)
+        lay.setContentsMargins(0, 2, 8, 0)
         lay.setSpacing(14)
         scroll.setWidget(inner)
         cl.addWidget(scroll, 1)
 
-        self.slots: dict[str, FileSlot] = {}
         self.mappers: dict[str, RoleMapper] = {}
         self.mapping_boxes: dict[str, Expander] = {}
-        for slot in self.spec.slots:
-            fs = FileSlot(slot, settings.max_file_bytes)
-            fs.changed.connect(lambda s=slot.id: self._slot_changed(s))
-            fs.preview_requested.connect(self._show_dataset)
-            lay.addWidget(fs)
-            self.slots[slot.id] = fs
-            if slot.roles:
-                mapper = RoleMapper(slot.roles)
-                mapper.changed.connect(lambda s=slot.id: self._mapping_changed(s))
-                exp = Expander(
-                    tr("map.columns"),
-                    mapper,
-                    icon_name="columns",
-                )
-                exp.setVisible(False)
-                self.mappers[slot.id] = mapper
-                self.mapping_boxes[slot.id] = exp
-                lay.addWidget(exp)
+        with_roles = [s for s in self.spec.slots if s.roles]
+        for slot in with_roles:
+            mapper = RoleMapper(slot.roles)
+            mapper.changed.connect(lambda s=slot.id: self._mapping_changed(s))
+            title = tr("map.columns") if len(with_roles) == 1 else f"{tr('map.columns')} · {tr(slot.label)}"
+            exp = Expander(title, mapper, icon_name="columns")
+            exp.setVisible(False)
+            self.mappers[slot.id] = mapper
+            self.mapping_boxes[slot.id] = exp
+            lay.addWidget(exp)
 
         self.merge_panel: MergePanel | None = None
         self.merge_box: Expander | None = None
@@ -168,44 +243,45 @@ class TaskPanel(QWidget):
 
         self.options = OptionsForm(self.spec.options, self.spec.id)
         if self.spec.options:
-            opt_head = QHBoxLayout()
-            opt_head.addWidget(icon_label("settings", "text2", 16))
-            opt_head.addWidget(label(tr("step.options"), "subtitle"), 1)
-            lay.addLayout(opt_head)
             lay.addWidget(self.options)
         lay.addStretch(1)
+        if not (with_roles or self.spec.options or self.merge_panel):
+            self.config_open = False
+            self.config.setVisible(False)
+            self.config_btn.setVisible(False)
 
-        self.needs = label("", "caption", wrap=True)
-        self.needs.setProperty("tone", "review")
-        cl.addWidget(self.needs)
-        self.progress = QProgressBar()
-        self.progress.setRange(0, 100)
-        self.progress.setVisible(False)
-        cl.addWidget(self.progress)
-        self.stage = label("", "caption")
-        cl.addWidget(self.stage)
-        run_row = QHBoxLayout()
-        self.run_btn = button(tr("task.run"), "primary", "play", tr("task.run_tip"), self.run)
-        self.run_btn.setMinimumHeight(38)
-        run_row.addWidget(self.run_btn, 1)
-        self.cancel_btn = button(tr("common.cancel"), None, None, "", self.cancel)
-        self.cancel_btn.setVisible(False)
-        run_row.addWidget(self.cancel_btn)
-        cl.addLayout(run_row)
-        body.addWidget(self.config)
-
-        # ---- centre: toolbar, banners, chips, table
+        # ---- results: four figures, then one card with views, filters and the table
         centre = QWidget()
         centre_lay = QVBoxLayout(centre)
-        centre_lay.setContentsMargins(16, 0, 16, 0)
-        centre_lay.setSpacing(8)
+        centre_lay.setContentsMargins(0, 0, 0, 0)
+        centre_lay.setSpacing(12)
+        self.stats_row = QWidget()
+        sr = QHBoxLayout(self.stats_row)
+        sr.setContentsMargins(0, 0, 0, 0)
+        sr.setSpacing(12)
+        self.stats: dict[str, ResultStat] = {}
+        for key, title, icon_name, chip in (
+            ("rows", tr("res.rows"), "table", ""),
+            ("error", tr("th.errors"), "error", "sev:error"),
+            ("review", tr("th.review"), "review", "sev:review"),
+            ("warning", tr("chart.warnings"), "warning", "sev:warning"),
+        ):
+            card = ResultStat(title, icon_name)
+            if chip:
+                card.clicked.connect(lambda c=chip: self.filter_issues(c))
+            else:
+                card.clicked.connect(self._show_rows)
+            self.stats[key] = card
+            sr.addWidget(card, 1)
+        self.stats_row.setVisible(False)
+        centre_lay.addWidget(self.stats_row)
+        self.table_frame = DropFrame("table")
+        self.table_frame.files_dropped.connect(self._drop_files)
+        tl = QVBoxLayout(self.table_frame)
+        tl.setContentsMargins(14, 12, 14, 8)
+        tl.setSpacing(10)
         bar = QHBoxLayout()
         bar.setSpacing(8)
-        self.config_btn = icon_button("panel", tr("ws.setup"), self.toggle_config)
-        self.config_btn.setCheckable(True)
-        self.config_btn.setChecked(True)
-        bar.addWidget(self.config_btn)
-        self.config_open = True
         self.views = Segmented()
         self.views.add("data", tr("view.data"), "table")
         self.views.add("issues", tr("view.issues"), "review")
@@ -245,25 +321,19 @@ class TaskPanel(QWidget):
         )
         self.export_btn.setEnabled(False)
         bar.addWidget(self.export_btn)
-        centre_lay.addLayout(bar)
+        tl.addLayout(bar)
 
         self.status_banner = Banner(
             "success", "", tr("results.show_issues"), lambda: self.views.set_current("issues", emit=True)
         )
-        self.status_banner.setVisible(False)
-        centre_lay.addWidget(self.status_banner)
+        self.status_banner.setVisible(False)  # shown only when a run is incomplete
+        tl.addWidget(self.status_banner)
         self.metrics = label("", "caption")
-        self.metrics.setVisible(False)
-        centre_lay.addWidget(self.metrics)
+        self.metrics.setVisible(False)  # summary text kept for accessibility; the stat cards show it
         self.chips = ChipBar()
         self.chips.changed.connect(self._chip_changed)
         self.chips.setVisible(False)
-        centre_lay.addWidget(self.chips)
-
-        self.table_frame = DropFrame("table")
-        self.table_frame.files_dropped.connect(self._drop_files)
-        tl = QVBoxLayout(self.table_frame)
-        tl.setContentsMargins(1, 1, 1, 1)
+        tl.addWidget(self.chips)
         self.stack = QStackedWidget()
         tl.addWidget(self.stack)
         first = self.spec.slots[0]
@@ -292,6 +362,7 @@ class TaskPanel(QWidget):
         self.issues_view.selectionModel().currentRowChanged.connect(lambda *_: self._finding_selected())
         self.issues_view.doubleClicked.connect(lambda _i: self._jump_from_finding())
         body.addWidget(centre, 1)
+        body.addWidget(self.config)
 
         # ---- inspector
         self.inspector = Inspector()
@@ -750,6 +821,7 @@ class TaskPanel(QWidget):
         self.export_btn.setEnabled(False)
         self.status_banner.setVisible(False)
         self.metrics.setVisible(False)
+        self.stats_row.setVisible(False)
         self.chips.setVisible(False)
         self.findings_model.set_findings([])
         self.output_model.set_frame(self.output_model.frame.clear())
@@ -795,8 +867,7 @@ class TaskPanel(QWidget):
             self.status_banner.set_text(tr("results.clean"))
         if self.status_banner.action:
             self.status_banner.action.setVisible(bool(errors or reviews))
-        self.status_banner.setVisible(True)
-        motion.fade_in(self.status_banner)
+        self.status_banner.setVisible(not result.complete)
         st = result.stats
         parts = [
             tr("metric.input", n=f"{st.get('input_records', 0):,}"),
@@ -806,7 +877,25 @@ class TaskPanel(QWidget):
             parts.append(tr("metric.changes", n=f"{st['proposed_changes']:,}"))
         parts += [f"{tr('sev.' + s.value)} {result.count(s):,}" for s in SEV_KEYS if result.count(s)]
         self.metrics.setText("  ·  ".join(parts))
-        self.metrics.setVisible(True)
+        self.metrics.setAccessibleName(self.metrics.text())
+        out_n = f"{st.get('output_records', 0):,}"
+        rows_scope = (
+            tr("res.rows_changes", n=out_n, c=f"{st['proposed_changes']:,}")
+            if st.get("proposed_changes")
+            else tr("res.rows_scope", n=out_n)
+        )
+        self.stats["rows"].set(st.get("input_records", 0), rows_scope, None)
+        for key, sev, scope in (
+            ("error", Severity.ERROR, "res.errors_scope"),
+            ("review", Severity.REVIEW, "res.review_scope"),
+            ("warning", Severity.WARNING, "res.warn_scope"),
+        ):
+            n = result.count(sev)
+            self.stats[key].set(n, tr(scope) if n else tr("res.none"), key if n else None)
+        self.stats_row.setVisible(True)
+        motion.stagger_in(list(self.stats.values()), step=30, dy=8)
+        if self.config_open:
+            self.set_config(False)
 
         self.findings_model.set_findings(result.findings)
         self.output_combo.blockSignals(True)
@@ -837,6 +926,11 @@ class TaskPanel(QWidget):
         self.set_view(target)
         if self.inspector_open:
             self.inspector.show_summary(self.all_datasets(), result)
+
+    def _show_rows(self) -> None:
+        target = "results" if self.result is not None and self.result.outputs else "data"
+        self.views.set_current(target)
+        self.set_view(target)
 
     def _output_changed(self, _i: int) -> None:
         if self.result is None:
@@ -1144,16 +1238,6 @@ class GroupPage(QWidget):
 
     panel_created = Signal(object)
 
-    def paintEvent(self, e: QPaintEvent) -> None:
-        # soft brand light behind the page header (the workspace itself paints over it)
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        dark = theme.current() == "dark"
-        x = 60.0 if is_rtl() else self.width() - 60.0
-        glow(p, QPointF(x, -60), 300, theme.qcolor("glow_a"), 46 if dark else 36)
-        glow(p, QPointF(self.width() / 2, -120), 260, theme.qcolor("glow_b"), 18 if dark else 16)
-        p.end()
-
     def __init__(
         self,
         key: str,
@@ -1167,26 +1251,24 @@ class GroupPage(QWidget):
         super().__init__()
         self.key = key
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 18, 24, 16)
-        lay.setSpacing(12)
-        head = QHBoxLayout()
-        head.setSpacing(12)
-        head.addWidget(IconChip(icon_name, "accent", 44, 22))
-        titles = QVBoxLayout()
-        titles.setSpacing(0)
-        self.title = label(tr(title_key), "display")
-        self.subtitle = label("", "caption")
-        titles.addWidget(self.title)
-        titles.addWidget(self.subtitle)
-        head.addLayout(titles)
-        head.addStretch(1)
+        lay.setContentsMargins(26, 18, 26, 18)
+        lay.setSpacing(16)
+        head, self.title, self.subtitle = page_header(tr(title_key))
+        self.icon_name = icon_name
+        self.action_stack = QStackedWidget()
+        self.action_stack.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Maximum)
         self.tabs = Segmented()
         for tid in task_ids:
             self.tabs.add(tid, tr(TASKS[tid].title), TASK_ICONS[tid])
         self.tabs.setVisible(len(task_ids) > 1)
         self.tabs.changed.connect(self.show_task)
-        head.addWidget(self.tabs)
+        head.addWidget(self.action_stack, 0, Qt.AlignmentFlag.AlignVCenter)
         lay.addLayout(head)
+        if len(task_ids) > 1:
+            tabs_row = QHBoxLayout()
+            tabs_row.addWidget(self.tabs)
+            tabs_row.addStretch(1)
+            lay.addLayout(tabs_row)
         self.stack = QStackedWidget()
         self.panels: list[TaskPanel] = []
         self.task_ids = task_ids
@@ -1203,6 +1285,7 @@ class GroupPage(QWidget):
             p = TaskPanel(task_id, settings, profiles, history=history)
             self.panels.append(p)
             self.stack.addWidget(p)
+            self.action_stack.addWidget(p.action_bar)
             self.panel_created.emit(p)
         return p
 
@@ -1211,6 +1294,7 @@ class GroupPage(QWidget):
         self.active_task = task_id
         self.tabs.set_current(task_id)
         self.subtitle.setText(tr("short." + task_id))
+        self.action_stack.setCurrentWidget(p.action_bar)
         if self.stack.currentWidget() is not p:
             self.stack.setCurrentWidget(p)
             motion.fade_in(p, motion.NORMAL)

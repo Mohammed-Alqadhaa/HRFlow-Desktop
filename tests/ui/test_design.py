@@ -1,13 +1,14 @@
-"""GUI tests for the v1.1 visual redesign: dashboard states, charts, sidebar and helpers."""
+"""GUI tests for the visual redesign: dashboard states, charts, sidebar, top bar and helpers."""
 
 import datetime as dt
 
 import pytest
 
 from hrflow.app.history import History, InputRef, RunRecord
+from hrflow.core.models import Severity
 from hrflow.i18n import set_language, tr
 from hrflow.profiles.store import ProfileStore
-from hrflow.ui import motion
+from hrflow.ui import motion, theme
 from hrflow.ui.charts import BarChart, Donut, Segment, StackBar
 from hrflow.ui.components import ElideLabel
 from hrflow.ui.dashboard import Dashboard, KpiCard, _runs_by_day, greeting, n_errors
@@ -53,12 +54,16 @@ def dashboard(qtbot, tmp_path, records):
 
 def test_first_run_dashboard_has_no_figures(qtbot, tmp_path):
     d = dashboard(qtbot, tmp_path, [])
-    assert d.hero_title.text() == tr("dash.welcome")
-    assert not d.kpis and not d.attention_rows and not d.recent_rows
-    assert {"inspect", "attendance", "clean", "compare", "payroll"} <= set(d.quick_actions)
-    assert len(d.task_tiles) == 12  # every task reachable from the first screen
-    with qtbot.waitSignal(d.open_task):
-        d.quick_actions["attendance"].clicked.emit()
+    assert d.title_label.text() == tr("dash.page_title")
+    assert d.subtitle.text() == tr("dash.page_sub_empty")
+    # same simple layout, but only zeros and "no runs yet" - never sample figures
+    assert [k.value.text() for k in d.metric_tiles] == ["0", "0", "—", "0"]
+    assert d.kpis["open"].scope.text() == tr("dash.no_runs")
+    assert sum(v for _l, v, _t in d.activity_chart.items) == 0
+    assert d.issue_donut.segments == [] and d.issue_donut.center_text == "0"
+    assert not d.attention_rows and not d.recent_rows and d.task_filter.isHidden()
+    with qtbot.waitSignal(d.inspect_file):
+        d.details_btn.click()
 
 
 def test_populated_dashboard_figures_and_scopes(qtbot, tmp_path):
@@ -66,27 +71,45 @@ def test_populated_dashboard_figures_and_scopes(qtbot, tmp_path):
         rec("clean", errors=3, review=5, codes={"duplicate_id": 4, "invalid_date": 4}),
         rec("contracts", errors=1, expiry={"expiry.expired": 2, "expiry.within:30": 6}, days_ago=1),
         rec("clean", errors=9, review=9, days_ago=3),  # older run of the same task: not counted
+        rec("payroll", review=2, days_ago=9),  # previous week: only in the trend
     ]
     d = dashboard(qtbot, tmp_path, records)
-    assert d.kpis["open"].value.text() == "9"  # latest clean (3+5) + latest contracts (1)
+    assert d.kpis["open"].value.text() == "11"  # latest clean (3+5) + contracts (1) + payroll (2)
     assert d.kpis["errors"].value.text() == "4"
     assert d.kpis["expiring"].value.text() == "6"
     assert "2" in d.kpis["expiring"].scope.text()  # already-expired count stated in the scope
     assert d.kpis["runs"].value.text() == "3"
+    assert d.kpis["runs"].scope.text() == tr("stat.runs_up", n=2)  # 3 this week vs 1 the week before
     assert d.kpis["open"].scope.text() == tr("kpi.latest_each")
-    assert len(d.attention_rows) == 2 and len(d.recent_rows) == 3
-    # issue types come only from recorded codes of the latest runs
-    labels = [s.label for s in d.issue_donut.segments]
-    assert labels == [tr("code.duplicate_id"), tr("code.invalid_date")]
-    assert d.issue_donut.center_text == "8"
+    # findings donut: severity totals of the latest run of each task
+    assert [s.label for s in d.issue_donut.segments] == [tr("th.errors"), tr("th.review")]
+    assert d.issue_donut.center_text == "11"
+    # recent runs table: newest first, latest runs with open items can be reopened
+    assert len(d.recent_rows) == 4 and len(d.attention_rows) == 3
+    with qtbot.waitSignal(d.open_record) as sig:
+        d.recent_rows[0].click()
+    assert sig.args[0].task == "clean"
     with qtbot.waitSignal(d.open_record) as sig:
         d.kpis["errors"].clicked.emit()
     assert sig.args[0].task == "clean"
 
 
+def test_dashboard_filters_and_period(qtbot, tmp_path):
+    records = [rec("clean", errors=1), rec("contracts", days_ago=2), rec("clean", days_ago=12)]
+    d = dashboard(qtbot, tmp_path, records)
+    d.task_filter.setCurrentIndex(d.task_filter.findData("clean"))
+    assert len(d.recent_rows) == 2
+    d.task_filter.setCurrentIndex(0)
+    assert len(d.recent_rows) == 3
+    assert len(d.activity_chart.items) == 7 and sum(v for _l, v, _t in d.activity_chart.items) == 2
+    d.period.setCurrentIndex(1)
+    assert len(d.activity_chart.items) == 30 and sum(v for _l, v, _t in d.activity_chart.items) == 3
+    assert tr("chart.tip_runs") in d.activity_chart.items[-1][2]
+
+
 def test_kpi_count_up_lands_on_value(qtbot):
     motion.set_reduce_motion(False)
-    card = KpiCard("x", "X", "review", "accent")
+    card = KpiCard("x", "X", "review")
     qtbot.addWidget(card)
     card.show()
     card.set_value(1234, "scope")
@@ -106,6 +129,12 @@ def test_charts_handle_data_and_rtl(qtbot):
     set_language("ar")
     assert bar._index_at(area.left() + slot * 0.5) == 2  # mirrored time axis
     set_language("en")
+    assert bar.ticks() == [0, 1, 2, 3, 4]
+    bar.set_data([("", 9, ""), ("", 0, "")])
+    assert bar.ticks() == [0, 3, 6, 9, 12]  # whole-number guides, at most five
+    bar.hovered = 0
+    bar.set_data([("1", 0, ""), ("2", 0, "")])
+    assert bar.hovered == -1
     donut = Donut()
     qtbot.addWidget(donut)
     donut.set_data([Segment("a", 3, "accent"), Segment("zero", 0, "teal")], "3", "issues")
@@ -149,3 +178,84 @@ def test_wording_helpers():
     today = rec("clean")
     old = rec("clean", days_ago=20)
     assert _runs_by_day([today, old], 14)[-1] == 1 and sum(_runs_by_day([today, old], 14)) == 1
+
+
+def test_top_bar_theme_switch_keeps_page(qtbot, tmp_path):
+    w = MainWindow(Settings(reduce_motion=True), ProfileStore(tmp_path / "p"), History(tmp_path / "h.json"))
+    qtbot.addWidget(w)
+    w.show()
+    w.navigate("payroll")
+    with qtbot.waitSignal(w.settings_changed) as sig:
+        w.topbar.theme_btns["light"].click()
+    assert sig.args[0].theme == "light" and w.settings.theme == "dark"  # saved by the app, not here
+    assert w.current == "payroll"
+    with qtbot.waitSignal(w.command_palette.chosen, raising=False, timeout=200):
+        w.topbar.search_btn.click()
+    assert w.command_palette.isVisible()
+
+
+def test_workspace_result_cards_filter_issues(qtbot, tmp_path, examples):
+    w = MainWindow(Settings(reduce_motion=True), ProfileStore(tmp_path / "p"), History(tmp_path / "h.json"))
+    qtbot.addWidget(w)
+    w.show()
+    p = w.open_task("clean")
+    assert w.pages["employees"].title.text() == tr("nav.employee_data")
+    assert p.stats_row.isHidden() and p.stepper.isHidden()
+    assert w.pages["employees"].action_stack.currentWidget() is p.action_bar  # Run sits in the header
+    assert p.config_open
+    p.slots["data"].add_files([str(examples / "employees_master.xlsx")])
+    qtbot.waitUntil(lambda: bool(p.datasets("data")), timeout=30000)
+    p.run()
+    qtbot.waitUntil(lambda: p.result is not None, timeout=60000)
+    assert not p.stats_row.isHidden() and p.status_banner.isHidden()  # complete run: no banner
+    assert not p.config_open  # options card closes so the results get the full width
+    errors = p.result.count(Severity.ERROR)
+    assert p.stats["error"].value.text() == f"{errors:,}" and errors > 0
+    assert p.stats["rows"].value.text() == f"{p.result.stats['input_records']:,}"
+    p.stats["error"].clicked.emit()
+    assert p.view == "issues" and p.findings_model._key == "sev:error"
+    # the dashboard is rebuilt when it is next shown, not while you work on a task
+    assert w._dashboard_stale
+    w.navigate("home")
+    assert not w._dashboard_stale and w.dashboard.kpis["runs"].value.text() == "1"
+
+
+def test_nav_status_from_latest_run():
+    from hrflow.ui.nav import group_status
+
+    records = [rec("payroll", review=14), rec("clean", errors=3), rec("payroll", errors=9, days_ago=4)]
+    st = group_status(records, ("payroll",))
+    assert st is not None and st.tone == "amber" and st.count == 14  # newest payroll run wins
+    assert group_status(records, ("clean",)).text == tr("navb.errors", n=3)
+    assert group_status([rec("inspect")], ("inspect", "validate")).tone == "success"
+    assert group_status(records, ("department",)) is None  # never run: no badge
+
+
+def test_nav_builds_selects_and_badges(qtbot, tmp_path):
+    from hrflow.ui.nav import HUES, Sidebar
+    from hrflow.ui.theme import SIDEBAR_EXPANDED
+
+    h = History(tmp_path / "h.json")
+    h.add(rec("payroll", review=14))
+    sb = Sidebar(False, h)
+    qtbot.addWidget(sb)
+    sb.resize(sb.width(), 900)
+    sb.show()
+    assert sb.width() == SIDEBAR_EXPANDED
+    assert len({HUES[k] for k in sb.buttons if k not in ("home", "settings")}) == 7  # one colour per page
+    assert sb.buttons["payroll"].status is not None and sb.buttons["payroll"].status.count == 14
+    assert sb.buttons["reports"].status is None
+    with qtbot.waitSignal(sb.navigate) as sig:
+        sb.buttons["expiry"].click()
+    assert sig.args == ["expiry"]
+    sb.select("expiry")
+    qtbot.waitUntil(lambda: sb.indicator.geometry() == sb.buttons["expiry"].geometry(), timeout=3000)
+    assert sb.indicator.color == theme.qcolor("hue_pink")  # the band takes the page colour
+    h.add(rec("payroll"))
+    sb.refresh_badges()
+    assert sb.buttons["payroll"].status.text == tr("navb.clean")
+    sb.set_collapsed(True, animate=False)
+    assert sb.width() == sb.collapsed_width and sb.buttons["home"].text() == ""
+    qtbot.waitUntil(lambda: sb.host.width() <= sb.collapsed_width, timeout=3000)  # items fit, not pushed out
+    for b in sb.buttons.values():
+        b.grab()  # every paint path runs

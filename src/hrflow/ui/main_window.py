@@ -17,18 +17,14 @@ from PySide6.QtCore import (
     QPropertyAnimation,
     QRectF,
     Qt,
-    QTimer,
     Signal,
 )
 from PySide6.QtGui import (
     QCloseEvent,
-    QColor,
     QFont,
     QIcon,
     QKeySequence,
-    QLinearGradient,
     QPainter,
-    QPainterPath,
     QPaintEvent,
     QPen,
     QResizeEvent,
@@ -56,11 +52,11 @@ from hrflow.app.tasks import GROUPS, TASK_ICONS, TASKS, group_of
 from hrflow.i18n import is_rtl, tr
 from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.ui import icons, motion, theme
-from hrflow.ui.components import NavButton, NavIndicator, icon_button, icon_label, label
+from hrflow.ui.components import icon_button
 from hrflow.ui.dashboard import Dashboard
+from hrflow.ui.nav import Sidebar
 from hrflow.ui.pages import SettingsPage
 from hrflow.ui.task_panel import GroupPage, TaskPanel
-from hrflow.ui.theme import SIDEBAR_COLLAPSED, SIDEBAR_EXPANDED
 from hrflow.ui.widgets import FILE_FILTER
 from hrflow.utils.settings import Settings
 
@@ -78,52 +74,6 @@ def examples_dir() -> Path | None:
         if cand.is_dir():
             return cand
     return None
-
-
-class BrandMark(QPushButton):
-    """The HRFlow mark: an indigo-to-teal tile with a checked-list glyph."""
-
-    def __init__(self, size: int = 32) -> None:
-        super().__init__()
-        self.setFixedSize(size, size)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFlat(True)
-        # pin the size in the style sheet too: the global QPushButton min-height would override it
-        self.setStyleSheet(
-            f"border: none; background: transparent; padding: 0; min-height: {size}px; max-height: {size}px;"
-        )
-
-    def paintEvent(self, e: QPaintEvent) -> None:
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
-        g = QLinearGradient(r.topLeft(), r.bottomRight())
-        g.setColorAt(0.0, theme.qcolor("violet"))
-        g.setColorAt(0.55, theme.qcolor("accent"))
-        g.setColorAt(1.0, theme.qcolor("teal"))
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(g)
-        p.drawRoundedRect(r, 9, 9)
-        p.setPen(
-            QPen(
-                QColor(255, 255, 255, 235),
-                1.8,
-                Qt.PenStyle.SolidLine,
-                Qt.PenCapStyle.RoundCap,
-                Qt.PenJoinStyle.RoundJoin,
-            )
-        )
-        w = r.width()
-        x0, y0 = r.left() + w * 0.24, r.top() + w * 0.3
-        p.drawLine(QPointF(x0, y0), QPointF(x0 + w * 0.36, y0))
-        p.drawLine(QPointF(x0, y0 + w * 0.2), QPointF(x0 + w * 0.24, y0 + w * 0.2))
-        p.drawLine(QPointF(x0, y0 + w * 0.4), QPointF(x0 + w * 0.16, y0 + w * 0.4))
-        path = QPainterPath(QPointF(x0 + w * 0.34, y0 + w * 0.32))
-        path.lineTo(QPointF(x0 + w * 0.42, y0 + w * 0.4))
-        path.lineTo(QPointF(x0 + w * 0.56, y0 + w * 0.2))
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.drawPath(path)
-        p.end()
 
 
 class SearchButton(QPushButton):
@@ -180,128 +130,53 @@ class SearchButton(QPushButton):
         p.end()
 
 
-class Sidebar(QWidget):
-    navigate = Signal(str)
-    search = Signal()
-    user_toggled = Signal(bool)
+class TopBar(QWidget):
+    """Search field on the reading-start side; settings and the light/dark switch at the end."""
 
-    def __init__(self, collapsed: bool) -> None:
+    search = Signal()
+    settings = Signal()
+    theme_chosen = Signal(str)
+
+    def __init__(self) -> None:
         super().__init__()
-        self.setObjectName("Sidebar")
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.collapsed = collapsed
-        self.indicator = NavIndicator(self)
-        self.indicator.hide()
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(12, 16, 12, 12)
-        lay.setSpacing(3)
-        brand = QHBoxLayout()
-        brand.setContentsMargins(2, 0, 0, 12)
-        brand.setSpacing(10)
-        self.logo = BrandMark(32)
-        self.logo.setToolTip(tr("nav.toggle"))
-        self.logo.clicked.connect(self._logo_clicked)
-        brand.addWidget(self.logo)
-        names = QVBoxLayout()
-        names.setSpacing(0)
-        self.brand = label("HRFlow", "brand")
-        self.brand_sub = label("Desktop", "caption")
-        names.addWidget(self.brand)
-        names.addWidget(self.brand_sub)
-        brand.addLayout(names, 1)
-        self.toggle = icon_button("menu", tr("nav.toggle"), self.toggle_collapsed, 32)
-        brand.addWidget(self.toggle)
-        lay.addLayout(brand)
+        self.setObjectName("TopBar")
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(26, 14, 26, 2)
+        lay.setSpacing(10)
         self.search_btn = SearchButton()
+        self.search_btn.setFixedWidth(340)
         self.search_btn.clicked.connect(self.search.emit)
         lay.addWidget(self.search_btn)
-        lay.addSpacing(10)
-        self.section = label(tr("nav.workspace").upper(), "overline")
-        self.section.setContentsMargins(12, 4, 0, 4)
-        lay.addWidget(self.section)
-        self.buttons: dict[str, NavButton] = {}
-        self._add(lay, "home", tr("nav.home"), "home")
-        for key, title, icon_name, _tasks in GROUPS:
-            self._add(lay, key, tr(title), icon_name)
         lay.addStretch(1)
-        self._add(lay, "settings", tr("nav.settings"), "settings")
-        lay.addSpacing(6)
-        self.offline_pill = QFrame()
-        self.offline_pill.setProperty("surface", "banner")
-        off = QHBoxLayout(self.offline_pill)
-        off.setContentsMargins(10, 7, 10, 7)
-        off.setSpacing(8)
-        self.offline_icon = icon_label("lock", "success", 14)
-        off.addWidget(self.offline_icon)
-        self.offline = label(tr("app.offline_short"), "caption")
-        self.offline.setToolTip(tr("app.offline"))
-        off.addWidget(self.offline, 1)
-        lay.addWidget(self.offline_pill)
-        self.selected = ""
-        self.setFixedWidth(SIDEBAR_COLLAPSED if collapsed else SIDEBAR_EXPANDED)
-        self._apply_collapsed()
+        self.settings_btn = icon_button("settings", tr("nav.settings"), self.settings.emit, 36)
+        lay.addWidget(self.settings_btn)
+        seg = QFrame()
+        seg.setProperty("surface", "segmented")
+        sl = QHBoxLayout(seg)
+        sl.setContentsMargins(3, 3, 3, 3)
+        sl.setSpacing(2)
+        self.theme_btns: dict[str, QPushButton] = {}
+        for name, icon_name, tip in (("light", "sun", "top.theme_light"), ("dark", "moon", "top.theme_dark")):
+            b = QPushButton()
+            b.setProperty("variant", "segment")
+            b.setCheckable(True)
+            b.setChecked(theme.current() == name)
+            b.setIcon(icons.icon(icon_name, "text" if theme.current() == name else "text2", 16))
+            b.setToolTip(tr(tip))
+            b.setAccessibleName(tr(tip))
+            b.setFixedSize(34, 28)
+            b.setStyleSheet("padding: 0; min-height: 26px;")
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.clicked.connect(lambda _c=False, n=name: self._choose(n))
+            self.theme_btns[name] = b
+            sl.addWidget(b)
+        lay.addWidget(seg)
 
-    def _add(self, lay: QVBoxLayout, key: str, text: str, icon_name: str) -> None:
-        b = NavButton(key, text, icon_name)
-        b.setMinimumHeight(38)
-        b.clicked.connect(lambda _c=False, k=key: self.navigate.emit(k))
-        self.buttons[key] = b
-        lay.addWidget(b)
-
-    def select(self, key: str) -> None:
-        for k, b in self.buttons.items():
-            b.setChecked(k == key)
-        first = not self.selected
-        self.selected = key
-        self._place_indicator(animate=not first)
-
-    def _place_indicator(self, animate: bool = True) -> None:
-        b = self.buttons.get(self.selected)
-        if b is None or (not b.isVisible() and self.isVisible()):
-            return
-        self.indicator.lower()
-        self.indicator.glide_to(b.geometry(), animate)
-
-    def resizeEvent(self, e: QResizeEvent) -> None:
-        super().resizeEvent(e)
-        QTimer.singleShot(0, lambda: self._place_indicator(animate=False))
-
-    def showEvent(self, e) -> None:
-        super().showEvent(e)
-        QTimer.singleShot(0, lambda: self._place_indicator(animate=False))
-
-    def _logo_clicked(self) -> None:
-        if self.collapsed:
-            self.toggle_collapsed()
-
-    def _apply_collapsed(self) -> None:
-        for b in self.buttons.values():
-            b.set_collapsed(self.collapsed)
-        self.search_btn.collapsed = self.collapsed
-        self.search_btn.update()
-        for w in (self.brand, self.brand_sub, self.toggle, self.section, self.offline):
-            w.setVisible(not self.collapsed)
-        self.offline_pill.setProperty("surface", "flat" if self.collapsed else "banner")
-        self.offline_pill.style().unpolish(self.offline_pill)
-        self.offline_pill.style().polish(self.offline_pill)
-        QTimer.singleShot(0, lambda: self._place_indicator(animate=False))
-
-    def set_collapsed(self, collapsed: bool, animate: bool = True) -> None:
-        if collapsed == self.collapsed:
-            return
-        self.collapsed = collapsed
-        target = SIDEBAR_COLLAPSED if collapsed else SIDEBAR_EXPANDED
-        if collapsed:
-            self._apply_collapsed()
-        if animate:
-            motion.animate_width(self, target, motion.SLOW, self._apply_collapsed)
-        else:
-            self.setFixedWidth(target)
-            self._apply_collapsed()
-
-    def toggle_collapsed(self) -> None:
-        self.set_collapsed(not self.collapsed)
-        self.user_toggled.emit(self.collapsed)
+    def _choose(self, name: str) -> None:
+        for n, b in self.theme_btns.items():
+            b.setChecked(n == theme.current())
+        if name != theme.current():
+            self.theme_chosen.emit(name)
 
 
 class CommandPalette(QFrame):
@@ -413,9 +288,8 @@ class MainWindow(QMainWindow):
         h = QHBoxLayout(root)
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(0)
-        self.sidebar = Sidebar(settings.sidebar_collapsed)
+        self.sidebar = Sidebar(settings.sidebar_collapsed, self.history)
         self.sidebar.navigate.connect(self.navigate)
-        self.sidebar.search.connect(self.open_palette)
         self.sidebar.user_toggled.connect(self._sidebar_toggled)
         h.addWidget(self.sidebar)
         self.content = QWidget()
@@ -423,6 +297,12 @@ class MainWindow(QMainWindow):
         self.content.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         cl = QVBoxLayout(self.content)
         cl.setContentsMargins(0, 0, 0, 0)
+        cl.setSpacing(0)
+        self.topbar = TopBar()
+        self.topbar.search.connect(self.open_palette)
+        self.topbar.settings.connect(lambda: self.open_settings())
+        self.topbar.theme_chosen.connect(self.set_theme)
+        cl.addWidget(self.topbar)
         self.stack = QStackedWidget()
         cl.addWidget(self.stack)
         h.addWidget(self.content, 1)
@@ -450,6 +330,7 @@ class MainWindow(QMainWindow):
         self.command_palette = CommandPalette(self)
         self.command_palette.chosen.connect(self._palette_chosen)
         self.current = ""
+        self._dashboard_stale = False
         self.navigate("home")
         self._shortcuts()
 
@@ -468,6 +349,9 @@ class MainWindow(QMainWindow):
         page = self.pages[key]
         if isinstance(page, GroupPage):
             page.show_task(page.active_task)
+        if key == "home" and self._dashboard_stale:
+            self._dashboard_stale = False
+            self.dashboard.refresh()
         self.stack.setCurrentWidget(page)
         motion.slide_fade_in(page, 0, 10, motion.SLOW)
         if key == "settings":
@@ -494,6 +378,12 @@ class MainWindow(QMainWindow):
     def _panel_created(self, p: TaskPanel) -> None:
         self.task_panels[p.spec.id] = p
         p.history_changed.connect(self._history_changed)
+
+    def set_theme(self, name: str) -> None:
+        """Switch light/dark from the top bar (saved like the Settings choice)."""
+        import dataclasses
+
+        self.settings_changed.emit(dataclasses.replace(self.settings, theme=name))
 
     def open_settings(self, tab: str = "general") -> None:
         self.navigate("settings")
@@ -542,13 +432,25 @@ class MainWindow(QMainWindow):
         if rec.task in TASKS:
             self.open_task(rec.task).open_record(rec)
 
+    def _refresh_dashboard(self) -> None:
+        """Rebuild the dashboard now if it is on screen, otherwise when it is next opened.
+
+        Finishing a run should not pay for rebuilding a page nobody is looking at.
+        """
+        if self.current == "home":
+            self._dashboard_stale = False
+            self.dashboard.refresh()
+        else:
+            self._dashboard_stale = True
+
     def _history_changed(self) -> None:
-        self.dashboard.refresh()
+        self._refresh_dashboard()
+        self.sidebar.refresh_badges()
 
     def _profiles_changed(self) -> None:
         for p in self.task_panels.values():
             p.reload_profiles()
-        self.dashboard.refresh()
+        self._refresh_dashboard()
 
     # ------------------------------------------------------------------ palette and shortcuts
     def palette_items(self) -> list[tuple[str, str, str, Any]]:

@@ -18,7 +18,7 @@ from hrflow.i18n import is_rtl
 from hrflow.ui import motion, theme
 from hrflow.ui.paint import with_alpha
 
-# Categorical order: indigo, teal, amber, rose, violet, blue — distinct in lightness too.
+# Categorical order: violet, teal, amber, rose, lilac, blue — distinct in lightness too.
 SERIES = ("accent", "teal", "review", "error", "violet", "warning")
 
 
@@ -44,7 +44,11 @@ class _Animated(QWidget):
 
 
 class BarChart(_Animated):
-    """Vertical bars (e.g. runs per day). The highlighted bar uses the accent gradient."""
+    """Vertical bars (e.g. runs per day) with value guides and a hover card.
+
+    ``items`` are ``(axis label, value, tooltip)``. A tooltip may hold several lines
+    (``"title\\nName\\tvalue"``); it is painted as a small card beside the hovered bar.
+    """
 
     def __init__(self, compact: bool = False) -> None:
         super().__init__()
@@ -53,31 +57,44 @@ class BarChart(_Animated):
         self.highlight = -1
         self.setMouseTracking(True)
         self.hovered = -1
+        self.empty_text = ""  # shown when every value is zero
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.setMinimumHeight(34 if compact else 150)
+        self.setMinimumHeight(34 if compact else 190)
 
     def sizeHint(self) -> QSize:
-        return QSize(120, 40) if self.compact else QSize(420, 190)
+        return QSize(120, 40) if self.compact else QSize(460, 230)
 
     def set_data(self, items: list[tuple[str, float, str]], highlight: int = -1) -> None:
         self.items = items
         self.highlight = highlight if highlight >= 0 else len(items) - 1
+        self.hovered = -1
         self.animate_in()
 
+    def ticks(self) -> list[int]:
+        """Whole-number guide values from 0 up to at least the peak (at most five guides)."""
+        peak = max((v for _l, v, _t in self.items), default=0)
+        if peak <= 4:
+            return list(range(0, max(math.ceil(peak), 1) + 1))
+        step = math.ceil(peak / 4)
+        return [step * k for k in range(5)]
+
     def _geometry(self) -> tuple[QRectF, float, float]:
-        bottom_pad = 4 if self.compact else 22
-        top_pad = 2 if self.compact else 10
-        area = QRectF(self.rect()).adjusted(2, top_pad, -2, -bottom_pad)
+        if self.compact:
+            area = QRectF(self.rect()).adjusted(2, 2, -2, -4)
+        else:
+            axis = 30
+            area = QRectF(self.rect()).adjusted(2, 12, -2, -26)
+            area = area.adjusted(0, 0, -axis, 0) if is_rtl() else area.adjusted(axis, 0, 0, 0)
         n = max(len(self.items), 1)
         slot = area.width() / n
-        bar_w = max(3.0, min(slot * (0.62 if self.compact else 0.58), 34.0))
+        bar_w = max(3.0, min(slot * (0.62 if self.compact else 0.56), 40.0))
         return area, slot, bar_w
 
     def _index_at(self, x: float) -> int:
         area, slot, _ = self._geometry()
         if not self.items or not area.left() <= x <= area.right():
             return -1
-        i = int((x - area.left()) // slot)
+        i = min(int((x - area.left()) // slot), len(self.items) - 1)
         return len(self.items) - 1 - i if is_rtl() else i
 
     def mouseMoveEvent(self, e: QMouseEvent) -> None:
@@ -85,6 +102,8 @@ class BarChart(_Animated):
         if i != self.hovered:
             self.hovered = i
             self.update()
+        if not self.compact:
+            return
         if 0 <= i < len(self.items) and self.items[i][2]:
             QToolTip.showText(e.globalPosition().toPoint(), self.items[i][2], self)
         else:
@@ -98,51 +117,104 @@ class BarChart(_Animated):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         area, slot, bar_w = self._geometry()
-        peak = max((v for _l, v, _t in self.items), default=0) or 1
+        rtl = is_rtl()
         dark = theme.current() == "dark"
-        if not self.compact:  # faint guides
-            p.setPen(QPen(with_alpha(theme.qcolor("stroke"), 160), 1, Qt.PenStyle.DashLine))
-            for k in (1, 2, 3):
-                y = area.bottom() - area.height() * k / 3
-                p.drawLine(QPointF(area.left(), y), QPointF(area.right(), y))
-            p.setPen(QPen(theme.qcolor("stroke"), 1))
-            p.drawLine(QPointF(area.left(), area.bottom()), QPointF(area.right(), area.bottom()))
         font = QFont(self.font())
-        font.setPointSizeF(7.6)
+        font.setPointSizeF(8)
         p.setFont(font)
+        peak = max((v for _l, v, _t in self.items), default=0)
+        ticks = self.ticks() if not self.compact else [0, max(int(peak), 1)]
+        top = ticks[-1] or 1
+        if not self.compact:  # value guides, labelled on the reading-start side
+            for t in ticks:
+                y = area.bottom() - area.height() * t / top
+                p.setPen(QPen(with_alpha(theme.qcolor("stroke"), 220), 1, Qt.PenStyle.DashLine))
+                p.drawLine(QPointF(area.left(), y), QPointF(area.right(), y))
+                p.setPen(theme.qcolor("text3"))
+                lab_r = (
+                    QRectF(area.right() + 6, y - 8, 26, 16)
+                    if rtl
+                    else QRectF(area.left() - 32, y - 8, 26, 16)
+                )
+                align = Qt.AlignmentFlag.AlignLeft if rtl else Qt.AlignmentFlag.AlignRight
+                p.drawText(lab_r, align | Qt.AlignmentFlag.AlignVCenter, str(t))
         n = len(self.items)
+        hover_rect: QRectF | None = None
         for i, (lab, v, _tip) in enumerate(self.items):
-            col = n - 1 - i if is_rtl() else i
+            col = n - 1 - i if rtl else i
             cx = area.left() + slot * (col + 0.5)
             stagger = max(0.0, min(1.0, self.progress * 1.35 - col / max(n, 1) * 0.35))
             ease = 1 - (1 - stagger) ** 3
-            h = (area.height() - 2) * (v / peak) * ease
+            h = area.height() * (v / top) * ease
             r = QRectF(cx - bar_w / 2, area.bottom() - max(h, 2.5), bar_w, max(h, 2.5))
-            radius = min(bar_w / 2, 6.0)
+            radius = min(bar_w / 2, 5.0)
+            active = i == self.hovered or (self.hovered < 0 and i == self.highlight)
+            if i == self.hovered:
+                hover_rect = r
             if v <= 0:
                 p.setPen(Qt.PenStyle.NoPen)
-                p.setBrush(with_alpha(theme.qcolor("stroke_strong"), 140))
+                p.setBrush(with_alpha(theme.qcolor("stroke_strong"), 150))
                 p.drawRoundedRect(QRectF(cx - bar_w / 2, area.bottom() - 2.5, bar_w, 2.5), 1.2, 1.2)
             else:
                 g = QLinearGradient(r.topLeft(), r.bottomLeft())
-                if i == self.highlight:
+                a = theme.qcolor("accent")
+                if active:
                     g.setColorAt(0.0, theme.qcolor("accent_hover"))
-                    g.setColorAt(1.0, theme.qcolor("accent_pressed"))
+                    g.setColorAt(1.0, with_alpha(a, 80 if dark else 100))
                 else:
-                    a = theme.qcolor("accent")
-                    g.setColorAt(0.0, with_alpha(a, 150 if dark else 120))
-                    g.setColorAt(1.0, with_alpha(a, 60 if dark else 45))
-                if i == self.hovered:
-                    g.setColorAt(0.0, theme.qcolor("teal"))
+                    g.setColorAt(0.0, with_alpha(a, 190 if dark else 160))
+                    g.setColorAt(1.0, with_alpha(a, 25 if dark else 30))
                 p.setPen(Qt.PenStyle.NoPen)
                 p.setBrush(g)
                 p.drawRoundedRect(r, radius, radius)
             if not self.compact and lab:
-                p.setPen(theme.qcolor("text3") if i != self.highlight else theme.qcolor("text"))
+                p.setPen(theme.qcolor("text" if active else "text3"))
                 p.drawText(
-                    QRectF(cx - slot / 2, area.bottom() + 4, slot, 16), Qt.AlignmentFlag.AlignCenter, lab
+                    QRectF(cx - slot, area.bottom() + 6, slot * 2, 16), Qt.AlignmentFlag.AlignCenter, lab
                 )
+        if not self.compact and peak <= 0 and self.empty_text:
+            p.setPen(theme.qcolor("text3"))
+            f2 = QFont(self.font())
+            f2.setPointSizeF(9)
+            p.setFont(f2)
+            p.drawText(area.adjusted(0, -10, 0, -10), Qt.AlignmentFlag.AlignCenter, self.empty_text)
+        if not self.compact and hover_rect is not None and 0 <= self.hovered < n:
+            self._paint_card(p, area, hover_rect, self.items[self.hovered][2])
         p.end()
+
+    def _paint_card(self, p: QPainter, area: QRectF, bar: QRectF, text: str) -> None:
+        if not text:
+            return
+        cx = bar.center().x()
+        p.setPen(QPen(theme.qcolor("text3"), 1, Qt.PenStyle.DashLine))
+        p.drawLine(QPointF(cx, area.top()), QPointF(cx, area.bottom()))
+        f = QFont(self.font())
+        f.setPointSizeF(8.4)
+        p.setFont(f)
+        fm = p.fontMetrics()
+        rows = [ln.split("\t") for ln in text.split("\n")]
+        w = 24 + max(
+            fm.horizontalAdvance(r[0]) + (fm.horizontalAdvance(r[1]) + 28 if len(r) > 1 else 0) for r in rows
+        )
+        lh = fm.height() + 4
+        h = lh * len(rows) + 14
+        x = cx + 12
+        if x + w > self.width() - 2:
+            x = cx - 12 - w
+        card = QRectF(max(2.0, x), area.top() + 4, w, h)
+        p.setPen(QPen(theme.qcolor("stroke_strong"), 1))
+        p.setBrush(theme.qcolor("tooltip"))
+        p.drawRoundedRect(card, 9, 9)
+        rtl = is_rtl()
+        first = Qt.AlignmentFlag.AlignRight if rtl else Qt.AlignmentFlag.AlignLeft
+        second = Qt.AlignmentFlag.AlignLeft if rtl else Qt.AlignmentFlag.AlignRight
+        for k, r in enumerate(rows):
+            line = QRectF(card.left() + 12, card.top() + 7 + k * lh, w - 24, lh)
+            p.setPen(theme.qcolor("text" if k == 0 else "text2"))
+            p.drawText(line, first | Qt.AlignmentFlag.AlignVCenter, r[0])
+            if len(r) > 1:
+                p.setPen(theme.qcolor("text"))
+                p.drawText(line, second | Qt.AlignmentFlag.AlignVCenter, r[1])
 
 
 class Donut(_Animated):
@@ -204,16 +276,20 @@ class Donut(_Animated):
                 start -= span
         p.setPen(theme.qcolor("text"))
         f = QFont(self.font())
-        f.setPointSizeF(15)
+        big = max(13.0, self.width() / 9.5)
+        f.setPointSizeF(big)
         f.setWeight(QFont.Weight.DemiBold)
         p.setFont(f)
         inner = QRectF(self.rect())
-        p.drawText(inner.adjusted(0, -10, 0, -10), Qt.AlignmentFlag.AlignCenter, self.center_text)
-        f.setPointSizeF(7.8)
+        shift = big * 0.75
+        p.drawText(inner.adjusted(0, -shift, 0, -shift), Qt.AlignmentFlag.AlignCenter, self.center_text)
+        f.setPointSizeF(8.2)
         f.setWeight(QFont.Weight.Normal)
         p.setFont(f)
         p.setPen(theme.qcolor("text3"))
-        p.drawText(inner.adjusted(0, 22, 0, 22), Qt.AlignmentFlag.AlignCenter, self.center_caption)
+        p.drawText(
+            inner.adjusted(0, shift + 6, 0, shift + 6), Qt.AlignmentFlag.AlignCenter, self.center_caption
+        )
         p.end()
 
 

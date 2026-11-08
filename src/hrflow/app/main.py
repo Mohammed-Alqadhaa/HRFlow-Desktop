@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         motion.set_reduce_motion(settings.reduce_motion)
         log.info("settings saved")
         if rebuild:
-            build("nav.settings")
+            build(getattr(win, "current", "") or "nav.settings")  # stay on the same page
 
     build()
     log.info("app started version=%s", __version__)
