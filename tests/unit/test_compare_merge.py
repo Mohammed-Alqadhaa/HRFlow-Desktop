@@ -79,7 +79,9 @@ def test_duplicate_and_missing_keys_excluded(ds_factory):
     dup = [f for f in res.findings if f.code == "DUPLICATE_KEY"]
     assert [f.row for f in dup] == [2, 3]
     assert [f.row for f in res.findings if f.code == "MISSING_KEY"] == [4]
-    assert res.output("out.added_records")["ID"].to_list() == ["1"]  # unmatched because old key is duplicated
+    # QA-D02: a key duplicated in either file is excluded from matching in both files, so the
+    # single "1" in the new file is not reported as added.
+    assert res.output("out.added_records")["ID"].to_list() == []
     assert res.output("out.cell_changes")["ID"].to_list() == ["2"]
 
 

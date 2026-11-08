@@ -11,6 +11,7 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "IMPORT_DATA_BEYOND_HEADER": ("{count} column(s) contain data but have no header; they were given generic names.", "يوجد {count} عمود يحتوي بيانات دون عنوان؛ تم إعطاؤه اسمًا عامًا."),
     "IMPORT_MACROS_IGNORED": ("The workbook contains macros. They were not run; only cell values were read.", "يحتوي المصنف على وحدات ماكرو. لم يتم تشغيلها؛ تمت قراءة قيم الخلايا فقط."),
     "IMPORT_EXTERNAL_LINKS_IGNORED": ("The workbook links to other files. Links were not followed; stored values were read.", "يحتوي المصنف على روابط لملفات أخرى. لم يتم فتح الروابط؛ تمت قراءة القيم المحفوظة."),
+    "CSV_MULTILINE_VALUE": ("{count} record(s) contain line breaks inside quotes (first at row {first_row}). This is normal for multi-line text, but if a closing quote is missing, the following records were merged into one cell. Check the row count and these rows.", "يوجد {count} سجل يحتوي على أسطر جديدة داخل علامات الاقتباس (أولها في الصف {first_row}). هذا طبيعي للنصوص متعددة الأسطر، لكن إذا كانت علامة الإغلاق مفقودة فقد تم دمج السجلات التالية في خلية واحدة. تحقق من عدد الصفوف ومن هذه الصفوف."),
     # inspection
     "INSPECT_NO_ROWS": ("The file has a header but no data rows.", "يحتوي الملف على صف عناوين دون صفوف بيانات."),
     "EMPTY_ROW": ("The row is completely empty.", "الصف فارغ بالكامل."),
@@ -81,6 +82,7 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "LEAVE_UNKNOWN_EMPLOYEE": ("The employee ID is not in the employee master file.", "رقم الموظف غير موجود في ملف بيانات الموظفين."),
     "LEAVE_BEFORE_HIRE": ("Leave starts ({start}) before the hire date ({hire}, master row {master_row}).", "تبدأ الإجازة ({start}) قبل تاريخ التعيين ({hire}، صف البيانات الرئيسية {master_row})."),
     "LEAVE_AFTER_TERMINATION": ("Leave ends ({end}) after the termination date ({termination}, master row {master_row}).", "تنتهي الإجازة ({end}) بعد تاريخ انتهاء الخدمة ({termination}، صف البيانات الرئيسية {master_row})."),
+    "ATTENDANCE_OUTSIDE_EMPLOYMENT": ("Attendance recorded on {date}, outside the employment period in the employee list (hire {hire}, termination {termination}).", "يوجد حضور بتاريخ {date} خارج فترة التوظيف في قائمة الموظفين (التعيين {hire}، انتهاء الخدمة {termination})."),
     "ATTENDANCE_UNKNOWN_EMPLOYEE": ("The attendance file contains an employee ID that is not in the master file.", "يحتوي ملف الحضور على رقم موظف غير موجود في ملف البيانات الرئيسية."),
     "ATTENDANCE_DURING_LEAVE": ("Attendance is recorded on {date} during approved leave (leave row {leave_row}, {leave_type}).", "يوجد تسجيل حضور بتاريخ {date} أثناء إجازة معتمدة (صف الإجازة {leave_row}، {leave_type})."),
     # attendance
@@ -148,6 +150,7 @@ TITLES: dict[str, tuple[str, str]] = {
     "IMPORT_DATA_BEYOND_HEADER": ("Data without header", "بيانات بلا عنوان"),
     "IMPORT_MACROS_IGNORED": ("Macros not run", "لم يتم تشغيل الماكرو"),
     "IMPORT_EXTERNAL_LINKS_IGNORED": ("External links ignored", "روابط خارجية متجاهلة"),
+    "CSV_MULTILINE_VALUE": ("Line breaks inside quotes", "أسطر جديدة داخل علامات الاقتباس"),
     "INSPECT_NO_ROWS": ("No data rows", "لا توجد صفوف بيانات"),
     "EMPTY_ROW": ("Empty row", "صف فارغ"),
     "EXACT_DUPLICATE_ROW": ("Duplicate row", "صف مكرر"),
@@ -212,6 +215,7 @@ TITLES: dict[str, tuple[str, str]] = {
     "LEAVE_BEFORE_HIRE": ("Leave before hire", "إجازة قبل التعيين"),
     "LEAVE_AFTER_TERMINATION": ("Leave after termination", "إجازة بعد انتهاء الخدمة"),
     "ATTENDANCE_UNKNOWN_EMPLOYEE": ("Unknown employee in attendance", "موظف غير معروف في الحضور"),
+    "ATTENDANCE_OUTSIDE_EMPLOYMENT": ("Attendance outside employment", "حضور خارج فترة التوظيف"),
     "ATTENDANCE_DURING_LEAVE": ("Attendance during leave", "حضور أثناء الإجازة"),
     "SCHEDULE_MISSING_ID": ("Schedule without ID", "جدول بدون رقم"),
     "SCHEDULE_INVALID_TIME": ("Invalid shift time", "وقت وردية غير صحيح"),

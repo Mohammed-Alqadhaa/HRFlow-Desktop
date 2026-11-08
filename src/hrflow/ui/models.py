@@ -14,9 +14,12 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelInd
 from PySide6.QtGui import QColor, QFont
 
 from hrflow.core.models import ROW_COL, SEVERITY_ORDER, Finding, Severity
-from hrflow.i18n import tr
+from hrflow.i18n import is_rtl, tr
 from hrflow.reports.localize import column_title, localize_value
 from hrflow.ui import icons, theme
+from hrflow.utils.text import isolate
+
+_ISOLATED_COLUMNS = ("col.file", "col.column", "col.record", "col.value")
 
 _Index = QModelIndex | QPersistentModelIndex
 ROW_HEADER = "#"
@@ -96,13 +99,29 @@ class FrameModel(QAbstractTableModel):
         if not text or self._df.width == 0:
             self._search = None
         else:
+            # Search what the user sees: localized cells (e.g. "Late arrival") as well as the stored value.
+            frame = self._df.select(pl.col(c).cast(pl.String) for c in self._df.columns)
+            if self._localize:
+                frame = frame.with_columns(self._display_column(frame[c]) for c in frame.columns)
             exprs = [
-                pl.col(c).cast(pl.String).str.to_lowercase().str.contains(text, literal=True).fill_null(False)
-                for c in self._df.columns
+                pl.col(c).str.to_lowercase().str.contains(text, literal=True).fill_null(False)
+                for c in frame.columns
             ]
-            idx = self._df.with_row_index("__i").filter(pl.any_horizontal(exprs))["__i"]
+            idx = frame.with_row_index("__i").filter(pl.any_horizontal(exprs))["__i"]
             self._search = idx.to_list()
         self._recompute()
+
+    @staticmethod
+    def _display_column(s: pl.Series, max_unique: int = 50_000) -> pl.Series:
+        """The column as displayed (stored value plus its localized text, so both match a search)."""
+        uniq = s.drop_nulls().unique()
+        if uniq.len() == 0 or uniq.len() > max_unique:
+            return s
+        mapping = {}
+        for u in uniq.to_list():
+            shown = localize_value(u) or u
+            mapping[u] = u if shown == u else f"{u}\n{shown}"
+        return s.replace_strict(mapping, default=s, return_dtype=pl.String)
 
     def _recompute(self) -> None:
         self.beginResetModel()
@@ -315,7 +334,12 @@ class FindingsModel(QAbstractTableModel):
         f = self._rows[index.row()]
         col = self.columns[index.column()]
         if role == Qt.ItemDataRole.DisplayRole:
-            return self._value(f, col)
+            text = self._value(f, col)
+            # File names, column names, IDs and values keep their own (left-to-right) order inside
+            # the right-to-left Arabic table: "02_attendance.xlsx" must not become "attendance.xlsx_02".
+            if text and col in _ISOLATED_COLUMNS and is_rtl():
+                return isolate(text)
+            return text
         if role == Qt.ItemDataRole.ToolTipRole:
             return f.message() if col in ("col.explanation", "col.finding") else self._value(f, col)
         if role == Qt.ItemDataRole.DecorationRole and col == "col.severity":

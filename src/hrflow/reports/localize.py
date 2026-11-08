@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import re
+
 import polars as pl
 
 from hrflow.i18n import has_key, tr
+
+_CODE_RE = re.compile(r"^[A-Z][A-Z0-9_]+$")
 
 CODE_COLUMNS = {
     "status",
@@ -26,6 +30,11 @@ CODE_COLUMNS = {
 
 def localize_token(token: str, lang: str | None = None) -> str:
     token = token.strip()
+    # Finding codes (LATE_ARRIVAL, ...) in status/issue columns show their short title. The bare
+    # code is also a key of the full message template, which needs parameters a table cell
+    # does not have - so the title must win.
+    if _CODE_RE.match(token) and has_key("code." + token):
+        return tr("code." + token, lang)
     if ":" in token and not token.startswith("group:"):
         key, arg = token.split(":", 1)
         if has_key(key):

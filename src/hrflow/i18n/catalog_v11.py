@@ -240,6 +240,8 @@ UI_V11: dict[str, tuple[str, str]] = {
     "dash.saved_workflows": ("Saved workflows", "الإعدادات المحفوظة"),
     "kpi.open": ("Open items", "العناصر المفتوحة"),
     "kpi.latest_each": ("Latest run of each task", "آخر تشغيل لكل مهمة"),
+    "kpi.breakdown_title": ("Included runs (latest run of each task):", "عمليات التشغيل المشمولة (آخر تشغيل لكل مهمة):"),
+    "kpi.breakdown_line": ("{task} - {file}: {errors} errors, {reviews} to review", "{task} - {file}: {errors} أخطاء، {reviews} للمراجعة"),
     "kpi.errors": ("Errors", "الأخطاء"),
     "kpi.errors_tasks": ("In {n} of the latest task runs", "في {n} من آخر عمليات التشغيل"),
     "kpi.expiring": ("Expiring ≤ 30 days", "تنتهي خلال 30 يومًا"),

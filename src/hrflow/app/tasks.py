@@ -18,7 +18,7 @@ from hrflow.cleaning.cleaner import CleaningConfig, clean, parse_mapping
 from hrflow.comparison.compare import CompareConfig, compare_datasets
 from hrflow.comparison.monthly import MonthlyConfig, compare_months
 from hrflow.core.errors import ConfigError
-from hrflow.core.models import Dataset, InputSummary, TaskResult
+from hrflow.core.models import ROW_COL, Dataset, Finding, InputSummary, Severity, TaskResult
 from hrflow.core.progress import NULL_PROGRESS, Progress
 from hrflow.core.roles import auto_map
 from hrflow.expiration.checks import (
@@ -37,6 +37,7 @@ from hrflow.payroll.precheck import MasterColumns as PayMaster
 from hrflow.payroll.precheck import OvertimeColumns, PayrollConfig, precheck_payroll
 from hrflow.reports.department import DepartmentReportConfig, department_report
 from hrflow.validation import inference as I
+from hrflow.validation import values as V
 from hrflow.validation.inspection import inspect_dataset
 from hrflow.validation.rules import (
     DEFAULT_ACTIVE,
@@ -304,6 +305,47 @@ def _leave_records(t: TaskInputs, slot: str, all_approved: bool, fmt: str):
     return recs, findings, ds
 
 
+def _employee_list(
+    t: TaskInputs, mds: Dataset, fmt: str
+) -> tuple[list[str], dict[str, tuple[dt.date | None, dt.date | None]], list[Finding]]:
+    """Employee IDs and employment periods from the optional employee list of the attendance task."""
+    idc = _need_col(t.col("master", "employee_id"), "role.employee_id")
+    hc, tc = t.col("master", "hire_date"), t.col("master", "termination_date")
+    for c in (idc, hc, tc):
+        if c and c not in mds.columns:
+            raise ConfigError("err.columns_missing", columns=c)
+    hires = V.parse_dates(mds.df[hc], fmt) if hc else None
+    terms = V.parse_dates(mds.df[tc], fmt) if tc else None
+    ids: list[str] = []
+    employment: dict[str, tuple[dt.date | None, dt.date | None]] = {}
+    findings: list[Finding] = []
+    for i, (row, raw) in enumerate(mds.df.select(ROW_COL, idc).iter_rows()):
+        emp = (raw or "").strip()
+        if not emp:
+            continue
+        for parsed, col in ((hires, hc), (terms, tc)):
+            if parsed is not None and col and parsed.status[i] not in (V.OK, V.EMPTY):
+                findings.append(
+                    Finding(
+                        "INVALID_DATE",
+                        Severity.ERROR,
+                        {"column": col},
+                        mds.label,
+                        row,
+                        col,
+                        emp,
+                        mds.df[col][i],
+                    )
+                )
+        if emp not in employment:
+            ids.append(emp)
+            employment[emp] = (
+                hires.dates[i] if hires is not None else None,
+                terms.dates[i] if terms is not None else None,
+            )
+    return ids, employment, findings
+
+
 def run_attendance(t: TaskInputs, p: Progress) -> TaskResult:
     ds = _need(t.one("attendance"), "slot.attendance")
     layout = t.opt("layout", "auto")
@@ -325,6 +367,13 @@ def run_attendance(t: TaskInputs, p: Progress) -> TaskResult:
         )
         pre += sf
         extra_inputs.append(InputSummary.of(sds, "schedule"))
+    expected: list[str] | None = None
+    employment: dict[str, tuple[dt.date | None, dt.date | None]] = {}
+    mds = t.one("master")
+    if mds is not None:
+        expected, employment, mf = _employee_list(t, mds, fmt)
+        pre += mf
+        extra_inputs.append(InputSummary.of(mds, "master"))
     recs, lf, lds = _leave_records(t, "leave", bool(t.opt("leave_all_approved", False)), fmt)
     pre += lf
     if lds is not None:
@@ -352,6 +401,8 @@ def run_attendance(t: TaskInputs, p: Progress) -> TaskResult:
         period_end=_date(t.opt("period_end")),
         schedule=schedule,
         leave=leave_index(recs),
+        expected_employees=expected,
+        employment=employment,
         report_missing_days=bool(t.opt("report_missing_days", True)),
     )
     res = audit_attendance(ds, cfg, p, extra_inputs)
@@ -685,6 +736,17 @@ _register(
                     R("leave_type", "role.leave_type"),
                     R("leave_status", "role.leave_status"),
                 ),
+            ),
+            SlotSpec(
+                "master",
+                "slot.master",
+                required=False,
+                roles=(
+                    R("employee_id", "role.employee_id", required=True),
+                    R("hire_date", "role.hire_date"),
+                    R("termination_date", "role.termination_date"),
+                ),
+                help="help.attendance_master",
             ),
         ),
         (

@@ -58,7 +58,9 @@ def _prepare(
     label: str,
     F: list[Finding],
     rename: dict[str, str] | None = None,
-) -> pl.DataFrame:
+) -> tuple[pl.DataFrame, set[str]]:
+    """Key the rows; report missing and duplicated keys. Returns the uniquely keyed rows and the
+    set of duplicated keys (which the caller excludes from matching in *both* files)."""
     df = ds.df
     if rename:
         df = df.rename({k: v for k, v in rename.items() if k in df.columns and k != v})
@@ -86,8 +88,9 @@ def _prepare(
         params={"columns": ", ".join(keys)},
         param_cols={"count": "__n"},
     )
+    dup_keys = set(dup["__key__"].to_list())
     df = df.filter(pl.col("__n") == 1).drop("__n")
-    return df.rename({c: prefix + c for c in df.columns if c != "__key__"})
+    return df.rename({c: prefix + c for c in df.columns if c != "__key__"}), dup_keys
 
 
 def compare_datasets(
@@ -120,8 +123,15 @@ def compare_datasets(
     ):
         F.append(Finding("KEY_IS_NAME", Severity.WARNING, {"id_column": id_col}, ""))
 
-    o = _prepare(old, cfg.key_columns, O, old.label, F)
-    n = _prepare(new, cfg.key_columns, N, new.label, F, cfg.column_map)
+    o, dup_old = _prepare(old, cfg.key_columns, O, old.label, F)
+    n, dup_new = _prepare(new, cfg.key_columns, N, new.label, F, cfg.column_map)
+    # A key duplicated in either file cannot be matched: leave it out of both files. Otherwise the
+    # single record on the other side would be reported as added or removed (e.g. an employee
+    # listed twice this month would appear "missing" from this month).
+    ambiguous = dup_old | dup_new
+    if ambiguous:
+        o = o.filter(~pl.col("__key__").is_in(list(ambiguous)))
+        n = n.filter(~pl.col("__key__").is_in(list(ambiguous)))
     progress.update(0.2, "stage.comparing")
 
     j = o.join(n, on="__key__", how="full", coalesce=True)

@@ -279,7 +279,9 @@ def precheck_payroll(
                     continue
                 diff = b - a
                 pct = (diff / a * 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if a != 0 else None
-                flagged = (pct is None or abs(pct) >= cfg.change_threshold_pct) or (
+                # Compare the exact change with the threshold. The rounded percentage is for display
+                # only: +9.995 % shows as 10.00 % but is below a 10 % threshold.
+                flagged = (a == 0 or abs(diff) * 100 >= cfg.change_threshold_pct * abs(a)) or (
                     cfg.change_threshold_abs is not None and abs(diff) >= cfg.change_threshold_abs
                 )
                 comp_rows.append(
@@ -532,6 +534,7 @@ def precheck_payroll(
         ),
         ("rule.overtime_tolerance", str(cfg.overtime_tolerance)),
         ("rule.arithmetic", "decimal"),
+        ("rule.totals_scope", "rule.totals_scope_value"),
     ]
     res.notes.append("note.payroll_readonly")
     progress.update(1.0, "stage.payroll", force=True)

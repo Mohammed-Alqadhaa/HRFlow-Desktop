@@ -5,7 +5,7 @@ from __future__ import annotations
 import contextlib
 import os
 import re
-import tempfile
+import secrets
 from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime
 from pathlib import Path
@@ -126,16 +126,36 @@ def atomic_write_path(target: Path) -> Iterator[Path]:
     left untouched, so a half-written report can never replace a good one.
     """
     target = Path(target)
-    fd, tmp_name = tempfile.mkstemp(prefix=".~hrflow-", suffix=target.suffix + ".tmp", dir=target.parent)
-    os.close(fd)
-    tmp = Path(tmp_name)
+    tmp = _create_temp(target)
     try:
         yield tmp
-        os.replace(tmp, target)
+        try:
+            os.replace(tmp, target)
+        except PermissionError as exc:  # target open in Excel / read-only
+            raise UnsafePathError("err.file_in_use", file=target.name) from exc
     except BaseException:
         with contextlib.suppress(OSError):
             tmp.unlink()
         raise
+
+
+def _create_temp(target: Path, attempts: int = 20) -> Path:
+    """Create an empty temporary file next to ``target``.
+
+    ``tempfile.mkstemp`` is not used: on Windows it retries up to ``TMP_MAX`` (2**31) times
+    when the folder denies writing, which hangs the export instead of failing.
+    """
+    for _ in range(attempts):
+        tmp = target.parent / f".~hrflow-{secrets.token_hex(6)}{target.suffix}.tmp"
+        try:
+            fd = os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0), 0o600)
+        except FileExistsError:
+            continue
+        except PermissionError as exc:
+            raise UnsafePathError("err.folder_not_writable", folder=str(target.parent)) from exc
+        os.close(fd)
+        return tmp
+    raise UnsafePathError("err.folder_not_writable", folder=str(target.parent))
 
 
 def atomic_write(target: Path, writer: Callable[[Path], object]) -> Path:

@@ -386,7 +386,7 @@ def check_documents(ds: Dataset, cfg: DocumentConfig, progress: Progress = NULL_
             "rule.type_periods",
             "; ".join(f"{k}: {','.join(map(str, v))}" for k, v in cfg.type_periods.items()) or "-",
         ),
-        ("rule.layout", cfg.layout),
+        ("rule.layout", "layout." + cfg.layout),  # localized in reports
         ("rule.date_format", cfg.date_format + (" (Umm al-Qura)" if hijri else "")),
     ]
     res.notes.append("note.documents_not_verified")

@@ -285,6 +285,23 @@ class Dashboard(QWidget):
         scope = tr("kpi.errors_tasks", n=with_err) if errs else (tr("kpi.latest_each") if records else none)
         err_card.set_value(errs, scope, "error" if errs else "info", "error" if errs else "text3")
         err_card.clicked.connect(lambda: self._open_first(latest, lambda r: r.counts.get("error", 0) > 0))
+        # Which runs make up the totals: one line per task (the same file checked by several tasks
+        # contributes once per task).
+        parts = [r for r in latest if r.unresolved]
+        if parts:
+            lines = [
+                tr(
+                    "kpi.breakdown_line",
+                    task=tr("task." + r.task),
+                    file=isolate(r.files_label),
+                    errors=r.counts.get("error", 0),
+                    reviews=r.counts.get("review", 0),
+                )
+                for r in parts
+            ]
+            open_card.setToolTip(tr("kpi.breakdown_title") + "\n" + "\n".join(lines))
+            err_lines = [ln for r, ln in zip(parts, lines, strict=True) if r.counts.get("error")]
+            err_card.setToolTip(tr("kpi.breakdown_title") + "\n" + "\n".join(err_lines))
 
         exp_card = KpiCard("expiring", tr("kpi.expiring"), "calendar")
         exp = next((r for r in records if r.task in ("contracts", "documents")), None)
@@ -298,6 +315,7 @@ class Dashboard(QWidget):
             if expired:
                 scope = tr("kpi.expired_plus", n=expired) + " · " + scope
             exp_card.set_value(n30, scope, "review" if expired else "info", "review" if expired else "text3")
+            exp_card.setToolTip(scope)  # the scope line is elided on narrow cards
             exp_card.clicked.connect(partial(self.open_record.emit, exp))
 
         runs_card = KpiCard("runs", tr("kpi.runs7"), "history")

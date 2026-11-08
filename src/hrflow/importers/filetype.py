@@ -32,6 +32,9 @@ def sniff_type(path: Path) -> str:
         _check_ooxml(path)
         return ext.lstrip(".")
     if head.startswith(OLE_MAGIC):
+        if ext in (".xlsx", ".xlsm") and _is_encrypted_ooxml(path):
+            # Excel stores a password-protected .xlsx inside an OLE container
+            raise FileImportError("err.encrypted_workbook", file=path.name)
         if ext != ".xls":
             raise FileImportError("err.content_mismatch", file=path.name)
         return "xls"
@@ -42,6 +45,18 @@ def sniff_type(path: Path) -> str:
     if head.startswith(b"MZ"):
         raise FileImportError("err.content_mismatch", file=path.name)
     return "csv"
+
+
+def _is_encrypted_ooxml(path: Path) -> bool:
+    """True for an OLE container holding an encrypted workbook (``EncryptedPackage`` stream)."""
+    marker = "EncryptedPackage".encode("utf-16-le")
+    tail = b""
+    with path.open("rb") as fh:
+        while chunk := fh.read(1 << 20):
+            if marker in tail + chunk:
+                return True
+            tail = chunk[-len(marker) :]
+    return False
 
 
 def _check_ooxml(path: Path) -> None:

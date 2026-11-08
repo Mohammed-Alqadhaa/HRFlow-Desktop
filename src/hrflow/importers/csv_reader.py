@@ -10,7 +10,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from hrflow.core.errors import EncodingConfirmationRequired, FileImportError
-from hrflow.core.models import Dataset, SourceInfo
+from hrflow.core.models import Dataset, Finding, Severity, SourceInfo
 from hrflow.core.progress import NULL_PROGRESS, Progress
 from hrflow.importers.table_builder import build_dataset
 
@@ -120,6 +120,7 @@ def read_csv(
     delimiter = delimiter or sniff_delimiter(sample)
 
     source = SourceInfo(str(path), None, "csv", encoding, delimiter, 1, size)
+    multiline: list[int] = []  # records whose quoted text spans several physical lines
 
     def rows() -> Iterator[tuple[int, list[str | None]]]:
         with path.open("rb") as raw:
@@ -127,8 +128,12 @@ def read_csv(
             text = io.TextIOWrapper(counting, encoding=encoding, errors="strict", newline="")  # type: ignore[type-var]
             reader = csv.reader(text, delimiter=delimiter)
             n = 0
+            last_line = 0
             try:
                 for n, rec in enumerate(reader, start=1):
+                    if reader.line_num - last_line > 1:
+                        multiline.append(n)
+                    last_line = reader.line_num
                     if n % 2000 == 0:
                         progress.update(counting.pos / size if size else 0.0, "stage.reading")
                     yield n, [v if v != "" else None for v in rec]
@@ -138,6 +143,18 @@ def read_csv(
                 raise FileImportError("err.csv_malformed", file=path.name, row=n + 1) from exc
 
     ds = build_dataset(rows(), source, header_row=header_row, progress=progress)
+    if multiline:
+        # Legitimate for multi-line text, but it is also exactly what an unclosed quote looks like:
+        # every following record is swallowed into one cell. Never let that pass silently.
+        ds.notices.append(
+            Finding(
+                "CSV_MULTILINE_VALUE",
+                Severity.REVIEW,
+                {"count": len(multiline), "first_row": multiline[0]},
+                ds.label,
+                multiline[0],
+            )
+        )
     progress.update(1.0, "stage.reading", force=True)
     return ds
 

@@ -99,6 +99,9 @@ class AttendanceConfig:
     schedule: dict[str, Shift] = field(default_factory=dict)
     leave: dict[str, list[LeaveRecord]] = field(default_factory=dict)
     expected_employees: list[str] | None = None
+    """Employee list (e.g. from the master file): employees without any punch are still audited."""
+    employment: dict[str, tuple[dt.date | None, dt.date | None]] = field(default_factory=dict)
+    """Employee -> (hire date, termination date). Days outside it are not expected working days."""
     report_missing_days: bool = True
 
 
@@ -376,6 +379,15 @@ def audit_attendance(
     period_start = cfg.period_start or (min(all_days) if all_days else None)
     period_end = cfg.period_end or (max(all_days) if all_days else None)
     employees = sorted(set(cfg.expected_employees or []) | set(punches))
+    if cfg.expected_employees is not None:
+        known = set(cfg.expected_employees)
+        for emp in sorted(set(punches) - known):
+            first = min((p.row for p in punches[emp]), default=None)
+            F.append(
+                Finding(
+                    "ATTENDANCE_UNKNOWN_EMPLOYEE", Severity.REVIEW, {}, label, first, cfg.id_column, emp, emp
+                )
+            )
 
     summary_rows: list[list] = []
     total = max(len(employees), 1)
@@ -387,9 +399,9 @@ def audit_attendance(
             break
         d = period_start
         while d <= period_end:
-            summary_rows.append(
-                _evaluate_day(emp, d, days.get((emp, d)) or [], shift, cfg, label, F, names, depts)
-            )
+            row = _evaluate_day(emp, d, days.get((emp, d)) or [], shift, cfg, label, F, names, depts)
+            if row is not None:
+                summary_rows.append(row)
             d += dt.timedelta(days=1)
     # Punches outside the requested period are reported, not silently ignored.
     out_of_period = [
@@ -430,7 +442,10 @@ def audit_attendance(
     res.outputs.append(OutputTable("out.daily_summary", summary, primary=True))
 
     if cfg.department_column and F:
-        rows = [[depts.get(f.key or "", ""), f.code] for f in F if f.key and f.severity != Severity.INFO]
+        # same label for a missing department as the department report uses
+        rows = [
+            [depts.get(f.key or "") or "(blank)", f.code] for f in F if f.key and f.severity != Severity.INFO
+        ]
         if rows:
             by_dept = (
                 pl.DataFrame(rows, schema={"department": pl.String, "code": pl.String}, orient="row")
@@ -455,7 +470,11 @@ def _evaluate_day(
     F: list[Finding],
     names: dict[str, str],
     depts: dict[str, str],
-) -> list:
+) -> list | None:
+    hire, term = cfg.employment.get(emp, (None, None))
+    employed = (hire is None or day >= hire) and (term is None or day <= term)
+    if not employed and not plist:
+        return None  # not employed that day: nothing is expected
     weekday = day.weekday()
     is_holiday = day in cfg.holidays
     is_workday = weekday in cfg.working_days and not is_holiday
@@ -485,6 +504,12 @@ def _evaluate_day(
         )
         statuses.append(code)
 
+    if not employed:
+        add(
+            "ATTENDANCE_OUTSIDE_EMPLOYMENT",
+            Severity.REVIEW,
+            {"hire": hire.isoformat() if hire else "-", "termination": term.isoformat() if term else "-"},
+        )
     plist = sorted(plist, key=lambda p: p.when)
     # duplicates: same direction (or unknown) within the window
     kept: list[Punch] = []
@@ -638,6 +663,9 @@ def _stats(
     counts: dict[str, int] = defaultdict(int)
     for f in F:
         counts[f.code] += 1
+    # employees with at least one evaluated day (an employee list may include people not employed
+    # during the period, who are not audited)
+    n_emp = summary["employee_id"].n_unique() if summary.height else n_emp
     res.extra_stats = [("stat.employees", n_emp), ("stat.days_evaluated", summary.height)]
     for code in (
         "LATE_ARRIVAL",
@@ -656,11 +684,15 @@ def _stats(
             res.extra_stats.append(("code." + code, counts[code]))
     days_label = ", ".join(sorted((WEEKDAY_KEYS[d] for d in cfg.working_days), key=WEEKDAY_KEYS.index))
     res.rules = [
-        ("rule.layout", cfg.layout),
+        ("rule.layout", "layout." + cfg.layout),  # localized in reports
         ("rule.period", f"{start} .. {end}" if start else "-"),
         ("rule.working_days", days_label),
         ("rule.default_shift", cfg.shift.label()),
         ("rule.custom_schedules", len(cfg.schedule)),
+        (
+            "rule.expected_employees",
+            len(cfg.expected_employees) if cfg.expected_employees is not None else "-",
+        ),
         ("rule.grace_late", cfg.grace_late),
         ("rule.grace_early", cfg.grace_early),
         ("rule.overtime_threshold", cfg.overtime_threshold),
