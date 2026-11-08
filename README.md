@@ -39,7 +39,7 @@ panel for every issue and a *Reduce motion* setting. See [what's new in 1.1](doc
 
 ## Install
 
-Download `HRFlow-Desktop-1.1.0-rc.4-Setup.exe` (release candidate) or `HRFlow-Desktop-1.0.0-Setup.exe` (stable) and run it. It installs for the current user
+Download `HRFlow-Desktop-1.1.0-rc.5-Setup.exe` (release candidate) or `HRFlow-Desktop-1.0.0-Setup.exe` (stable) and run it. It installs for the current user
 (no administrator rights), works offline and does not need Python. Windows 10/11 64-bit.
 Example files are available from the Start menu (*HRFlow Desktop - Example files*).
 
@@ -56,7 +56,7 @@ Example files are available from the Start menu (*HRFlow Desktop - Example files
 
 ## Quality
 
-* 223 automated tests (unit, integration, security, property-based with Hypothesis, GUI with
+* 273 automated tests (unit, integration, security, property-based with Hypothesis, GUI with
   pytest-qt) — all passing; Ruff and mypy clean.
 * 100,000-row files on two low-end-class CPU cores: import 2–8 s, clean 7 s, compare 1 s,
   attendance audit 5.5 s, UI never blocked more than 47 ms ([details](docs/BENCHMARKS.md)).

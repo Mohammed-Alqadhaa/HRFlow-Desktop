@@ -101,6 +101,10 @@ Defects found are listed in `DEFECT_LOG.md`; the status shown is the status **af
 | Install without admin, launch with Python off PATH, uninstall | this PC | 5.9 s, 172 MB, clean removal | PASS |
 | Hands-on GUI workflows in the installed copy (rc.4) | this PC | desktop control not granted | BLOCKED |
 | Test suite + installer build/install/launch/self-test | GitHub Actions, clean Windows Server (run 42486553917) | 223 passed; 4.8 s, 149 MB, 16/16 | PASS |
+| rc.5: build + frozen self-test (22 steps incl. payroll column check, malformed CSV refusal, main window driven off-screen) | this PC | 22/22 | PASS |
+| rc.5: install without admin, launch, installed self-test, uninstall | this PC | 5.2 s, 163 MB, 22/22, clean removal | PASS |
+| rc.5: test suite + installer on a clean runner | GitHub Actions run 42502522982 | 273 passed; 3.9 s, 150 MB, 22/22 | PASS |
+| rc.5: hands-on GUI workflows in the installed copy | this PC | desktop control requested again and declined | BLOCKED |
 
 ## G. Release gates (rc.5)
 

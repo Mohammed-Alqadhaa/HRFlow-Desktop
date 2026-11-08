@@ -1,3 +1,50 @@
+# HRFlow Desktop 1.1.0 — Release Candidate 5 (final release gates)
+
+**Date:** 2026-11-08 · **Installer:** `HRFlow-Desktop-1.1.0-rc.5-Setup.exe` · **Status:** release candidate for a
+controlled pilot — 1.0.0 remains the stable release; rc.1 … rc.4 are unchanged.
+
+rc.5 resolves the four concerns of the independent review of rc.4 (malformed CSV, payroll column mapping,
+export validation depth, real-application coverage). Full report: [`docs/qa/QA_REPORT.md`](qa/QA_REPORT.md).
+
+## Fixed
+
+* **Malformed CSV files are refused, never imported wrongly.** An unclosed or broken quotation mark, or a line
+  with more or fewer fields than the header, used to merge employees into one cell or shift values into other
+  columns. HRFlow now refuses such a file and names the line to fix (English and Arabic). Valid CSV — quoted
+  commas, multi-line text, escaped quotes, Arabic UTF-8, Windows-1256, UTF-16 — imports as before.
+* **Payroll column check.** The payroll page shows what each column is used for before you run: employee ID,
+  amounts compared month to month, the gross total and its components, approved overtime. Conflicts (e.g. the
+  gross total as one of its own components, an ID or hours used as money) block the run; risky choices (e.g.
+  gross and its components both compared, so one change is reported twice; similarly named columns) need one
+  tick to confirm. Suggestions now keep the gross total separate, recognise *Approved Hours / Approved Amount*
+  and more English/Arabic headers. Saved workflows keep the confirmation and are re-checked on every new file.
+* **Saved workflows never drop a column silently** when the new file no longer has it — the task says which
+  column to choose again.
+* **Arabic PDF:** no crash on text containing Unicode direction marks; negative amounts and dates read
+  correctly (`-250.00`, `2026-10-05`).
+* Column-check panel redraw; a distinct title for leave records without an employee ID.
+
+## Verification
+
+* 273 automated tests passed (50 new); Ruff and mypy clean.
+* The 1,097 independently expected findings of the 12 workflows still match exactly; new ground truth for the
+  daily attendance layout (24/24), Hijri dates (20/20, conversions equal to Windows' Umm al-Qura calendar) and
+  department reports by branch / manager (4, 33 and 35 groups exact).
+* 286/286 independent checks of the exported Excel, CSV and PDF content (payroll totals and every comparison
+  row exact to the last decimal), English and Arabic, including reports exported through the app window.
+* Installer on this PC and on a clean GitHub Actions runner: install, launch, self-test 22/22 (now including
+  payroll with the column check, a refused malformed CSV and the main window driven off-screen), uninstall.
+* Hands-on operation of the installed copy could not be performed (desktop control not granted).
+
+## Known limitations
+
+* Before stable: one hands-on run in the installed copy, a pilot on the target PCs, a code-signed installer.
+* A quoted multi-line value that contains as many delimiters as a whole record is refused (save as `.xlsx`).
+
+**SHA-256** `HRFlow-Desktop-1.1.0-rc.5-Setup.exe`: `30196E751673EAF5A83812537EEB32EB7DFC47B20DF6ED96D5E3E8918A648B05`
+
+---
+
 # HRFlow Desktop 1.1.0 — Release Candidate 4 (real-world QA)
 
 **Date:** 2026-11-08 · **Installer:** `HRFlow-Desktop-1.1.0-rc.4-Setup.exe` · **Status:** release candidate for

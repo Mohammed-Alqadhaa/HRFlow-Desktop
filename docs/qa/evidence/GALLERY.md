@@ -161,6 +161,14 @@ exported PDFs rendered with PyMuPDF. Open `index.html` for the same gallery with
 
 ![Excel: Arabic period comparison](excel_gate_payroll_period_comparison_arabic.png)
 
+## Release gates (rc.5): installed program
+
+### Installed program's own window (self-test)
+*Input:* HRFlow.exe --self-test after installing rc.5: payroll page, two files, column check, Run.  
+*Expected / shown:* Rendered off-screen by the installed executable (no desktop control): result cards and findings of the synthetic payroll.
+
+![Installed program's own window (self-test)](installed_selftest_window_payroll.png)
+
 ## Dashboard
 
 ### Dashboard before any run

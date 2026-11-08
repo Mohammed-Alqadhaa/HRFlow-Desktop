@@ -7,7 +7,7 @@ Polars 2.1.0, pytest 9.2.0, Hypothesis 6.170, Ruff 0.17.3, mypy 2.4.1.
 
 | Check | Result |
 |---|---|
-| Automated tests (`pytest`) | **223 passed, 0 failed** — JUnit XML: `benchmarks/results/junit.xml` |
+| Automated tests (`pytest`) | **273 passed, 0 failed** — JUnit XML: `benchmarks/results/junit.xml` |
 | Lint (`ruff check`, `ruff format --check`) | **clean** |
 | Static types (`mypy src/hrflow`) | **no issues** |
 | Frozen-build self-test (`HRFlow.exe --self-test`) | **16/16 steps passed** (build script and installed copy) |
@@ -32,6 +32,24 @@ the cleaner (crash when a name appeared under several IDs), a dialog attribute t
 `QDialog.result()`, reused loop variables in attendance/payroll code (found by mypy), attendance
 files in daily layout requiring a manual layout switch (now detected automatically), and a
 ~400 ms UI pause when showing large results (vertical header removed).
+
+## Version 1.1 rc.5 final release gates
+
+Full details: [`qa/QA_REPORT.md`](qa/QA_REPORT.md), [`qa/TEST_MATRIX.md`](qa/TEST_MATRIX.md) (section G),
+[`qa/RESULTS_VALIDATION.md`](qa/RESULTS_VALIDATION.md), [`qa/DEFECT_LOG.md`](qa/DEFECT_LOG.md).
+
+| Check | Result |
+|---|---|
+| Automated tests | **273 passed, 0 failed** (50 new: CSV integrity, payroll mapping, UI, Arabic PDF) |
+| Ground truth (12 workflows, 13 runs) | 1,097 / 1,097 unchanged |
+| New ground truth | daily layout 24/24, Hijri 20/20 × 2, department by branch / manager / both exact |
+| Independent export validation | 286 / 286 checks (exact decimals, CSV = Excel, PDF content) |
+| Defects | 7 found (QA-D14 … D20), 7 fixed, 0 open |
+| Installer rc.5 (local) | install exit 0 (no admin), launch 5.2 s / 163 MB, self-test 22/22, clean uninstall |
+| Installer rc.5 (GitHub Actions run 42502522982, clean runner) | 273 tests passed; launch 3.9 s / 150 MB, self-test 22/22 |
+| Hands-on GUI in the installed copy | BLOCKED (desktop control not granted) |
+
+**Installer (rc.5):** `HRFlow-Desktop-1.1.0-rc.5-Setup.exe`, SHA-256 `30196E751673EAF5A83812537EEB32EB7DFC47B20DF6ED96D5E3E8918A648B05`.
 
 ## Version 1.1 rc.4 real-world QA campaign
 

@@ -3,6 +3,29 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [1.1.0-rc.5] - 2026-11-08
+
+Final release gates after the independent review of rc.4. See `docs/qa/QA_REPORT.md`.
+
+### Added
+- Payroll *Column check* (inline, block / confirm / info) with confirmation tied to the mapping and file
+  layouts; enforced by the payroll run (`err.mapping_blocked`, `err.mapping_unconfirmed`).
+- Payroll suggestions: gross total separate from components, components verified on the data, approved
+  overtime columns, more English/Arabic header variants.
+- Self-test: payroll with column check, malformed CSV refusal, main window driven off-screen.
+- QA: independent export validator (286 checks), ground truth for daily layout, Hijri dates and department
+  reports by branch / manager, GUI evidence script, rc.4 vs rc.5 benchmark; 50 new tests (273 in total).
+
+### Changed
+- CSV import is strict: malformed files are refused with the line to fix (`err.csv_unclosed_quote`,
+  `err.csv_bad_quote`, `err.csv_field_count`, `err.csv_merged_records`); valid multi-line text is an
+  information notice only (QA-D14, supersedes the rc.4 review notice of QA-D06).
+
+### Fixed
+- Payroll mapping safety (QA-D15); saved workflows silently dropping missing columns (QA-D18).
+- Arabic PDF crash on Unicode isolate marks (QA-D16); signed numbers / ISO dates reordered in Arabic PDF text
+  (QA-D17); column-check redraw (QA-D19); duplicate finding title (QA-D20).
+
 ## [1.1.0-rc.4] - 2026-11-08
 
 Real-world QA campaign on rc.3 (synthetic company, independent ground truth). See `docs/qa/`.

@@ -15,7 +15,8 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 3) · Current phase
 | 7 UI/UX redesign | Design system, dashboard, sidebar groups, unified workspace, details panel, model/view tables, motion, RTL, GUI tests, installer | Release candidate 1.1.0-rc.1 |
 | 8 Visual redesign | Claude Design exploration, Midnight Indigo system, dashboard centrepiece with charts, motion system, workspace polish, visual + motion QA | Release candidate 1.1.0-rc.2 (superseded by rc.3) |
 | 9 Simplified design | Product-owner feedback: reference-based dashboard, restructured task pages, top bar, Night Violet theme, Elegant Sidebar chosen from three built directions | Release candidate 1.1.0-rc.3 (superseded by rc.4) |
-| 10 Real-world QA | Synthetic 1,000-employee company with independent ground truth, GUI campaigns EN/AR, exports verified in Excel/PDF, 13 defects fixed with regression tests | Release candidate 1.1.0-rc.4 (awaiting review) |
+| 10 Real-world QA | Synthetic 1,000-employee company with independent ground truth, GUI campaigns EN/AR, exports verified in Excel/PDF, 13 defects fixed with regression tests | Release candidate 1.1.0-rc.4 (superseded by rc.5) |
+| 11 Final release gates | Strict CSV import, payroll column check, saved-workflow safety, Arabic PDF fixes, independent export validation, new ground truth (daily layout, Hijri, branch/manager), installer self-test drives the window | Release candidate 1.1.0-rc.5 (pilot; awaiting review) |
 
 ## v1.1 redesign requirements
 
@@ -58,7 +59,7 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 3) · Current phase
 | 17 | Works offline | Met | Network-blocked tests and self-test |
 | 18 | No AI/Ollama/separate runtimes | Met | Bundled Python runtime; launched with Python removed from PATH |
 | 19 | Responsive on low-resource hardware | **Partly verified** | ≤ 47 ms UI gaps at 100k rows on 2 efficiency cores (N100-class proxy). No physical 4 GB / dual-core PC was available. |
-| 20 | Automated tests pass | Met | 223 passed (1.1.0-rc.4) |
+| 20 | Automated tests pass | Met | 273 passed (1.1.0-rc.5) |
 | 21 | Security tests pass | Met | 26 passed |
 | 22 | Windows installer verified | Met | Install → launch → self-test → uninstall passed on the development PC (Windows 11) and on a freshly provisioned GitHub Actions Windows Server 2025 VM; not yet on a clean consumer Windows 10/11 image |
 | 23 | Documentation complete | Met | README, PRD, architecture, user guides EN/AR, developer guide, security, test report, benchmarks, changelog |
@@ -67,7 +68,7 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 3) · Current phase
 
 ## Passing / failing tests
 
-223 passed, 0 failed (see [TEST_REPORT.md](TEST_REPORT.md)).
+273 passed, 0 failed (see [TEST_REPORT.md](TEST_REPORT.md)).
 
 ## Known issues and limitations
 

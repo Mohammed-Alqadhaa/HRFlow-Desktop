@@ -1,0 +1,201 @@
+{
+ "installer": "HRFlow-Desktop-1.1.0-rc.5-Setup.exe",
+ "verify_installer": {
+  "sha256": "30196E751673EAF5A83812537EEB32EB7DFC47B20DF6ED96D5E3E8918A648B05",
+  "install_exit": 0,
+  "installed": true,
+  "start_menu_shortcut": true,
+  "uninstall_entry_hkcu": true,
+  "example_files": 13,
+  "window_title": "HRFlow Desktop 1.1.0",
+  "launch_seconds": 5.2,
+  "responding": true,
+  "working_set_mb": 163,
+  "closed_cleanly": true,
+  "selftest_exit": 0,
+  "selftest_ok": true,
+  "selftest_steps": "22/22",
+  "uninstall_exit": 0,
+  "app_removed": true,
+  "shortcut_removed": true,
+  "uninstall_entry_removed": true,
+  "passed": true
+ },
+ "selftest": {
+  "version": "1.1.0",
+  "ok": true,
+  "network_blocked_during_test": true,
+  "steps": [
+   {
+    "step": "generate synthetic files",
+    "ok": true,
+    "seconds": 0.269,
+    "detail": {
+     "employees": "<folder>\\selftest\\data\\employees.xlsx",
+     "attendance": "<folder>\\selftest\\data\\attendance.xlsx",
+     "payroll_prev": "<folder>\\selftest\\data\\payroll_prev.xlsx",
+     "payroll_cur": "<folder>\\selftest\\data\\payroll_cur.csv"
+    }
+   },
+   {
+    "step": "import files",
+    "ok": true,
+    "seconds": 0.076,
+    "detail": {
+     "employees": [
+      500,
+      15
+     ],
+     "attendance": [
+      9056,
+      4
+     ],
+     "payroll_prev": [
+      500,
+      9
+     ],
+     "payroll_cur": [
+      500,
+      9
+     ]
+    }
+   },
+   {
+    "step": "clean",
+    "ok": true,
+    "seconds": 0.121,
+    "detail": null
+   },
+   {
+    "step": "compare",
+    "ok": true,
+    "seconds": 0.027,
+    "detail": null
+   },
+   {
+    "step": "attendance",
+    "ok": true,
+    "seconds": 0.186,
+    "detail": null
+   },
+   {
+    "step": "payroll with column check",
+    "ok": true,
+    "seconds": 0.057,
+    "detail": null
+   },
+   {
+    "step": "malformed CSV refused",
+    "ok": true,
+    "seconds": 0.018,
+    "detail": "err.csv_unclosed_quote"
+   },
+   {
+    "step": "application window workflow (offscreen)",
+    "ok": true,
+    "seconds": 0.731,
+    "detail": {
+     "findings": 40,
+     "export": "window_payroll.xlsx",
+     "screenshot": "window_payroll.png",
+     "platform": "offscreen"
+    }
+   },
+   {
+    "step": "export clean.xlsx",
+    "ok": true,
+    "seconds": 0.132,
+    "detail": "<folder>\\selftest\\exports\\clean.xlsx"
+   },
+   {
+    "step": "export clean.csv",
+    "ok": true,
+    "seconds": 0.005,
+    "detail": "<folder>\\selftest\\exports\\clean.csv"
+   },
+   {
+    "step": "export clean.pdf",
+    "ok": true,
+    "seconds": 0.119,
+    "detail": "<folder>\\selftest\\exports\\clean.pdf"
+   },
+   {
+    "step": "export compare.xlsx",
+    "ok": true,
+    "seconds": 0.109,
+    "detail": "<folder>\\selftest\\exports\\compare.xlsx"
+   },
+   {
+    "step": "export compare.csv",
+    "ok": true,
+    "seconds": 0.006,
+    "detail": "<folder>\\selftest\\exports\\compare.csv"
+   },
+   {
+    "step": "export compare.pdf",
+    "ok": true,
+    "seconds": 0.016,
+    "detail": "<folder>\\selftest\\exports\\compare.pdf"
+   },
+   {
+    "step": "export attendance.xlsx",
+    "ok": true,
+    "seconds": 0.489,
+    "detail": "<folder>\\selftest\\exports\\attendance.xlsx"
+   },
+   {
+    "step": "export attendance.csv",
+    "ok": true,
+    "seconds": 0.14,
+    "detail": "<folder>\\selftest\\exports\\attendance.csv"
+   },
+   {
+    "step": "export attendance.pdf",
+    "ok": true,
+    "seconds": 0.755,
+    "detail": "<folder>\\selftest\\exports\\attendance.pdf"
+   },
+   {
+    "step": "export payroll.xlsx",
+    "ok": true,
+    "seconds": 0.204,
+    "detail": "<folder>\\selftest\\exports\\payroll.xlsx"
+   },
+   {
+    "step": "export payroll.csv",
+    "ok": true,
+    "seconds": 0.012,
+    "detail": "<folder>\\selftest\\exports\\payroll.csv"
+   },
+   {
+    "step": "export payroll.pdf",
+    "ok": true,
+    "seconds": 0.155,
+    "detail": "<folder>\\selftest\\exports\\payroll.pdf"
+   },
+   {
+    "step": "verify exports",
+    "ok": true,
+    "seconds": 0.725,
+    "detail": {
+     "sheets": [
+      "Summary",
+      "Unresolved",
+      "All findings",
+      "Cleaned data",
+      "Change log"
+     ],
+     "csv_lines": 501,
+     "pdf": true
+    }
+   },
+   {
+    "step": "settings persistence",
+    "ok": true,
+    "seconds": 0.028,
+    "detail": "C:\\Users\\<user>\\AppData\\Roaming\\HRFlow\\settings.json"
+   }
+  ],
+  "finished": "2026-11-08T20:00:44"
+ }
+}

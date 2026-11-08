@@ -170,6 +170,10 @@ C: dict[str, tuple[str, str, str]] = {
     "gate_contracts_hijri_results": ("Contracts with Hijri dates", "16_contracts_hijri.xlsx, format Hijri "
                                      "YYYY/MM/DD.", "Converted Gregorian dates and day counts identical to "
                                      "Windows' Umm al-Qura calendar; invalid Hijri dates reported."),
+    "installed_selftest_window_payroll": ("Installed program's own window (self-test)", "HRFlow.exe --self-test "
+                                          "after installing rc.5: payroll page, two files, column check, Run.",
+                                          "Rendered off-screen by the installed executable (no desktop control): "
+                                          "result cards and findings of the synthetic payroll."),
     "excel_gate_payroll_column_totals": ("Excel: payroll column totals", "gate_payroll_en.xlsx exported from the "
                                          "app window.", "16,749,000.75 / 16,828,289.375 / 79,288.625 - stored "
                                          "values equal the expected decimals (Excel's General format rounds the "
@@ -213,6 +217,7 @@ SECTIONS = [
     ("Release gates (rc.5): verified payroll export in Microsoft Excel", [
         "excel_gate_payroll_column_totals", "excel_gate_payroll_period_comparison",
         "excel_gate_payroll_all_findings", "excel_gate_payroll_period_comparison_arabic"]),
+    ("Release gates (rc.5): installed program", ["installed_selftest_window_payroll"]),
     ("Dashboard", ["dashboard_first_run", "dashboard_after_real_runs"]),
     ("File Inspector", ["inspector_imported_messy_register", "inspector_findings_messy_register",
                         "inspector_duplicate_rows"]),
