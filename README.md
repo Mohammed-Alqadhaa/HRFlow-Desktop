@@ -4,7 +4,8 @@
 and Arabic, with no internet connection, no account, no subscription and no AI. Every result
 follows fixed, explainable rules and points to the exact file, row and column it came from.
 
-![HRFlow Desktop](docs/screenshots/03_cleaner_results_en.png)
+![HRFlow Desktop — home](docs/screenshots/01_dashboard_dark_en.png)
+![HRFlow Desktop — issues and details panel](docs/screenshots/04_inspector_en.png)
 
 ## The problem
 
@@ -13,7 +14,7 @@ duplicated employees, missing IDs, dates typed three different ways, punches wit
 leave that overlaps attendance, salary changes nobody approved, contracts and Iqamas about to
 expire. HRFlow turns those checks into a guided, repeatable workflow:
 
-**choose a task → import Excel/CSV → confirm columns → set options → run → review → export.**
+**import Excel/CSV → confirm columns → run → review issues → export**, all in one workspace per task.
 
 ## Features
 
@@ -30,13 +31,15 @@ expire. HRFlow turns those checks into a guided, repeatable workflow:
 | Expiration checks | Contracts and documents (Iqama, passport, work permit, licences…) expired or expiring within 30/60/90 or custom days; Hijri (Umm al-Qura) dates when selected explicitly. |
 | Reports | Per-department/branch/manager workbooks with combined and missing-data sheets; sensitive pay/ID columns excluded unless confirmed. |
 | Pre-export review & reports | Counts, unresolved issues, files and rules used; Excel (frozen headers, filters, RTL for Arabic), CSV (formula-injection safe), PDF summary. |
-| Saved profiles | Reusable column mappings and options for recurring files; suggested automatically; never store employee data. |
+| Saved workflows | Reusable column mappings and options for recurring files; suggested automatically; *Quick run* from Home; never store employee data. |
 
-Interface in **English and Arabic (right-to-left)**, **dark** (default) and **light** themes.
+Interface in **English and Arabic (right-to-left)**, **dark** (default) and **light** Fluent-style
+themes, with a home dashboard of your recent work, a collapsible sidebar, Ctrl+K search, a details
+panel for every issue and a *Reduce motion* setting. See [what's new in 1.1](docs/RELEASE_NOTES.md).
 
 ## Install
 
-Download `HRFlow-Desktop-1.0.0-Setup.exe` and run it. It installs for the current user
+Download `HRFlow-Desktop-1.1.0-Setup.exe` (release candidate) or `HRFlow-Desktop-1.0.0-Setup.exe` (stable) and run it. It installs for the current user
 (no administrator rights), works offline and does not need Python. Windows 10/11 64-bit.
 Example files are available from the Start menu (*HRFlow Desktop - Example files*).
 
@@ -53,12 +56,12 @@ Example files are available from the Start menu (*HRFlow Desktop - Example files
 
 ## Quality
 
-* 185 automated tests (unit, integration, security, property-based with Hypothesis, GUI with
+* 192 automated tests (unit, integration, security, property-based with Hypothesis, GUI with
   pytest-qt) — all passing; Ruff and mypy clean.
 * 100,000-row files on two low-end-class CPU cores: import 2–8 s, clean 7 s, compare 1 s,
   attendance audit 5.5 s, UI never blocked more than 47 ms ([details](docs/BENCHMARKS.md)).
 * Installer verified (on the development PC and on a fresh GitHub Actions Windows VM): install without
-  admin rights → launch → offline self-test → uninstall.
+  admin rights → launch → offline self-test → uninstall; 1.0 → 1.1 upgrade in place.
 
 ## Build from source
 

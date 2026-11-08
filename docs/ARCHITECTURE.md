@@ -6,10 +6,11 @@ network component.
 
 ```
 ┌──────────────────────────── PySide6 UI (hrflow.ui) ────────────────────────────┐
-│ MainWindow ─ sidebar ─ SectionPage ─ TaskPanel (generic guided workflow)        │
-│   FileSlot (import, sheet, header row, progress, cancel, encoding dialog)       │
-│   RoleMapper (column mapping) · OptionsForm · MergePanel                        │
-│   ResultsView (cards, findings filter, before/after, tables) · PreExportDialog  │
+│ MainWindow ─ Sidebar ─ Dashboard · GroupPage ─ TaskPanel (lazy, one per task)   │
+│   setup rail: FileSlot · RoleMapper · OptionsForm (essential + advanced)        │
+│   centre: Stepper · views (Data/Issues/Results/Changes) · ChipBar · DataTable   │
+│     FrameModel / FindingsModel (lazy model/view) · Inspector (details panel)    │
+│   PreExportDialog · CommandPalette · Toast · theme/icons/motion design system   │
 │   Worker (QRunnable on QThreadPool) ── Progress(callback, cancel_event)         │
 └───────────────┬────────────────────────────────────────────────┬───────────────┘
                 │ TaskInputs (datasets, column mapping, options) │ TaskResult
@@ -24,7 +25,7 @@ network component.
                rules)
         └──────────────── core (models, helpers, roles, progress, errors) ────────┘
                                    │
-                         reports (excel, csv, pdf, review, localize) · profiles · i18n · utils
+                         reports (excel, csv, pdf, review, localize) · profiles · history · i18n · utils
 ```
 
 ## Key design decisions
@@ -78,3 +79,24 @@ network component.
 Only the worker thread touches the engine. Results travel back through Qt signals (queued to the
 GUI thread). Polars releases the GIL for most operations; pure-Python loops yield the GIL every
 5 ms, so the event loop keeps running (measured: ≤ 47 ms gaps at 100,000 rows on two efficiency cores).
+
+## User interface (v1.1)
+
+* **Design system** (`hrflow/ui/theme.py`, `icons.py`, `motion.py`, `components.py`): colour,
+  spacing and type tokens for dark and light themes, exposed to Qt style sheets through semantic
+  dynamic properties (`variant`, `role`, `surface`, `tone`) instead of per-widget styles; a small
+  line-icon set recoloured per theme and mirrored for right-to-left; 100–220 ms animations that are
+  skipped entirely when *Reduce motion* is on.
+* **Shell** (`main_window.py`): collapsible sidebar with seven task groups (`app/tasks.py::GROUPS`),
+  dashboard, settings, Ctrl+K command palette and window-level shortcuts that act on the current task.
+* **Workspace** (`task_panel.py`): one `TaskPanel` per task, built the first time the task is opened
+  (keeps start-up at ~3 s). Setup rail on one side, the table in the centre, the `Inspector` on the
+  other side. Tables use `QTableView` with lazy models (`models.py`): `FrameModel` formats only the
+  visible block of a Polars frame, highlights cells with findings, and filters/searches with Polars
+  expressions; `FindingsModel` filters by severity, finding code and text.
+* **Recent work** (`app/history.py`): after each run a `RunRecord` with file paths, sheets, mapping,
+  options and counts (never cell values) is appended to `history.json`; the dashboard reads it to show
+  recent work, open items and expiry summaries, and can reload and re-run a record.
+* **Bidirectional text**: file names, IDs and paths are wrapped in Unicode isolates
+  (`utils/text.isolate`) so they stay readable inside Arabic sentences.
+

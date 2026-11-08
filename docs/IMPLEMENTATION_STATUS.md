@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-11-04 · Version 1.0.0 · Current phase: **6 — Delivery (complete)**
+Last updated: 2026-11-08 · Version 1.1.0 (release candidate 1) · Current phase: **7 — UI/UX redesign (release candidate)**
 
 ## Phases
 
@@ -11,13 +11,32 @@ Last updated: 2026-11-04 · Version 1.0.0 · Current phase: **6 — Delivery (co
 | 3 HR operations | Attendance, leave reconciliation, payroll pre-check, merging, saved profiles | Done |
 | 4 Additional utilities | Contract & document expiration, month-to-month, department reports, CSV/PDF reports | Done |
 | 5 Hardening | Security tests, privacy review, benchmarks (1k–100k), error handling, large-file handling, UI tests | Done |
-| 6 Delivery | PyInstaller build, Inno Setup installer, installer verification, docs, examples, CI, private GitHub repo | Done |
+| 6 Delivery | PyInstaller build, Inno Setup installer, installer verification, docs, examples, CI, private GitHub repo | Done (1.0.0 released) |
+| 7 UI/UX redesign | Design system, dashboard, sidebar groups, unified workspace, details panel, model/view tables, motion, RTL, GUI tests, installer | Release candidate 1.1.0-rc.1 |
 
-## Acceptance criteria
+## v1.1 redesign requirements
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Fluent / Windows 11-style design system, dark and light | Met | `ui/theme.py` tokens; screenshots 01–16 |
+| Real dashboard (inspect, quick run, recent work, workflows, attention, issue and expiry summaries), no fake data, empty states | Met | `ui/dashboard.py`, `app/history.py`; `test_dashboard_reflects_history_and_reopens`; screenshots 01, 11, 14 |
+| Persistent collapsible sidebar with the nine requested entries | Met | `Sidebar`; `test_sidebar_collapses_with_and_without_animation` |
+| Less text: tooltips, progressive disclosure, important warnings visible | Met | Essential vs advanced options, ⓘ tips, one-line status banner |
+| Unified workspace Import → Preview → Configure → Run → Review → Export with table, search, filters, issue categories, details panel and pre-export review | Met | `ui/task_panel.py`, `ui/inspector.py`; `test_run_filters_inspector_and_export` |
+| Efficient model/view tables | Met | `ui/models.py` (lazy blocks, Polars filtering); responsiveness test |
+| 100–250 ms animations and Reduce motion | Met | `ui/motion.py` (100/170/220 ms); setting + `test_settings_page_emits_new_settings` |
+| Full Arabic RTL with readable IDs, numbers and paths | Met | Mirrored layout, Unicode isolates; `test_main_window_builds_and_navigates[ar]`; screenshots 11–13 |
+| All 12 workflows and safety/privacy guarantees preserved | Met | Engines unchanged; all integration/security tests pass; history stores no cell values |
+| Tested at 1366×768, 1920×1080-class and scaling | Met | Screenshots at 1366×768 and 1440×900; 150 % scaling at 1280×720 logical (= 1920×1080 physical) |
+| GUI tests added, all tests pass | Met | 15 GUI tests, 192 passed |
+| Updated installer built and verified | Met | `installer_check.json` (passed), upgrade 1.0 → 1.1 passed |
+| Physical low-spec PC | **Not verified** | No such PC available; start-up and memory measured on the development PC only |
+
+## Acceptance criteria (1.0)
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
-| 1 | Launches on Windows | Met | Installed copy launched (Windows 11); `docs/screenshots/installed_first_launch.png` |
+| 1 | Launches on Windows | Met | Installed copy launched (Windows 11); `docs/screenshots/v1.0/installed_first_launch.png` |
 | 2 | Imports real Excel and CSV files | Met | Import tests; examples; self-test |
 | 3 | Detects common spreadsheet errors | Met | Inspection/validation tests |
 | 4 | Cleans data safely | Met | Cleaning + property tests |
@@ -36,7 +55,7 @@ Last updated: 2026-11-04 · Version 1.0.0 · Current phase: **6 — Delivery (co
 | 17 | Works offline | Met | Network-blocked tests and self-test |
 | 18 | No AI/Ollama/separate runtimes | Met | Bundled Python runtime; launched with Python removed from PATH |
 | 19 | Responsive on low-resource hardware | **Partly verified** | ≤ 47 ms UI gaps at 100k rows on 2 efficiency cores (N100-class proxy). No physical 4 GB / dual-core PC was available. |
-| 20 | Automated tests pass | Met | 185 passed |
+| 20 | Automated tests pass | Met | 192 passed (1.1.0) |
 | 21 | Security tests pass | Met | 26 passed |
 | 22 | Windows installer verified | Met | Install → launch → self-test → uninstall passed on the development PC (Windows 11) and on a freshly provisioned GitHub Actions Windows Server 2025 VM; not yet on a clean consumer Windows 10/11 image |
 | 23 | Documentation complete | Met | README, PRD, architecture, user guides EN/AR, developer guide, security, test report, benchmarks, changelog |
@@ -45,7 +64,7 @@ Last updated: 2026-11-04 · Version 1.0.0 · Current phase: **6 — Delivery (co
 
 ## Passing / failing tests
 
-185 passed, 0 failed (see [TEST_REPORT.md](TEST_REPORT.md)).
+192 passed, 0 failed (see [TEST_REPORT.md](TEST_REPORT.md)).
 
 ## Known issues and limitations
 
@@ -57,11 +76,18 @@ Last updated: 2026-11-04 · Version 1.0.0 · Current phase: **6 — Delivery (co
 * Hijri dates are supported only when a Hijri format is chosen explicitly (Umm al-Qura, ≈ 1343–1500 AH).
 * The installer and executable are not code-signed (SmartScreen may warn).
 * Installer testing ran on the development PC and on a fresh GitHub Actions Windows Server 2025 VM, not on a clean consumer Windows 10/11 image.
-* Settings change of language rebuilds the main window; it is blocked while a task is running.
+* Changing the language or theme rebuilds the main window, so files loaded in a task must be loaded
+  again (or reopened from *Recent work*); it is blocked while a task is running.
+* Each task's workspace is built the first time it is opened in a session (≈ 0.2 s).
+* In a narrow setup panel long file details (e.g. "headers in row 1") are cut off; the full text is
+  in the ⓘ tooltip.
+* The 1.1 redesign has not been tried by real HR users yet; feedback on the release candidate is pending.
 * PDF reports list at most 300 exceptions (the Excel report contains all of them).
 
 ## Next tasks (suggested)
 
+* Collect feedback on 1.1.0-rc.1, then release 1.1.0 (merge `v1.1-redesign` into `main`).
+* Keep loaded files across a language/theme switch (re-style in place instead of rebuilding).
 * Code-signing certificate; installer test on a clean consumer Windows 10/11 image.
 * Faster Excel writer for > 100k-row outputs (e.g. Rust-based writer) if users need it.
 * Optional per-employee working-day calendars in the attendance shift schedule.

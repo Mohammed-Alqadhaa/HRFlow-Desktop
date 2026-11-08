@@ -26,7 +26,7 @@ docs/              documentation and screenshots
 ## Quality gates
 
 ```powershell
-python -m pytest                                          # 185 tests, ~1 min
+python -m pytest                                          # 192 tests, ~1–2 min
 python -m ruff check src tests scripts benchmarks packaging
 python -m ruff format --check src tests scripts benchmarks
 python -m mypy                                            # src/hrflow
@@ -41,11 +41,13 @@ GUI tests run offscreen (`QT_QPA_PLATFORM=offscreen`, set in `tests/conftest.py`
    with a message key for invalid configuration. Call `progress.update()` periodically so the task
    can be cancelled.
 2. Add finding messages and short titles (English **and** Arabic) to
-   `hrflow/i18n/findings_catalog.py`, and UI strings to `hrflow/i18n/catalog.py`.
+   `hrflow/i18n/findings_catalog.py`, and UI strings to `hrflow/i18n/catalog.py` (strings added in the v1.1 redesign live in
+   `catalog_v11.py`, which overrides `catalog.py`).
    `tests/unit/test_i18n.py` fails if any key or finding code used in the code is missing, if the
    English and Arabic texts use different `{placeholders}`, or if an Arabic entry is not Arabic.
 3. Register a `TaskSpec` in `hrflow/app/tasks.py` (slots, column roles, options, runner).
-4. Add it to a section in `hrflow/ui/main_window.py::SECTIONS`.
+4. Add it to a group in `hrflow/app/tasks.py::GROUPS`, give it an icon in `TASK_ICONS` and list the
+   options that should stay visible in `ESSENTIAL_OPTIONS` (the rest go under *Advanced options*).
 5. Add unit tests with synthetic data and an end-to-end case in `tests/integration/test_end_to_end.py`.
 
 Rules of thumb: keep cell values as text until an explicit parse step; never drop rows silently
@@ -69,7 +71,8 @@ prefers the AVX2 runtime when it is installed (development) and the CPU supports
 
 ```powershell
 python scripts/make_examples.py      # examples/*.xlsx|csv (synthetic, deterministic)
-python scripts/make_screenshots.py   # docs/screenshots/*.png from the real UI
+python scripts/make_screenshots.py   # docs/screenshots/*.png from the real UI (real Windows platform)
+python scripts/make_screenshots.py docs/screenshots/scale --scale 1.5   # 150 % scaling check
 ```
 
 ## Releasing

@@ -30,7 +30,11 @@ pytest-qt, Ruff, mypy, PyInstaller, Inno Setup, GitHub Actions*
   writes and protection against formula injection.
 * Hardened security and privacy: content-based file-type detection, zip-bomb and path checks,
   no macro execution or formula evaluation, no network access, no employee data in logs.
-* Wrote 185 automated tests (unit, integration, security, property-based, GUI); measured
+* Redesigned the interface in v1.1 as a Fluent-style design system (tokens, semantic style-sheet
+  properties, icons, motion with a reduce-motion setting): dashboard from local run history,
+  collapsible sidebar, unified workspace with lazy model/view tables and a details panel, full RTL;
+  cut start-up from 9.7 s to ~3 s by building workspaces lazily.
+* Wrote 192 automated tests (unit, integration, security, property-based, GUI); measured
   performance on 1k–100k-row files on two low-end-class CPU cores (100k-row clean in 6.8 s,
   UI never blocked > 47 ms) and verified the installer end to end (install without admin rights,
   launch, offline self-test, uninstall).

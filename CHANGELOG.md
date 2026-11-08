@@ -3,6 +3,43 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [1.1.0] - 2026-11-08 (release candidate 1)
+
+Complete redesign of the user interface. Processing rules, results and report formats are unchanged.
+
+### Added
+- Home dashboard built from your own work: *Inspect a file*, *Quick run* for saved workflows,
+  runs in the last 7 days, open items, *Needs attention*, *Expiring soon* and *Recent work*
+  (reopen = reload the same files and settings and run again). Empty states instead of sample data.
+- Recent-work list (`history.json`): file paths, mappings, options and counts only — never cell
+  values; can be switched off and cleared in Settings ▸ Privacy.
+- Collapsible sidebar with seven task groups; Ctrl+K command palette; shortcuts for open, run,
+  export, search, details panel, setup panel and groups.
+- Unified workspace per task: step bar (Import → Configure → Run → Review → Export), setup panel,
+  central table with Data / Issues / Results / Changes views, issue-type and severity chips, search,
+  and a details panel (finding, row or column) with *Show in data* that jumps to the highlighted row.
+- Problem cells highlighted in the original data; "rows with issues" filter.
+- *Quick run*: choose next month's file, the saved workflow is applied and the task runs.
+- Settings: Reduce motion, privacy section, auto-save.
+- 7 new GUI tests (navigation and RTL, sidebar, dashboard reopen, quick run, command palette,
+  inline missing-input message) and 3 recent-work tests — 192 tests in total.
+
+### Changed
+- Fluent/Windows 11-style design system for dark and light themes (tokens, Segoe UI Variable,
+  line icons, 100–220 ms animations); Arabic layout mirrored, with file names, IDs and paths kept
+  readable inside Arabic text.
+- Options split into essential and *Advanced options*; long explanations moved into ⓘ tooltips.
+- Plain-language status line (e.g. *Errors: 3 · To review: 12*) instead of long result paragraphs;
+  missing inputs are named next to the Run button instead of in a dialog.
+- Pre-export review redesigned (format tiles, collapsible files and rules); after export a
+  notification offers *Open folder*.
+- "Profiles" are now called "saved workflows".
+- Task workspaces are built on first use, so start-up stays close to v1.0 (installed copy, same PC:
+  warm start 2.2–2.5 s vs 2.0–2.1 s, first start 4.1 s vs 7.0 s) with less memory (~160 MB vs ~194 MB).
+
+### Removed
+- The old results page (`ui/results.py`), replaced by the workspace views and details panel.
+
 ## [1.0.0] - 2026-11-04
 
 First release.

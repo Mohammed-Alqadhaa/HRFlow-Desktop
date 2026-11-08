@@ -11,16 +11,17 @@ this data **never leaves the computer** and is never altered without the user's 
 | Originals never modified | Files are opened read-only; exports refuse any path that resolves to an imported file. | `test_original_file_is_not_modified`, `test_never_overwrites_source_and_writes_atomically` |
 | No employee data in logs | Logs contain event names, counts and durations only. Exception messages (which may quote cell values) are withheld by `PrivacyFormatter`; only exception type and code location are logged. | `test_no_employee_data_in_logs` (sentinel value must not appear) |
 | Profiles hold no records | Profiles store header names, mappings and options only. | `test_profiles_store_no_employee_data` |
+| Recent work holds no records | `history.json` (Home ▸ Recent work) stores file paths, sheet names, column mappings, options and issue/expiry **counts** — never cell values. It can be turned off and cleared in Settings ▸ Privacy, is capped at 40 entries and stays on this PC. | `tests/unit/test_history.py::test_history_round_trip_without_cell_values` |
 | Sensitive columns not shared by accident | Department reports exclude pay, bank and identity columns unless the user explicitly confirms. | `test_department_report_excludes_sensitive_columns` |
 | No silent changes | Every change is logged as safe / suggestion / removed row; payroll amounts and leave balances are never modified. | cleaning and payroll tests |
 
 Where data lives:
 
-* Settings and profiles: `%APPDATA%\HRFlow` (current user only).
+* Settings, saved workflows (profiles) and the recent-work list: `%APPDATA%\HRFlow` (current user only).
 * Logs (no employee data): `%LOCALAPPDATA%\HRFlow\logs`, rotated at 1 MB × 3 files.
 * Temporary files: only during export, created in the destination folder with a `.~hrflow-` prefix
   and removed on success or failure. Imported data is held in memory only.
-* Uninstalling removes the program; settings/profiles are kept (they contain no employee data).
+* Uninstalling removes the program; settings, workflows and recent work are kept (they contain no employee data; recent work contains file paths and can be cleared in Settings).
 
 ## Threats addressed
 

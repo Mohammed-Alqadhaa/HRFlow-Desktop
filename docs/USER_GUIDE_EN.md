@@ -7,27 +7,51 @@ fixed rules that are explained next to each finding.
 > All screenshots in this guide use **synthetic** data. The example files are installed in
 > `Start menu ▸ HRFlow Desktop - Example files` (or the `examples` folder of the installation).
 
-![Home](screenshots/01_home_dark_en.png)
+![Home](screenshots/01_dashboard_dark_en.png)
 
-## 1. The workflow (same for every task)
+## 1. Getting around
 
-1. **Choose a task** in the left menu (or on the Home page).
-2. **Import** an Excel (`.xlsx`, `.xlsm`, `.xls`) or CSV file: drag it onto the dashed box or click
-   **Choose file…**. Large files show a progress bar and a **Cancel** button.
-3. **Preview** the data in the *Preview* tab. If the file has several worksheets, pick one.
-   Title rows above the column headers are skipped automatically; set **Header row** if needed.
-4. **Confirm the columns.** HRFlow suggests which column is the employee ID, department, date…
-   (English and Arabic headers are recognised). Correct any suggestion. `*` marks required columns.
-5. **Set the options** (date format, grace periods, thresholds…).
-6. Click **Run**. Processing happens in the background; the window stays usable.
-7. **Review** the results: key figures, findings by severity, before/after changes and output tables.
-   Click a finding to see its full explanation, file, row and value.
-8. Click **Review and export…** to see the pre-export review, choose Excel / CSV / PDF and save.
+* **Sidebar** (left; right in Arabic): *Home*, *Inspect File*, *Attendance & Leave*, *Employee Data*,
+  *Compare & Merge*, *Payroll Check*, *Expiry Checks*, *Reports* and *Settings*. Collapse it to icons
+  with the button at its top or **Ctrl+B**; on narrow windows it collapses automatically.
+* **Home** shows only real information from your own recent runs: *Inspect a file*, *Quick run*
+  for saved workflows, runs in the last 7 days, open items, *Needs attention* (latest runs that still
+  have errors or items to review), *Expiring soon* (from your latest contract/document checks) and
+  *Recent work*. Click **Open** on a recent item to reload the same files and settings and run again.
+  Before your first run these cards show a short empty state instead of sample data.
+* **Search** (**Ctrl+K**) finds any task, saved workflow or action by name.
 
-Your original files are **never modified**. Reports are written to a new file, and only appear once
-complete (a failed export never leaves a half-written file).
+## 2. The workflow (same for every task)
 
-![Import and column mapping](screenshots/02_cleaner_import_mapping_en.png)
+The step bar at the top of each task shows where you are:
+**Import → Configure → Run → Review → Export**.
+
+1. **Import.** Drag an Excel (`.xlsx`, `.xlsm`, `.xls`) or CSV file onto the drop area of the *setup*
+   panel or click **Browse…** (**Ctrl+O**). Large files show progress and can be cancelled. The file
+   card's **⋯** menu lets you replace the file, add more files or set the **Header row** (title rows
+   above the headers are skipped automatically). If a file has several worksheets you are asked which one.
+2. **Preview.** The file appears in the central table (*Data* view) straight away.
+3. **Configure.** Under **Columns**, HRFlow has already matched the employee ID, department, date…
+   (English and Arabic headers are recognised); a counter shows how many are matched and which
+   required ones are missing. Essential **Options** are shown; less common ones are under
+   **Advanced options**. The ⓘ icons explain each setting.
+4. **Run** (**Ctrl+Enter**). Processing happens in the background; the window stays usable. If
+   something is missing, the bar under the button says exactly what (*Still needed: …*).
+5. **Review.** The status line states the outcome in plain words (e.g. *Errors: 3 · To review: 12*).
+   Switch the view with **Data / Issues / Results / Changes**, filter with the chips (by severity or
+   issue type), search with **Ctrl+F**, and open the **Details** panel (**Ctrl+I**) to see the full
+   explanation, file, row, column and the other issues of the same row. **Show in data** jumps to the
+   row in the original file, where problem cells are highlighted.
+6. **Export** (**Ctrl+E**) opens *Review before export*: counts, unresolved items, files and rules
+   used, then the choice of Excel report, PDF summary or CSV table.
+
+Hide the setup panel with **Ctrl+L** to give the table more room. Your original files are **never
+modified**. Reports are written to a new file and only appear once complete (a failed export never
+leaves a half-written file).
+
+![Import and column mapping](screenshots/02_workspace_import_en.png)
+![Issues and filters](screenshots/03_issues_filters_en.png)
+![Details panel](screenshots/04_inspector_en.png)
 
 ### Severities
 
@@ -46,7 +70,7 @@ HRFlow never guesses an ambiguous date. In *Automatic* mode it accepts real Exce
 *Day/Month/Year* or *Month/Day/Year*. Years such as `1447` are flagged as possibly Hijri; choose a
 **Hijri** format (Umm al-Qura calendar) to convert them. Arabic-Indic digits (`٢٥/٠٣/٢٠٢٦`) are understood.
 
-## 2. File Inspector
+## 3. File Inspector
 
 **Inspect file** shows rows, columns, each column's detected type, missing values, empty rows,
 exact duplicate rows, duplicate IDs, invalid dates/numbers/times and columns with leading zeros
@@ -62,9 +86,9 @@ Basic Salary: 3000..60000
 Hours: 0..12
 ```
 
-## 3. Data Cleaner
+## 4. Data Cleaner
 
-Safe formatting changes are applied to the cleaned file and listed in the *Before / after* tab:
+Safe formatting changes are applied to the cleaned file and listed in the *Changes* view:
 extra spaces, Arabic-Indic digits in ID/date/number columns, dates to `YYYY-MM-DD`, times to
 `HH:MM`, numbers without thousands separators, and department names you map, for example:
 
@@ -78,10 +102,9 @@ with different names, same name with different IDs, department spelling variants
 Completely empty rows are removed (each is listed). Exact duplicate rows are removed **only** if you
 tick that option and confirm.
 
-![Cleaner results](screenshots/03_cleaner_results_en.png)
-![Before and after](screenshots/04_cleaner_before_after_en.png)
+![Cleaned results](screenshots/05_cleaned_results_en.png)
 
-## 4. Attendance
+## 5. Attendance
 
 Import a **punch log** (one row per clock event: employee, date + time or a timestamp, optional
 IN/OUT) or a **daily** file (one row per employee per day with check-in and check-out). *Automatic*
@@ -99,9 +122,9 @@ overtime threshold, holidays and the period. Optionally import a **shift schedul
 * Days covered by **approved** leave are marked *covered by leave*; attendance on an approved leave
   day is flagged for review.
 
-![Attendance](screenshots/06_attendance_results_en.png)
+![Attendance](screenshots/07_attendance_highlights_en.png)
 
-## 5. Leave Reconciliation
+## 6. Leave Reconciliation
 
 Compares leave records with attendance and employee master data: duplicate leave, overlapping
 leave, end before start, leave before hire or after termination, unknown employees, conflicting or
@@ -109,7 +132,7 @@ unknown statuses, and attendance during approved leave. **Leave counts as approv
 status says so** (e.g. *Approved*, *معتمدة*), or when you explicitly confirm the file contains
 approved leave only. Leave balances are never changed.
 
-## 6. Payroll Check
+## 7. Payroll Check
 
 A pre-check of payroll **inputs** — it never changes amounts, never calculates deductions and
 never submits payments. It finds duplicates, missing IDs, missing required fields, invalid,
@@ -118,9 +141,9 @@ previous period above your threshold (percentage and/or amount), new or missing 
 overtime that differs from the approved overtime file, and employees paid although terminated in
 the master data. All money arithmetic uses exact decimals.
 
-![Payroll (Arabic)](screenshots/10_payroll_results_ar.png)
+![Payroll (Arabic)](screenshots/12_payroll_ar.png)
 
-## 7. File Comparison
+## 8. File Comparison
 
 **Compare two files** matches records by the key column(s) you choose (composite keys such as
 *Employee ID + Month* are supported) and lists added, removed and modified records with old value,
@@ -132,18 +155,18 @@ against when an ID column exists.
 from the latest month (*needs review — not assumed terminated* unless the data contains a
 termination status or date), department, job title, salary (with exact difference) and status changes.
 
-![Comparison](screenshots/07_compare_changes_en.png)
+![Comparison](screenshots/08_compare_en.png)
 
-## 8. File Merger
+## 9. File Merger
 
 Add files from several branches, departments, periods or worksheets. Columns with the same meaning
 are aligned automatically (also between English and Arabic headers); correct any line or choose
 *(exclude)*. Every row is kept, with optional *Source file* and *Source row* columns. Choose key
 columns to report duplicates and conflicting values across files.
 
-![Merger](screenshots/08_merger_alignment_en.png)
+![Merger](screenshots/09_merge_alignment_en.png)
 
-## 9. Expiration Checks
+## 10. Expiration Checks
 
 **Contract expiration** lists expired contracts and contracts expiring within your warning periods
 (default 30/60/90 days), plus missing and invalid dates, with days remaining and review status.
@@ -152,15 +175,15 @@ type — either one row per document or one expiry column per type — with opti
 (`Passport: 180`). Days are counted from the **reference date** printed on the report. HRFlow does
 not contact any government system and does not verify document validity.
 
-![Contracts](screenshots/11_contracts_light_en.png)
+![Contracts](screenshots/15_contracts_light_en_1366.png)
 
-## 10. Reports
+## 11. Reports
 
 **Department reports** group records by department, branch, manager, status or any column and
 create one worksheet per group, a combined sheet and a missing-data summary. Pay, bank and identity
 columns are **excluded by default**; including them requires explicit confirmation.
 
-## 11. Exporting
+## 12. Exporting
 
 The pre-export review shows input/output record counts, valid/invalid records, duplicates, missing
 values, changes, unresolved items, the files used and the rules applied. Unresolved issues are
@@ -171,23 +194,51 @@ always stated — HRFlow never shows a plain success message when items remain o
 * **CSV**: one table, UTF-8 (opens correctly in Excel), formula-like text is neutralised.
 * **PDF**: a printable summary with key figures, rules and exceptions.
 
-![Pre-export review](screenshots/05_pre_export_review_en.png)
+![Pre-export review](screenshots/06_pre_export_review_en.png)
 
-## 12. Saved Profiles
+## 13. Saved workflows
 
-After setting up a recurring file (e.g. the monthly attendance export), click **Save as profile…**.
-The profile stores column names, mappings, date formats, keys and options — **never employee
-data**. When you later import a similar file, HRFlow suggests the profile; if the columns changed,
-it shows what is missing or new and asks you to confirm. Manage profiles under **Saved Profiles**
-(rename, delete, import/export as JSON).
+After setting up a recurring file (e.g. the monthly attendance export), open **Workflows ▸ Save as
+workflow…** in the task. A workflow stores column names, mappings, date formats, keys and options —
+**never employee data**. When you later import a similar file, HRFlow offers to apply it; if the
+columns changed, it shows what is missing or new and asks you to confirm. On **Home**, **Quick run**
+lists your workflows: *Run with new file* asks for this month's file, applies the workflow and runs
+the task in one step. Manage workflows under **Settings ▸ Saved workflows** (rename, delete,
+import/export as JSON).
 
-## 13. Settings
+## 14. Settings
 
-Language (English / العربية), dark or light theme, report language, maximum file size, default
-export folder and whether numbers/dates are written as Excel values. Settings are stored in
-`%APPDATA%\HRFlow`; logs (with no employee data) in `%LOCALAPPDATA%\HRFlow\logs`.
+Changes are saved immediately.
 
-## 14. Limitations
+* **Appearance:** language (English / العربية), dark or light theme, **Reduce motion** (turns off
+  animations).
+* **Reports and files:** report language, maximum file size, default export folder and whether
+  numbers/dates are written as Excel values.
+* **Privacy:** *Keep a list of recent work on this PC* and **Clear recent work**. Recent work stores
+  file locations, column choices and issue counts — never cell values.
+
+Settings, workflows and recent work are stored in `%APPDATA%\HRFlow`; logs (with no employee data)
+in `%LOCALAPPDATA%\HRFlow\logs`. Changing the language or theme rebuilds the window, so files that
+are open in a task need to be loaded again (or reopened from *Recent work*).
+
+### Keyboard shortcuts
+
+| Keys | Action |
+|---|---|
+| Ctrl+K | Search tasks, workflows and actions |
+| Ctrl+O | Choose a file |
+| Ctrl+Enter / F5 | Run |
+| Ctrl+E | Review and export |
+| Ctrl+F | Search the table |
+| Ctrl+I | Details panel |
+| Ctrl+L | Show or hide setup |
+| Ctrl+B | Collapse or expand the sidebar |
+| Ctrl+1 … Ctrl+7 | Go to a task group (Inspect File … Reports) |
+| Alt+Home | Home |
+| Ctrl+, | Settings |
+| Esc | Close the details panel or dialog |
+
+## 15. Limitations
 
 * Excel identifiers that were stored as **numbers** with a display format (e.g. `00123` shown via a
   custom number format) are read as the number (`123`); store identifiers as text in the source.
