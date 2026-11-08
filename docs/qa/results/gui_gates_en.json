@@ -1,0 +1,173 @@
+{
+ "lang": "en",
+ "steps": [
+  {
+   "step": "Payroll column check (suggested mapping)",
+   "suggested": {
+    "current": {
+     "employee_id": "Employee ID",
+     "name": "Employee Name",
+     "amount_columns": [
+      "Basic Salary",
+      "Housing Allowance",
+      "Transport Allowance"
+     ],
+     "required_columns": [],
+     "status": "Payroll Status",
+     "overtime_hours": "Overtime Hours",
+     "overtime_amount": "Overtime Amount",
+     "gross": "Gross Pay",
+     "components": [
+      "Basic Salary",
+      "Housing Allowance",
+      "Transport Allowance",
+      "Overtime Amount"
+     ]
+    },
+    "overtime": {
+     "employee_id": "Employee ID",
+     "overtime_hours": "Approved Hours",
+     "overtime_amount": "Approved Amount"
+    },
+    "master": {
+     "employee_id": "Employee ID",
+     "status": "Status",
+     "termination_date": "Termination Date"
+    }
+   },
+   "blocked": false,
+   "needs_confirmation": false,
+   "lines": [
+    "i  Some values in \"Transport Allowance\" are not numbers; each one is reported as an error.",
+    "i  Gross Pay = Basic Salary + Housing Allowance + Transport Allowance + Overtime Amount in 99.4% of the rows; the other rows are reported.",
+    "i  Some values in \"Approved Hours\" are not numbers; each one is reported as an error."
+   ],
+   "summary": [
+    "Employee ID: Employee ID",
+    "Compared month to month: Basic Salary, Housing Allowance, Transport Allowance",
+    "Gross total: Gross Pay = Basic Salary + Housing Allowance + Transport Allowance + Overtime Amount",
+    "Approved overtime: Overtime Hours ↔ Approved Hours; Overtime Amount ↔ Approved Amount",
+    "Employee master: Status, Termination Date"
+   ]
+  },
+  {
+   "step": "Run refused until confirmed",
+   "worker_started": false,
+   "needs": "Still needed: confirm the column check",
+   "lines": [
+    "!  Both the gross total Gross Pay and its components (Basic Salary) are compared month to month, so one pay change is reported twice. Keep only one of them, or confirm.",
+    "i  Some values in \"Transport Allowance\" are not numbers; each one is reported as an error.",
+    "i  Gross Pay = Basic Salary + Housing Allowance + Transport Allowance + Overtime Amount in 99.4% of the rows; the other rows are reported.",
+    "i  Some values in \"Approved Hours\" are not numbers; each one is reported as an error."
+   ]
+  },
+  {
+   "step": "Conflicting assignment blocked",
+   "blocked": true,
+   "lines": [
+    "✕  The gross total \"Gross Pay\" cannot be one of its own components.",
+    "!  Both the gross total Gross Pay and its components (Basic Salary) are compared month to month, so one pay change is reported twice. Keep only one of them, or confirm.",
+    "i  Some values in \"Transport Allowance\" are not numbers; each one is reported as an error.",
+    "i  Some values in \"Approved Hours\" are not numbers; each one is reported as an error."
+   ]
+  },
+  {
+   "step": "Payroll run with the suggested mapping",
+   "secs": 0.85,
+   "counts": {
+    "PAYROLL_MISSING_ID": 1,
+    "PAYROLL_DUPLICATE": 2,
+    "PAYROLL_MISSING_FIELD": 2,
+    "PAYROLL_PRECISION": 2,
+    "PAYROLL_NEGATIVE_AMOUNT": 1,
+    "PAYROLL_INVALID_AMOUNT": 1,
+    "PAYROLL_TOTAL_MISMATCH": 6,
+    "PAYROLL_NEW_EMPLOYEE": 14,
+    "PAYROLL_MISSING_EMPLOYEE": 10,
+    "PAYROLL_UNEXPECTED_CHANGE": 20,
+    "OVERTIME_INVALID_VALUE": 1,
+    "OVERTIME_MISMATCH": 11,
+    "OVERTIME_NOT_APPROVED": 6,
+    "PAYROLL_TERMINATED_EMPLOYEE": 3,
+    "PAYROLL_STATUS_CONFLICT": 3,
+    "PAYROLL_NOT_IN_MASTER": 1
+   },
+   "rules": [
+    [
+     "rule.mapping_check",
+     "rule.mapping_check_ok"
+    ]
+   ],
+   "exports": [
+    "gate_payroll_en.xlsx",
+    "gate_payroll_en.pdf"
+   ]
+  },
+  {
+   "step": "Saved workflow on a file with a renamed column",
+   "worker_started": false,
+   "needs": "Still needed: saved column \"Gross Pay\" (Gross total column) is not in the new file - choose it again",
+   "lines": [
+    "✕  \"Gross Pay\" (Gross total column) is not a column of payroll_2026-11_renamed.xlsx [Payroll Oct 2026]. The file layout has changed: choose the column again.",
+    "i  Some values in \"Transport Allowance\" are not numbers; each one is reported as an error."
+   ]
+  },
+  {
+   "step": "Malformed CSV",
+   "message": "e06_broken_quotes.csv was not imported: the quotation mark opened on line 2 is never closed, so the rest of the file would be read as one value. Add the missing quote (\") or save the file from Excel again.",
+   "dataset_loaded": false
+  },
+  {
+   "step": "Attendance daily layout",
+   "secs": 0.33,
+   "proposed": {
+    "employee_id": "Employee ID",
+    "name": "Employee Name",
+    "department": null,
+    "date": "Date",
+    "time": null,
+    "direction": null,
+    "check_in": "Check In",
+    "check_out": "Check Out"
+   },
+   "counts": {
+    "NO_PUNCHES_IN_ROW": 1,
+    "INVALID_PUNCH_TIME": 1,
+    "INVALID_PUNCH_DATE": 1,
+    "DUPLICATE_DAY_RECORD": 1,
+    "MISSING_ID": 1,
+    "LATE_ARRIVAL": 3,
+    "EARLY_DEPARTURE": 2,
+    "OVERTIME_CANDIDATE": 3,
+    "MISSING_CHECK_OUT": 1,
+    "MISSING_CHECK_IN": 2,
+    "NO_PUNCHES": 3,
+    "WORK_ON_OFF_DAY": 2,
+    "DUPLICATE_PUNCH": 2,
+    "LONG_SHIFT": 1
+   }
+  },
+  {
+   "step": "Department report by branch",
+   "secs": 0.29,
+   "groups": 4,
+   "total": 1000
+  },
+  {
+   "step": "Department report by manager",
+   "secs": 0.3,
+   "groups": 33,
+   "total": 1000
+  },
+  {
+   "step": "Contracts with Hijri dates",
+   "secs": 0.28,
+   "counts": {
+    "CONTRACT_EXPIRED": 3,
+    "CONTRACT_EXPIRING": 12,
+    "INVALID_DATE": 4,
+    "CONTRACT_MISSING_DATE": 1
+   }
+  }
+ ]
+}

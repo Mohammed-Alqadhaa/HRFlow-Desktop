@@ -53,16 +53,22 @@
   "gross": "Gross Pay",
   "amount_columns": [
    "Basic Salary",
-   "Gross Pay"
+   "Housing Allowance",
+   "Transport Allowance"
   ],
   "required_columns": [],
-  "components": []
+  "components": [
+   "Basic Salary",
+   "Housing Allowance",
+   "Transport Allowance",
+   "Overtime Amount"
+  ]
  },
- "run_s": 0.18,
+ "run_s": 0.36,
  "exports": {
   "xlsx": {
    "file": "docs/qa/outputs/payroll_en.xlsx",
-   "bytes": 20685,
+   "bytes": 20723,
    "seconds": 0.25
   },
   "csv": {
@@ -72,8 +78,8 @@
   },
   "pdf": {
    "file": "docs/qa/outputs/payroll_en.pdf",
-   "bytes": 64274,
-   "seconds": 0.3
+   "bytes": 64248,
+   "seconds": 0.31
   }
  },
  "export_checks": {
@@ -93,7 +99,7 @@
   "csv_findings_match": true,
   "csv_utf8_bom": true,
   "pdf_pages": 5,
-  "pdf_text_chars": 12187,
+  "pdf_text_chars": 12236,
   "pdf_has_text": true
  },
  "counts": {

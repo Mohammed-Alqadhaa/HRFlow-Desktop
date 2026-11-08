@@ -23,22 +23,22 @@
   "expected": 51,
   "actual": 51
  },
- "run_s": 0.17,
+ "run_s": 0.18,
  "exports": {
   "xlsx": {
    "file": "docs/qa/outputs/leave_en.xlsx",
-   "bytes": 13977,
-   "seconds": 0.19
+   "bytes": 13978,
+   "seconds": 0.21
   },
   "csv": {
    "file": "docs/qa/outputs/leave_en.csv",
-   "bytes": 2697,
+   "bytes": 2710,
    "seconds": 0.01
   },
   "pdf": {
    "file": "docs/qa/outputs/leave_en.pdf",
-   "bytes": 57223,
-   "seconds": 0.11
+   "bytes": 57232,
+   "seconds": 0.12
   }
  },
  "export_checks": {
@@ -58,7 +58,7 @@
   "csv_findings_match": true,
   "csv_utf8_bom": true,
   "pdf_pages": 3,
-  "pdf_text_chars": 3125,
+  "pdf_text_chars": 3138,
   "pdf_has_text": true
  },
  "counts": {

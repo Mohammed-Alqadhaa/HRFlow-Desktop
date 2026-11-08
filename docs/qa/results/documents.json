@@ -11,8 +11,8 @@
  "exports": {
   "xlsx": {
    "file": "docs/qa/outputs/documents_en.xlsx",
-   "bytes": 49803,
-   "seconds": 0.33
+   "bytes": 49800,
+   "seconds": 0.4
   },
   "csv": {
    "file": "docs/qa/outputs/documents_en.csv",
@@ -21,8 +21,8 @@
   },
   "pdf": {
    "file": "docs/qa/outputs/documents_en.pdf",
-   "bytes": 65483,
-   "seconds": 0.44
+   "bytes": 65484,
+   "seconds": 0.43
   }
  },
  "export_checks": {

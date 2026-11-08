@@ -1,0 +1,2987 @@
+{
+ "checks": [
+  {
+   "task": "payroll (en)",
+   "check": "xlsx findings: 84 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 84,
+   "actual": 84,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "payroll (en)",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (en)",
+   "check": "xlsx column totals: previous, current and difference exact (Decimal) for every column",
+   "pass": true,
+   "expected": {
+    "Basic Salary": "16828289.375",
+    "Housing Allowance": "4193587.69",
+    "Transport Allowance": "722500"
+   },
+   "actual": {
+    "Basic Salary": "16828289.375",
+    "Housing Allowance": "4193587.69",
+    "Transport Allowance": "722500"
+   },
+   "detail": []
+  },
+  {
+   "task": "payroll (en)",
+   "check": "xlsx period comparison: 31 rows, previous/current/difference/% exact and flag correct",
+   "pass": true,
+   "expected": 31,
+   "actual": 31,
+   "detail": {
+    "wrong": [],
+    "extra": []
+   }
+  },
+  {
+   "task": "payroll (en)",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "payroll (en)",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 85,
+   "actual": 85,
+   "detail": null
+  },
+  {
+   "task": "payroll (en)",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 85
+   },
+   "detail": null
+  },
+  {
+   "task": "payroll (en)",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (en)",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000088",
+    "000443",
+    "000195"
+   ],
+   "detail": null
+  },
+  {
+   "task": "payroll (en)",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (en)",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 40,
+   "detail": null
+  },
+  {
+   "task": "payroll (en)",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 13,
+    "Needs review": 71
+   },
+   "actual": {
+    "Error": 13,
+    "Needs review": 71
+   },
+   "detail": null
+  },
+  {
+   "task": "payroll (en)",
+   "check": "pdf: count per finding type equals the Excel findings sheet (16 types)",
+   "pass": true,
+   "expected": {
+    "Error - Total mismatch": 6,
+    "Error - Missing required field": 2,
+    "Error - Invalid amount": 1,
+    "Error - Duplicate payroll record": 2,
+    "Error - Missing employee ID": 1,
+    "Error - Invalid overtime value": 1,
+    "Needs review - Unexpected change": 20,
+    "Needs review - Too many decimals": 2,
+    "Needs review - New in payroll": 14,
+    "Needs review - Terminated employee paid": 3,
+    "Needs review - Status conflict": 3,
+    "Needs review - Negative amount": 1,
+    "Needs review - Overtime mismatch": 11,
+    "Needs review - Overtime not approved": 6,
+    "Needs review - Not in master data": 1,
+    "Needs review - Missing from payroll": 10
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "payroll (en)",
+   "check": "pdf: employee IDs of all unresolved items printed (66 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (en)",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 66,
+   "actual": 66,
+   "detail": null
+  },
+  {
+   "task": "payroll (en)",
+   "check": "pdf: 9 critical values printed in full (not clipped)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (en)",
+   "check": "pdf: no text outside the page area (5 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "xlsx findings: 84 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 84,
+   "actual": 84,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "xlsx column totals: previous, current and difference exact (Decimal) for every column",
+   "pass": true,
+   "expected": {
+    "Basic Salary": "16828289.375",
+    "Housing Allowance": "4193587.69",
+    "Transport Allowance": "722500"
+   },
+   "actual": {
+    "Basic Salary": "16828289.375",
+    "Housing Allowance": "4193587.69",
+    "Transport Allowance": "722500"
+   },
+   "detail": []
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "xlsx period comparison: 31 rows, previous/current/difference/% exact and flag correct",
+   "pass": true,
+   "expected": 31,
+   "actual": 31,
+   "detail": {
+    "wrong": [],
+    "extra": []
+   }
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 85,
+   "actual": 85,
+   "detail": null
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 85
+   },
+   "detail": null
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000088",
+    "000443",
+    "000195"
+   ],
+   "detail": null
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "csv: Arabic text intact (UTF-8)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 40,
+   "detail": null
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "خطأ": 13,
+    "يحتاج مراجعة": 71
+   },
+   "actual": {
+    "خطأ": 13,
+    "يحتاج مراجعة": 71
+   },
+   "detail": null
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "pdf: employee IDs of all unresolved items printed (66 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 66,
+   "actual": 66,
+   "detail": null
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "pdf: 9 critical values printed in full (not clipped)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "pdf: no text outside the page area (5 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll (ar)",
+   "check": "pdf: Arabic text present (rendered pages inspected visually)",
+   "pass": true,
+   "expected": ">200",
+   "actual": 5113,
+   "detail": null
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "xlsx findings: 84 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 84,
+   "actual": 84,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "xlsx column totals: previous, current and difference exact (Decimal) for every column",
+   "pass": true,
+   "expected": {
+    "Basic Salary": "16828289.375",
+    "Housing Allowance": "4193587.69",
+    "Transport Allowance": "722500"
+   },
+   "actual": {
+    "Basic Salary": "16828289.375",
+    "Housing Allowance": "4193587.69",
+    "Transport Allowance": "722500"
+   },
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "xlsx period comparison: 31 rows, previous/current/difference/% exact and flag correct",
+   "pass": true,
+   "expected": 31,
+   "actual": 31,
+   "detail": {
+    "wrong": [],
+    "extra": []
+   }
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 13,
+    "Needs review": 71
+   },
+   "actual": {
+    "Error": 13,
+    "Needs review": 71
+   },
+   "detail": null
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "pdf: count per finding type equals the Excel findings sheet (16 types)",
+   "pass": true,
+   "expected": {
+    "Error - Total mismatch": 6,
+    "Error - Missing required field": 2,
+    "Error - Invalid amount": 1,
+    "Error - Duplicate payroll record": 2,
+    "Error - Missing employee ID": 1,
+    "Error - Invalid overtime value": 1,
+    "Needs review - Unexpected change": 20,
+    "Needs review - Too many decimals": 2,
+    "Needs review - New in payroll": 14,
+    "Needs review - Terminated employee paid": 3,
+    "Needs review - Status conflict": 3,
+    "Needs review - Negative amount": 1,
+    "Needs review - Overtime mismatch": 11,
+    "Needs review - Overtime not approved": 6,
+    "Needs review - Not in master data": 1,
+    "Needs review - Missing from payroll": 10
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "pdf: employee IDs of all unresolved items printed (66 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 66,
+   "actual": 66,
+   "detail": null
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "pdf: 9 critical values printed in full (not clipped)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (en)",
+   "check": "pdf: no text outside the page area (5 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "xlsx findings: 84 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 84,
+   "actual": 84,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "xlsx column totals: previous, current and difference exact (Decimal) for every column",
+   "pass": true,
+   "expected": {
+    "Basic Salary": "16828289.375",
+    "Housing Allowance": "4193587.69",
+    "Transport Allowance": "722500"
+   },
+   "actual": {
+    "Basic Salary": "16828289.375",
+    "Housing Allowance": "4193587.69",
+    "Transport Allowance": "722500"
+   },
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "xlsx period comparison: 31 rows, previous/current/difference/% exact and flag correct",
+   "pass": true,
+   "expected": 31,
+   "actual": 31,
+   "detail": {
+    "wrong": [],
+    "extra": []
+   }
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "خطأ": 13,
+    "يحتاج مراجعة": 71
+   },
+   "actual": {
+    "خطأ": 13,
+    "يحتاج مراجعة": 71
+   },
+   "detail": null
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "pdf: employee IDs of all unresolved items printed (66 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 66,
+   "actual": 66,
+   "detail": null
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "pdf: 9 critical values printed in full (not clipped)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "pdf: no text outside the page area (5 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "payroll via app window (ar)",
+   "check": "pdf: Arabic text present (rendered pages inspected visually)",
+   "pass": true,
+   "expected": ">200",
+   "actual": 5113,
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "xlsx findings: 303 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 303,
+   "actual": 303,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "attendance",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance",
+   "check": "xlsx findings: severities as documented in the user guide",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance",
+   "check": "xlsx daily attendance: one row per employee and day",
+   "pass": true,
+   "expected": 19615,
+   "actual": 19615,
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "xlsx daily attendance: employees",
+   "pass": true,
+   "expected": 980,
+   "actual": 980,
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "xlsx daily attendance: minutes of 103 late/early/overtime days and no-punch days exact",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance",
+   "check": "xlsx exceptions by department: totals per exception equal the expected findings",
+   "pass": true,
+   "expected": {
+    "Late arrival": 46,
+    "Missing check-out": 21,
+    "Early departure": 25,
+    "Overtime candidate": 32,
+    "Missing check-in": 12,
+    "No punches": 29
+   },
+   "actual": {
+    "Late arrival": 46,
+    "Missing check-out": 21,
+    "Early departure": 25,
+    "Overtime candidate": 32,
+    "Missing check-in": 12,
+    "No punches": 29
+   },
+   "detail": {}
+  },
+  {
+   "task": "attendance",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 304,
+   "actual": 304,
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 304
+   },
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000646",
+    "000686",
+    "000160"
+   ],
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 8,
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 12,
+    "Needs review": 72,
+    "Rule warning": 128,
+    "Info": 91
+   },
+   "actual": {
+    "Error": 12,
+    "Needs review": 72,
+    "Rule warning": 128,
+    "Info": 91
+   },
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "pdf: count per finding type equals the Excel findings sheet (22 types)",
+   "pass": true,
+   "expected": {
+    "Error - Missing employee ID": 2,
+    "Error - Check-out before check-in": 3,
+    "Error - Unreadable punch": 2,
+    "Error - Schedule without ID": 1,
+    "Error - Invalid shift time": 1,
+    "Error - Leave end before start": 1,
+    "Error - Leave record without employee ID": 1,
+    "Error - Missing leave date": 1,
+    "Needs review - No punches": 29,
+    "Needs review - Missing check-in": 12,
+    "Needs review - Missing check-out": 21,
+    "Needs review - Unusually long shift": 2,
+    "Needs review - Unknown punch direction": 2,
+    "Needs review - Attendance on leave day": 4,
+    "Needs review - Conflicting shifts": 1,
+    "Needs review - Unknown leave status": 1,
+    "Rule warning - Early departure": 25,
+    "Rule warning - Late arrival": 46,
+    "Rule warning - Work on day off": 15,
+    "Rule warning - Overtime candidate": 32,
+    "Rule warning - Duplicate punch": 10,
+    "Info - Covered by leave": 91
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "pdf: employee IDs of all unresolved items printed (76 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 76,
+   "actual": 76,
+   "detail": null
+  },
+  {
+   "task": "attendance",
+   "check": "pdf: no text outside the page area (10 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_master",
+   "check": "xlsx findings: 303 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 303,
+   "actual": 303,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "attendance_master",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_master",
+   "check": "xlsx findings: severities as documented in the user guide",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_master",
+   "check": "xlsx daily attendance: one row per employee and day",
+   "pass": true,
+   "expected": 19615,
+   "actual": 19615,
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "xlsx daily attendance: employees",
+   "pass": true,
+   "expected": 980,
+   "actual": 980,
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "xlsx daily attendance: minutes of 103 late/early/overtime days and no-punch days exact",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_master",
+   "check": "xlsx exceptions by department: totals per exception equal the expected findings",
+   "pass": true,
+   "expected": {
+    "Late arrival": 46,
+    "Missing check-out": 21,
+    "Early departure": 25,
+    "Overtime candidate": 32,
+    "Missing check-in": 12,
+    "No punches": 29
+   },
+   "actual": {
+    "Late arrival": 46,
+    "Missing check-out": 21,
+    "Early departure": 25,
+    "Overtime candidate": 32,
+    "Missing check-in": 12,
+    "No punches": 29
+   },
+   "detail": {}
+  },
+  {
+   "task": "attendance_master",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 304,
+   "actual": 304,
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 304
+   },
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_master",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000646",
+    "000686",
+    "000160"
+   ],
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_master",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 8,
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 12,
+    "Needs review": 72,
+    "Rule warning": 128,
+    "Info": 91
+   },
+   "actual": {
+    "Error": 12,
+    "Needs review": 72,
+    "Rule warning": 128,
+    "Info": 91
+   },
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "pdf: count per finding type equals the Excel findings sheet (22 types)",
+   "pass": true,
+   "expected": {
+    "Error - Missing employee ID": 2,
+    "Error - Check-out before check-in": 3,
+    "Error - Unreadable punch": 2,
+    "Error - Schedule without ID": 1,
+    "Error - Invalid shift time": 1,
+    "Error - Leave end before start": 1,
+    "Error - Leave record without employee ID": 1,
+    "Error - Missing leave date": 1,
+    "Needs review - No punches": 29,
+    "Needs review - Missing check-in": 12,
+    "Needs review - Missing check-out": 21,
+    "Needs review - Unusually long shift": 2,
+    "Needs review - Unknown punch direction": 2,
+    "Needs review - Attendance on leave day": 4,
+    "Needs review - Conflicting shifts": 1,
+    "Needs review - Unknown leave status": 1,
+    "Rule warning - Early departure": 25,
+    "Rule warning - Late arrival": 46,
+    "Rule warning - Work on day off": 15,
+    "Rule warning - Overtime candidate": 32,
+    "Rule warning - Duplicate punch": 10,
+    "Info - Covered by leave": 91
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "pdf: employee IDs of all unresolved items printed (76 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_master",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 76,
+   "actual": 76,
+   "detail": null
+  },
+  {
+   "task": "attendance_master",
+   "check": "pdf: no text outside the page area (10 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_daily",
+   "check": "xlsx findings: 24 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 24,
+   "actual": 24,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "attendance_daily",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_daily",
+   "check": "xlsx findings: severities as documented in the user guide",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_daily",
+   "check": "xlsx daily attendance: 10 min late (= grace) shown but not flagged",
+   "pass": true,
+   "expected": "10 or 0, OK",
+   "actual": [
+    10,
+    "OK"
+   ],
+   "detail": null
+  },
+  {
+   "task": "attendance_daily",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "attendance_daily",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 25,
+   "actual": 25,
+   "detail": null
+  },
+  {
+   "task": "attendance_daily",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 25
+   },
+   "detail": null
+  },
+  {
+   "task": "attendance_daily",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_daily",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000014",
+    "000015",
+    "000009"
+   ],
+   "detail": null
+  },
+  {
+   "task": "attendance_daily",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_daily",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 3,
+   "detail": null
+  },
+  {
+   "task": "attendance_daily",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 3,
+    "Needs review": 9,
+    "Rule warning": 12
+   },
+   "actual": {
+    "Error": 3,
+    "Needs review": 9,
+    "Rule warning": 12
+   },
+   "detail": null
+  },
+  {
+   "task": "attendance_daily",
+   "check": "pdf: count per finding type equals the Excel findings sheet (14 types)",
+   "pass": true,
+   "expected": {
+    "Error - Invalid punch time": 1,
+    "Error - Invalid attendance date": 1,
+    "Error - Missing employee ID": 1,
+    "Needs review - No punches": 3,
+    "Needs review - Missing check-out": 1,
+    "Needs review - Missing check-in": 2,
+    "Needs review - Row without times": 1,
+    "Needs review - Unusually long shift": 1,
+    "Needs review - Duplicate day record": 1,
+    "Rule warning - Work on day off": 2,
+    "Rule warning - Late arrival": 3,
+    "Rule warning - Early departure": 2,
+    "Rule warning - Overtime candidate": 3,
+    "Rule warning - Duplicate punch": 2
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "attendance_daily",
+   "check": "pdf: employee IDs of all unresolved items printed (8 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "attendance_daily",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 8,
+   "actual": 8,
+   "detail": null
+  },
+  {
+   "task": "attendance_daily",
+   "check": "pdf: no text outside the page area (3 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "leave",
+   "check": "xlsx findings: 16 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 16,
+   "actual": 16,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "leave",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "leave",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "leave",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 17,
+   "actual": 17,
+   "detail": null
+  },
+  {
+   "task": "leave",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 17
+   },
+   "detail": null
+  },
+  {
+   "task": "leave",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "leave",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000468",
+    "000274",
+    "000230"
+   ],
+   "detail": null
+  },
+  {
+   "task": "leave",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "leave",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 9,
+   "detail": null
+  },
+  {
+   "task": "leave",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 5,
+    "Needs review": 11
+   },
+   "actual": {
+    "Error": 5,
+    "Needs review": 11
+   },
+   "detail": null
+  },
+  {
+   "task": "leave",
+   "check": "pdf: count per finding type equals the Excel findings sheet (11 types)",
+   "pass": true,
+   "expected": {
+    "Error - Leave end before start": 1,
+    "Error - Leave record without employee ID": 1,
+    "Error - Missing leave date": 1,
+    "Error - Leave before hire": 1,
+    "Error - Leave after termination": 1,
+    "Needs review - Attendance during leave": 4,
+    "Needs review - Duplicate leave": 2,
+    "Needs review - Overlapping leave": 1,
+    "Needs review - Conflicting leave status": 1,
+    "Needs review - Unknown leave status": 1,
+    "Needs review - Unknown employee": 2
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "leave",
+   "check": "pdf: employee IDs of all unresolved items printed (15 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "leave",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 15,
+   "actual": 15,
+   "detail": null
+  },
+  {
+   "task": "leave",
+   "check": "pdf: no text outside the page area (3 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "monthly",
+   "check": "xlsx findings: 72 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 72,
+   "actual": 72,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "monthly",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "monthly",
+   "check": "xlsx findings: severities as documented in the user guide",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "monthly",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "monthly",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 73,
+   "actual": 73,
+   "detail": null
+  },
+  {
+   "task": "monthly",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 73
+   },
+   "detail": null
+  },
+  {
+   "task": "monthly",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "monthly",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000879",
+    "000377",
+    "000580"
+   ],
+   "detail": null
+  },
+  {
+   "task": "monthly",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "monthly",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 47,
+   "detail": null
+  },
+  {
+   "task": "monthly",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Needs review": 25,
+    "Info": 47
+   },
+   "actual": {
+    "Needs review": 25,
+    "Info": 47
+   },
+   "detail": null
+  },
+  {
+   "task": "monthly",
+   "check": "pdf: count per finding type equals the Excel findings sheet (9 types)",
+   "pass": true,
+   "expected": {
+    "Needs review - Missing employee": 5,
+    "Needs review - Salary change": 15,
+    "Needs review - Status change": 3,
+    "Needs review - Duplicate key": 2,
+    "Info - Termination confirmed": 9,
+    "Info - Department change": 12,
+    "Info - New employee": 11,
+    "Info - Detail change": 7,
+    "Info - Job title change": 8
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "monthly",
+   "check": "pdf: employee IDs of all unresolved items printed (24 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "monthly",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 24,
+   "actual": 24,
+   "detail": null
+  },
+  {
+   "task": "monthly",
+   "check": "pdf: no text outside the page area (3 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "compare",
+   "check": "xlsx changed values: 45 cells with exact before/after values",
+   "pass": true,
+   "expected": 45,
+   "actual": 45,
+   "detail": {
+    "wrong": [],
+    "extra": []
+   }
+  },
+  {
+   "task": "compare",
+   "check": "xlsx added records: exact employee IDs",
+   "pass": true,
+   "expected": [
+    "000230",
+    "000241",
+    "000277",
+    "000307",
+    "000308",
+    "000319",
+    "000394",
+    "000421",
+    "000460",
+    "000960",
+    "198"
+   ],
+   "actual": [
+    "000230",
+    "000241",
+    "000277",
+    "000307",
+    "000308",
+    "000319",
+    "000394",
+    "000421",
+    "000460",
+    "000960",
+    "198"
+   ],
+   "detail": null
+  },
+  {
+   "task": "compare",
+   "check": "xlsx removed records: exact employee IDs",
+   "pass": true,
+   "expected": [
+    "000007",
+    "000049",
+    "000097",
+    "000125",
+    "000198",
+    "000250",
+    "000270",
+    "000276",
+    "000377",
+    "000580",
+    "000619",
+    "000662",
+    "000681",
+    "000879"
+   ],
+   "actual": [
+    "000007",
+    "000049",
+    "000097",
+    "000125",
+    "000198",
+    "000250",
+    "000270",
+    "000276",
+    "000377",
+    "000580",
+    "000619",
+    "000662",
+    "000681",
+    "000879"
+   ],
+   "detail": null
+  },
+  {
+   "task": "compare",
+   "check": "xlsx modified records: one per changed employee",
+   "pass": true,
+   "expected": 45,
+   "actual": 45,
+   "detail": null
+  },
+  {
+   "task": "compare",
+   "check": "xlsx findings: the duplicated key is reported, not matched",
+   "pass": true,
+   "expected": ">=1",
+   "actual": 2,
+   "detail": null
+  },
+  {
+   "task": "compare",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "compare",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 3,
+   "actual": 3,
+   "detail": null
+  },
+  {
+   "task": "compare",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 3
+   },
+   "detail": null
+  },
+  {
+   "task": "compare",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "compare",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000033",
+    "000033"
+   ],
+   "detail": null
+  },
+  {
+   "task": "compare",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "compare",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 2,
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "xlsx findings: 58 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 58,
+   "actual": 58,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "contracts",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 59,
+   "actual": 59,
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 59
+   },
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000131",
+    "000675",
+    "000913"
+   ],
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 5,
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 4,
+    "Needs review": 5,
+    "Rule warning": 49
+   },
+   "actual": {
+    "Error": 4,
+    "Needs review": 5,
+    "Rule warning": 49
+   },
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "pdf: count per finding type equals the Excel findings sheet (6 types)",
+   "pass": true,
+   "expected": {
+    "Error - End before start": 2,
+    "Error - Invalid date": 2,
+    "Needs review - Missing contract end": 4,
+    "Needs review - Ambiguous date": 1,
+    "Rule warning - Contract expiring": 44,
+    "Rule warning - Contract expired": 5
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "pdf: employee IDs of all unresolved items printed (9 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 9,
+   "actual": 9,
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "pdf: no text outside the page area (4 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts",
+   "check": "xlsx contract expiration: days remaining exact for all 49 expiring/expired records",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts",
+   "check": "xlsx contract expiration: one row per source record",
+   "pass": true,
+   "expected": 1000,
+   "actual": 1000,
+   "detail": null
+  },
+  {
+   "task": "contracts",
+   "check": "xlsx expiry classification: count per status equals the expected bands",
+   "pass": true,
+   "expected": {
+    "later": 944,
+    "within_90": 21,
+    "within_30": 4,
+    "within_60": 19,
+    "expired": 5,
+    "missing": 4,
+    "invalid": 2,
+    "ambiguous": 1
+   },
+   "actual": {
+    "Missing date": 4,
+    "Invalid date": 2,
+    "Ambiguous date": 1,
+    "Expired": 5,
+    "Expires within 30 days": 4,
+    "Expires within 60 days": 19,
+    "Expires within 90 days": 21,
+    "Valid beyond warning periods": 944
+   },
+   "detail": null
+  },
+  {
+   "task": "documents",
+   "check": "xlsx findings: 133 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 133,
+   "actual": 133,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "documents",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "documents",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "documents",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 134,
+   "actual": 134,
+   "detail": null
+  },
+  {
+   "task": "documents",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 134
+   },
+   "detail": null
+  },
+  {
+   "task": "documents",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "documents",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000024",
+    "000021",
+    "000022"
+   ],
+   "detail": null
+  },
+  {
+   "task": "documents",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "documents",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 1,
+   "detail": null
+  },
+  {
+   "task": "documents",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 1,
+    "Needs review": 3,
+    "Rule warning": 129
+   },
+   "actual": {
+    "Error": 1,
+    "Needs review": 3,
+    "Rule warning": 129
+   },
+   "detail": null
+  },
+  {
+   "task": "documents",
+   "check": "pdf: count per finding type equals the Excel findings sheet (5 types)",
+   "pass": true,
+   "expected": {
+    "Error - Invalid date": 1,
+    "Needs review - Missing expiry date": 2,
+    "Needs review - Duplicate document": 1,
+    "Rule warning - Document expired": 44,
+    "Rule warning - Document expiring": 85
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "documents",
+   "check": "pdf: employee IDs of all unresolved items printed (4 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "documents",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 4,
+   "actual": 4,
+   "detail": null
+  },
+  {
+   "task": "documents",
+   "check": "pdf: no text outside the page area (6 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "documents",
+   "check": "xlsx document expiration: days remaining exact for all 129 expiring/expired records",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "documents",
+   "check": "xlsx document expiration: one row per source record",
+   "pass": true,
+   "expected": 593,
+   "actual": 593,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "xlsx findings: 20 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 20,
+   "actual": 20,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 21,
+   "actual": 21,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 21
+   },
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000219",
+    "000220",
+    "000221"
+   ],
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 4,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 4,
+    "Needs review": 1,
+    "Rule warning": 15
+   },
+   "actual": {
+    "Error": 4,
+    "Needs review": 1,
+    "Rule warning": 15
+   },
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "pdf: count per finding type equals the Excel findings sheet (4 types)",
+   "pass": true,
+   "expected": {
+    "Error - Invalid date": 4,
+    "Needs review - Missing contract end": 1,
+    "Rule warning - Contract expired": 3,
+    "Rule warning - Contract expiring": 12
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "pdf: employee IDs of all unresolved items printed (5 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 5,
+   "actual": 5,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "pdf: no text outside the page area (2 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "xlsx contract expiration: days remaining exact for all 15 expiring/expired records",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_ymd",
+   "check": "xlsx contract expiration: one row per source record",
+   "pass": true,
+   "expected": 23,
+   "actual": 23,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "xlsx findings: 20 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 20,
+   "actual": 20,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 21,
+   "actual": 21,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 21
+   },
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000219",
+    "000220",
+    "000221"
+   ],
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 4,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 4,
+    "Needs review": 1,
+    "Rule warning": 15
+   },
+   "actual": {
+    "Error": 4,
+    "Needs review": 1,
+    "Rule warning": 15
+   },
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "pdf: count per finding type equals the Excel findings sheet (4 types)",
+   "pass": true,
+   "expected": {
+    "Error - Invalid date": 4,
+    "Needs review - Missing contract end": 1,
+    "Rule warning - Contract expired": 3,
+    "Rule warning - Contract expiring": 12
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "pdf: employee IDs of all unresolved items printed (5 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "pdf: expected findings that are unresolved are all listed",
+   "pass": true,
+   "expected": 5,
+   "actual": 5,
+   "detail": null
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "pdf: no text outside the page area (2 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "xlsx contract expiration: days remaining exact for all 15 expiring/expired records",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "contracts_hijri_dmy",
+   "check": "xlsx contract expiration: one row per source record",
+   "pass": true,
+   "expected": 23,
+   "actual": 23,
+   "detail": null
+  },
+  {
+   "task": "department",
+   "check": "xlsx group summary by Department: count per group exact (9 groups)",
+   "pass": true,
+   "expected": {
+    "Operations": 259,
+    "Customer Service": 148,
+    "Procurement": 58,
+    "Logistics": 165,
+    "Human Resources": 66,
+    "IT": 94,
+    "Sales": 128,
+    "Finance": 77,
+    "": 5
+   },
+   "actual": {
+    "": 5,
+    "Customer Service": 148,
+    "Finance": 77,
+    "Human Resources": 66,
+    "IT": 94,
+    "Logistics": 165,
+    "Operations": 259,
+    "Procurement": 58,
+    "Sales": 128
+   },
+   "detail": null
+  },
+  {
+   "task": "department",
+   "check": "xlsx combined report: every employee exactly once",
+   "pass": true,
+   "expected": 1000,
+   "actual": 1000,
+   "detail": null
+  },
+  {
+   "task": "department",
+   "check": "xlsx: pay columns excluded from every sheet",
+   "pass": true,
+   "expected": [],
+   "actual": [],
+   "detail": null
+  },
+  {
+   "task": "department",
+   "check": "xlsx: one sheet per department with the right number of rows",
+   "pass": true,
+   "expected": {
+    "Operations": 259,
+    "Customer Service": 148,
+    "Procurement": 58,
+    "Logistics": 165,
+    "Human Resources": 66,
+    "IT": 94,
+    "Sales": 128,
+    "Finance": 77,
+    "(blank)": 5
+   },
+   "actual": {
+    "(blank)": 5,
+    "Customer Service": 148,
+    "Finance": 77,
+    "Human Resources": 66,
+    "IT": 94,
+    "Logistics": 165,
+    "Operations": 259,
+    "Procurement": 58,
+    "Sales": 128
+   },
+   "detail": null
+  },
+  {
+   "task": "department",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "department",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 4,
+   "actual": 4,
+   "detail": null
+  },
+  {
+   "task": "department",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 4
+   },
+   "detail": null
+  },
+  {
+   "task": "department",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "department",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [],
+   "detail": null
+  },
+  {
+   "task": "department",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "department",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 3,
+   "detail": null
+  },
+  {
+   "task": "department_branch",
+   "check": "xlsx group summary by Branch: count per group exact (4 groups)",
+   "pass": true,
+   "expected": {
+    "Dammam": 197,
+    "Riyadh HQ": 405,
+    "Jeddah": 247,
+    "Madinah": 151
+   },
+   "actual": {
+    "Dammam": 197,
+    "Jeddah": 247,
+    "Madinah": 151,
+    "Riyadh HQ": 405
+   },
+   "detail": null
+  },
+  {
+   "task": "department_branch",
+   "check": "xlsx combined report: every employee exactly once",
+   "pass": true,
+   "expected": 1000,
+   "actual": 1000,
+   "detail": null
+  },
+  {
+   "task": "department_branch",
+   "check": "xlsx: pay columns excluded from every sheet",
+   "pass": true,
+   "expected": [],
+   "actual": [],
+   "detail": null
+  },
+  {
+   "task": "department_branch",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "department_branch",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 1,
+   "actual": 1,
+   "detail": null
+  },
+  {
+   "task": "department_branch",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 1
+   },
+   "detail": null
+  },
+  {
+   "task": "department_branch",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "department_branch",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [],
+   "detail": null
+  },
+  {
+   "task": "department_branch",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "department_branch",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 0,
+   "detail": null
+  },
+  {
+   "task": "department_manager",
+   "check": "xlsx group summary by Manager ID: count per group exact (33 groups)",
+   "pass": true,
+   "expected": {
+    "": 32,
+    "000001": 31,
+    "000002": 50,
+    "000004": 9,
+    "000005": 68,
+    "000007": 108,
+    "000008": 34,
+    "000009": 20,
+    "000011": 12,
+    "000012": 31,
+    "000014": 40,
+    "000015": 37,
+    "000016": 6,
+    "000019": 28,
+    "000020": 23,
+    "000021": 21,
+    "000028": 24,
+    "000031": 70,
+    "000032": 32,
+    "000033": 29,
+    "000035": 43,
+    "000037": 14,
+    "000044": 41,
+    "000047": 38,
+    "000051": 24,
+    "000056": 45,
+    "000085": 20,
+    "000087": 17,
+    "000092": 9,
+    "000096": 11,
+    "000118": 18,
+    "000140": 11,
+    "000225": 4
+   },
+   "actual": {
+    "": 32,
+    "000001": 31,
+    "000002": 50,
+    "000004": 9,
+    "000005": 68,
+    "000007": 108,
+    "000008": 34,
+    "000009": 20,
+    "000011": 12,
+    "000012": 31,
+    "000014": 40,
+    "000015": 37,
+    "000016": 6,
+    "000019": 28,
+    "000020": 23,
+    "000021": 21,
+    "000028": 24,
+    "000031": 70,
+    "000032": 32,
+    "000033": 29,
+    "000035": 43,
+    "000037": 14,
+    "000044": 41,
+    "000047": 38,
+    "000051": 24,
+    "000056": 45,
+    "000085": 20,
+    "000087": 17,
+    "000092": 9,
+    "000096": 11,
+    "000118": 18,
+    "000140": 11,
+    "000225": 4
+   },
+   "detail": null
+  },
+  {
+   "task": "department_manager",
+   "check": "xlsx combined report: every employee exactly once",
+   "pass": true,
+   "expected": 1000,
+   "actual": 1000,
+   "detail": null
+  },
+  {
+   "task": "department_manager",
+   "check": "xlsx: pay columns excluded from every sheet",
+   "pass": true,
+   "expected": [],
+   "actual": [],
+   "detail": null
+  },
+  {
+   "task": "department_manager",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "department_manager",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 1,
+   "actual": 1,
+   "detail": null
+  },
+  {
+   "task": "department_manager",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 1
+   },
+   "detail": null
+  },
+  {
+   "task": "department_manager",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "department_manager",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [],
+   "detail": null
+  },
+  {
+   "task": "department_manager",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "department_manager",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 0,
+   "detail": null
+  },
+  {
+   "task": "department_branch_department",
+   "check": "xlsx group summary by branch and department exact",
+   "pass": true,
+   "expected": 35,
+   "actual": 35,
+   "detail": {}
+  },
+  {
+   "task": "merge",
+   "check": "xlsx merged data: every input row exactly once",
+   "pass": true,
+   "expected": 104,
+   "actual": 104,
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "xlsx merged data: rows per source file",
+   "pass": true,
+   "expected": {
+    "12_branch_riyadh.csv": 40,
+    "13_branch_jeddah.xlsx": 39,
+    "14_branch_dammam.csv": 25
+   },
+   "actual": {
+    "12_branch_riyadh.csv": 40,
+    "13_branch_jeddah.xlsx": 39,
+    "14_branch_dammam.csv": 25
+   },
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "xlsx merged data: duplicate keys kept (never silently dropped)",
+   "pass": true,
+   "expected": 2,
+   "actual": {
+    "000412": 2,
+    "000413": 2,
+    "000414": 2,
+    "000415": 2
+   },
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "xlsx merged data: conflicting values both preserved",
+   "pass": true,
+   "expected": 2,
+   "actual": {
+    "000414": [
+     "17700",
+     "18200"
+    ],
+    "000415": [
+     "23750",
+     "24250"
+    ]
+   },
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "xlsx merged data: column missing in one file left empty, not invented",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "xlsx merged data: Arabic/variant headers aligned (no empty names)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 12,
+   "actual": 12,
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 12
+   },
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "merge",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000414",
+    "000415",
+    "000412"
+   ],
+   "detail": null
+  },
+  {
+   "task": "merge",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "merge",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 11,
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "xlsx cleaned data: records kept (only empty rows removed)",
+   "pass": true,
+   "expected": 202,
+   "actual": 202,
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "xlsx cleaned data: no leading/trailing/double spaces left",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "xlsx cleaned data: Arabic-digit IDs converted to 0-9, leading zeros kept",
+   "pass": true,
+   "expected": "000nnn",
+   "actual": [
+    "000114",
+    "000115",
+    "000116"
+   ],
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "xlsx cleaned data: missing IDs left blank (never invented)",
+   "pass": true,
+   "expected": "blank",
+   "actual": [
+    null,
+    null
+   ],
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "xlsx change log: every change listed once",
+   "pass": true,
+   "expected": 830,
+   "actual": 830,
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 21,
+   "actual": 21,
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 21
+   },
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "clean",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000123",
+    "000124",
+    "000155"
+   ],
+   "detail": null
+  },
+  {
+   "task": "clean",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "clean",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 20,
+   "detail": null
+  },
+  {
+   "task": "validate",
+   "check": "xlsx findings: 27 expected rows present with exact IDs, rows, dates and values",
+   "pass": true,
+   "expected": 27,
+   "actual": 27,
+   "detail": {
+    "missing": [],
+    "mismatched": []
+   }
+  },
+  {
+   "task": "validate",
+   "check": "xlsx findings: no unexpected finding of a ground-truth type",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "validate",
+   "check": "csv: UTF-8 with BOM (opens correctly in Excel)",
+   "pass": true,
+   "expected": null,
+   "actual": null,
+   "detail": null
+  },
+  {
+   "task": "validate",
+   "check": "csv: same number of records as the Excel findings sheet",
+   "pass": true,
+   "expected": 36,
+   "actual": 36,
+   "detail": null
+  },
+  {
+   "task": "validate",
+   "check": "csv: delimiter/quoting - every record has the header's field count",
+   "pass": true,
+   "expected": 8,
+   "actual": {
+    "8": 36
+   },
+   "detail": null
+  },
+  {
+   "task": "validate",
+   "check": "csv: every cell equals the Excel cell (numbers as exact decimals)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "validate",
+   "check": "csv: leading-zero employee IDs kept as text",
+   "pass": true,
+   "expected": "e.g. 000088",
+   "actual": [
+    "000123",
+    "000124",
+    "000129"
+   ],
+   "detail": null
+  },
+  {
+   "task": "validate",
+   "check": "csv: no cell starts with a formula character (= + - @)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "validate",
+   "check": "csv: values containing commas, quotes or line breaks survive quoting",
+   "pass": true,
+   "expected": null,
+   "actual": 28,
+   "detail": null
+  },
+  {
+   "task": "validate",
+   "check": "pdf: issue counts per severity equal the Excel findings sheet",
+   "pass": true,
+   "expected": {
+    "Error": 23,
+    "Needs review": 8,
+    "Rule warning": 4
+   },
+   "actual": {
+    "Error": 23,
+    "Needs review": 8,
+    "Rule warning": 4
+   },
+   "detail": null
+  },
+  {
+   "task": "validate",
+   "check": "pdf: count per finding type equals the Excel findings sheet (14 types)",
+   "pass": true,
+   "expected": {
+    "Error - Invalid number": 1,
+    "Error - Invalid date": 2,
+    "Error - Missing mandatory field": 4,
+    "Error - Duplicate ID": 8,
+    "Error - Negative value": 3,
+    "Error - End before start": 2,
+    "Error - Termination before hire": 2,
+    "Error - Hours exceed limit": 1,
+    "Needs review - Terminated without date": 2,
+    "Needs review - Active after termination": 2,
+    "Needs review - Unknown status": 1,
+    "Needs review - Unusual age": 2,
+    "Needs review - Hire date far in future": 1,
+    "Rule warning - Outside configured range": 4
+   },
+   "actual": {},
+   "detail": null
+  },
+  {
+   "task": "validate",
+   "check": "pdf: employee IDs of all unresolved items printed (25 employees)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "validate",
+   "check": "pdf: no text outside the page area (3 pages)",
+   "pass": true,
+   "expected": 0,
+   "actual": 0,
+   "detail": []
+  },
+  {
+   "task": "formula injection",
+   "check": "csv/xlsx neutralise =HYPERLINK, +cmd, @SUM (run_edge.py)",
+   "pass": true,
+   "expected": "PASS",
+   "actual": "xlsx formulas=0 sample=['=HYPERLINK(\"http://example.invalid\",\"click\")', '@SUM(A1)', '+cmd']; csv first cells start with = + @: False",
+   "detail": null
+  }
+ ],
+ "passed": 286,
+ "total": 286
+}

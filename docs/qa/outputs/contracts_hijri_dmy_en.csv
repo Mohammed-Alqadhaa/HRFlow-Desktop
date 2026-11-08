@@ -1,0 +1,21 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Error,Invalid date,"""Contract End (Hijri)"" contains a value that is not a valid date.",16_contracts_hijri.xlsx [DMY],20,Contract End (Hijri),000219,01/13/1448
+Error,Invalid date,"""Contract End (Hijri)"" contains a value that is not a valid date.",16_contracts_hijri.xlsx [DMY],21,Contract End (Hijri),000220,30/06/1448
+Error,Invalid date,"""Contract End (Hijri)"" contains a value that is not a valid date.",16_contracts_hijri.xlsx [DMY],22,Contract End (Hijri),000221,01/01/1200
+Error,Invalid date,"""Contract End (Hijri)"" contains a value that is not a valid date.",16_contracts_hijri.xlsx [DMY],23,Contract End (Hijri),000222,15/01/2027
+Needs review,Missing contract end,The contract expiration date is empty.,16_contracts_hijri.xlsx [DMY],24,Contract End (Hijri),000223,
+Rule warning,Contract expired,The contract expired 400 day(s) ago.,16_contracts_hijri.xlsx [DMY],2,Contract End (Hijri),000201,05/04/1447
+Rule warning,Contract expired,The contract expired 30 day(s) ago.,16_contracts_hijri.xlsx [DMY],3,Contract End (Hijri),000202,21/04/1448
+Rule warning,Contract expired,The contract expired 1 day(s) ago.,16_contracts_hijri.xlsx [DMY],4,Contract End (Hijri),000203,20/05/1448
+Rule warning,Contract expiring,The contract expires in 0 day(s) (within 30 days).,16_contracts_hijri.xlsx [DMY],5,Contract End (Hijri),000204,21/05/1448
+Rule warning,Contract expiring,The contract expires in 1 day(s) (within 30 days).,16_contracts_hijri.xlsx [DMY],6,Contract End (Hijri),000205,22/05/1448
+Rule warning,Contract expiring,The contract expires in 29 day(s) (within 30 days).,16_contracts_hijri.xlsx [DMY],7,Contract End (Hijri),000206,20/06/1448
+Rule warning,Contract expiring,The contract expires in 30 day(s) (within 30 days).,16_contracts_hijri.xlsx [DMY],8,Contract End (Hijri),000207,21/06/1448
+Rule warning,Contract expiring,The contract expires in 31 day(s) (within 60 days).,16_contracts_hijri.xlsx [DMY],9,Contract End (Hijri),000208,22/06/1448
+Rule warning,Contract expiring,The contract expires in 59 day(s) (within 60 days).,16_contracts_hijri.xlsx [DMY],10,Contract End (Hijri),000209,21/07/1448
+Rule warning,Contract expiring,The contract expires in 60 day(s) (within 60 days).,16_contracts_hijri.xlsx [DMY],11,Contract End (Hijri),000210,22/07/1448
+Rule warning,Contract expiring,The contract expires in 61 day(s) (within 90 days).,16_contracts_hijri.xlsx [DMY],12,Contract End (Hijri),000211,23/07/1448
+Rule warning,Contract expiring,The contract expires in 89 day(s) (within 90 days).,16_contracts_hijri.xlsx [DMY],13,Contract End (Hijri),000212,21/08/1448
+Rule warning,Contract expiring,The contract expires in 90 day(s) (within 90 days).,16_contracts_hijri.xlsx [DMY],14,Contract End (Hijri),000213,22/08/1448
+Rule warning,Contract expiring,The contract expires in 30 day(s) (within 30 days).,16_contracts_hijri.xlsx [DMY],18,Contract End (Hijri),000217,٢١/٠٦/١٤٤٨
+Rule warning,Contract expiring,The contract expires in 60 day(s) (within 60 days).,16_contracts_hijri.xlsx [DMY],19,Contract End (Hijri),000218,22/07/1448 هـ

@@ -41,8 +41,8 @@
  "exports": {
   "xlsx": {
    "file": "docs/qa/outputs/compare_en.xlsx",
-   "bytes": 15805,
-   "seconds": 0.27
+   "bytes": 15789,
+   "seconds": 0.28
   },
   "csv": {
    "file": "docs/qa/outputs/compare_en.csv",
@@ -51,7 +51,7 @@
   },
   "pdf": {
    "file": "docs/qa/outputs/compare_en.pdf",
-   "bytes": 54901,
+   "bytes": 54904,
    "seconds": 0.07
   }
  },

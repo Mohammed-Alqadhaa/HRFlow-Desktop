@@ -1,0 +1,140 @@
+{
+ "YMD": {
+  "match": {
+   "expected": 20,
+   "matched": 20,
+   "missing": [],
+   "unexpected": [],
+   "field_mismatches": []
+  },
+  "pass": true,
+  "format": "hijri_ymd",
+  "run_s": 0.02,
+  "exports": {
+   "xlsx": {
+    "file": "docs/qa/outputs/contracts_hijri_ymd_en.xlsx",
+    "bytes": 11882,
+    "seconds": 0.18
+   },
+   "csv": {
+    "file": "docs/qa/outputs/contracts_hijri_ymd_en.csv",
+    "bytes": 3150,
+    "seconds": 0.01
+   },
+   "pdf": {
+    "file": "docs/qa/outputs/contracts_hijri_ymd_en.pdf",
+    "bytes": 55918,
+    "seconds": 0.1
+   }
+  },
+  "converted": {
+   "000219": "1448/13/01",
+   "000220": "1448/06/30",
+   "000221": "1200/01/01",
+   "000222": "2027/01/15",
+   "000223": null,
+   "000201": "2025-09-27",
+   "000202": "2026-10-02",
+   "000203": "2026-10-31",
+   "000204": "2026-11-01",
+   "000205": "2026-11-02",
+   "000206": "2026-11-30",
+   "000207": "2026-12-01",
+   "000217": "2026-12-01",
+   "000208": "2026-12-02",
+   "000209": "2026-12-30",
+   "000210": "2026-12-31",
+   "000218": "2026-12-31",
+   "000211": "2027-01-01",
+   "000212": "2027-01-29",
+   "000213": "2027-01-30",
+   "000214": "2027-01-31",
+   "000215": "2027-11-01",
+   "000216": "2029-04-19"
+  },
+  "table_columns": [
+   "employee_id",
+   "name",
+   "contract_end",
+   "days_remaining",
+   "expiry_status",
+   "review_status",
+   "source_row"
+  ],
+  "counts": {
+   "CONTRACT_EXPIRED": 3,
+   "CONTRACT_EXPIRING": 12,
+   "INVALID_DATE": 4,
+   "CONTRACT_MISSING_DATE": 1
+  }
+ },
+ "DMY": {
+  "match": {
+   "expected": 20,
+   "matched": 20,
+   "missing": [],
+   "unexpected": [],
+   "field_mismatches": []
+  },
+  "pass": true,
+  "format": "hijri_dmy",
+  "run_s": 0.01,
+  "exports": {
+   "xlsx": {
+    "file": "docs/qa/outputs/contracts_hijri_dmy_en.xlsx",
+    "bytes": 11858,
+    "seconds": 0.26
+   },
+   "csv": {
+    "file": "docs/qa/outputs/contracts_hijri_dmy_en.csv",
+    "bytes": 3150,
+    "seconds": 0.01
+   },
+   "pdf": {
+    "file": "docs/qa/outputs/contracts_hijri_dmy_en.pdf",
+    "bytes": 55915,
+    "seconds": 0.16
+   }
+  },
+  "converted": {
+   "000219": "01/13/1448",
+   "000220": "30/06/1448",
+   "000221": "01/01/1200",
+   "000222": "15/01/2027",
+   "000223": null,
+   "000201": "2025-09-27",
+   "000202": "2026-10-02",
+   "000203": "2026-10-31",
+   "000204": "2026-11-01",
+   "000205": "2026-11-02",
+   "000206": "2026-11-30",
+   "000207": "2026-12-01",
+   "000217": "2026-12-01",
+   "000208": "2026-12-02",
+   "000209": "2026-12-30",
+   "000210": "2026-12-31",
+   "000218": "2026-12-31",
+   "000211": "2027-01-01",
+   "000212": "2027-01-29",
+   "000213": "2027-01-30",
+   "000214": "2027-01-31",
+   "000215": "2027-11-01",
+   "000216": "2029-04-19"
+  },
+  "table_columns": [
+   "employee_id",
+   "name",
+   "contract_end",
+   "days_remaining",
+   "expiry_status",
+   "review_status",
+   "source_row"
+  ],
+  "counts": {
+   "CONTRACT_EXPIRED": 3,
+   "CONTRACT_EXPIRING": 12,
+   "INVALID_DATE": 4,
+   "CONTRACT_MISSING_DATE": 1
+  }
+ }
+}

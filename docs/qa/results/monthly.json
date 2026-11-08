@@ -8,12 +8,12 @@
  },
  "pass": true,
  "duplicate_id_misreported": [],
- "run_s": 0.15,
+ "run_s": 0.21,
  "exports": {
   "xlsx": {
    "file": "docs/qa/outputs/monthly_en.xlsx",
-   "bytes": 24921,
-   "seconds": 0.32
+   "bytes": 24918,
+   "seconds": 0.39
   },
   "csv": {
    "file": "docs/qa/outputs/monthly_en.csv",
@@ -22,8 +22,8 @@
   },
   "pdf": {
    "file": "docs/qa/outputs/monthly_en.pdf",
-   "bytes": 61501,
-   "seconds": 0.18
+   "bytes": 61503,
+   "seconds": 0.14
   }
  },
  "export_checks": {

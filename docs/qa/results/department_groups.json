@@ -1,0 +1,181 @@
+{
+ "branch": {
+  "match": {
+   "expected": 4,
+   "missing": [],
+   "unexpected": [],
+   "field_mismatches": [],
+   "matched": 4
+  },
+  "pass": true,
+  "group_by": [
+   "Branch"
+  ],
+  "run_s": 0.01,
+  "groups_actual": {
+   "Dammam": 197,
+   "Jeddah": 247,
+   "Madinah": 151,
+   "Riyadh HQ": 405
+  },
+  "exports": {
+   "xlsx": {
+    "file": "docs/qa/outputs/department_branch_en.xlsx",
+    "bytes": 103652,
+    "seconds": 0.79
+   },
+   "csv": {
+    "file": "docs/qa/outputs/department_branch_en.csv",
+    "bytes": 74,
+    "seconds": 0.01
+   },
+   "pdf": {
+    "file": "docs/qa/outputs/department_branch_en.pdf",
+    "bytes": 53377,
+    "seconds": 0.07
+   }
+  }
+ },
+ "manager": {
+  "match": {
+   "expected": 33,
+   "missing": [],
+   "unexpected": [],
+   "field_mismatches": [],
+   "matched": 33
+  },
+  "pass": true,
+  "group_by": [
+   "Manager ID"
+  ],
+  "run_s": 0.03,
+  "groups_actual": {
+   "": 32,
+   "000001": 31,
+   "000002": 50,
+   "000004": 9,
+   "000005": 68,
+   "000007": 108,
+   "000008": 34,
+   "000009": 20,
+   "000011": 12,
+   "000012": 31,
+   "000014": 40,
+   "000015": 37,
+   "000016": 6,
+   "000019": 28,
+   "000020": 23,
+   "000021": 21,
+   "000028": 24,
+   "000031": 70,
+   "000032": 32,
+   "000033": 29,
+   "000035": 43,
+   "000037": 14,
+   "000044": 41,
+   "000047": 38,
+   "000051": 24,
+   "000056": 45,
+   "000085": 20,
+   "000087": 17,
+   "000092": 9,
+   "000096": 11,
+   "000118": 18,
+   "000140": 11,
+   "000225": 4
+  },
+  "exports": {
+   "xlsx": {
+    "file": "docs/qa/outputs/department_manager_en.xlsx",
+    "bytes": 53818,
+    "seconds": 0.47
+   },
+   "csv": {
+    "file": "docs/qa/outputs/department_manager_en.csv",
+    "bytes": 74,
+    "seconds": 0.01
+   },
+   "pdf": {
+    "file": "docs/qa/outputs/department_manager_en.pdf",
+    "bytes": 53378,
+    "seconds": 0.05
+   }
+  }
+ },
+ "branch_department": {
+  "match": {
+   "expected": 35,
+   "missing": [],
+   "unexpected": [],
+   "field_mismatches": [],
+   "matched": 35
+  },
+  "pass": true,
+  "group_by": [
+   "Branch",
+   "Department"
+  ],
+  "run_s": 0.03,
+  "groups_actual": {
+   "Dammam | ": 2,
+   "Dammam | Customer Service": 38,
+   "Dammam | Finance": 15,
+   "Dammam | Human Resources": 12,
+   "Dammam | IT": 19,
+   "Dammam | Logistics": 30,
+   "Dammam | Operations": 34,
+   "Dammam | Procurement": 18,
+   "Dammam | Sales": 29,
+   "Jeddah | ": 2,
+   "Jeddah | Customer Service": 38,
+   "Jeddah | Finance": 22,
+   "Jeddah | Human Resources": 12,
+   "Jeddah | IT": 21,
+   "Jeddah | Logistics": 41,
+   "Jeddah | Operations": 70,
+   "Jeddah | Procurement": 10,
+   "Jeddah | Sales": 31,
+   "Madinah | Customer Service": 21,
+   "Madinah | Finance": 10,
+   "Madinah | Human Resources": 7,
+   "Madinah | IT": 13,
+   "Madinah | Logistics": 25,
+   "Madinah | Operations": 46,
+   "Madinah | Procurement": 5,
+   "Madinah | Sales": 24,
+   "Riyadh HQ | ": 1,
+   "Riyadh HQ | Customer Service": 51,
+   "Riyadh HQ | Finance": 30,
+   "Riyadh HQ | Human Resources": 35,
+   "Riyadh HQ | IT": 41,
+   "Riyadh HQ | Logistics": 69,
+   "Riyadh HQ | Operations": 109,
+   "Riyadh HQ | Procurement": 25,
+   "Riyadh HQ | Sales": 44
+  },
+  "exports": {
+   "xlsx": {
+    "file": "docs/qa/outputs/department_branch_department_en.xlsx",
+    "bytes": 130322,
+    "seconds": 1.99
+   },
+   "csv": {
+    "file": "docs/qa/outputs/department_branch_department_en.csv",
+    "bytes": 74,
+    "seconds": 0.01
+   },
+   "pdf": {
+    "file": "docs/qa/outputs/department_branch_department_en.pdf",
+    "bytes": 53378,
+    "seconds": 0.11
+   }
+  }
+ },
+ "errors": {
+  "pass": true,
+  "cases": {
+   "missing group column": "ConfigError: err.columns_missing",
+   "no group column": "ConfigError: err.role_required"
+  }
+ }
+}

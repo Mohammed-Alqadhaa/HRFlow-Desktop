@@ -1,0 +1,56 @@
+{
+ "match": {
+  "expected": 24,
+  "matched": 24,
+  "missing": [],
+  "unexpected": [],
+  "field_mismatches": []
+ },
+ "pass": true,
+ "auto_mapping": {
+  "employee_id": "Employee ID",
+  "name": "Employee Name",
+  "department": null,
+  "date": "Date",
+  "direction": null,
+  "check_in": "Check In",
+  "check_out": "Check Out",
+  "time": null
+ },
+ "run_s": 0.13,
+ "exports": {
+  "xlsx": {
+   "file": "docs/qa/outputs/attendance_daily_en.xlsx",
+   "bytes": 59333,
+   "seconds": 0.45
+  },
+  "csv": {
+   "file": "docs/qa/outputs/attendance_daily_en.csv",
+   "bytes": 3985,
+   "seconds": 0.01
+  },
+  "pdf": {
+   "file": "docs/qa/outputs/attendance_daily_en.pdf",
+   "bytes": 57979,
+   "seconds": 0.13
+  }
+ },
+ "counts": {
+  "NO_PUNCHES_IN_ROW": 1,
+  "INVALID_PUNCH_TIME": 1,
+  "INVALID_PUNCH_DATE": 1,
+  "DUPLICATE_DAY_RECORD": 1,
+  "MISSING_ID": 1,
+  "LATE_ARRIVAL": 3,
+  "EARLY_DEPARTURE": 2,
+  "OVERTIME_CANDIDATE": 3,
+  "MISSING_CHECK_OUT": 1,
+  "MISSING_CHECK_IN": 2,
+  "NO_PUNCHES": 3,
+  "WORK_ON_OFF_DAY": 2,
+  "DUPLICATE_PUNCH": 2,
+  "LONG_SHIFT": 1
+ },
+ "summary_rows": 802,
+ "rows": 803
+}

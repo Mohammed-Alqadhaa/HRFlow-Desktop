@@ -22,7 +22,7 @@
   "xlsx": {
    "file": "docs/qa/outputs/contracts_en.xlsx",
    "bytes": 67331,
-   "seconds": 0.46
+   "seconds": 0.45
   },
   "csv": {
    "file": "docs/qa/outputs/contracts_en.csv",
@@ -31,8 +31,8 @@
   },
   "pdf": {
    "file": "docs/qa/outputs/contracts_en.pdf",
-   "bytes": 59881,
-   "seconds": 0.22
+   "bytes": 59882,
+   "seconds": 0.24
   }
  },
  "export_checks": {

@@ -124,6 +124,62 @@ C: dict[str, tuple[str, str, str]] = {
                                        "dates and file names intact."),
     "excel_export_opened_cleaned_data": ("Excel: cleaned data", "cleaned_register_en.xlsx.", "Cleaned table with "
                                          "source row column."),
+    # ---- rc.5 release gates
+    "gate_payroll_column_check": ("Payroll - column check (suggested mapping)", "Current + previous payroll, "
+                                  "approved overtime, employee master loaded; nothing corrected by hand.",
+                                  "'Every payroll column is clear': amounts Basic/Housing/Transport, gross total "
+                                  "separate, gross = components verified in 99.4 % of rows, Approved Hours/Amount "
+                                  "recognised."),
+    "gate_payroll_column_check_panel": ("Column check panel (close-up)", "Same as above.",
+                                        "What each column is used for; information lines marked i."),
+    "gate_payroll_column_check_needs_confirmation": ("Unsafe mapping: Run refused", "Gross Pay ticked as an amount "
+                                                     "together with Basic Salary (the rc.4 suggestion), Run pressed.",
+                                                     "No run started; 'Still needed: confirm the column check' and "
+                                                     "the reason in the panel - no dialog."),
+    "gate_payroll_column_check_confirm_panel": ("Point to confirm", "Same.", "'One pay change is reported "
+                                                "twice. Keep only one of them, or confirm.' plus the check box."),
+    "gate_payroll_column_check_blocked_panel": ("Conflicting mapping blocked", "Gross Pay also ticked as one of "
+                                                "its own components.", "Marked with a cross; no confirmation "
+                                                "possible until corrected."),
+    "gate_payroll_results": ("Payroll results (suggested mapping)", "Run with the suggested mapping, Employee "
+                             "Name required.", "13 errors, 71 to review - identical to the ground truth (84)."),
+    "gate_payroll_total_mismatches": ("Gross differs from its components", "Search 'Total mismatch'.",
+                                      "Exact differences (e.g. -250.00, 0.01) for the planted employees."),
+    "gate_payroll_period_comparison": ("Period comparison", "Results view.", "31 changed amounts with previous, "
+                                       "current, difference, % and flag - each value verified in the export."),
+    "gate_payroll_saved_workflow_schema_changed": ("Saved workflow on a changed file", "Saved payroll workflow "
+                                                   "applied to a file where 'Gross Pay' is now 'Total Pay'.",
+                                                   "Run refused: 'saved column Gross Pay is not in the new file "
+                                                   "- choose it again' (rc.4 dropped it silently)."),
+    "gate_payroll_saved_workflow_schema_changed_panel": ("Changed file - column check", "Same.",
+                                                         "Cross-marked line naming the missing column and file."),
+    "gate_csv_rejected_message": ("Malformed CSV refused", "e06_broken_quotes.csv (quote opened on line 2, "
+                                  "never closed).", "Not imported; the line to fix and what to do (EN/AR)."),
+    "gate_csv_rejected_window": ("Malformed CSV - nothing loaded", "Same.", "The file card stays empty: no "
+                                 "merged employee table is created."),
+    "gate_attendance_daily_issues": ("Attendance - daily layout", "15_attendance_daily_2026-10.xlsx (one row "
+                                     "per employee per day, 40 employees).", "24 findings identical to the ground "
+                                     "truth: late 11/45, early 11/120, overtime 30/95/360, missing in/out, no "
+                                     "punches, off-day work, duplicates, invalid time/date, missing ID."),
+    "gate_attendance_daily_results": ("Daily layout - daily table", "Results view.", "One row per employee and "
+                                      "day with minutes late / early / overtime."),
+    "gate_department_by_branch": ("Department report by branch", "Group by Branch.", "Dammam 197, Jeddah 247, "
+                                  "Madinah 151, Riyadh HQ 405 = expected; 1,000 in total."),
+    "gate_department_by_manager": ("Department report by manager", "Group by Manager ID.", "33 groups incl. "
+                                   "(blank) for top managers; counts identical to the ground truth."),
+    "gate_contracts_hijri_results": ("Contracts with Hijri dates", "16_contracts_hijri.xlsx, format Hijri "
+                                     "YYYY/MM/DD.", "Converted Gregorian dates and day counts identical to "
+                                     "Windows' Umm al-Qura calendar; invalid Hijri dates reported."),
+    "excel_gate_payroll_column_totals": ("Excel: payroll column totals", "gate_payroll_en.xlsx exported from the "
+                                         "app window.", "16,749,000.75 / 16,828,289.375 / 79,288.625 - stored "
+                                         "values equal the expected decimals (Excel's General format rounds the "
+                                         "display to the column width)."),
+    "excel_gate_payroll_period_comparison": ("Excel: period comparison", "Same file.", "All 31 rows verified "
+                                             "value by value (previous, current, difference, %, flag)."),
+    "excel_gate_payroll_all_findings": ("Excel: payroll findings", "Same file.", "84 findings with exact IDs, "
+                                        "rows and amounts."),
+    "excel_gate_payroll_period_comparison_arabic": ("Excel: Arabic period comparison", "gate_payroll_ar.xlsx.",
+                                                    "Right-to-left sheet, same verified values."),
 }
 
 
@@ -142,6 +198,21 @@ def caption(name: str) -> tuple[str, str, str]:
 
 
 SECTIONS = [
+    ("Release gates (rc.5): payroll column check", [
+        "gate_payroll_column_check", "gate_payroll_column_check_panel",
+        "gate_payroll_column_check_needs_confirmation", "gate_payroll_column_check_confirm_panel",
+        "gate_payroll_column_check_blocked_panel", "gate_payroll_saved_workflow_schema_changed",
+        "gate_payroll_saved_workflow_schema_changed_panel", "gate_payroll_results", "gate_payroll_total_mismatches",
+        "gate_payroll_period_comparison", "arabic_gate_payroll_column_check_panel",
+        "arabic_gate_payroll_column_check_confirm_panel", "arabic_gate_payroll_results",
+        "arabic_gate_payroll_period_comparison"]),
+    ("Release gates (rc.5): malformed CSV, daily layout, branch/manager, Hijri", [
+        "gate_csv_rejected_message", "gate_csv_rejected_window", "gate_attendance_daily_issues",
+        "gate_attendance_daily_results", "gate_department_by_branch", "gate_department_by_manager",
+        "gate_contracts_hijri_results"]),
+    ("Release gates (rc.5): verified payroll export in Microsoft Excel", [
+        "excel_gate_payroll_column_totals", "excel_gate_payroll_period_comparison",
+        "excel_gate_payroll_all_findings", "excel_gate_payroll_period_comparison_arabic"]),
     ("Dashboard", ["dashboard_first_run", "dashboard_after_real_runs"]),
     ("File Inspector", ["inspector_imported_messy_register", "inspector_findings_messy_register",
                         "inspector_duplicate_rows"]),
@@ -164,7 +235,7 @@ SECTIONS = [
     ("Export", ["pre_export_review_attendance", "export_success_confirmation"]),
     ("Saved workflow and Quick run", ["saved_workflow_on_dashboard", "quick_run_new_month_result"]),
     ("Errors handled", ["error_message_1", "error_message_2"]),
-    ("Exports opened in Microsoft Excel", [n for n in C if n.startswith("excel_")]),
+    ("Exports opened in Microsoft Excel", [n for n in C if n.startswith("excel_export")]),
 ]
 
 
@@ -186,7 +257,7 @@ def main() -> None:
     if rest:
         sections.append(("Other", rest))
 
-    md = ["# HRFlow 1.1 — QA evidence gallery", "",
+    md = ["# HRFlow 1.1 — QA evidence gallery (rc.4 campaign + rc.5 release gates)", "",
           "Genuine screenshots of the running HRFlow application (its own `MainWindow`, real file loading, real",
           "Run and Export) processing the **synthetic** company *Horizon Operations Group*; Excel images are the",
           "exported workbooks opened read-only in Microsoft Excel (account name masked); PDF images are the",

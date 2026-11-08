@@ -1,0 +1,107 @@
+{
+ "lang": "ar",
+ "steps": [
+  {
+   "step": "Payroll column check (suggested mapping)",
+   "suggested": {
+    "current": {
+     "employee_id": "Employee ID",
+     "name": "Employee Name",
+     "amount_columns": [
+      "Basic Salary",
+      "Housing Allowance",
+      "Transport Allowance"
+     ],
+     "required_columns": [],
+     "status": "Payroll Status",
+     "overtime_hours": "Overtime Hours",
+     "overtime_amount": "Overtime Amount",
+     "gross": "Gross Pay",
+     "components": [
+      "Basic Salary",
+      "Housing Allowance",
+      "Transport Allowance",
+      "Overtime Amount"
+     ]
+    },
+    "overtime": {
+     "employee_id": "Employee ID",
+     "overtime_hours": "Approved Hours",
+     "overtime_amount": "Approved Amount"
+    },
+    "master": {
+     "employee_id": "Employee ID",
+     "status": "Status",
+     "termination_date": "Termination Date"
+    }
+   },
+   "blocked": false,
+   "needs_confirmation": false,
+   "lines": [
+    "‏i  بعض قيم العمود \"Transport Allowance\" ليست أرقامًا؛ ويُبلَّغ عن كل منها كخطأ.",
+    "‏i  Gross Pay = Basic Salary + Housing Allowance + Transport Allowance + Overtime Amount في 99.4% من الصفوف؛ ويُبلَّغ عن باقي الصفوف.",
+    "‏i  بعض قيم العمود \"Approved Hours\" ليست أرقامًا؛ ويُبلَّغ عن كل منها كخطأ."
+   ],
+   "summary": [
+    "رقم الموظف: Employee ID",
+    "تُقارن شهريًا: Basic Salary, Housing Allowance, Transport Allowance",
+    "الإجمالي: Gross Pay = Basic Salary + Housing Allowance + Transport Allowance + Overtime Amount",
+    "العمل الإضافي المعتمد: Overtime Hours ↔ Approved Hours; Overtime Amount ↔ Approved Amount",
+    "بيانات الموظفين: Status, Termination Date"
+   ]
+  },
+  {
+   "step": "Run refused until confirmed",
+   "worker_started": false,
+   "needs": "ما زال مطلوبًا: تأكيد فحص الأعمدة",
+   "lines": [
+    "!  يتم مقارنة الإجمالي Gross Pay ومكوناته (Basic Salary) شهريًا معًا، لذلك يُبلَّغ عن التغيير الواحد مرتين. أبقِ أحدهما فقط، أو أكّد.",
+    "‏i  بعض قيم العمود \"Transport Allowance\" ليست أرقامًا؛ ويُبلَّغ عن كل منها كخطأ.",
+    "‏i  Gross Pay = Basic Salary + Housing Allowance + Transport Allowance + Overtime Amount في 99.4% من الصفوف؛ ويُبلَّغ عن باقي الصفوف.",
+    "‏i  بعض قيم العمود \"Approved Hours\" ليست أرقامًا؛ ويُبلَّغ عن كل منها كخطأ."
+   ]
+  },
+  {
+   "step": "Conflicting assignment blocked",
+   "blocked": true,
+   "lines": [
+    "✕  لا يمكن أن يكون الإجمالي \"Gross Pay\" أحد مكوناته.",
+    "!  يتم مقارنة الإجمالي Gross Pay ومكوناته (Basic Salary) شهريًا معًا، لذلك يُبلَّغ عن التغيير الواحد مرتين. أبقِ أحدهما فقط، أو أكّد.",
+    "‏i  بعض قيم العمود \"Transport Allowance\" ليست أرقامًا؛ ويُبلَّغ عن كل منها كخطأ.",
+    "‏i  بعض قيم العمود \"Approved Hours\" ليست أرقامًا؛ ويُبلَّغ عن كل منها كخطأ."
+   ]
+  },
+  {
+   "step": "Payroll run with the suggested mapping",
+   "secs": 0.8,
+   "counts": {
+    "PAYROLL_MISSING_ID": 1,
+    "PAYROLL_DUPLICATE": 2,
+    "PAYROLL_MISSING_FIELD": 2,
+    "PAYROLL_PRECISION": 2,
+    "PAYROLL_NEGATIVE_AMOUNT": 1,
+    "PAYROLL_INVALID_AMOUNT": 1,
+    "PAYROLL_TOTAL_MISMATCH": 6,
+    "PAYROLL_NEW_EMPLOYEE": 14,
+    "PAYROLL_MISSING_EMPLOYEE": 10,
+    "PAYROLL_UNEXPECTED_CHANGE": 20,
+    "OVERTIME_INVALID_VALUE": 1,
+    "OVERTIME_MISMATCH": 11,
+    "OVERTIME_NOT_APPROVED": 6,
+    "PAYROLL_TERMINATED_EMPLOYEE": 3,
+    "PAYROLL_STATUS_CONFLICT": 3,
+    "PAYROLL_NOT_IN_MASTER": 1
+   },
+   "rules": [
+    [
+     "rule.mapping_check",
+     "rule.mapping_check_ok"
+    ]
+   ],
+   "exports": [
+    "gate_payroll_ar.xlsx",
+    "gate_payroll_ar.pdf"
+   ]
+  }
+ ]
+}

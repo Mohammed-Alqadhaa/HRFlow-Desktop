@@ -1,0 +1,178 @@
+{
+ "task": "attendance_daily",
+ "policy": {
+  "period_start": "2026-10-01",
+  "period_end": "2026-10-31",
+  "working_days": [
+   6,
+   0,
+   1,
+   2,
+   3
+  ],
+  "default_shift": [
+   "08:00",
+   "17:00"
+  ],
+  "grace_late": 10,
+  "grace_early": 10,
+  "overtime_threshold": 30,
+  "duplicate_window": 2,
+  "day_boundary": 240,
+  "long_shift_minutes": 960,
+  "holidays": [
+   "2026-10-22"
+  ],
+  "note": "Company-declared, fictional policy. No labour-law rules are assumed."
+ },
+ "files": [
+  "15_attendance_daily_2026-10.xlsx"
+ ],
+ "findings": [
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000001",
+   "date": "2026-10-05",
+   "minutes": 11
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000002",
+   "date": "2026-10-07",
+   "minutes": 45
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000003",
+   "date": "2026-10-08",
+   "minutes": 11
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000004",
+   "date": "2026-10-12",
+   "minutes": 120
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000005",
+   "date": "2026-10-13",
+   "minutes": 30
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000006",
+   "date": "2026-10-15",
+   "minutes": 95
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000007",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000008",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "NO_PUNCHES_IN_ROW",
+   "key": "000009",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000009",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000010",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000011",
+   "date": "2026-10-02"
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000012",
+   "date": "2026-10-22"
+  },
+  {
+   "code": "INVALID_PUNCH_TIME",
+   "key": "000014",
+   "date": null,
+   "row": 656
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000014",
+   "date": "2026-10-26"
+  },
+  {
+   "code": "LONG_SHIFT",
+   "key": "000016",
+   "date": "2026-10-28"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000016",
+   "date": "2026-10-28",
+   "minutes": 360
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000017",
+   "date": "2026-10-29",
+   "minutes": 25
+  },
+  {
+   "code": "DUPLICATE_DAY_RECORD",
+   "key": "000013",
+   "row": 803,
+   "first_row": 615
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000013",
+   "date": "2026-10-25"
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000013",
+   "date": "2026-10-25"
+  },
+  {
+   "code": "INVALID_PUNCH_DATE",
+   "key": "000015",
+   "row": 697
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000015",
+   "date": "2026-10-27"
+  },
+  {
+   "code": "MISSING_ID",
+   "key": null,
+   "row": 804
+  }
+ ],
+ "employees": 40,
+ "rows": 803,
+ "working_days": 20,
+ "cases": {
+  "late_10_not_flagged": [
+   "000001",
+   "2026-10-06"
+  ]
+ },
+ "notes": [
+  "Daily layout: one row per employee per day with check-in and check-out.",
+  "Same company policy as the punch log: grace 10 min (10 not flagged, 11 flagged), overtime candidate from 30 min after shift end (29 not flagged).",
+  "A working day without a row, or a row without times, is a day without punches (review), never absence.",
+  "An unusable time (25:10) or date (2026-10-32) is an error and is not used."
+ ]
+}

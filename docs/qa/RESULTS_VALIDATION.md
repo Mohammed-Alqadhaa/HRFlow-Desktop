@@ -264,3 +264,208 @@ generator was corrected and the reason is kept here:
 
 No expectation was changed to make HRFlow pass where HRFlow was wrong: those cases are defects
 QA-D01 … QA-D13 in `DEFECT_LOG.md`, fixed in the code with regression tests.
+
+---
+
+# Release gates (rc.5): independent export validation and new ground truth
+
+`qa/horizon/validate_exports.py` re-reads every exported report **without HRFlow's processing code**:
+workbooks through `zipfile` (the exact stored number text, compared as `Decimal`) and openpyxl, CSV with
+`csv`, PDF with PyMuPDF. Each exported finding is paired with an independently expected one on finding
+type + employee ID + source row / date, and its numbers (minutes, days, differences, percentages) must
+appear in the exported row. Financial tables are compared row by row and value by value.
+
+**Result: 286 of 286 export checks passed.**
+
+| Report | Checks passed |
+|---|---:|
+| payroll (en) | 17 / 17 |
+| payroll (ar) | 18 / 18 |
+| payroll via app window (en) | 10 / 10 |
+| payroll via app window (ar) | 10 / 10 |
+| attendance | 19 / 19 |
+| attendance_master | 19 / 19 |
+| attendance_daily | 16 / 16 |
+| leave | 14 / 14 |
+| monthly | 15 / 15 |
+| compare | 12 / 12 |
+| contracts | 17 / 17 |
+| documents | 16 / 16 |
+| contracts_hijri_ymd | 16 / 16 |
+| contracts_hijri_dmy | 16 / 16 |
+| department | 11 / 11 |
+| department_branch | 10 / 10 |
+| department_manager | 10 / 10 |
+| department_branch_department | 1 / 1 |
+| merge | 13 / 13 |
+| clean | 12 / 12 |
+| validate | 13 / 13 |
+| formula injection | 1 / 1 |
+
+Full list with expected and actual values: `docs/qa/results/export_validation.json`.
+
+## Payroll: column totals in the Excel export (exact decimals)
+
+| Column | Expected previous | Exported previous | Expected current | Exported current | Expected difference | Exported difference | Result |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Basic Salary | 16749000.75 | 16749000.75 | 16828289.375 | 16828289.375 | 79288.625 | 79288.625 | ✅ equal |
+| Housing Allowance | 4191075.19 | 4191075.19 | 4193587.69 | 4193587.69 | 2512.50 | 2512.5 | ✅ equal |
+| Transport Allowance | 719000 | 719000 | 722500 | 722500 | 3500 | 3500 | ✅ equal |
+
+The same totals are printed in the PDF (`Basic Salary: 16828289.375` …) and were found there verbatim.
+
+## Payroll: period comparison — all 31 rows, expected vs exported
+
+Expected values come from the generator's own salary records (previous and current month), with the
+documented rule *flagged when |difference| × 100 ≥ 10 × |previous|, or previous is 0*.
+
+| Employee | Column | Previous (expected / exported) | Current (expected / exported) | Difference (expected / exported) | % (expected / exported) | Flagged (expected / exported) | Result |
+|---|---|---|---|---|---|---|---|
+| 000035 | Basic Salary | 37350 / 37350 | 39217.50 / 39217.5 | 1867.50 / 1867.5 | 5.00 / 5 | No / No | ✅ |
+| 000059 | Basic Salary | 12200 / 12200 | 15860.00 / 15860 | 3660.00 / 3660 | 30.00 / 30 | Yes / Yes | ✅ |
+| 000066 | Basic Salary | 6900 / 6900 | 8280.00 / 8280 | 1380.00 / 1380 | 20.00 / 20 | Yes / Yes | ✅ |
+| 000111 | Basic Salary | 22150 / 22150 | 23257.50 / 23257.5 | 1107.50 / 1107.5 | 5.00 / 5 | No / No | ✅ |
+| 000129 | Basic Salary | 19200 / 19200 | 20160.00 / 20160 | 960.00 / 960 | 5.00 / 5 | No / No | ✅ |
+| 000133 | Basic Salary | 4650 / 4650 | 5812.50 / 5812.5 | 1162.50 / 1162.5 | 25.00 / 25 | Yes / Yes | ✅ |
+| 000151 | Basic Salary | 9400 / 9400 | 10904.00 / 10904 | 1504.00 / 1504 | 16.00 / 16 | Yes / Yes | ✅ |
+| 000196 | Basic Salary | 10600 / 10600 | 11130.00 / 11130 | 530.00 / 530 | 5.00 / 5 | No / No | ✅ |
+| 000211 | Housing Allowance | 2675.00 / 2675 | -1250.00 / -1250 | -3925.00 / -3925 | -146.73 / -146.73 | Yes / Yes | ✅ |
+| 000281 | Basic Salary | 23150 / 23150 | 24307.50 / 24307.5 | 1157.50 / 1157.5 | 5.00 / 5 | No / No | ✅ |
+| 000298 | Basic Salary | 11550 / 11550 | 13167.00 / 13167 | 1617.00 / 1617 | 14.00 / 14 | Yes / Yes | ✅ |
+| 000313 | Basic Salary | 13200 / 13200 | 14652.00 / 14652 | 1452.00 / 1452 | 11.00 / 11 | Yes / Yes | ✅ |
+| 000321 | Basic Salary | 15650 / 15650 | 18467.00 / 18467 | 2817.00 / 2817 | 18.00 / 18 | Yes / Yes | ✅ |
+| 000369 | Basic Salary | 13000 / 13000 | 13650.00 / 13650 | 650.00 / 650 | 5.00 / 5 | No / No | ✅ |
+| 000378 | Basic Salary | 17200 / 17200 | 20984.00 / 20984 | 3784.00 / 3784 | 22.00 / 22 | Yes / Yes | ✅ |
+| 000386 | Basic Salary | 23600 / 23600 | 25960.00 / 25960 | 2360.00 / 2360 | 10.00 / 10 | Yes / Yes | ✅ |
+| 000397 | Basic Salary | 4000 / 4000 | 4200.00 / 4200 | 200.00 / 200 | 5.00 / 5 | No / No | ✅ |
+| 000433 | Basic Salary | 7200 / 7200 | 10080.00 / 10080 | 2880.00 / 2880 | 40.00 / 40 | Yes / Yes | ✅ |
+| 000465 | Basic Salary | 10000.00 / 10000 | 10999.50 / 10999.5 | 999.50 / 999.5 | 10.00 / 10 | No / No | ✅ |
+| 000504 | Basic Salary | 5600 / 5600 | 15000.125 / 15000.125 | 9400.125 / 9400.125 | 167.86 / 167.86 | Yes / Yes | ✅ |
+| 000509 | Basic Salary | 15550 / 15550 | 17105.00 / 17105 | 1555.00 / 1555 | 10.00 / 10 | Yes / Yes | ✅ |
+| 000575 | Basic Salary | 11800 / 11800 | 17700.00 / 17700 | 5900.00 / 5900 | 50.00 / 50 | Yes / Yes | ✅ |
+| 000657 | Basic Salary | 24950 / 24950 | 28692.50 / 28692.5 | 3742.50 / 3742.5 | 15.00 / 15 | Yes / Yes | ✅ |
+| 000660 | Basic Salary | 9800 / 9800 | 10976.00 / 10976 | 1176.00 / 1176 | 12.00 / 12 | Yes / Yes | ✅ |
+| 000673 | Basic Salary | 18600 / 18600 | 19530.00 / 19530 | 930.00 / 930 | 5.00 / 5 | No / No | ✅ |
+| 000705 | Basic Salary | 24300 / 24300 | 25515.00 / 25515 | 1215.00 / 1215 | 5.00 / 5 | No / No | ✅ |
+| 000793 | Basic Salary | 23400 / 23400 | 19890.00 / 19890 | -3510.00 / -3510 | -15.00 / -15 | Yes / Yes | ✅ |
+| 000887 | Basic Salary | 10250 / 10250 | 10762.50 / 10762.5 | 512.50 / 512.5 | 5.00 / 5 | No / No | ✅ |
+| 000893 | Basic Salary | 13300 / 13300 | 15029.00 / 15029 | 1729.00 / 1729 | 13.00 / 13 | Yes / Yes | ✅ |
+| 000903 | Basic Salary | 8000.00 / 8000 | 8800.00 / 8800 | 800.00 / 800 | 10.00 / 10 | Yes / Yes | ✅ |
+| 000914 | Transport Allowance | 0 / 0 | 750 / 750 | 750 / 750 | n/a / n/a | Yes / Yes | ✅ |
+
+31 of 31 rows identical. Boundary cases: 000465 (+9.995 %, not flagged) and 000903 (+10.00 %, flagged).
+
+## Payroll: financial findings — expected value vs exported explanation
+
+| Finding | Employee | Expected | Exported explanation (Excel, English) |
+|---|---|---|---|
+| `PAYROLL_TOTAL_MISMATCH` | 000886 | difference 100.00 | "Gross Pay" is 28787.50 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 28687.50 (difference 100.00). |
+| `PAYROLL_TOTAL_MISMATCH` | 000632 | difference 0.01 | "Gross Pay" is 17875.01 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 17875.00 (difference 0.01). |
+| `PAYROLL_TOTAL_MISMATCH` | 000088 | difference -250.00 | "Gross Pay" is 14875.00 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 15125.00 (difference -250.00). |
+| `PAYROLL_TOTAL_MISMATCH` | 000852 | difference 1000.00 | "Gross Pay" is 27750.00 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 26750.00 (difference 1000.00). |
+| `PAYROLL_TOTAL_MISMATCH` | 000661 | difference -0.01 | "Gross Pay" is 24999.99 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 25000.00 (difference -0.01). |
+| `PAYROLL_TOTAL_MISMATCH` | 000844 | difference 37.50 | "Gross Pay" is 27037.50 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 27000.00 (difference 37.50). |
+| `OVERTIME_MISMATCH` | 000817 | difference 150.00 (amount) | Payroll overtime amount (3712.56) differs from approved overtime (3562.56) by 150.00. |
+| `OVERTIME_MISMATCH` | 000800 | difference 150.00 (amount) | Payroll overtime amount (656.28) differs from approved overtime (506.28) by 150.00. |
+| `OVERTIME_MISMATCH` | 000830 | difference 150.00 (amount) | Payroll overtime amount (3131.94) differs from approved overtime (2981.94) by 150.00. |
+| `OVERTIME_MISMATCH` | 000322 | difference 150.00 (amount) | Payroll overtime amount (3312.74) differs from approved overtime (3162.74) by 150.00. |
+| `OVERTIME_MISMATCH` | 000627 | difference 3 (hours) | Payroll overtime hours (10) differs from approved overtime (7) by 3. |
+| `OVERTIME_MISMATCH` | 000154 | difference 3 (hours) | Payroll overtime hours (17) differs from approved overtime (14) by 3. |
+
+## New ground truth (release gate 4)
+
+| Workflow | Expected | Matched exactly | Missing | Unexpected | Value mismatches | Verdict |
+|---|---:|---:|---:|---:|---:|---|
+| Attendance — daily layout (one row per employee per day) | 24 | 24 | 0 | 0 | 0 | ✅ PASS |
+| Contracts — Hijri dates (YMD, format hijri_ymd) | 20 | 20 | 0 | 0 | 0 | ✅ PASS |
+| Contracts — Hijri dates (DMY, format hijri_dmy) | 20 | 20 | 0 | 0 | 0 | ✅ PASS |
+| Department report — by branch | 4 | 4 | 0 | 0 | 0 | ✅ PASS |
+| Department report — by manager | 33 | 33 | 0 | 0 | 0 | ✅ PASS |
+| Department report — by branch and department | 35 | 35 | 0 | 0 | 0 | ✅ PASS |
+| Department report — error cases | 2 | 2 | 0 | 0 | 0 | ✅ PASS |
+
+Department errors: grouping by a column that does not exist → `err.columns_missing`; no group column →
+`err.role_required` (both refused with a message, nothing produced).
+
+### Attendance daily layout — expected findings
+
+| Expected finding | Employee | Date / row | Minutes |
+|---|---|---|---:|
+| `LATE_ARRIVAL` | 000001 | 2026-10-05 | 11 |
+| `LATE_ARRIVAL` | 000002 | 2026-10-07 | 45 |
+| `EARLY_DEPARTURE` | 000003 | 2026-10-08 | 11 |
+| `EARLY_DEPARTURE` | 000004 | 2026-10-12 | 120 |
+| `OVERTIME_CANDIDATE` | 000005 | 2026-10-13 | 30 |
+| `OVERTIME_CANDIDATE` | 000006 | 2026-10-15 | 95 |
+| `MISSING_CHECK_OUT` | 000007 | 2026-10-18 |  |
+| `MISSING_CHECK_IN` | 000008 | 2026-10-19 |  |
+| `NO_PUNCHES_IN_ROW` | 000009 | 2026-10-20 |  |
+| `NO_PUNCHES` | 000009 | 2026-10-20 |  |
+| `NO_PUNCHES` | 000010 | 2026-10-21 |  |
+| `WORK_ON_OFF_DAY` | 000011 | 2026-10-02 |  |
+| `WORK_ON_OFF_DAY` | 000012 | 2026-10-22 |  |
+| `INVALID_PUNCH_TIME` | 000014 | row 656 |  |
+| `MISSING_CHECK_IN` | 000014 | 2026-10-26 |  |
+| `LONG_SHIFT` | 000016 | 2026-10-28 |  |
+| `OVERTIME_CANDIDATE` | 000016 | 2026-10-28 | 360 |
+| `LATE_ARRIVAL` | 000017 | 2026-10-29 | 25 |
+| `DUPLICATE_DAY_RECORD` | 000013 | row 803 |  |
+| `DUPLICATE_PUNCH` | 000013 | 2026-10-25 |  |
+| `DUPLICATE_PUNCH` | 000013 | 2026-10-25 |  |
+| `INVALID_PUNCH_DATE` | 000015 | row 697 |  |
+| `NO_PUNCHES` | 000015 | 2026-10-27 |  |
+| `MISSING_ID` | — | row 804 |  |
+
+All 24 matched (code, employee, date/row and exact minutes). Boundaries: 10 min late / early and 29 min
+overtime were **not** flagged; 11 min late / early and 30 min overtime were.
+
+### Hijri dates — conversion expected (Windows .NET Umm al-Qura) vs HRFlow
+
+| Employee | Hijri (as written) | Expected Gregorian (.NET) | HRFlow converted | Days | Result |
+|---|---|---|---|---:|---|
+| 000201 | 1447/04/05 | 2025-09-27 | 2025-09-27 | -400 | ✅ |
+| 000202 | 1448/04/21 | 2026-10-02 | 2026-10-02 | -30 | ✅ |
+| 000203 | 1448/05/20 | 2026-10-31 | 2026-10-31 | -1 | ✅ |
+| 000204 | 1448/05/21 | 2026-11-01 | 2026-11-01 | 0 | ✅ |
+| 000205 | 1448/05/22 | 2026-11-02 | 2026-11-02 | 1 | ✅ |
+| 000206 | 1448/06/20 | 2026-11-30 | 2026-11-30 | 29 | ✅ |
+| 000207 | 1448/06/21 | 2026-12-01 | 2026-12-01 | 30 | ✅ |
+| 000208 | 1448/06/22 | 2026-12-02 | 2026-12-02 | 31 | ✅ |
+| 000209 | 1448/07/21 | 2026-12-30 | 2026-12-30 | 59 | ✅ |
+| 000210 | 1448/07/22 | 2026-12-31 | 2026-12-31 | 60 | ✅ |
+| 000211 | 1448/07/23 | 2027-01-01 | 2027-01-01 | 61 | ✅ |
+| 000212 | 1448/08/21 | 2027-01-29 | 2027-01-29 | 89 | ✅ |
+| 000213 | 1448/08/22 | 2027-01-30 | 2027-01-30 | 90 | ✅ |
+| 000214 | 1448/08/23 | 2027-01-31 | 2027-01-31 | 91 | ✅ |
+| 000215 | 1449/06/02 | 2027-11-01 | 2027-11-01 | 365 | ✅ |
+| 000216 | 1450/12/05 | 2029-04-19 | 2029-04-19 | 900 | ✅ |
+
+Also matched: Arabic-Indic digits (`١٤٤٨/…`) and the `هـ` suffix (valid); month 13, day 30 of a 29-day
+month, year 1200 and a Gregorian year in a Hijri column → `INVALID_DATE`; empty → `CONTRACT_MISSING_DATE`.
+The DD/MM/YYYY sheet gave identical results.
+
+## Exclusions and how they are covered
+
+* **PDF rows:** the PDF is a summary — one row per *unresolved* item (errors and items to review); rule
+  warnings and information appear as counts per finding type. Checked: counts per severity and per type
+  equal the validated Excel sheet, every unresolved employee ID is printed, critical amounts appear in
+  full, and no text lies outside the page. Arabic PDF pages were rendered and inspected visually.
+* **Arabic PDF per-type counts** are not parsed (shaped right-to-left labels); per-severity counts are.
+* **Excel display:** the General number format rounds the *display* to the column width (16828289.38 for
+  16828289.375); the stored value is exact and is what is compared.
+* **Reports exported through the app window** (`outputs/gui/gate_payroll_*`) were exported as Excel and
+  PDF only (no CSV) and validated with the same checks.
+* **Inspector** results are counts and notices rather than financial values; covered by the ground-truth
+  matching in the first part of this document.
+
+## Performance impact (100,000 payroll rows, 2 cores)
+
+| Build | CSV import | Column suggestion | Column check | Payroll run | Amount columns |
+|---|---:|---:|---:|---:|---|
+| rc.4 | 0.441 s | 0.0 s | — | 2.117 s | Basic Salary, Gross Pay |
+| rc.5-same-mapping | 0.462 s | 0.067 s | 0.052 s | 2.115 s | Basic Salary, Gross Pay |
+| rc.5 | 0.428 s | 0.071 s | 0.162 s | 3.125 s | Basic Salary, Housing Allowance, Transport Allowance |
+
+Strict CSV parsing costs nothing measurable; with the same mapping the payroll run is unchanged. The
+default rc.5 mapping compares three amount columns and verifies the gross formula, which is more
+analysis (≈1 s more on 100,000 rows).

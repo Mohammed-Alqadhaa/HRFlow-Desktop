@@ -859,6 +859,7 @@ def payroll(emps: list[dict]) -> dict:
         except Exception:
             return None
     comp_rows = 0
+    comparison: list[dict] = []
     for i in sorted(cur_ids & set(prev)):
         for col, k in (("Basic Salary", "basic"), ("Housing Allowance", "housing"),
                        ("Transport Allowance", "transport")):
@@ -869,6 +870,10 @@ def payroll(emps: list[dict]) -> dict:
             comp_rows += 1
             diff = bval - a
             flagged = a == 0 or abs(diff) * 100 >= thr * abs(a)
+            comparison.append({"key": i, "column": col, "previous": str(a), "current": str(bval),
+                               "difference": str(diff),
+                               "pct": None if a == 0 else str((diff / a * 100).quantize(Q2, ROUND_HALF_UP)),
+                               "flagged": flagged})
             if flagged:
                 pct = "n/a" if a == 0 else str((diff / a * 100).quantize(Q2, ROUND_HALF_UP))
                 F.append({"code": "PAYROLL_UNEXPECTED_CHANGE", "key": i, "column": col, "difference": str(diff),
@@ -920,6 +925,7 @@ def payroll(emps: list[dict]) -> dict:
         "findings": F,
         "totals": totals,
         "comparison_rows": comp_rows,
+        "comparison": comparison,
         "current_rows": len(rows),
         "notes": [
             "Change flagged when |difference| x 100 >= threshold x |previous| (unrounded), or previous is 0.",
@@ -1230,9 +1236,13 @@ def department(emps: list[dict]) -> dict:
     by_mgr: dict[str, int] = defaultdict(int)
     for e in emps:
         by_mgr[e["manager"] or ""] += 1
+    by_branch_dept: dict[str, int] = defaultdict(int)
+    for e in emps:
+        by_branch_dept[e["branch"] + " | " + ("" if e.get("dept_blank") else e["dept"])] += 1
     return {"task": "department", "files": ["01_employees_master.xlsx"],
             "group_by": "Department", "groups": dict(groups), "unassigned": groups.get("", 0),
             "by_branch": dict(by_branch), "by_manager_count": len(by_mgr), "total": len(emps),
+            "by_manager": dict(sorted(by_mgr.items())), "by_branch_department": dict(sorted(by_branch_dept.items())),
             "sensitive_columns": ["Basic Salary", "Housing Allowance", "Transport Allowance"],
             "notes": ["5 employees have no department; they must appear as an unassigned group, not vanish.",
                       "Pay columns must be excluded unless sensitive columns are explicitly allowed."]}
@@ -1460,7 +1470,48 @@ def edge_files() -> list[dict]:
 
 
 # =============================================================================== main
+def _same_file(a: Path, b: Path) -> bool:
+    """Equal content (xlsx: every part except the document properties, which carry timestamps)."""
+    if a.suffix.lower() != ".xlsx":
+        return a.read_bytes() == b.read_bytes()
+    import zipfile
+
+    try:
+        with zipfile.ZipFile(a) as za, zipfile.ZipFile(b) as zb:
+            na = sorted(n for n in za.namelist() if n != "docProps/core.xml")
+            nb = sorted(n for n in zb.namelist() if n != "docProps/core.xml")
+            return na == nb and all(za.read(n) == zb.read(n) for n in na)
+    except zipfile.BadZipFile:  # deliberately broken edge-case files
+        return a.read_bytes() == b.read_bytes()
+
+
 def main() -> None:
+    """Generate everything into a temporary folder, then replace only the data files whose content
+    changed (re-running the generator is deterministic and does not rewrite unchanged workbooks)."""
+    import shutil
+    import tempfile
+
+    global DATA
+    final = DATA
+    tmp = Path(tempfile.mkdtemp(prefix="horizon-gen-"))
+    DATA = tmp
+    try:
+        _generate()
+        for src in sorted(tmp.rglob("*")):
+            if src.is_dir():
+                continue
+            dst = final / src.relative_to(tmp)
+            if dst.exists() and _same_file(src, dst):
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+            print("updated", dst.relative_to(HERE))
+    finally:
+        DATA = final
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _generate() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
     EXP.mkdir(parents=True, exist_ok=True)
     emps = build_employees()
@@ -1479,8 +1530,204 @@ def main() -> None:
     dump("register", messy(emps))
     dump("merge", merge(emps))
     dump("edge", {"files": edge_files()})
+    # release-gate datasets (own random generators: earlier files stay byte-for-byte the same)
+    dump("attendance_daily", attendance_daily(emps))
+    dump("contracts_hijri", hijri_contracts(emps))
     (HERE / "policy.json").write_text(json.dumps(POLICY, ensure_ascii=False, indent=1), "utf-8")
     print("generated", sorted(p.name for p in DATA.iterdir()))
+
+
+# =============================================================================== daily attendance layout
+def attendance_daily(emps: list[dict]) -> dict:
+    """One row per employee per day (check-in / check-out), same company policy as the punch log."""
+    rng = random.Random(SEED + 15)
+    pol = POLICY["attendance"]
+    start, end = D.fromisoformat(pol["period_start"]), D.fromisoformat(pol["period_end"])
+    holidays = {D.fromisoformat(h) for h in pol["holidays"]}
+    days = [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
+    work = [d for d in days if d.weekday() in pol["working_days"] and d not in holidays]
+    staff = [e for e in emps if e["status"] == "Active" and not e["term"] and e["hire"] < start][:40]
+    s_in, s_out = mins(pol["default_shift"][0]), mins(pol["default_shift"][1])
+    grid: dict[tuple[int, D], list] = {}
+    for k, e in enumerate(staff):
+        for d in work:
+            grid[(k, d)] = [hm(s_in + rng.randint(-15, 10)), hm(s_out + rng.randint(-10, 25))]
+    F: list[dict] = []
+    W = work
+
+    def key(k: int) -> str:
+        return staff[k]["id"]
+
+    def plant(k: int, d: D, cin, cout) -> None:
+        grid[(k, d)] = [cin, cout]
+
+    cases = {}
+    plant(0, W[2], hm(s_in + 11), hm(s_out))
+    F.append({"code": "LATE_ARRIVAL", "key": key(0), "date": W[2].isoformat(), "minutes": 11})
+    plant(0, W[3], hm(s_in + 10), hm(s_out))  # boundary: not flagged
+    cases["late_10_not_flagged"] = [key(0), W[3].isoformat()]
+    plant(1, W[4], hm(s_in + 45), hm(s_out))
+    F.append({"code": "LATE_ARRIVAL", "key": key(1), "date": W[4].isoformat(), "minutes": 45})
+    plant(2, W[5], hm(s_in), hm(s_out - 11))
+    F.append({"code": "EARLY_DEPARTURE", "key": key(2), "date": W[5].isoformat(), "minutes": 11})
+    plant(2, W[6], hm(s_in), hm(s_out - 10))  # boundary: not flagged
+    plant(3, W[7], hm(s_in), hm(s_out - 120))
+    F.append({"code": "EARLY_DEPARTURE", "key": key(3), "date": W[7].isoformat(), "minutes": 120})
+    plant(4, W[8], hm(s_in), hm(s_out + 30))
+    F.append({"code": "OVERTIME_CANDIDATE", "key": key(4), "date": W[8].isoformat(), "minutes": 30})
+    plant(4, W[9], hm(s_in), hm(s_out + 29))  # boundary: not flagged
+    plant(5, W[10], hm(s_in), hm(s_out + 95))
+    F.append({"code": "OVERTIME_CANDIDATE", "key": key(5), "date": W[10].isoformat(), "minutes": 95})
+    plant(6, W[11], hm(s_in), None)
+    F.append({"code": "MISSING_CHECK_OUT", "key": key(6), "date": W[11].isoformat()})
+    plant(7, W[12], None, hm(s_out))
+    F.append({"code": "MISSING_CHECK_IN", "key": key(7), "date": W[12].isoformat()})
+    plant(8, W[13], None, None)  # row present, both times empty
+    F.append({"code": "NO_PUNCHES_IN_ROW", "key": key(8), "date": W[13].isoformat()})
+    F.append({"code": "NO_PUNCHES", "key": key(8), "date": W[13].isoformat()})
+    del grid[(9, W[14])]  # no row at all on a working day
+    F.append({"code": "NO_PUNCHES", "key": key(9), "date": W[14].isoformat()})
+    fri = next(d for d in days if d.weekday() == 4)
+    grid[(10, fri)] = [hm(s_in), hm(s_out)]
+    F.append({"code": "WORK_ON_OFF_DAY", "key": key(10), "date": fri.isoformat()})
+    hol = sorted(holidays)[0]
+    grid[(11, hol)] = [hm(s_in), hm(s_out)]
+    F.append({"code": "WORK_ON_OFF_DAY", "key": key(11), "date": hol.isoformat()})
+    plant(13, W[16], "25:10", hm(s_out))
+    F.append({"code": "INVALID_PUNCH_TIME", "key": key(13), "date": None, "_row_of": [13, W[16]]})
+    F.append({"code": "MISSING_CHECK_IN", "key": key(13), "date": W[16].isoformat()})
+    plant(15, W[18], hm(360), hm(23 * 60))  # 17 h: long shift and 6 h overtime candidate
+    F.append({"code": "LONG_SHIFT", "key": key(15), "date": W[18].isoformat()})
+    F.append({"code": "OVERTIME_CANDIDATE", "key": key(15), "date": W[18].isoformat(), "minutes": 360})
+    plant(16, W[19], "٠٨:٢٥", hm(s_out))  # Arabic-Indic digits
+    F.append({"code": "LATE_ARRIVAL", "key": key(16), "date": W[19].isoformat(), "minutes": 25})
+
+    # baseline rows can be late/early/overtime by chance only within the policy margins
+    hdr = ["Employee ID", "Employee Name", "Date", "Check In", "Check Out"]
+    rows: list[list] = []
+    row_of: dict[tuple[int, D], int] = {}
+    for (k, d), (cin, cout) in sorted(grid.items(), key=lambda x: (x[0][1], x[0][0])):
+        row_of[(k, d)] = len(rows) + 2
+        rows.append([key(k), staff[k]["name"], d, cin, cout])
+    # duplicate record for the same day (identical times)
+    dup_k, dup_d = 12, W[15]
+    first = row_of[(dup_k, dup_d)]
+    rows.append(list(rows[first - 2]))
+    F.append({"code": "DUPLICATE_DAY_RECORD", "key": key(dup_k), "row": len(rows) + 1, "first_row": first})
+    # documented rule: same direction within 2 minutes is a duplicate punch (check-in and check-out)
+    F.append({"code": "DUPLICATE_PUNCH", "key": key(dup_k), "date": dup_d.isoformat()})
+    F.append({"code": "DUPLICATE_PUNCH", "key": key(dup_k), "date": dup_d.isoformat()})
+    # invalid date: employee 14 has no valid record on W[17]
+    bad_row = row_of[(14, W[17])]
+    rows[bad_row - 2][2] = "2026-10-32"
+    F.append({"code": "INVALID_PUNCH_DATE", "key": key(14), "row": bad_row})
+    F.append({"code": "NO_PUNCHES", "key": key(14), "date": W[17].isoformat()})
+    # missing employee ID
+    rows.append([None, "Unknown", W[1], hm(s_in), hm(s_out)])
+    F.append({"code": "MISSING_ID", "key": None, "row": len(rows) + 1})
+    for f in F:
+        if "_row_of" in f:
+            k, d = f.pop("_row_of")
+            f["row"] = row_of[(k, d)]
+    write_xlsx(DATA / "15_attendance_daily_2026-10.xlsx", hdr, rows, sheet="Daily")
+    return {"task": "attendance_daily", "policy": pol, "files": ["15_attendance_daily_2026-10.xlsx"],
+            "findings": F, "employees": len(staff), "rows": len(rows), "working_days": len(work),
+            "cases": cases,
+            "notes": ["Daily layout: one row per employee per day with check-in and check-out.",
+                      "Same company policy as the punch log: grace 10 min (10 not flagged, 11 flagged), "
+                      "overtime candidate from 30 min after shift end (29 not flagged).",
+                      "A working day without a row, or a row without times, is a day without punches "
+                      "(review), never absence.",
+                      "An unusable time (25:10) or date (2026-10-32) is an error and is not used."]}
+
+
+# =============================================================================== Hijri contract dates
+def _umalqura(dates: list[D]) -> tuple[list[tuple[int, int, int]], dict[tuple[int, int], int]]:
+    """Gregorian -> Umm al-Qura via the Windows .NET calendar (independent of HRFlow's library)."""
+    import subprocess
+
+    ps = ("$c = New-Object System.Globalization.UmAlQuraCalendar; "
+          "$input | ForEach-Object { $d = [datetime]::ParseExact($_, 'yyyy-MM-dd', $null); "
+          "'{0}/{1}/{2}/{3}' -f $c.GetYear($d), $c.GetMonth($d), $c.GetDayOfMonth($d), "
+          "$c.GetDaysInMonth($c.GetYear($d), $c.GetMonth($d)) }")
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], input="\n".join(d.isoformat() for d in dates),
+                         capture_output=True, text=True, check=True).stdout.split()
+    hij, lengths = [], {}
+    for line in out:
+        y, m, d, n = (int(x) for x in line.split("/"))
+        hij.append((y, m, d))
+        lengths[(y, m)] = n
+    return hij, lengths
+
+
+def hijri_contracts(emps: list[dict]) -> dict:
+    """Contract end dates written in the Hijri (Umm al-Qura) calendar, YYYY/MM/DD and DD/MM/YYYY."""
+    ref = D.fromisoformat(POLICY["expiry"]["reference_date"])
+    periods = POLICY["expiry"]["periods"]
+    offsets = [-400, -30, -1, 0, 1, 29, 30, 31, 59, 60, 61, 89, 90, 91, 365, 900]
+    greg = [ref + dt.timedelta(days=o) for o in offsets]
+    hij, lengths = _umalqura(greg)
+    staff = emps[200:240]
+    rows_ymd: list[list] = []
+    rows_dmy: list[list] = []
+    F: list[dict] = []
+
+    def expect(e: dict, days: int | None, code: str | None = None) -> None:
+        if code:
+            F.append({"code": code, "key": e["id"]})
+        elif days < 0:
+            F.append({"code": "CONTRACT_EXPIRED", "key": e["id"], "days": -days})
+        else:
+            for p in periods:
+                if days <= p:
+                    F.append({"code": "CONTRACT_EXPIRING", "key": e["id"], "days": days, "period": p})
+                    break
+
+    it = iter(staff)
+    cases: list[dict] = []
+    for o, (y, m, d) in zip(offsets, hij, strict=True):
+        e = next(it)
+        rows_ymd.append([e["id"], e["name"], f"{y}/{m:02d}/{d:02d}"])
+        rows_dmy.append([e["id"], e["name"], f"{d:02d}/{m:02d}/{y}"])
+        expect(e, o)
+        cases.append({"key": e["id"], "hijri": f"{y}/{m:02d}/{d:02d}", "gregorian": (ref + dt.timedelta(days=o)).isoformat(),
+                      "days": o})
+    # Arabic-Indic digits and the "هـ" suffix, both valid
+    ar = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+    y, m, d = hij[offsets.index(30)]
+    e = next(it)
+    rows_ymd.append([e["id"], e["name"], f"{y}/{m:02d}/{d:02d}".translate(ar)])
+    rows_dmy.append([e["id"], e["name"], f"{d:02d}/{m:02d}/{y}".translate(ar)])
+    expect(e, 30)
+    e = next(it)
+    y, m, d = hij[offsets.index(60)]
+    rows_ymd.append([e["id"], e["name"], f"{y}/{m:02d}/{d:02d} هـ"])
+    rows_dmy.append([e["id"], e["name"], f"{d:02d}/{m:02d}/{y} هـ"])
+    expect(e, 60)
+    # invalid: month 13, day 30 of a 29-day month, out-of-range year, Gregorian year, empty
+    short = next((ym for ym, n in sorted(lengths.items()) if n == 29), None)
+    assert short is not None, "no 29-day month among the generated dates"
+    for raw_ymd, raw_dmy, code in (
+        ("1448/13/01", "01/13/1448", "INVALID_DATE"),
+        (f"{short[0]}/{short[1]:02d}/30", f"30/{short[1]:02d}/{short[0]}", "INVALID_DATE"),
+        ("1200/01/01", "01/01/1200", "INVALID_DATE"),
+        ("2027/01/15", "15/01/2027", "INVALID_DATE"),
+        (None, None, "CONTRACT_MISSING_DATE"),
+    ):
+        e = next(it)
+        rows_ymd.append([e["id"], e["name"], raw_ymd])
+        rows_dmy.append([e["id"], e["name"], raw_dmy])
+        expect(e, None, code)
+    hdr = ["Employee ID", "Full Name", "Contract End (Hijri)"]
+    write_xlsx(DATA / "16_contracts_hijri.xlsx", hdr, rows_ymd, sheet="YMD", extra_sheets={"DMY": [hdr, *rows_dmy]})
+    return {"task": "contracts_hijri", "files": ["16_contracts_hijri.xlsx"], "reference_date": ref.isoformat(),
+            "periods": periods, "findings": F, "rows": len(rows_ymd), "cases": cases,
+            "month_lengths": {f"{k[0]}/{k[1]}": v for k, v in sorted(lengths.items())},
+            "notes": ["Hijri dates were produced from chosen Gregorian dates with the Windows .NET "
+                      "UmAlQuraCalendar, so the expected day counts do not depend on HRFlow's converter.",
+                      "Sheets YMD (hijri_ymd) and DMY (hijri_dmy) contain the same dates in two orders.",
+                      "Invalid: month 13, day 30 of a 29-day month, year 1200 (outside Umm al-Qura), a "
+                      "Gregorian year in a Hijri column."]}
 
 
 if __name__ == "__main__":

@@ -53,8 +53,8 @@
  "exports": {
   "xlsx": {
    "file": "docs/qa/outputs/merge_en.xlsx",
-   "bytes": 16297,
-   "seconds": 0.21
+   "bytes": 16295,
+   "seconds": 0.25
   },
   "csv": {
    "file": "docs/qa/outputs/merge_en.csv",
@@ -63,7 +63,7 @@
   },
   "pdf": {
    "file": "docs/qa/outputs/merge_en.pdf",
-   "bytes": 55993,
+   "bytes": 55994,
    "seconds": 0.09
   }
  },

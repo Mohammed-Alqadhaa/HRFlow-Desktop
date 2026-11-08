@@ -1,0 +1,25 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Error,Invalid punch time,"The time in ""Check In"" is not a valid time.",15_attendance_daily_2026-10.xlsx [Daily],656,Check In,000014,25:10
+Error,Invalid attendance date,"The attendance date in ""Date"" is not a valid date.",15_attendance_daily_2026-10.xlsx [Daily],697,Date,000015,2026-10-32
+Error,Missing employee ID,"The employee identifier (""Employee ID"") is empty. It was not filled in automatically.",15_attendance_daily_2026-10.xlsx [Daily],804,Employee ID,,
+Needs review,No punches,No attendance recorded on working day 2026-10-20. This is not classified as absence - please review.,15_attendance_daily_2026-10.xlsx [Daily],,,000009,2026-10-20
+Needs review,No punches,No attendance recorded on working day 2026-10-21. This is not classified as absence - please review.,15_attendance_daily_2026-10.xlsx [Daily],,,000010,2026-10-21
+Needs review,No punches,No attendance recorded on working day 2026-10-27. This is not classified as absence - please review.,15_attendance_daily_2026-10.xlsx [Daily],,,000015,2026-10-27
+Needs review,Missing check-out,No check-out recorded on 2026-10-18.,15_attendance_daily_2026-10.xlsx [Daily],449,,000007,2026-10-18
+Needs review,Missing check-in,No check-in recorded on 2026-10-19.,15_attendance_daily_2026-10.xlsx [Daily],490,,000008,2026-10-19
+Needs review,Row without times,The row has neither a check-in nor a check-out time.,15_attendance_daily_2026-10.xlsx [Daily],531,,000009,2026-10-20
+Needs review,Missing check-in,No check-in recorded on 2026-10-26.,15_attendance_daily_2026-10.xlsx [Daily],656,,000014,2026-10-26
+Needs review,Unusually long shift,Recorded work of 17:00 on 2026-10-28 is unusually long - a punch may be missing.,15_attendance_daily_2026-10.xlsx [Daily],738,,000016,2026-10-28
+Needs review,Duplicate day record,Another row for the same employee and day exists (row 615).,15_attendance_daily_2026-10.xlsx [Daily],803,Date,000013,2026-10-25
+Rule warning,Work on day off,Worked 09:00 on 2026-10-02 (Weekend) - overtime candidate.,15_attendance_daily_2026-10.xlsx [Daily],42,,000011,2026-10-02
+Rule warning,Late arrival,Arrived at 08:11 on 2026-10-05: 11 min after the shift start (08:00-17:00).,15_attendance_daily_2026-10.xlsx [Daily],83,,000001,2026-10-05
+Rule warning,Late arrival,Arrived at 08:45 on 2026-10-07: 45 min after the shift start (08:00-17:00).,15_attendance_daily_2026-10.xlsx [Daily],164,,000002,2026-10-07
+Rule warning,Early departure,Left at 16:49 on 2026-10-08: 11 min before the shift end (08:00-17:00).,15_attendance_daily_2026-10.xlsx [Daily],205,,000003,2026-10-08
+Rule warning,Early departure,Left at 15:00 on 2026-10-12: 120 min before the shift end (08:00-17:00).,15_attendance_daily_2026-10.xlsx [Daily],286,,000004,2026-10-12
+Rule warning,Overtime candidate,Left at 17:30 on 2026-10-13: 30 min after the shift end - overtime candidate.,15_attendance_daily_2026-10.xlsx [Daily],327,,000005,2026-10-13
+Rule warning,Overtime candidate,Left at 18:35 on 2026-10-15: 95 min after the shift end - overtime candidate.,15_attendance_daily_2026-10.xlsx [Daily],408,,000006,2026-10-15
+Rule warning,Work on day off,Worked 09:00 on 2026-10-22 (Holiday) - overtime candidate.,15_attendance_daily_2026-10.xlsx [Daily],602,,000012,2026-10-22
+Rule warning,Overtime candidate,Left at 23:00 on 2026-10-28: 360 min after the shift end - overtime candidate.,15_attendance_daily_2026-10.xlsx [Daily],738,,000016,2026-10-28
+Rule warning,Late arrival,Arrived at 08:25 on 2026-10-29: 25 min after the shift start (08:00-17:00).,15_attendance_daily_2026-10.xlsx [Daily],779,,000017,2026-10-29
+Rule warning,Duplicate punch,Duplicate punch at 08:01 on 2026-10-25 (within the duplicate window).,15_attendance_daily_2026-10.xlsx [Daily],803,,000013,2026-10-25
+Rule warning,Duplicate punch,Duplicate punch at 17:22 on 2026-10-25 (within the duplicate window).,15_attendance_daily_2026-10.xlsx [Daily],803,,000013,2026-10-25

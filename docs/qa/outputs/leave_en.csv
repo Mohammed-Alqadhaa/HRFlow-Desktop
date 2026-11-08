@@ -1,6 +1,6 @@
 ﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
 Error,Leave end before start,Leave ends (2026-10-15) before it starts (2026-10-20).,04_leave_requests_2026-10.xlsx [Leave],51,End Date,000468,
-Error,Missing employee ID,The leave record has no employee ID.,04_leave_requests_2026-10.xlsx [Leave],52,Employee ID,,
+Error,Leave record without employee ID,The leave record has no employee ID.,04_leave_requests_2026-10.xlsx [Leave],52,Employee ID,,
 Error,Missing leave date,"Leave date ""Start Date"" is empty.",04_leave_requests_2026-10.xlsx [Leave],53,Start Date,000274,
 Error,Leave before hire,"Leave starts (2026-09-29) before the hire date (2026-10-01, master row 231).",04_leave_requests_2026-10.xlsx [Leave],54,Start Date,000230,
 Error,Leave after termination,"Leave ends (2026-08-29) after the termination date (2026-08-26, master row 24).",04_leave_requests_2026-10.xlsx [Leave],55,End Date,000023,

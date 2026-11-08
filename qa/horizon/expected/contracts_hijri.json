@@ -1,0 +1,235 @@
+{
+ "task": "contracts_hijri",
+ "files": [
+  "16_contracts_hijri.xlsx"
+ ],
+ "reference_date": "2026-11-01",
+ "periods": [
+  30,
+  60,
+  90
+ ],
+ "findings": [
+  {
+   "code": "CONTRACT_EXPIRED",
+   "key": "000201",
+   "days": 400
+  },
+  {
+   "code": "CONTRACT_EXPIRED",
+   "key": "000202",
+   "days": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRED",
+   "key": "000203",
+   "days": 1
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000204",
+   "days": 0,
+   "period": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000205",
+   "days": 1,
+   "period": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000206",
+   "days": 29,
+   "period": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000207",
+   "days": 30,
+   "period": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000208",
+   "days": 31,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000209",
+   "days": 59,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000210",
+   "days": 60,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000211",
+   "days": 61,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000212",
+   "days": 89,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000213",
+   "days": 90,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000217",
+   "days": 30,
+   "period": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000218",
+   "days": 60,
+   "period": 60
+  },
+  {
+   "code": "INVALID_DATE",
+   "key": "000219"
+  },
+  {
+   "code": "INVALID_DATE",
+   "key": "000220"
+  },
+  {
+   "code": "INVALID_DATE",
+   "key": "000221"
+  },
+  {
+   "code": "INVALID_DATE",
+   "key": "000222"
+  },
+  {
+   "code": "CONTRACT_MISSING_DATE",
+   "key": "000223"
+  }
+ ],
+ "rows": 23,
+ "cases": [
+  {
+   "key": "000201",
+   "hijri": "1447/04/05",
+   "gregorian": "2025-09-27",
+   "days": -400
+  },
+  {
+   "key": "000202",
+   "hijri": "1448/04/21",
+   "gregorian": "2026-10-02",
+   "days": -30
+  },
+  {
+   "key": "000203",
+   "hijri": "1448/05/20",
+   "gregorian": "2026-10-31",
+   "days": -1
+  },
+  {
+   "key": "000204",
+   "hijri": "1448/05/21",
+   "gregorian": "2026-11-01",
+   "days": 0
+  },
+  {
+   "key": "000205",
+   "hijri": "1448/05/22",
+   "gregorian": "2026-11-02",
+   "days": 1
+  },
+  {
+   "key": "000206",
+   "hijri": "1448/06/20",
+   "gregorian": "2026-11-30",
+   "days": 29
+  },
+  {
+   "key": "000207",
+   "hijri": "1448/06/21",
+   "gregorian": "2026-12-01",
+   "days": 30
+  },
+  {
+   "key": "000208",
+   "hijri": "1448/06/22",
+   "gregorian": "2026-12-02",
+   "days": 31
+  },
+  {
+   "key": "000209",
+   "hijri": "1448/07/21",
+   "gregorian": "2026-12-30",
+   "days": 59
+  },
+  {
+   "key": "000210",
+   "hijri": "1448/07/22",
+   "gregorian": "2026-12-31",
+   "days": 60
+  },
+  {
+   "key": "000211",
+   "hijri": "1448/07/23",
+   "gregorian": "2027-01-01",
+   "days": 61
+  },
+  {
+   "key": "000212",
+   "hijri": "1448/08/21",
+   "gregorian": "2027-01-29",
+   "days": 89
+  },
+  {
+   "key": "000213",
+   "hijri": "1448/08/22",
+   "gregorian": "2027-01-30",
+   "days": 90
+  },
+  {
+   "key": "000214",
+   "hijri": "1448/08/23",
+   "gregorian": "2027-01-31",
+   "days": 91
+  },
+  {
+   "key": "000215",
+   "hijri": "1449/06/02",
+   "gregorian": "2027-11-01",
+   "days": 365
+  },
+  {
+   "key": "000216",
+   "hijri": "1450/12/05",
+   "gregorian": "2029-04-19",
+   "days": 900
+  }
+ ],
+ "month_lengths": {
+  "1447/4": 30,
+  "1448/4": 30,
+  "1448/5": 30,
+  "1448/6": 29,
+  "1448/7": 30,
+  "1448/8": 30,
+  "1449/6": 29,
+  "1450/12": 29
+ },
+ "notes": [
+  "Hijri dates were produced from chosen Gregorian dates with the Windows .NET UmAlQuraCalendar, so the expected day counts do not depend on HRFlow's converter.",
+  "Sheets YMD (hijri_ymd) and DMY (hijri_dmy) contain the same dates in two orders.",
+  "Invalid: month 13, day 30 of a 29-day month, year 1200 (outside Umm al-Qura), a Gregorian year in a Hijri column."
+ ]
+}

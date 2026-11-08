@@ -2,7 +2,8 @@
 # PrintWindow asks Excel to draw its own window into the bitmap, so nothing else on the
 # screen (other applications, notifications) can ever end up in the image.
 # Evidence that the exported workbooks open and read correctly in Excel (synthetic data only).
-# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File qa\horizon\excel_screenshots.ps1
+# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File qa\horizon\excel_screenshots.ps1 [-Set rc4|gates]
+param([string]$Set = "rc4")
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $out = Join-Path $root "docs\qa\evidence"
@@ -31,6 +32,17 @@ $shots = @(
   @{ file = "attendance_ar.xlsx"; sheet = 3; name = "excel_export_opened_arabic_rtl" },
   @{ file = "cleaned_register_en.xlsx"; sheet = 5; name = "excel_export_opened_cleaned_data" }
 )
+
+if ($Set -eq "gates") {
+  # rc.5 release gates: payroll report exported through the application window, amounts verified
+  # value by value by validate_exports.py
+  $shots = @(
+    @{ file = "gate_payroll_en.xlsx"; sheet = 5; name = "excel_gate_payroll_column_totals" },
+    @{ file = "gate_payroll_en.xlsx"; sheet = 4; name = "excel_gate_payroll_period_comparison" },
+    @{ file = "gate_payroll_en.xlsx"; sheet = 3; name = "excel_gate_payroll_all_findings" },
+    @{ file = "gate_payroll_ar.xlsx"; sheet = 4; name = "excel_gate_payroll_period_comparison_arabic" }
+  )
+}
 
 $xl = New-Object -ComObject Excel.Application
 $xl.Visible = $true

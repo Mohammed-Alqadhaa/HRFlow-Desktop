@@ -1,9 +1,165 @@
-# HRFlow 1.1 — QA evidence gallery
+# HRFlow 1.1 — QA evidence gallery (rc.4 campaign + rc.5 release gates)
 
 Genuine screenshots of the running HRFlow application (its own `MainWindow`, real file loading, real
 Run and Export) processing the **synthetic** company *Horizon Operations Group*; Excel images are the
 exported workbooks opened read-only in Microsoft Excel (account name masked); PDF images are the
 exported PDFs rendered with PyMuPDF. Open `index.html` for the same gallery with larger images.
+
+## Release gates (rc.5): payroll column check
+
+### Payroll - column check (suggested mapping)
+*Input:* Current + previous payroll, approved overtime, employee master loaded; nothing corrected by hand.  
+*Expected / shown:* 'Every payroll column is clear': amounts Basic/Housing/Transport, gross total separate, gross = components verified in 99.4 % of rows, Approved Hours/Amount recognised.
+
+![Payroll - column check (suggested mapping)](gate_payroll_column_check.png)
+
+### Column check panel (close-up)
+*Input:* Same as above.  
+*Expected / shown:* What each column is used for; information lines marked i.
+
+![Column check panel (close-up)](gate_payroll_column_check_panel.png)
+
+### Unsafe mapping: Run refused
+*Input:* Gross Pay ticked as an amount together with Basic Salary (the rc.4 suggestion), Run pressed.  
+*Expected / shown:* No run started; 'Still needed: confirm the column check' and the reason in the panel - no dialog.
+
+![Unsafe mapping: Run refused](gate_payroll_column_check_needs_confirmation.png)
+
+### Point to confirm
+*Input:* Same.  
+*Expected / shown:* 'One pay change is reported twice. Keep only one of them, or confirm.' plus the check box.
+
+![Point to confirm](gate_payroll_column_check_confirm_panel.png)
+
+### Conflicting mapping blocked
+*Input:* Gross Pay also ticked as one of its own components.  
+*Expected / shown:* Marked with a cross; no confirmation possible until corrected.
+
+![Conflicting mapping blocked](gate_payroll_column_check_blocked_panel.png)
+
+### Saved workflow on a changed file
+*Input:* Saved payroll workflow applied to a file where 'Gross Pay' is now 'Total Pay'.  
+*Expected / shown:* Run refused: 'saved column Gross Pay is not in the new file - choose it again' (rc.4 dropped it silently).
+
+![Saved workflow on a changed file](gate_payroll_saved_workflow_schema_changed.png)
+
+### Changed file - column check
+*Input:* Same.  
+*Expected / shown:* Cross-marked line naming the missing column and file.
+
+![Changed file - column check](gate_payroll_saved_workflow_schema_changed_panel.png)
+
+### Payroll results (suggested mapping)
+*Input:* Run with the suggested mapping, Employee Name required.  
+*Expected / shown:* 13 errors, 71 to review - identical to the ground truth (84).
+
+![Payroll results (suggested mapping)](gate_payroll_results.png)
+
+### Gross differs from its components
+*Input:* Search 'Total mismatch'.  
+*Expected / shown:* Exact differences (e.g. -250.00, 0.01) for the planted employees.
+
+![Gross differs from its components](gate_payroll_total_mismatches.png)
+
+### Period comparison
+*Input:* Results view.  
+*Expected / shown:* 31 changed amounts with previous, current, difference, % and flag - each value verified in the export.
+
+![Period comparison](gate_payroll_period_comparison.png)
+
+### Arabic — Column check panel (close-up)
+*Input:* Same as above.  
+*Expected / shown:* What each column is used for; information lines marked i.
+
+![Arabic — Column check panel (close-up)](arabic_gate_payroll_column_check_panel.png)
+
+### Arabic — Point to confirm
+*Input:* Same.  
+*Expected / shown:* 'One pay change is reported twice. Keep only one of them, or confirm.' plus the check box.
+
+![Arabic — Point to confirm](arabic_gate_payroll_column_check_confirm_panel.png)
+
+### Arabic — Payroll results (suggested mapping)
+*Input:* Run with the suggested mapping, Employee Name required.  
+*Expected / shown:* 13 errors, 71 to review - identical to the ground truth (84).
+
+![Arabic — Payroll results (suggested mapping)](arabic_gate_payroll_results.png)
+
+### Arabic — Period comparison
+*Input:* Results view.  
+*Expected / shown:* 31 changed amounts with previous, current, difference, % and flag - each value verified in the export.
+
+![Arabic — Period comparison](arabic_gate_payroll_period_comparison.png)
+
+## Release gates (rc.5): malformed CSV, daily layout, branch/manager, Hijri
+
+### Malformed CSV refused
+*Input:* e06_broken_quotes.csv (quote opened on line 2, never closed).  
+*Expected / shown:* Not imported; the line to fix and what to do (EN/AR).
+
+![Malformed CSV refused](gate_csv_rejected_message.png)
+
+### Malformed CSV - nothing loaded
+*Input:* Same.  
+*Expected / shown:* The file card stays empty: no merged employee table is created.
+
+![Malformed CSV - nothing loaded](gate_csv_rejected_window.png)
+
+### Attendance - daily layout
+*Input:* 15_attendance_daily_2026-10.xlsx (one row per employee per day, 40 employees).  
+*Expected / shown:* 24 findings identical to the ground truth: late 11/45, early 11/120, overtime 30/95/360, missing in/out, no punches, off-day work, duplicates, invalid time/date, missing ID.
+
+![Attendance - daily layout](gate_attendance_daily_issues.png)
+
+### Daily layout - daily table
+*Input:* Results view.  
+*Expected / shown:* One row per employee and day with minutes late / early / overtime.
+
+![Daily layout - daily table](gate_attendance_daily_results.png)
+
+### Department report by branch
+*Input:* Group by Branch.  
+*Expected / shown:* Dammam 197, Jeddah 247, Madinah 151, Riyadh HQ 405 = expected; 1,000 in total.
+
+![Department report by branch](gate_department_by_branch.png)
+
+### Department report by manager
+*Input:* Group by Manager ID.  
+*Expected / shown:* 33 groups incl. (blank) for top managers; counts identical to the ground truth.
+
+![Department report by manager](gate_department_by_manager.png)
+
+### Contracts with Hijri dates
+*Input:* 16_contracts_hijri.xlsx, format Hijri YYYY/MM/DD.  
+*Expected / shown:* Converted Gregorian dates and day counts identical to Windows' Umm al-Qura calendar; invalid Hijri dates reported.
+
+![Contracts with Hijri dates](gate_contracts_hijri_results.png)
+
+## Release gates (rc.5): verified payroll export in Microsoft Excel
+
+### Excel: payroll column totals
+*Input:* gate_payroll_en.xlsx exported from the app window.  
+*Expected / shown:* 16,749,000.75 / 16,828,289.375 / 79,288.625 - stored values equal the expected decimals (Excel's General format rounds the display to the column width).
+
+![Excel: payroll column totals](excel_gate_payroll_column_totals.png)
+
+### Excel: period comparison
+*Input:* Same file.  
+*Expected / shown:* All 31 rows verified value by value (previous, current, difference, %, flag).
+
+![Excel: period comparison](excel_gate_payroll_period_comparison.png)
+
+### Excel: payroll findings
+*Input:* Same file.  
+*Expected / shown:* 84 findings with exact IDs, rows and amounts.
+
+![Excel: payroll findings](excel_gate_payroll_all_findings.png)
+
+### Excel: Arabic period comparison
+*Input:* gate_payroll_ar.xlsx.  
+*Expected / shown:* Right-to-left sheet, same verified values.
+
+![Excel: Arabic period comparison](excel_gate_payroll_period_comparison_arabic.png)
 
 ## Dashboard
 
@@ -518,6 +674,54 @@ exported PDFs rendered with PyMuPDF. Open `index.html` for the same gallery with
 *Expected / shown:* “Saved … — 12 errors and 72 items to review are listed in the report”, Open folder.
 
 ![Arabic — Export confirmation](arabic_export_success_confirmation.png)
+
+### Arabic — Payroll - column check (suggested mapping)
+*Input:* Current + previous payroll, approved overtime, employee master loaded; nothing corrected by hand.  
+*Expected / shown:* 'Every payroll column is clear': amounts Basic/Housing/Transport, gross total separate, gross = components verified in 99.4 % of rows, Approved Hours/Amount recognised.
+
+![Arabic — Payroll - column check (suggested mapping)](arabic_gate_payroll_column_check.png)
+
+### Arabic — Conflicting mapping blocked
+*Input:* Gross Pay also ticked as one of its own components.  
+*Expected / shown:* Marked with a cross; no confirmation possible until corrected.
+
+![Arabic — Conflicting mapping blocked](arabic_gate_payroll_column_check_blocked_panel.png)
+
+### Arabic — Point to confirm
+*Input:* Same.  
+*Expected / shown:* 'One pay change is reported twice. Keep only one of them, or confirm.' plus the check box.
+
+![Arabic — Point to confirm](arabic_gate_payroll_column_check_confirm_panel.png)
+
+### Arabic — Unsafe mapping: Run refused
+*Input:* Gross Pay ticked as an amount together with Basic Salary (the rc.4 suggestion), Run pressed.  
+*Expected / shown:* No run started; 'Still needed: confirm the column check' and the reason in the panel - no dialog.
+
+![Arabic — Unsafe mapping: Run refused](arabic_gate_payroll_column_check_needs_confirmation.png)
+
+### Arabic — Column check panel (close-up)
+*Input:* Same as above.  
+*Expected / shown:* What each column is used for; information lines marked i.
+
+![Arabic — Column check panel (close-up)](arabic_gate_payroll_column_check_panel.png)
+
+### Arabic — Period comparison
+*Input:* Results view.  
+*Expected / shown:* 31 changed amounts with previous, current, difference, % and flag - each value verified in the export.
+
+![Arabic — Period comparison](arabic_gate_payroll_period_comparison.png)
+
+### Arabic — Payroll results (suggested mapping)
+*Input:* Run with the suggested mapping, Employee Name required.  
+*Expected / shown:* 13 errors, 71 to review - identical to the ground truth (84).
+
+![Arabic — Payroll results (suggested mapping)](arabic_gate_payroll_results.png)
+
+### Arabic — Gross differs from its components
+*Input:* Search 'Total mismatch'.  
+*Expected / shown:* Exact differences (e.g. -250.00, 0.01) for the planted employees.
+
+![Arabic — Gross differs from its components](arabic_gate_payroll_total_mismatches.png)
 
 ### Arabic — Duplicate rows filtered
 *Input:* Search “Duplicate row”.  

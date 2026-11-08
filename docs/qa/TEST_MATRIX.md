@@ -1,4 +1,4 @@
-# HRFlow 1.1 — QA test matrix
+# HRFlow 1.1 — QA test matrix (rc.4 campaign + rc.5 release gates)
 
 Status: **PASS** = executed and its output checked against an independent expectation; **FAIL** = still
 failing; **BLOCKED** = could not be executed; **NOT TESTED** = not covered by this campaign.
@@ -27,7 +27,9 @@ Defects found are listed in `DEFECT_LOG.md`; the status shown is the status **af
 | Contract expiration | −400, −30, −1, 0, 1, 29, 30, 31, 59, 60, 61, 89, 90, 91, 365 days; missing; invalid; ambiguous; Arabic digits; end<start | exclusive bands; 58 findings | 58/58 | PASS | `results/contracts.json` |
 | Document expiration | 4 types, several per employee, passport window 180 (179/180/181), missing, invalid, same document twice | 133 findings | 133/133 | PASS | `results/documents.json` |
 | Department reports | group by department incl. 5 blanks; sensitive columns | totals per group = source (sum 1,000); pay columns excluded | identical | PASS | `results/department.json` |
-| Department — by branch / manager | other grouping columns | — | executed only by unit tests | NOT TESTED (campaign) | — |
+| Department — by branch / manager | group by Branch, Manager ID, Branch + Department; missing / no group column | 4 / 33 / 35 groups with exact counts; errors refused | identical; both errors refused (rc.5) | PASS | `results/department_groups.json`, `evidence/gate_department_by_*` |
+| Attendance — daily layout | late 10/11/45, early 10/11/120, overtime 29/30/95/360, missing in/out, empty row, no row, Friday and holiday work, duplicate day, invalid time/date, missing ID, Arabic-digit time, long shift | 24 findings with exact minutes | 24/24 (rc.5) | PASS | `results/attendance_daily.json`, `evidence/gate_attendance_daily_*` |
+| Contracts — Hijri dates | YYYY/MM/DD and DD/MM/YYYY; −400 … +900 days; Arabic-Indic digits; `هـ` suffix; month 13; day 30 of a 29-day month; year 1200; Gregorian year; empty | conversions = Windows .NET Umm al-Qura; 20 findings | 20/20 in both orders, all conversions equal (rc.5) | PASS | `results/contracts_hijri.json`, `evidence/gate_contracts_hijri_results.png` |
 
 ## B. End-to-end scenarios (real application window)
 
@@ -46,7 +48,7 @@ Defects found are listed in `DEFECT_LOG.md`; the status shown is the status **af
 |---|---|---|---|
 | Empty workbook / headers only | clear notice, no crash | IMPORT_NO_DATA / INSPECT_NO_ROWS | PASS |
 | 400 columns, duplicate headers, 32,000-char cell, Arabic + emoji | imported and exported intact | intact | PASS |
-| Broken CSV quoting | merged records flagged | CSV_MULTILINE_VALUE (QA-D06) | PASS |
+| Broken CSV quoting | refused with the line to fix (rc.5 policy) | `err.csv_unclosed_quote`, line 2 (QA-D14) | PASS |
 | Text file named .xlsx, random bytes .xls | refused with message | refused | PASS |
 | Password-protected workbook (Excel-encrypted) | clear message | specific message (QA-D08) | PASS |
 | Formula cells without saved values | empty, reported, never recalculated | EMPTY_COLUMN | PASS |
@@ -97,5 +99,78 @@ Defects found are listed in `DEFECT_LOG.md`; the status shown is the status **af
 |---|---|---|---|
 | Build + frozen self-test | this PC | 16/16 | PASS |
 | Install without admin, launch with Python off PATH, uninstall | this PC | 5.9 s, 172 MB, clean removal | PASS |
-| Hands-on GUI workflows in the installed copy | this PC | desktop control not granted | BLOCKED |
+| Hands-on GUI workflows in the installed copy (rc.4) | this PC | desktop control not granted | BLOCKED |
 | Test suite + installer build/install/launch/self-test | GitHub Actions, clean Windows Server (run 42486553917) | 223 passed; 4.8 s, 149 MB, 16/16 | PASS |
+
+## G. Release gates (rc.5)
+
+### G1. CSV structural integrity (`tests/integration/test_csv_integrity.py`, 26 tests)
+
+| Case | Expected (policy) | Actual | Status |
+|---|---|---|---|
+| 1 Valid CSV without quotes | imported exactly, no error/review notice | exact records | PASS |
+| 2 Quoted commas (`"Hassan, Ali"`, `"8,500"`) | one field each | exact | PASS |
+| 3 Quoted line breaks (LF and CRLF) | accepted; information notice only; record numbers continuous | 3 records, INFO notice | PASS |
+| 4 Escaped quotes (`""`) | one `"` in the value | exact | PASS |
+| 5 Unclosed quote (end of file) | refused, line of the opening quote | `err.csv_unclosed_quote` line 3 | PASS |
+| 5b Unclosed quote resumed by a later quote (silent-merge case) | refused | `err.csv_merged_records` line 2 | PASS |
+| 6 Broken escaping (`"Ali "Abu" Hassan"`, `"Ali"x`, `\"`) | refused | `err.csv_bad_quote` line 2 | PASS |
+| 7 Inconsistent field counts (missing field, unquoted `9,100`, unquoted line break) | refused with expected/found | `err.csv_field_count` | PASS |
+| 7b Trailing delimiter, blank lines, title rows above header | accepted | accepted | PASS |
+| 8 Empty fields (`,,` and `""`) | empty values | empty | PASS |
+| 9 Arabic UTF-8 (with and without BOM), Arabic comma inside quotes | exact | exact | PASS |
+| 10 Windows-1256 | encoding confirmed by the user, then exact; malformed cp1256 refused | as expected | PASS |
+| 11 UTF-16 (tab-separated) | exact; malformed refused | as expected | PASS |
+| 12 Large valid CSV (60,000 rows with multi-line notes) | all rows, IDs with leading zeros | 60,000 unique IDs | PASS |
+| 13 Malformed content at the end of a large file (3 kinds) | refused with the exact line (60,063) | exact line | PASS |
+| Messages | EN + AR, file name and line, no cell values | as expected | PASS |
+| Edge campaign / merge with CSV branch files | e06 refused; Riyadh UTF-8-BOM and Dammam cp1256 CSV still merge (104 rows) | as expected | PASS |
+
+### G2. Payroll column mapping (`tests/integration/test_payroll_mapping.py`, 19 tests + UI tests)
+
+| Case | Expected | Actual | Status |
+|---|---|---|---|
+| Standard English payroll | amounts = basic/housing/transport, gross separate, components verified, no question | as expected | PASS |
+| Common Arabic headers | same mapping | as expected | PASS |
+| Mixed Arabic/English and variants (`Emp No.`, `Basic Pay`, `OT Hrs`, `Total Earnings`) | recognised | as expected | PASS |
+| Gross vs components confusion (Basic + Gross compared) | needs confirmation; run refused until confirmed | `map.confirm.total_and_components` | PASS |
+| Gross inside its own components | blocked | `map.block.total_in_components` | PASS |
+| Components when the file does not support the formula | not suggested; explicit choice → confirm (0.0 %) | as expected | PASS |
+| Similarly named salary fields (`Gross Pay` + `Gross Salary`, `Employee ID` + `Employee Number`, `Salary Advance`) | ambiguity to confirm / best match kept | as expected | PASS |
+| Missing employee ID | blocked with explanation | as expected | PASS |
+| Missing / unrecognised overtime approval columns | `Approved Hours/Amount` (EN/AR) recognised; otherwise blocked | as expected | PASS |
+| Previous payroll without the ID / amount columns | blocked / confirm | as expected | PASS |
+| Reordered columns | same mapping and same confirmation fingerprint | as expected | PASS |
+| Renamed column in a saved mapping | blocked, never silently dropped (QA-D18) | as expected | PASS |
+| Saved workflow with unchanged vs changed schema | runs without a question / reviewed again | as expected | PASS |
+| Duplicate / incompatible assignments (ID or hours as money, two roles on one column) | blocked | as expected | PASS |
+| Invalid numeric values (text column as amount, `8,5OO`, mostly `n/a`) | blocked / reported per row / confirm | as expected | PASS |
+| Exact decimal calculations (1000.10 + 200.20, 1,250,000.75) | exact `Decimal`, one-fils mismatch reported | as expected | PASS |
+| GUI: inline panel, refusal without dialog, confirmation check box, saved workflow | as designed | `evidence/gate_payroll_*` | PASS |
+
+### G3. Independent export validation (`qa/horizon/validate_exports.py`)
+
+| Report | What is compared | Result | Status |
+|---|---|---|---|
+| Payroll EN/AR (engine) and EN/AR exported through the app window | 84 findings (IDs, rows, amounts, %), column totals (exact `Decimal`), 31-row period comparison (every value + flag), CSV = Excel cell by cell, PDF counts / IDs / amounts / clipping | all equal | PASS |
+| Attendance (+ employee master) | 303 findings; 19,615 daily rows; minutes of every late/early/overtime day; no-punch days; exceptions by department totals; CSV; PDF | all equal | PASS |
+| Attendance daily layout | 24 findings; 10-minute boundary shown but not flagged; CSV; PDF | all equal | PASS |
+| Leave, monthly, validate | every finding with its values; CSV; PDF | all equal | PASS |
+| Compare | 45 changed cells with exact before/after; added / removed IDs; modified records; duplicate key | all equal | PASS |
+| Contracts, documents, Hijri contracts | days remaining for every expiring / expired record; status counts per band | all equal | PASS |
+| Department (department, branch, manager, branch + department) | count per group, every employee once, one sheet per department, pay columns excluded | all equal | PASS |
+| Merge | every input row once, rows per file, duplicates kept, conflicting values preserved, missing column empty, aligned headers | all equal | PASS |
+| Clean | 202 records, no stray spaces, Arabic-digit IDs converted with zeros, missing IDs blank, change log complete | all equal | PASS |
+| Formula injection | `=HYPERLINK`, `+cmd`, `@SUM` neutralised in xlsx and csv | neutralised | PASS |
+| **Total** | **286 checks** | **286 passed** | PASS |
+
+### G4. Real application coverage
+
+| Area | How | Result | Status |
+|---|---|---|---|
+| Payroll column check, unsafe/blocked mapping, saved workflow on changed file (EN/AR) | real `MainWindow` from source (`gui_gates.py`) | as designed; screenshots | PASS |
+| Malformed CSV refused in the window | same | message, nothing loaded | PASS |
+| Daily layout, department by branch / manager, Hijri contracts in the window | same | results equal the ground truth | PASS |
+| Payroll exported from the window (EN/AR) | app export flow → validator | 2 × (Excel + PDF) all checks pass | PASS |
+| Installed executable: install, launch, self-test incl. payroll with column check, malformed CSV refusal and the main window driven off-screen (load files → column check → Run → export), uninstall | `scripts/verify_installer.ps1` | see section F | see F |
+| Hands-on GUI workflows in the installed copy | requires desktop control | see `QA_REPORT.md` | see QA_REPORT |

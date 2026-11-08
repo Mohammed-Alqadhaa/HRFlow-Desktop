@@ -9,7 +9,7 @@ Error,Unreadable punch,"The punch date/time in ""Time"" cannot be read.",02_atte
 Error,Schedule without ID,The shift schedule row has no employee ID.,03_shift_schedule.xlsx [Schedule],84,Employee ID,,
 Error,Invalid shift time,The shift start or end time is not a valid time.,03_shift_schedule.xlsx [Schedule],85,Shift Start,000214,8 o'clock - 17:00
 Error,Leave end before start,Leave ends (2026-10-15) before it starts (2026-10-20).,04_leave_requests_2026-10.xlsx [Leave],51,End Date,000468,
-Error,Missing employee ID,The leave record has no employee ID.,04_leave_requests_2026-10.xlsx [Leave],52,Employee ID,,
+Error,Leave record without employee ID,The leave record has no employee ID.,04_leave_requests_2026-10.xlsx [Leave],52,Employee ID,,
 Error,Missing leave date,"Leave date ""Start Date"" is empty.",04_leave_requests_2026-10.xlsx [Leave],53,Start Date,000274,
 Needs review,No punches,No attendance recorded on working day 2026-10-08. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000336,2026-10-08
 Needs review,No punches,No attendance recorded on working day 2026-10-19. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000382,2026-10-19

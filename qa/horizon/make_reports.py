@@ -262,6 +262,9 @@ def main() -> None:
     w("")
     w("No expectation was changed to make HRFlow pass where HRFlow was wrong: those cases are defects")
     w("QA-D01 … QA-D13 in `DEFECT_LOG.md`, fixed in the code with regression tests.")
+    from report_gates import gates_section
+
+    L.extend(gates_section())
     OUT.write_text("\n".join(L) + "\n", "utf-8")
     print("wrote", OUT)
 

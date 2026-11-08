@@ -32,7 +32,7 @@
  {
   "case": "Broken CSV quoting",
   "expect": "merged records must be flagged (notice) or refused",
-  "actual": "1 record(s); notices=['CSV_MULTILINE_VALUE']",
+  "actual": "e06_broken_quotes.csv was not imported: the quotation mark opened on line 2 is never closed, so the rest of the file would be read as one value. Add the missing quote (\") or save the file from Excel again.",
   "verdict": "PASS"
  },
  {
@@ -110,7 +110,7 @@
  {
   "case": "Export: Folder does not exist",
   "expect": "useful message",
-  "actual": "The folder does not exist: %TEMP%\\tmpelt8s88_\\missing_dir",
+  "actual": "The folder does not exist: %TEMP%\\tmpwyyu6_to\\missing_dir",
   "verdict": "PASS"
  },
  {
@@ -128,7 +128,7 @@
  {
   "case": "Export into read-only folder",
   "expect": "useful message",
-  "actual": "You do not have permission to save files in this folder: %TEMP%\\tmpelt8s88_\\readonly. Choose another folder, such as Documents.",
+  "actual": "You do not have permission to save files in this folder: %TEMP%\\tmpwyyu6_to\\readonly. Choose another folder, such as Documents.",
   "verdict": "PASS"
  },
  {

@@ -477,6 +477,287 @@
   }
  },
  "comparison_rows": 31,
+ "comparison": [
+  {
+   "key": "000035",
+   "column": "Basic Salary",
+   "previous": "37350",
+   "current": "39217.50",
+   "difference": "1867.50",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000059",
+   "column": "Basic Salary",
+   "previous": "12200",
+   "current": "15860.00",
+   "difference": "3660.00",
+   "pct": "30.00",
+   "flagged": true
+  },
+  {
+   "key": "000066",
+   "column": "Basic Salary",
+   "previous": "6900",
+   "current": "8280.00",
+   "difference": "1380.00",
+   "pct": "20.00",
+   "flagged": true
+  },
+  {
+   "key": "000111",
+   "column": "Basic Salary",
+   "previous": "22150",
+   "current": "23257.50",
+   "difference": "1107.50",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000129",
+   "column": "Basic Salary",
+   "previous": "19200",
+   "current": "20160.00",
+   "difference": "960.00",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000133",
+   "column": "Basic Salary",
+   "previous": "4650",
+   "current": "5812.50",
+   "difference": "1162.50",
+   "pct": "25.00",
+   "flagged": true
+  },
+  {
+   "key": "000151",
+   "column": "Basic Salary",
+   "previous": "9400",
+   "current": "10904.00",
+   "difference": "1504.00",
+   "pct": "16.00",
+   "flagged": true
+  },
+  {
+   "key": "000196",
+   "column": "Basic Salary",
+   "previous": "10600",
+   "current": "11130.00",
+   "difference": "530.00",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000211",
+   "column": "Housing Allowance",
+   "previous": "2675.00",
+   "current": "-1250.00",
+   "difference": "-3925.00",
+   "pct": "-146.73",
+   "flagged": true
+  },
+  {
+   "key": "000281",
+   "column": "Basic Salary",
+   "previous": "23150",
+   "current": "24307.50",
+   "difference": "1157.50",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000298",
+   "column": "Basic Salary",
+   "previous": "11550",
+   "current": "13167.00",
+   "difference": "1617.00",
+   "pct": "14.00",
+   "flagged": true
+  },
+  {
+   "key": "000313",
+   "column": "Basic Salary",
+   "previous": "13200",
+   "current": "14652.00",
+   "difference": "1452.00",
+   "pct": "11.00",
+   "flagged": true
+  },
+  {
+   "key": "000321",
+   "column": "Basic Salary",
+   "previous": "15650",
+   "current": "18467.00",
+   "difference": "2817.00",
+   "pct": "18.00",
+   "flagged": true
+  },
+  {
+   "key": "000369",
+   "column": "Basic Salary",
+   "previous": "13000",
+   "current": "13650.00",
+   "difference": "650.00",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000378",
+   "column": "Basic Salary",
+   "previous": "17200",
+   "current": "20984.00",
+   "difference": "3784.00",
+   "pct": "22.00",
+   "flagged": true
+  },
+  {
+   "key": "000386",
+   "column": "Basic Salary",
+   "previous": "23600",
+   "current": "25960.00",
+   "difference": "2360.00",
+   "pct": "10.00",
+   "flagged": true
+  },
+  {
+   "key": "000397",
+   "column": "Basic Salary",
+   "previous": "4000",
+   "current": "4200.00",
+   "difference": "200.00",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000433",
+   "column": "Basic Salary",
+   "previous": "7200",
+   "current": "10080.00",
+   "difference": "2880.00",
+   "pct": "40.00",
+   "flagged": true
+  },
+  {
+   "key": "000465",
+   "column": "Basic Salary",
+   "previous": "10000.00",
+   "current": "10999.50",
+   "difference": "999.50",
+   "pct": "10.00",
+   "flagged": false
+  },
+  {
+   "key": "000504",
+   "column": "Basic Salary",
+   "previous": "5600",
+   "current": "15000.125",
+   "difference": "9400.125",
+   "pct": "167.86",
+   "flagged": true
+  },
+  {
+   "key": "000509",
+   "column": "Basic Salary",
+   "previous": "15550",
+   "current": "17105.00",
+   "difference": "1555.00",
+   "pct": "10.00",
+   "flagged": true
+  },
+  {
+   "key": "000575",
+   "column": "Basic Salary",
+   "previous": "11800",
+   "current": "17700.00",
+   "difference": "5900.00",
+   "pct": "50.00",
+   "flagged": true
+  },
+  {
+   "key": "000657",
+   "column": "Basic Salary",
+   "previous": "24950",
+   "current": "28692.50",
+   "difference": "3742.50",
+   "pct": "15.00",
+   "flagged": true
+  },
+  {
+   "key": "000660",
+   "column": "Basic Salary",
+   "previous": "9800",
+   "current": "10976.00",
+   "difference": "1176.00",
+   "pct": "12.00",
+   "flagged": true
+  },
+  {
+   "key": "000673",
+   "column": "Basic Salary",
+   "previous": "18600",
+   "current": "19530.00",
+   "difference": "930.00",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000705",
+   "column": "Basic Salary",
+   "previous": "24300",
+   "current": "25515.00",
+   "difference": "1215.00",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000793",
+   "column": "Basic Salary",
+   "previous": "23400",
+   "current": "19890.00",
+   "difference": "-3510.00",
+   "pct": "-15.00",
+   "flagged": true
+  },
+  {
+   "key": "000887",
+   "column": "Basic Salary",
+   "previous": "10250",
+   "current": "10762.50",
+   "difference": "512.50",
+   "pct": "5.00",
+   "flagged": false
+  },
+  {
+   "key": "000893",
+   "column": "Basic Salary",
+   "previous": "13300",
+   "current": "15029.00",
+   "difference": "1729.00",
+   "pct": "13.00",
+   "flagged": true
+  },
+  {
+   "key": "000903",
+   "column": "Basic Salary",
+   "previous": "8000.00",
+   "current": "8800.00",
+   "difference": "800.00",
+   "pct": "10.00",
+   "flagged": true
+  },
+  {
+   "key": "000914",
+   "column": "Transport Allowance",
+   "previous": "0",
+   "current": "750",
+   "difference": "750",
+   "pct": null,
+   "flagged": true
+  }
+ ],
  "current_rows": 984,
  "notes": [
   "Change flagged when |difference| x 100 >= threshold x |previous| (unrounded), or previous is 0.",

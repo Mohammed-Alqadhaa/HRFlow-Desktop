@@ -325,6 +325,7 @@ def t_payroll() -> TaskResult:
     totals = res.output("out.column_totals")
     tot_actual = {r[0]: r for r in totals.iter_rows()} if totals is not None else {}
     files = export_all(res, "payroll")
+    export_all(res, "payroll", "ar")  # Arabic report, checked by validate_exports.py
     chk = verify_exports(res, files, [e["cases"]["boundary_10"], "000001"])
     out = summarize("payroll", m, {
         "totals_expected": e["totals"], "totals_actual": {k: list(v) for k, v in tot_actual.items()},
@@ -626,9 +627,125 @@ def t_merge() -> TaskResult:
     return res
 
 
+
+
+# ------------------------------------------------------------------ release gates: new ground truth
+def t_attendance_daily() -> TaskResult:
+    e = exp("attendance_daily")
+    pol = POLICY["attendance"]
+    att = ds("15_attendance_daily_2026-10.xlsx")
+    auto = suggest_mapping(TASKS["attendance"].slots[0], att)
+    ti = TaskInputs(
+        datasets={"attendance": [att]},
+        mapping={"attendance": {"employee_id": "Employee ID", "name": "Employee Name", "date": "Date",
+                                "check_in": "Check In", "check_out": "Check Out"}},
+        options={"layout": "daily", "working_days": pol["working_days"], "shift_start": "08:00",
+                 "shift_end": "17:00", "grace_late": pol["grace_late"], "grace_early": pol["grace_early"],
+                 "overtime_threshold": pol["overtime_threshold"], "duplicate_window": pol["duplicate_window"],
+                 "day_boundary": pol["day_boundary"], "holidays": "\n".join(pol["holidays"]),
+                 "period_start": pol["period_start"], "period_end": pol["period_end"],
+                 "report_missing_days": True, "date_format": "auto"},
+    )
+    res, t_run = timed(run_task, "attendance", ti)
+    actual = [norm(f) for f in res.findings]
+    m = match(e["findings"], actual,
+              {"LATE_ARRIVAL": ["minutes"], "EARLY_DEPARTURE": ["minutes"], "OVERTIME_CANDIDATE": ["minutes"],
+               "DUPLICATE_DAY_RECORD": ["first_row"]},
+              scope=non_info_codes(res))
+    summary = res.primary_output().df
+    files = export_all(res, "attendance_daily")
+    out = summarize("att_daily", m, {"auto_mapping": auto, "run_s": t_run, "exports": files,
+                                     "counts": dict(Counter(f.code for f in res.findings)),
+                                     "summary_rows": summary.height, "rows": e["rows"]})
+    save("attendance_daily", {"match": m, **out})
+    return res
+
+
+def t_hijri() -> dict:
+    e = exp("contracts_hijri")
+    results = {}
+    for sheet, fmt in (("YMD", "hijri_ymd"), ("DMY", "hijri_dmy")):
+        data = ds("16_contracts_hijri.xlsx", sheet)
+        ti = TaskInputs(datasets={"data": [data]},
+                        mapping={"data": {"employee_id": "Employee ID", "name": "Full Name",
+                                          "contract_end": "Contract End (Hijri)"}},
+                        options={"reference_date": e["reference_date"], "periods": "30, 60, 90",
+                                 "blank_is_open_ended": False, "date_format": fmt})
+        res, t_run = timed(run_task, "contracts", ti)
+        actual = [norm(f) for f in res.findings]
+        m = match(e["findings"], actual, {"CONTRACT_EXPIRING": ["days", "period"], "CONTRACT_EXPIRED": ["days"]},
+                  scope=non_info_codes(res))
+        table = res.primary_output().df
+        greg_col = "contract_end" if "contract_end" in table.columns else None
+        files = export_all(res, f"contracts_hijri_{sheet.lower()}")
+        conv = {}
+        if greg_col is not None:
+            idc = table.columns[0]
+            for r in table.iter_rows(named=True):
+                conv[str(r[idc])] = None if r[greg_col] is None else str(r[greg_col])[:10]
+        wrong = [c for c in e["cases"] if conv.get(c["key"]) not in (c["gregorian"], None)]
+        if wrong:
+            m["field_mismatches"].append({"gregorian_conversion": wrong})
+        out = summarize(f"hijri_{sheet.lower()}", m, {"format": fmt, "run_s": t_run, "exports": files,
+                                                      "converted": conv, "table_columns": table.columns,
+                                                      "counts": dict(Counter(f.code for f in res.findings))})
+        results[sheet] = {"match": m, **out}
+    save("contracts_hijri", results)
+    return results
+
+
+def t_department_groups() -> dict:
+    e = exp("department")
+    master = ds("01_employees_master.xlsx")
+    cols = ["Employee ID", "Full Name", "Department", "Branch", "Job Title", "Manager ID", "Status"]
+    cases = {"branch": (["Branch"], e["by_branch"]),
+             "manager": (["Manager ID"], e["by_manager"]),
+             "branch_department": (["Branch", "Department"], e["by_branch_department"])}
+    results: dict = {}
+    for name, (group_by, expected) in cases.items():
+        ti = TaskInputs(datasets={"data": [master]}, mapping={"data": {"group_by": group_by, "columns": cols}},
+                        options={"allow_sensitive": False, "sheet_per_group": name != "manager",
+                                 "missing_data_summary": True})
+        res, t_run = timed(run_task, "department", ti)
+        summ = res.output("out.group_summary")
+        actual: dict[str, int] = {}
+        for r in summ.iter_rows():
+            k = " | ".join("" if v in (None, "(blank)") else str(v) for v in r[: len(group_by)])
+            actual[k] = int(r[len(group_by)])
+        m = {"expected": len(expected), "missing": [], "unexpected": [], "field_mismatches": []}
+        for k, n in expected.items():
+            if k not in actual:
+                m["missing"].append({"group": k, "expected": n})
+            elif actual[k] != n:
+                m["field_mismatches"].append({"group": k, "expected": n, "actual": actual[k]})
+        m["unexpected"] = [{"group": k, "actual": v} for k, v in actual.items() if k not in expected]
+        combined = res.primary_output().df
+        if combined.height != e["total"] or sum(actual.values()) != e["total"]:
+            m["field_mismatches"].append({"total": e["total"], "rows": combined.height, "sum": sum(actual.values())})
+        m["matched"] = m["expected"] - len(m["missing"]) - len(m["field_mismatches"])
+        files = export_all(res, f"department_{name}")
+        results[name] = {"match": m, **summarize(f"dept_{name}", m, {"group_by": group_by, "run_s": t_run,
+                                                                     "groups_actual": actual, "exports": files})}
+    # error / boundary cases
+    errs = {}
+    for label, mapping in (("missing group column", {"group_by": ["Region"], "columns": cols}),
+                           ("no group column", {"group_by": [], "columns": cols})):
+        try:
+            run_task("department", TaskInputs(datasets={"data": [master]}, mapping={"data": mapping}, options={}))
+            errs[label] = "ran (should refuse)"
+        except Exception as exc:  # expected: ConfigError with a clear message
+            errs[label] = f"{type(exc).__name__}: {getattr(exc, 'key', exc)}"
+    ok = all(v.startswith("ConfigError") for v in errs.values())
+    print(f"dept_errors  {'PASS' if ok else 'CHECK'} {errs}")
+    results["errors"] = {"pass": ok, "cases": errs}
+    save("department_groups", results)
+    return results
+
+
 TASK_FUNCS = {"attendance": t_attendance, "attendance_master": lambda: t_attendance(True), "leave": t_leave, "payroll": t_payroll, "monthly": t_monthly,
               "compare": t_compare, "contracts": t_contracts, "documents": t_documents,
-              "department": t_department, "register": t_register, "merge": t_merge}
+              "department": t_department, "register": t_register, "merge": t_merge,
+              "attendance_daily": t_attendance_daily, "hijri": t_hijri, "department_groups": t_department_groups}
 
 if __name__ == "__main__":
     wanted = sys.argv[1:] or list(TASK_FUNCS)

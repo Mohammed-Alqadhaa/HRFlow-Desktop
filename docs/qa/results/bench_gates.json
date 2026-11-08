@@ -1,0 +1,51 @@
+[
+ {
+  "label": "rc.4",
+  "rows": 100000,
+  "csv_mb": 6.3,
+  "csv_import_s": 0.441,
+  "suggest_mapping_s": 0.0,
+  "column_check_s": null,
+  "payroll_run_s": 2.117,
+  "findings": 4219,
+  "amount_columns": [
+   "Basic Salary",
+   "Gross Pay"
+  ],
+  "cores": "2 (P-cores 0-1)",
+  "peak_rss_mb": 270
+ },
+ {
+  "label": "rc.5-same-mapping",
+  "rows": 100000,
+  "csv_mb": 6.3,
+  "csv_import_s": 0.462,
+  "suggest_mapping_s": 0.067,
+  "column_check_s": 0.052,
+  "payroll_run_s": 2.115,
+  "findings": 4219,
+  "amount_columns": [
+   "Basic Salary",
+   "Gross Pay"
+  ],
+  "cores": "2 (P-cores 0-1)",
+  "peak_rss_mb": 266
+ },
+ {
+  "label": "rc.5",
+  "rows": 100000,
+  "csv_mb": 6.3,
+  "csv_import_s": 0.428,
+  "suggest_mapping_s": 0.071,
+  "column_check_s": 0.162,
+  "payroll_run_s": 3.125,
+  "findings": 4494,
+  "amount_columns": [
+   "Basic Salary",
+   "Housing Allowance",
+   "Transport Allowance"
+  ],
+  "cores": "2 (P-cores 0-1)",
+  "peak_rss_mb": 304
+ }
+]

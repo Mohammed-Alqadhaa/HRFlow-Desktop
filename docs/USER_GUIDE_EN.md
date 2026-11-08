@@ -37,6 +37,10 @@ right, your input files as cards across the top, then the results. The steps are
    **Browse…** (**Ctrl+O**). Large files show progress and can be cancelled. The file
    card's **⋯** menu lets you replace the file, add more files or set the **Header row** (title rows
    above the headers are skipped automatically). If a file has several worksheets you are asked which one.
+   **CSV files are checked strictly:** a quotation mark that is never closed, text after a closing quote,
+   or a line with more or fewer fields than the header means values would be merged or shifted, so the
+   file is **not imported** and the message names the line to fix (open the file in Excel and save it
+   again, or correct that line). Multi-line text inside quotes is fine.
 2. **Preview.** The file appears in the results card (*Data* view) straight away.
 3. **Configure.** Open **Options** (**Ctrl+L**). Under **Columns**, HRFlow has already matched the employee ID, department, date…
    (English and Arabic headers are recognised); a counter shows how many are matched and which
@@ -153,6 +157,23 @@ previous period above your threshold (percentage and/or amount), new or missing 
 overtime that differs from the approved overtime file, and employees paid although terminated in
 the master data. All money arithmetic uses exact decimals.
 
+**Column check.** Because a wrong column gives a correct-looking but wrong report, the payroll page shows
+a *Column check* panel under **Options** before you run: which column is the employee ID, which amounts
+are compared month to month (basic salary and allowances), which column is the **gross total** and which
+components add up to it (suggested only when the file's own values confirm it), and which approved
+overtime columns are compared. Problems are listed in the panel:
+
+* ✕ **must be corrected** — e.g. a required column is missing, one column is used for two different
+  things, the gross total is one of its own components, a column chosen as an amount contains no numbers,
+  or a saved workflow refers to a column the new file does not have;
+* **!** **needs your confirmation** — e.g. the gross total and its components are both compared (one pay
+  change would be reported twice), the gross formula holds for few rows, or two columns look alike.
+  Tick **I have checked these columns** to continue;
+* *i* information only.
+
+The confirmation applies to exactly these columns and file layouts. A saved workflow keeps it: next
+month's file with the same layout runs without a question, a changed layout is checked again.
+
 ![Payroll (Arabic)](screenshots/12_payroll_ar.png)
 
 ## 8. File Comparison
@@ -213,7 +234,9 @@ always stated — HRFlow never shows a plain success message when items remain o
 After setting up a recurring file (e.g. the monthly attendance export), open **Workflows ▸ Save as
 workflow…** in the task. A workflow stores column names, mappings, date formats, keys and options —
 **never employee data**. When you later import a similar file, HRFlow offers to apply it; if the
-columns changed, it shows what is missing or new and asks you to confirm. On **Home**, **Quick run**
+columns changed, it shows what is missing or new and asks you to confirm. A saved column that the new
+file does not have is never dropped silently: the task says which column to choose again before it can
+run. On **Home**, **Quick run**
 lists your workflows: *Run with new file* asks for this month's file, applies the workflow and runs
 the task in one step. Manage workflows under **Settings ▸ Saved workflows** (rename, delete,
 import/export as JSON).

@@ -73,8 +73,8 @@
   "exports": {
    "xlsx": {
     "file": "docs/qa/outputs/clean_en.xlsx",
-    "bytes": 83258,
-    "seconds": 0.69
+    "bytes": 83256,
+    "seconds": 0.71
    },
    "csv": {
     "file": "docs/qa/outputs/clean_en.csv",
@@ -84,7 +84,7 @@
    "pdf": {
     "file": "docs/qa/outputs/clean_en.pdf",
     "bytes": 57566,
-    "seconds": 0.14
+    "seconds": 0.12
    }
   },
   "export_checks": {
@@ -144,8 +144,8 @@
   "exports": {
    "xlsx": {
     "file": "docs/qa/outputs/validate_en.xlsx",
-    "bytes": 28481,
-    "seconds": 0.28
+    "bytes": 28480,
+    "seconds": 0.26
    },
    "csv": {
     "file": "docs/qa/outputs/validate_en.csv",
@@ -155,7 +155,7 @@
    "pdf": {
     "file": "docs/qa/outputs/validate_en.pdf",
     "bytes": 58272,
-    "seconds": 0.18
+    "seconds": 0.15
    }
   },
   "export_checks": {
