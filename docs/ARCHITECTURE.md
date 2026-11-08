@@ -82,6 +82,12 @@ GUI thread). Polars releases the GIL for most operations; pure-Python loops yiel
 
 ## User interface (v1.1)
 
+* **Painted components** (`hrflow/ui/paint.py`, `charts.py`): style sheets cannot draw shadows or
+  animate, so cards (`Surface`), icon chips, empty-state art and charts paint themselves with
+  QPainter — layered gradients, a few translucent shadow rects, no blur or offscreen effects —
+  and animate through one `QVariantAnimation` each (`motion.HoverProgress`, `tween`). Charts only
+  receive counts from the run history.
+
 * **Design system** (`hrflow/ui/theme.py`, `icons.py`, `motion.py`, `components.py`): colour,
   spacing and type tokens for dark and light themes, exposed to Qt style sheets through semantic
   dynamic properties (`variant`, `role`, `surface`, `tone`) instead of per-widget styles; a small

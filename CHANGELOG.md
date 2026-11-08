@@ -3,6 +3,30 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [1.1.0-rc.2] - 2026-11-08
+
+Visual redesign of the 1.1 interface (behaviour, rules and reports unchanged).
+
+### Added
+- "Midnight Indigo" design system: new dark and light tokens, painted surfaces with soft shadows,
+  inner highlights and hover lift (`ui/paint.py`), animated charts (`ui/charts.py`).
+- Dashboard centrepiece: hero band, scoped KPI cards with count-up, runs-per-day, issue-type and
+  expiry-window charts from local history, attention list, recent-activity timeline, quick actions;
+  first-run layout with all tasks and "how it works".
+- Motion system: staged entrances, count-up, gliding sidebar selection, page slide-fade, toast and
+  palette drop-ins; disabled by Reduce motion. `scripts/record_motion.py` records GIFs and timing.
+- History records finding-code counts (codes only, never values) for the issue-type chart.
+- 8 GUI/unit tests for the redesign (200 in total).
+
+### Changed
+- Sidebar: brand mark, search field with shortcut hint, section label, animated hover.
+- Workspaces: branded headers, icon chips, illustrated empty states, eliding file names, softer
+  banners, refined tables and controls; settings section icons; deeper command palette.
+- Arabic labels that start with a Latin word now lay out right-to-left.
+
+### Fixed
+- "1 errors" wording on the dashboard; file details clipped in narrow setup panels.
+
 ## [1.1.0] - 2026-11-08 (release candidate 1)
 
 Complete redesign of the user interface. Processing rules, results and report formats are unchanged.

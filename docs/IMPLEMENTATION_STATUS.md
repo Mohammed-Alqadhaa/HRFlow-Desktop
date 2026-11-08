@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-11-08 · Version 1.1.0 (release candidate 1) · Current phase: **7 — UI/UX redesign (release candidate)**
+Last updated: 2026-11-08 · Version 1.1.0 (release candidate 2) · Current phase: **8 — Visual redesign (awaiting product-owner review)**
 
 ## Phases
 
@@ -13,6 +13,7 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 1) · Current phase
 | 5 Hardening | Security tests, privacy review, benchmarks (1k–100k), error handling, large-file handling, UI tests | Done |
 | 6 Delivery | PyInstaller build, Inno Setup installer, installer verification, docs, examples, CI, private GitHub repo | Done (1.0.0 released) |
 | 7 UI/UX redesign | Design system, dashboard, sidebar groups, unified workspace, details panel, model/view tables, motion, RTL, GUI tests, installer | Release candidate 1.1.0-rc.1 |
+| 8 Visual redesign | Claude Design exploration, Midnight Indigo system, dashboard centrepiece with charts, motion system, workspace polish, visual + motion QA | Release candidate 1.1.0-rc.2 (awaiting review) |
 
 ## v1.1 redesign requirements
 
@@ -55,7 +56,7 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 1) · Current phase
 | 17 | Works offline | Met | Network-blocked tests and self-test |
 | 18 | No AI/Ollama/separate runtimes | Met | Bundled Python runtime; launched with Python removed from PATH |
 | 19 | Responsive on low-resource hardware | **Partly verified** | ≤ 47 ms UI gaps at 100k rows on 2 efficiency cores (N100-class proxy). No physical 4 GB / dual-core PC was available. |
-| 20 | Automated tests pass | Met | 192 passed (1.1.0) |
+| 20 | Automated tests pass | Met | 200 passed (1.1.0-rc.2) |
 | 21 | Security tests pass | Met | 26 passed |
 | 22 | Windows installer verified | Met | Install → launch → self-test → uninstall passed on the development PC (Windows 11) and on a freshly provisioned GitHub Actions Windows Server 2025 VM; not yet on a clean consumer Windows 10/11 image |
 | 23 | Documentation complete | Met | README, PRD, architecture, user guides EN/AR, developer guide, security, test report, benchmarks, changelog |
@@ -64,7 +65,7 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 1) · Current phase
 
 ## Passing / failing tests
 
-192 passed, 0 failed (see [TEST_REPORT.md](TEST_REPORT.md)).
+200 passed, 0 failed (see [TEST_REPORT.md](TEST_REPORT.md)).
 
 ## Known issues and limitations
 
@@ -79,8 +80,8 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 1) · Current phase
 * Changing the language or theme rebuilds the main window, so files loaded in a task must be loaded
   again (or reopened from *Recent work*); it is blocked while a task is running.
 * Each task's workspace is built the first time it is opened in a session (≈ 0.2 s).
-* In a narrow setup panel long file details (e.g. "headers in row 1") are cut off; the full text is
-  in the ⓘ tooltip.
+* The rc.2 visual design awaits product-owner review; animation smoothness was measured on the
+  development PC only.
 * The 1.1 redesign has not been tried by real HR users yet; feedback on the release candidate is pending.
 * PDF reports list at most 300 exceptions (the Excel report contains all of them).
 

@@ -14,10 +14,11 @@ fixed rules that are explained next to each finding.
 * **Sidebar** (left; right in Arabic): *Home*, *Inspect File*, *Attendance & Leave*, *Employee Data*,
   *Compare & Merge*, *Payroll Check*, *Expiry Checks*, *Reports* and *Settings*. Collapse it to icons
   with the button at its top or **Ctrl+B**; on narrow windows it collapses automatically.
-* **Home** shows only real information from your own recent runs: *Inspect a file*, *Quick run*
-  for saved workflows, runs in the last 7 days, open items, *Needs attention* (latest runs that still
-  have errors or items to review), *Expiring soon* (from your latest contract/document checks) and
-  *Recent work*. Click **Open** on a recent item to reload the same files and settings and run again.
+* **Home** shows only real information from your own recent runs. Key figures — open items,
+  errors, contracts expiring within 30 days, runs this week — each say which runs they cover. Charts
+  show runs per day, issue types and expiry windows; below are *Needs attention* (latest runs that
+  still have errors or items to review), *Recent work* and quick actions. *Quick run* in the top band
+  runs a saved workflow. Click **Open** on a recent item to reload the same files and settings and run again.
   Before your first run these cards show a short empty state instead of sample data.
 * **Search** (**Ctrl+K**) finds any task, saved workflow or action by name.
 
