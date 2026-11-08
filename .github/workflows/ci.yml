@@ -37,8 +37,10 @@ jobs:
         run: python -m mypy
       - name: Tests
         run: python -m pytest -q --junitxml=junit.xml
+      # Uploads never fail the job: a full artifact-storage quota must not hide test or installer results.
       - name: Upload test results
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: junit
@@ -69,13 +71,17 @@ jobs:
       - name: Verify installer on the fresh runner (install, launch, self-test, uninstall)
         shell: pwsh
         run: ./scripts/verify_installer.ps1 -Out "${{ runner.temp }}/installer-check"
-      - uses: actions/upload-artifact@v4
+      - name: Upload installer check
         if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
         with:
           name: installer-check
           path: ${{ runner.temp }}/installer-check/installer_check.json
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - name: Upload installer
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
         with:
           name: HRFlow-Desktop-installer
           path: |
