@@ -1,0 +1,64 @@
+{
+ "files": [
+  {
+   "file": "edge/e01_empty_workbook.xlsx",
+   "expect": "Clear message: no data; no crash."
+  },
+  {
+   "file": "edge/e02_headers_only.xlsx",
+   "expect": "Imports with 0 rows; Inspector says the file has a header but no data rows."
+  },
+  {
+   "file": "edge/e03_very_wide_400_columns.xlsx",
+   "expect": "400 columns x 50 rows import and inspect correctly."
+  },
+  {
+   "file": "edge/e04_duplicate_headers.xlsx",
+   "expect": "Repeated headers renamed and reported (IMPORT_DUPLICATE_HEADER)."
+  },
+  {
+   "file": "edge/e05_long_text_unicode.xlsx",
+   "expect": "32,000-character cell and Arabic/emoji text survive import and export."
+  },
+  {
+   "file": "edge/e06_broken_quotes.csv",
+   "expect": "Either imports with a clear notice or fails with a useful message."
+  },
+  {
+   "file": "edge/e07_not_really_excel.xlsx",
+   "expect": "Rejected with a message that the file is not a valid Excel file."
+  },
+  {
+   "file": "edge/e08_random_bytes.xls",
+   "expect": "Rejected gracefully (corrupted / unsupported)."
+  },
+  {
+   "file": "edge/e09_formulas_no_cached_values.xlsx",
+   "expect": "Formulas written by a non-Excel tool have no saved value: HRFlow reads stored values only, so the Total cells are empty and must be reported as missing, never recalculated or invented."
+  },
+  {
+   "file": "edge/e10_leading_zero_ids.xlsx",
+   "expect": "IDs keep leading zeros; '123' and '000123' are different IDs."
+  },
+  {
+   "file": "edge/e11_ambiguous_dates.xlsx",
+   "expect": "Every date is ambiguous (no day above 12): all reported, none guessed."
+  },
+  {
+   "file": "edge/e12_leap_years.xlsx",
+   "expect": "2024-02-29 and 2000-02-29 valid; 2026-02-29 and 1900-02-29 invalid."
+  },
+  {
+   "file": "edge/e13_utf16.csv",
+   "expect": "UTF-16 CSV detected and decoded."
+  },
+  {
+   "file": "edge/e14_cp1256.csv",
+   "expect": "Windows-1256 Arabic CSV decoded correctly."
+  },
+  {
+   "file": "edge/e15_formula_injection.csv",
+   "expect": "Formula-like text is neutralised in Excel and CSV exports."
+  }
+ ]
+}

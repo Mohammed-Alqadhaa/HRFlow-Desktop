@@ -1,0 +1,36 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Error,Invalid number,"""Basic Salary"" should contain a number but contains text that is not a valid number.",11_employee_register_messy.xlsx [Register],23,Basic Salary,000123,"12,5OO"
+Error,Invalid date,"""Hire Date"" contains a value that is not a valid date.",11_employee_register_messy.xlsx [Register],24,Hire Date,000124,2026-13-01
+Error,Missing mandatory field,"Mandatory field ""Employee ID"" is empty.",11_employee_register_messy.xlsx [Register],26,Employee ID,,
+Error,Missing mandatory field,"Mandatory field ""Employee ID"" is empty.",11_employee_register_messy.xlsx [Register],27,Employee ID,,
+Error,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 28).",11_employee_register_messy.xlsx [Register],28,Employee ID,000129,
+Error,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 28).",11_employee_register_messy.xlsx [Register],29,Employee ID,000129,
+Error,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 30).",11_employee_register_messy.xlsx [Register],30,Employee ID,000131,
+Error,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 30).",11_employee_register_messy.xlsx [Register],31,Employee ID,000131,
+Error,Negative value,"""Basic Salary"" is negative.",11_employee_register_messy.xlsx [Register],34,Basic Salary,000134,-4500
+Error,Negative value,"""Basic Salary"" is negative.",11_employee_register_messy.xlsx [Register],35,Basic Salary,000135,-1
+Error,End before start,"""Contract End"" (31/05/2026) is earlier than ""Contract Start"" (01/06/2026).",11_employee_register_messy.xlsx [Register],36,Contract End,000136,
+Error,End before start,"""Contract End"" (14/09/2024) is earlier than ""Contract Start"" (15/09/2025).",11_employee_register_messy.xlsx [Register],37,Contract End,000137,
+Error,Termination before hire,"""Termination Date"" (19/05/2021) is earlier than ""Hire Date"" (20/05/2021).",11_employee_register_messy.xlsx [Register],38,Termination Date,000138,
+Error,Termination before hire,"""Termination Date"" (01/01/2020) is earlier than ""Hire Date"" (13/01/2023).",11_employee_register_messy.xlsx [Register],39,Termination Date,000139,
+Error,Hours exceed limit,"""Daily Hours"" is more than 24 hours.",11_employee_register_messy.xlsx [Register],45,Daily Hours,000145,26
+Error,Negative value,"""Daily Hours"" is negative.",11_employee_register_messy.xlsx [Register],46,Daily Hours,000146,-2
+Error,Missing mandatory field,"Mandatory field ""Full Name"" is empty.",11_employee_register_messy.xlsx [Register],50,Full Name,000150,
+Error,Missing mandatory field,"Mandatory field ""Full Name"" is empty.",11_employee_register_messy.xlsx [Register],51,Full Name,000151,
+Error,Invalid date,"""Date of Birth"" contains a value that is not a valid date.",11_employee_register_messy.xlsx [Register],56,Date of Birth,000155,29/02/1990
+Error,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 65).",11_employee_register_messy.xlsx [Register],65,Employee ID,000164,
+Error,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 66).",11_employee_register_messy.xlsx [Register],66,Employee ID,000165,
+Error,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 65).",11_employee_register_messy.xlsx [Register],207,Employee ID,000164,
+Error,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 66).",11_employee_register_messy.xlsx [Register],208,Employee ID,000165,
+Needs review,Terminated without date,Status is terminated but no termination date is recorded.,11_employee_register_messy.xlsx [Register],40,Status,000140,Terminated
+Needs review,Terminated without date,Status is terminated but no termination date is recorded.,11_employee_register_messy.xlsx [Register],41,Status,000141,Resigned
+Needs review,Active after termination,Status is active but the termination date has already passed.,11_employee_register_messy.xlsx [Register],42,Termination Date,000142,30/06/2026
+Needs review,Active after termination,Status is active but the termination date has already passed.,11_employee_register_messy.xlsx [Register],43,Termination Date,000143,15/01/2026
+Needs review,Unknown status,The status value is not in the configured active or terminated values.,11_employee_register_messy.xlsx [Register],44,Status,000144,Actve
+Needs review,Unusual age,Age 11 is outside the expected range 15-80.,11_employee_register_messy.xlsx [Register],47,Date of Birth,000147,14/03/2015
+Needs review,Unusual age,Age 96 is outside the expected range 15-80.,11_employee_register_messy.xlsx [Register],48,Date of Birth,000148,02/02/1930
+Needs review,Hire date far in future,The hire date is more than one year after the reference date.,11_employee_register_messy.xlsx [Register],49,Hire Date,000149,15/12/2028
+Rule warning,Outside configured range,"""Basic Salary"" is outside the configured range 3000..60000.",11_employee_register_messy.xlsx [Register],34,Basic Salary,000134,-4500
+Rule warning,Outside configured range,"""Basic Salary"" is outside the configured range 3000..60000.",11_employee_register_messy.xlsx [Register],35,Basic Salary,000135,-1
+Rule warning,Outside configured range,"""Basic Salary"" is outside the configured range 3000..60000.",11_employee_register_messy.xlsx [Register],52,Basic Salary,000152,2500
+Rule warning,Outside configured range,"""Basic Salary"" is outside the configured range 3000..60000.",11_employee_register_messy.xlsx [Register],53,Basic Salary,000153,75000

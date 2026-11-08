@@ -1,0 +1,181 @@
+{
+ "inspect": {
+  "match": {
+   "expected": 7,
+   "matched": 7,
+   "missing": [],
+   "unexpected": [],
+   "field_mismatches": []
+  },
+  "rows_imported": 205,
+  "rows_expected": 205,
+  "columns": 12,
+  "columns_expected": 12,
+  "header_notice": true,
+  "dup_id_rows": [
+   28,
+   29,
+   30,
+   31,
+   65,
+   66,
+   207,
+   208
+  ],
+  "counts": {
+   "IMPORT_ROWS_ABOVE_HEADER": 1,
+   "EMPTY_ROW": 3,
+   "EXACT_DUPLICATE_ROW": 2,
+   "DUPLICATE_ID": 8,
+   "MISSING_ID": 2,
+   "LEADING_ZEROS_PRESERVED": 1,
+   "MISSING_VALUES": 12,
+   "MIXED_DATE_FORMATS": 1,
+   "INVALID_DATE": 2,
+   "INVALID_NUMBER": 1
+  }
+ },
+ "clean": {
+  "match": {
+   "expected": 9,
+   "matched": 9,
+   "missing": [],
+   "unexpected": [],
+   "field_mismatches": []
+  },
+  "output_rows": 202,
+  "expected_output_rows": 202,
+  "changes": 830,
+  "change_kinds": {
+   "CLEAN_WHITESPACE": 10,
+   "CLEAN_DIGITS": 4,
+   "CLEAN_DATE_FORMAT": 810,
+   "CLEAN_NUMBER_FORMAT": 1,
+   "CLEAN_DEPARTMENT_MAPPED": 2,
+   "CLEAN_EMPTY_ROW_REMOVED": 3
+  },
+  "source_col": "Source row",
+  "trimmed_ok": true,
+  "arabic_ids_fixed": 3,
+  "hr_dept_mapped": 2,
+  "missing_ids_left_blank": 2,
+  "counts": {
+   "INVALID_DATE": 2,
+   "MIXED_DATE_FORMATS": 1,
+   "INVALID_NUMBER": 1,
+   "DEPARTMENT_VARIANT": 1,
+   "MISSING_ID": 2,
+   "DUPLICATE_ID": 8,
+   "CONFLICTING_RECORD": 2,
+   "SAME_NAME_DIFFERENT_ID": 1,
+   "EXACT_DUPLICATE_ROW": 2
+  },
+  "exports": {
+   "xlsx": {
+    "file": "docs/qa/outputs/clean_en.xlsx",
+    "bytes": 83258,
+    "seconds": 0.69
+   },
+   "csv": {
+    "file": "docs/qa/outputs/clean_en.csv",
+    "bytes": 3488,
+    "seconds": 0.01
+   },
+   "pdf": {
+    "file": "docs/qa/outputs/clean_en.pdf",
+    "bytes": 57566,
+    "seconds": 0.14
+   }
+  },
+  "export_checks": {
+   "sheets": [
+    "Summary",
+    "Unresolved",
+    "All findings",
+    "Changes",
+    "Cleaned data",
+    "Change log"
+   ],
+   "xlsx_findings_rows": 20,
+   "xlsx_findings_match": true,
+   "xlsx_contains_key_ids": true,
+   "xlsx_ids_as_text": true,
+   "xlsx_formula_like_cells": [],
+   "csv_rows": 20,
+   "csv_findings_match": true,
+   "csv_utf8_bom": true,
+   "pdf_pages": 3,
+   "pdf_text_chars": 3580,
+   "pdf_has_text": true
+  },
+  "xlsx_sheets": [
+   "Summary",
+   "Unresolved",
+   "All findings",
+   "Changes",
+   "Cleaned data",
+   "Change log"
+  ]
+ },
+ "validate": {
+  "match": {
+   "expected": 27,
+   "matched": 27,
+   "missing": [],
+   "unexpected": [],
+   "field_mismatches": []
+  },
+  "counts": {
+   "DUPLICATE_ID": 8,
+   "MISSING_MANDATORY": 4,
+   "INVALID_DATE": 2,
+   "END_BEFORE_START": 2,
+   "TERMINATION_BEFORE_HIRE": 2,
+   "HIRE_DATE_FAR_FUTURE": 1,
+   "AGE_UNUSUAL": 2,
+   "STATUS_UNKNOWN": 1,
+   "TERMINATED_WITHOUT_DATE": 2,
+   "ACTIVE_WITH_PAST_TERMINATION": 2,
+   "INVALID_NUMBER": 1,
+   "NEGATIVE_VALUE": 3,
+   "OUT_OF_RANGE": 4,
+   "HOURS_EXCEED": 1
+  },
+  "exports": {
+   "xlsx": {
+    "file": "docs/qa/outputs/validate_en.xlsx",
+    "bytes": 28481,
+    "seconds": 0.28
+   },
+   "csv": {
+    "file": "docs/qa/outputs/validate_en.csv",
+    "bytes": 5617,
+    "seconds": 0.01
+   },
+   "pdf": {
+    "file": "docs/qa/outputs/validate_en.pdf",
+    "bytes": 58272,
+    "seconds": 0.18
+   }
+  },
+  "export_checks": {
+   "sheets": [
+    "Summary",
+    "Unresolved",
+    "All findings",
+    "Validated data"
+   ],
+   "xlsx_findings_rows": 35,
+   "xlsx_findings_match": true,
+   "xlsx_contains_key_ids": true,
+   "xlsx_ids_as_text": true,
+   "xlsx_formula_like_cells": [],
+   "csv_rows": 35,
+   "csv_findings_match": true,
+   "csv_utf8_bom": true,
+   "pdf_pages": 3,
+   "pdf_text_chars": 4547,
+   "pdf_has_text": true
+  }
+ }
+}

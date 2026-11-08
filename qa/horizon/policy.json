@@ -1,0 +1,71 @@
+{
+ "company": "Horizon Operations Group (SYNTHETIC)",
+ "attendance": {
+  "period_start": "2026-10-01",
+  "period_end": "2026-10-31",
+  "working_days": [
+   6,
+   0,
+   1,
+   2,
+   3
+  ],
+  "default_shift": [
+   "08:00",
+   "17:00"
+  ],
+  "grace_late": 10,
+  "grace_early": 10,
+  "overtime_threshold": 30,
+  "duplicate_window": 2,
+  "day_boundary": 240,
+  "long_shift_minutes": 960,
+  "holidays": [
+   "2026-10-22"
+  ],
+  "note": "Company-declared, fictional policy. No labour-law rules are assumed."
+ },
+ "payroll": {
+  "change_threshold_pct": "10",
+  "max_decimals": 2,
+  "overtime_tolerance": "0",
+  "period_start": "2026-10-01",
+  "amount_columns": [
+   "Basic Salary",
+   "Housing Allowance",
+   "Transport Allowance"
+  ],
+  "components": [
+   "Basic Salary",
+   "Housing Allowance",
+   "Transport Allowance",
+   "Overtime Amount"
+  ],
+  "total": "Gross Pay"
+ },
+ "expiry": {
+  "reference_date": "2026-11-01",
+  "periods": [
+   30,
+   60,
+   90
+  ],
+  "type_periods": {
+   "Passport": [
+    180
+   ]
+  }
+ },
+ "monthly": {
+  "period_end": "2026-10-31"
+ },
+ "validation": {
+  "reference_date": "2026-11-01",
+  "ranges": {
+   "Basic Salary": [
+    "3000",
+    "60000"
+   ]
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "match": {
+  "expected": 4,
+  "missing": [],
+  "unexpected": [],
+  "field_mismatches": [],
+  "matched": 4
+ },
+ "pass": true,
+ "alignment_groups": {
+  "Employee ID": [
+   "0:Employee ID",
+   "1:الرقم الوظيفي",
+   "2:Emp No"
+  ],
+  "Full Name": [
+   "0:Full Name",
+   "1:الاسم",
+   "2:Name"
+  ],
+  "Department": [
+   "0:Department",
+   "1:القسم",
+   "2:Dept"
+  ],
+  "Job Title": [
+   "0:Job Title",
+   "1:المسمى الوظيفي"
+  ],
+  "Basic Salary": [
+   "0:Basic Salary",
+   "1:الراتب الأساسي",
+   "2:Salary"
+  ]
+ },
+ "merged_columns": [
+  "Source file",
+  "Source row",
+  "Employee ID",
+  "Full Name",
+  "Department",
+  "Job Title",
+  "Basic Salary"
+ ],
+ "n_cols": 7,
+ "cp1256_arabic_decoded": true,
+ "counts": {
+  "MERGE_MISSING_COLUMN": 1,
+  "MERGE_DUPLICATE": 8,
+  "MERGE_CONFLICT": 2
+ },
+ "run_s": 0.01,
+ "exports": {
+  "xlsx": {
+   "file": "docs/qa/outputs/merge_en.xlsx",
+   "bytes": 16297,
+   "seconds": 0.21
+  },
+  "csv": {
+   "file": "docs/qa/outputs/merge_en.csv",
+   "bytes": 2174,
+   "seconds": 0.01
+  },
+  "pdf": {
+   "file": "docs/qa/outputs/merge_en.pdf",
+   "bytes": 55993,
+   "seconds": 0.09
+  }
+ },
+ "export_checks": {
+  "sheets": [
+   "Summary",
+   "Unresolved",
+   "All findings",
+   "Merged data",
+   "Column alignment",
+   "Duplicates"
+  ],
+  "xlsx_findings_rows": 11,
+  "xlsx_findings_match": true,
+  "xlsx_contains_key_ids": true,
+  "xlsx_ids_as_text": true,
+  "xlsx_formula_like_cells": [],
+  "csv_rows": 11,
+  "csv_findings_match": true,
+  "csv_utf8_bom": true,
+  "pdf_pages": 2,
+  "pdf_text_chars": 2386,
+  "pdf_has_text": true
+ }
+}

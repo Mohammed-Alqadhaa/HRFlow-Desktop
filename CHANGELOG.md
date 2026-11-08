@@ -3,6 +3,28 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [1.1.0-rc.4] - 2026-11-08
+
+Real-world QA campaign on rc.3 (synthetic company, independent ground truth). See `docs/qa/`.
+
+### Added
+- Attendance: optional *Employee master data* file (expected employees, hire/termination dates,
+  `ATTENDANCE_OUTSIDE_EMPLOYMENT`, unknown employees).
+- CSV import notice `CSV_MULTILINE_VALUE` for quoted line breaks (unclosed quotes).
+- Clear messages `err.folder_not_writable`, `err.file_in_use`, `err.encrypted_workbook`.
+- Dashboard tooltips listing the runs behind *Open items* and *Errors*.
+- QA toolkit `qa/horizon/` (generator, ground truth, engine/edge/GUI campaigns, reports) and 18 regression
+  tests (223 in total).
+
+### Fixed
+- Compare / month-to-month: a key duplicated in one file no longer makes the other file's record added/removed
+  or the employee "missing" (QA-D02).
+- Status / issue columns showed message templates instead of titles in the UI and exports (QA-D03).
+- Export hung in folders without write permission (`tempfile.mkstemp` retries on Windows) (QA-D05).
+- Payroll change threshold compared a rounded percentage (QA-D01); totals scope stated (QA-D13).
+- Table search ignored displayed text (QA-D10); RTL file names reordered (QA-D11); layout rule and blank
+  department labels (QA-D12, QA-D04); password-protected workbook message (QA-D08); unclosed CSV quote (QA-D06).
+
 ## [1.1.0-rc.3] - 2026-11-08
 
 Simplified design after product-owner feedback on rc.2 (behaviour, rules and reports unchanged).

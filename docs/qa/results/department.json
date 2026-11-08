@@ -1,0 +1,111 @@
+{
+ "match": {
+  "expected": 11,
+  "missing": [],
+  "unexpected": [],
+  "field_mismatches": [],
+  "matched": 11
+ },
+ "pass": true,
+ "groups_actual": {
+  "(blank)": 5,
+  "Customer Service": 148,
+  "Finance": 77,
+  "Human Resources": 66,
+  "IT": 94,
+  "Logistics": 165,
+  "Operations": 259,
+  "Procurement": 58,
+  "Sales": 128
+ },
+ "groups_expected": {
+  "Operations": 259,
+  "Customer Service": 148,
+  "Procurement": 58,
+  "Logistics": 165,
+  "Human Resources": 66,
+  "IT": 94,
+  "Sales": 128,
+  "Finance": 77,
+  "": 5
+ },
+ "outputs": [
+  "out.combined_report",
+  "out.group_summary",
+  "out.missing_by_group",
+  "group:(blank)",
+  "group:Customer Service",
+  "group:Finance",
+  "group:Human Resources",
+  "group:IT",
+  "group:Logistics",
+  "group:Operations",
+  "group:Procurement",
+  "group:Sales"
+ ],
+ "run_s": 0.02,
+ "exports": {
+  "xlsx": {
+   "file": "docs/qa/outputs/department_en.xlsx",
+   "bytes": 106641,
+   "seconds": 1.0
+  },
+  "csv": {
+   "file": "docs/qa/outputs/department_en.csv",
+   "bytes": 737,
+   "seconds": 0.01
+  },
+  "pdf": {
+   "file": "docs/qa/outputs/department_en.pdf",
+   "bytes": 54617,
+   "seconds": 0.06
+  }
+ },
+ "export_checks": {
+  "sheets": [
+   "Summary",
+   "Unresolved",
+   "All findings",
+   "Combined report",
+   "Group summary",
+   "Missing data by group",
+   "(blank)",
+   "Customer Service",
+   "Finance",
+   "Human Resources",
+   "IT",
+   "Logistics",
+   "Operations",
+   "Procurement",
+   "Sales"
+  ],
+  "xlsx_findings_rows": 3,
+  "xlsx_findings_match": true,
+  "xlsx_contains_key_ids": true,
+  "xlsx_ids_as_text": true,
+  "xlsx_formula_like_cells": [],
+  "csv_rows": 3,
+  "csv_findings_match": true,
+  "csv_utf8_bom": true,
+  "pdf_pages": 2,
+  "pdf_text_chars": 1284,
+  "pdf_has_text": true
+ },
+ "sheets": [
+  "Summary",
+  "Unresolved",
+  "All findings",
+  "Combined report",
+  "Group summary",
+  "Missing data by group",
+  "(blank)",
+  "Customer Service",
+  "Finance",
+  "Human Resources",
+  "IT",
+  "Logistics",
+  "Operations",
+  "Procurement",
+  "Sales"
+ ]
+}

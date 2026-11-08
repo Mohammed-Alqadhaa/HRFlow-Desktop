@@ -1,0 +1,36 @@
+{
+ "task": "department",
+ "files": [
+  "01_employees_master.xlsx"
+ ],
+ "group_by": "Department",
+ "groups": {
+  "Operations": 259,
+  "Customer Service": 148,
+  "Procurement": 58,
+  "Logistics": 165,
+  "Human Resources": 66,
+  "IT": 94,
+  "Sales": 128,
+  "Finance": 77,
+  "": 5
+ },
+ "unassigned": 5,
+ "by_branch": {
+  "Dammam": 197,
+  "Riyadh HQ": 405,
+  "Jeddah": 247,
+  "Madinah": 151
+ },
+ "by_manager_count": 33,
+ "total": 1000,
+ "sensitive_columns": [
+  "Basic Salary",
+  "Housing Allowance",
+  "Transport Allowance"
+ ],
+ "notes": [
+  "5 employees have no department; they must appear as an unassigned group, not vanish.",
+  "Pay columns must be excluded unless sensitive columns are explicitly allowed."
+ ]
+}

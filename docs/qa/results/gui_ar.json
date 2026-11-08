@@ -1,0 +1,835 @@
+{
+ "lang": "ar",
+ "home": "<temporary folder>",
+ "steps": [
+  {
+   "step": "File Inspector",
+   "secs": 0.38,
+   "rows": 205,
+   "counts": {
+    "IMPORT_ROWS_ABOVE_HEADER": 1,
+    "EMPTY_ROW": 3,
+    "EXACT_DUPLICATE_ROW": 2,
+    "DUPLICATE_ID": 8,
+    "MISSING_ID": 2,
+    "LEADING_ZEROS_PRESERVED": 1,
+    "MISSING_VALUES": 12,
+    "MIXED_DATE_FORMATS": 1,
+    "INVALID_DATE": 2,
+    "INVALID_NUMBER": 1
+   }
+  },
+  {
+   "step": "Data cleaning",
+   "secs": 0.65,
+   "proposed_mapping": {
+    "employee_id": "Employee ID",
+    "name": "Full Name",
+    "department": "Department",
+    "date_columns": [
+     "Hire Date",
+     "Termination Date",
+     "Date of Birth",
+     "Contract Start",
+     "Contract End"
+    ],
+    "time_columns": [],
+    "numeric_columns": [
+     "Basic Salary",
+     "Daily Hours"
+    ],
+    "sort_by": []
+   },
+   "changes": 830,
+   "output_rows": 202,
+   "counts": {
+    "INVALID_DATE": 2,
+    "MIXED_DATE_FORMATS": 1,
+    "INVALID_NUMBER": 1,
+    "DEPARTMENT_VARIANT": 1,
+    "MISSING_ID": 2,
+    "DUPLICATE_ID": 8,
+    "CONFLICTING_RECORD": 2,
+    "SAME_NAME_DIFFERENT_ID": 1,
+    "EXACT_DUPLICATE_ROW": 2
+   },
+   "export": "cleaned_register_ar.xlsx"
+  },
+  {
+   "step": "Logical validation",
+   "secs": 0.57,
+   "proposed_mapping": {
+    "employee_id": "Employee ID",
+    "hire_date": "Hire Date",
+    "termination_date": "Termination Date",
+    "contract_start": "Contract Start",
+    "contract_end": "Contract End",
+    "date_of_birth": "Date of Birth",
+    "status": "Status",
+    "mandatory": [
+     "Employee ID",
+     "Full Name"
+    ],
+    "salary_columns": [
+     "Basic Salary"
+    ],
+    "hours_columns": [
+     "Daily Hours"
+    ]
+   },
+   "counts": {
+    "DUPLICATE_ID": 8,
+    "MISSING_MANDATORY": 4,
+    "INVALID_DATE": 2,
+    "END_BEFORE_START": 2,
+    "TERMINATION_BEFORE_HIRE": 2,
+    "HIRE_DATE_FAR_FUTURE": 1,
+    "AGE_UNUSUAL": 2,
+    "STATUS_UNKNOWN": 1,
+    "TERMINATED_WITHOUT_DATE": 2,
+    "ACTIVE_WITH_PAST_TERMINATION": 2,
+    "INVALID_NUMBER": 1,
+    "NEGATIVE_VALUE": 3,
+    "OUT_OF_RANGE": 4,
+    "HOURS_EXCEED": 1
+   }
+  },
+  {
+   "step": "Attendance audit",
+   "secs": 4.92,
+   "proposed_mapping": {
+    "attendance": {
+     "employee_id": "Employee ID",
+     "name": "Employee Name",
+     "department": "Department",
+     "date": "Date",
+     "time": "Time",
+     "direction": "Direction",
+     "check_in": null,
+     "check_out": null
+    },
+    "schedule": {
+     "employee_id": "Employee ID",
+     "shift_start": "Shift Start",
+     "shift_end": "Shift End"
+    },
+    "leave": {
+     "employee_id": "Employee ID",
+     "leave_start": "Start Date",
+     "leave_end": "End Date",
+     "leave_type": "Leave Type",
+     "leave_status": "Status"
+    },
+    "master": {
+     "employee_id": "Employee ID",
+     "hire_date": "Hire Date",
+     "termination_date": "Termination Date"
+    }
+   },
+   "counts": {
+    "SCHEDULE_CONFLICT": 1,
+    "SCHEDULE_MISSING_ID": 1,
+    "SCHEDULE_INVALID_TIME": 1,
+    "LEAVE_STATUS_UNKNOWN": 1,
+    "LEAVE_END_BEFORE_START": 1,
+    "LEAVE_MISSING_EMPLOYEE_ID": 1,
+    "LEAVE_MISSING_DATE": 1,
+    "MISSING_ID": 2,
+    "UNKNOWN_DIRECTION": 2,
+    "INVALID_PUNCH": 2,
+    "LATE_ARRIVAL": 46,
+    "MISSING_CHECK_OUT": 21,
+    "EARLY_DEPARTURE": 25,
+    "ABSENCE_COVERED_BY_LEAVE": 91,
+    "OVERTIME_CANDIDATE": 32,
+    "ATTENDANCE_ON_LEAVE": 4,
+    "MISSING_CHECK_IN": 12,
+    "DUPLICATE_PUNCH": 10,
+    "WORK_ON_OFF_DAY": 15,
+    "LONG_SHIFT": 2,
+    "OUT_BEFORE_IN": 3,
+    "NO_PUNCHES": 29
+   },
+   "export": [
+    "attendance_ar.xlsx",
+    "attendance_ar.pdf"
+   ],
+   "findings": 303
+  },
+  {
+   "step": "Leave reconciliation",
+   "secs": 0.68,
+   "proposed_mapping": {
+    "leave": {
+     "employee_id": "Employee ID",
+     "leave_start": "Start Date",
+     "leave_end": "End Date",
+     "leave_type": "Leave Type",
+     "leave_status": "Status"
+    },
+    "attendance": {
+     "employee_id": "Employee ID",
+     "date": "Date"
+    },
+    "master": {
+     "employee_id": "Employee ID",
+     "hire_date": "Hire Date",
+     "termination_date": "Termination Date"
+    }
+   },
+   "counts": {
+    "LEAVE_STATUS_UNKNOWN": 1,
+    "LEAVE_END_BEFORE_START": 1,
+    "LEAVE_MISSING_EMPLOYEE_ID": 1,
+    "LEAVE_MISSING_DATE": 1,
+    "LEAVE_DUPLICATE": 2,
+    "LEAVE_OVERLAP": 1,
+    "LEAVE_STATUS_CONFLICT": 1,
+    "LEAVE_UNKNOWN_EMPLOYEE": 2,
+    "LEAVE_BEFORE_HIRE": 1,
+    "LEAVE_AFTER_TERMINATION": 1,
+    "ATTENDANCE_DURING_LEAVE": 4
+   }
+  },
+  {
+   "step": "Payroll pre-check",
+   "secs": 0.73,
+   "proposed_mapping": {
+    "current": {
+     "employee_id": "Employee ID",
+     "name": "Employee Name",
+     "amount_columns": [
+      "Basic Salary",
+      "Gross Pay"
+     ],
+     "required_columns": [],
+     "status": "Payroll Status",
+     "overtime_hours": "Overtime Hours",
+     "overtime_amount": "Overtime Amount",
+     "gross": "Gross Pay",
+     "components": []
+    },
+    "overtime": {
+     "employee_id": "Employee ID",
+     "overtime_hours": null,
+     "overtime_amount": null
+    },
+    "master": {
+     "employee_id": "Employee ID",
+     "status": "Status",
+     "termination_date": "Termination Date"
+    }
+   },
+   "counts": {
+    "PAYROLL_MISSING_ID": 1,
+    "PAYROLL_DUPLICATE": 2,
+    "PAYROLL_MISSING_FIELD": 2,
+    "PAYROLL_PRECISION": 2,
+    "PAYROLL_NEGATIVE_AMOUNT": 1,
+    "PAYROLL_INVALID_AMOUNT": 1,
+    "PAYROLL_TOTAL_MISMATCH": 6,
+    "PAYROLL_NEW_EMPLOYEE": 14,
+    "PAYROLL_MISSING_EMPLOYEE": 10,
+    "PAYROLL_UNEXPECTED_CHANGE": 20,
+    "OVERTIME_INVALID_VALUE": 1,
+    "OVERTIME_MISMATCH": 11,
+    "OVERTIME_NOT_APPROVED": 6,
+    "PAYROLL_TERMINATED_EMPLOYEE": 3,
+    "PAYROLL_STATUS_CONFLICT": 3,
+    "PAYROLL_NOT_IN_MASTER": 1
+   },
+   "export": [
+    "payroll_ar.xlsx",
+    "payroll_ar.pdf"
+   ]
+  },
+  {
+   "step": "File comparison",
+   "secs": 0.39,
+   "proposed_mapping": {
+    "key_columns": [
+     "Employee ID"
+    ],
+    "compare_columns": []
+   },
+   "extra": {
+    "stat.added": 11,
+    "stat.removed": 14,
+    "stat.modified": 45,
+    "stat.unchanged": 918,
+    "stat.changed_cells": 45
+   }
+  },
+  {
+   "step": "Month-to-month",
+   "secs": 0.68,
+   "proposed_mapping": {
+    "employee_id": "Employee ID",
+    "name": "Full Name",
+    "department": "Department",
+    "job_title": "Job Title",
+    "status": "Status",
+    "termination_date": "Termination Date",
+    "salary_columns": [
+     "Basic Salary"
+    ]
+   },
+   "counts": {
+    "DUPLICATE_KEY": 2,
+    "MONTHLY_NEW_EMPLOYEE": 11,
+    "MONTHLY_TERMINATION_CONFIRMED": 9,
+    "MONTHLY_MISSING_EMPLOYEE": 5,
+    "MONTHLY_TITLE_CHANGE": 8,
+    "MONTHLY_SALARY_CHANGE": 15,
+    "MONTHLY_DETAIL_CHANGE": 7,
+    "MONTHLY_DEPARTMENT_CHANGE": 12,
+    "MONTHLY_STATUS_CHANGE": 3
+   }
+  },
+  {
+   "step": "Merge files",
+   "secs": 0.44,
+   "key_columns": [
+    "Employee ID"
+   ],
+   "rows": 104,
+   "counts": {
+    "MERGE_MISSING_COLUMN": 1,
+    "MERGE_DUPLICATE": 8,
+    "MERGE_CONFLICT": 2
+   },
+   "encodings": [
+    "utf-8-sig",
+    null,
+    "cp1256"
+   ]
+  },
+  {
+   "step": "Contract expiration",
+   "secs": 0.55,
+   "proposed_mapping": {
+    "employee_id": "Employee ID",
+    "name": "Full Name",
+    "department": "Department",
+    "contract_start": "Contract Start",
+    "contract_end": "Contract End"
+   },
+   "counts": {
+    "CONTRACT_EXPIRING": 44,
+    "CONTRACT_EXPIRED": 5,
+    "END_BEFORE_START": 2,
+    "CONTRACT_MISSING_DATE": 4,
+    "INVALID_DATE": 2,
+    "AMBIGUOUS_DATE": 1
+   },
+   "export": "contracts_ar.pdf"
+  },
+  {
+   "step": "Document expiration",
+   "secs": 0.47,
+   "proposed_mapping": {
+    "employee_id": "Employee ID",
+    "name": "Employee Name",
+    "department": null,
+    "doc_type": "Document Type",
+    "doc_number": "Document Number",
+    "expiry_date": "Expiry Date",
+    "expiry_columns": []
+   },
+   "counts": {
+    "DOC_EXPIRED": 44,
+    "DOC_EXPIRING": 85,
+    "DOC_MISSING_DATE": 2,
+    "INVALID_DATE": 1,
+    "DOC_DUPLICATE": 1
+   }
+  },
+  {
+   "step": "Department reports",
+   "secs": 0.39,
+   "proposed_mapping": {
+    "group_by": [
+     "Department"
+    ],
+    "columns": []
+   },
+   "outputs": [
+    "out.combined_report",
+    "out.group_summary",
+    "out.missing_by_group",
+    "group:(blank)",
+    "group:Customer Service",
+    "group:Finance",
+    "group:Human Resources",
+    "group:IT",
+    "group:Logistics",
+    "group:Operations",
+    "group:Procurement",
+    "group:Sales"
+   ],
+   "export": "department_ar.xlsx"
+  }
+ ],
+ "dashboard": {
+  "open": [
+   "301",
+   "آخر تشغيل لكل مهمة"
+  ],
+  "errors": [
+   "68",
+   "في 8 من آخر عمليات التشغيل"
+  ],
+  "expiring": [
+   "16",
+   "إضافة إلى 44 منتهية · انتهاء الوثائق · ⁨10_employee_documents.xlsx [Documents]⁩"
+  ],
+  "runs": [
+   "12",
+   "+12 مقارنة بالأيام السبعة السابقة"
+  ]
+ },
+ "history": [
+  {
+   "task": "department",
+   "when": "2026-11-08T16:40:03",
+   "counts": {
+    "error": 0,
+    "review": 0,
+    "warning": 4,
+    "info": 0
+   },
+   "stats": {
+    "input_records": 1000,
+    "output_records": 1000,
+    "valid_records": 1000,
+    "invalid_records": 0,
+    "duplicate_candidates": 0,
+    "missing_values": 1016,
+    "proposed_changes": 0,
+    "unresolved": 0
+   },
+   "expiry": {},
+   "codes": {
+    "SENSITIVE_COLUMN_EXCLUDED": 4
+   }
+  },
+  {
+   "task": "documents",
+   "when": "2026-11-08T16:40:00",
+   "counts": {
+    "error": 1,
+    "review": 3,
+    "warning": 129,
+    "info": 0
+   },
+   "stats": {
+    "input_records": 593,
+    "output_records": 593,
+    "valid_records": 592,
+    "invalid_records": 1,
+    "duplicate_candidates": 1,
+    "missing_values": 2,
+    "proposed_changes": 0,
+    "unresolved": 4
+   },
+   "expiry": {
+    "expiry.expired": 44,
+    "expiry.missing": 2,
+    "expiry.within:30": 16,
+    "expiry.within:60": 11,
+    "expiry.within:90": 15
+   },
+   "codes": {
+    "DOC_EXPIRED": 44,
+    "DOC_EXPIRING": 85,
+    "DOC_MISSING_DATE": 2,
+    "INVALID_DATE": 1,
+    "DOC_DUPLICATE": 1
+   }
+  },
+  {
+   "task": "contracts",
+   "when": "2026-11-08T16:39:57",
+   "counts": {
+    "error": 4,
+    "review": 5,
+    "warning": 49,
+    "info": 0
+   },
+   "stats": {
+    "input_records": 1000,
+    "output_records": 1000,
+    "valid_records": 996,
+    "invalid_records": 4,
+    "duplicate_candidates": 0,
+    "missing_values": 4,
+    "proposed_changes": 0,
+    "unresolved": 9
+   },
+   "expiry": {
+    "expiry.expired": 5,
+    "expiry.missing": 4,
+    "expiry.within:30": 4,
+    "expiry.within:60": 19,
+    "expiry.within:90": 21
+   },
+   "codes": {
+    "CONTRACT_EXPIRING": 44,
+    "CONTRACT_EXPIRED": 5,
+    "END_BEFORE_START": 2,
+    "CONTRACT_MISSING_DATE": 4,
+    "INVALID_DATE": 2,
+    "AMBIGUOUS_DATE": 1
+   }
+  },
+  {
+   "task": "merge",
+   "when": "2026-11-08T16:39:55",
+   "counts": {
+    "error": 0,
+    "review": 10,
+    "warning": 0,
+    "info": 1
+   },
+   "stats": {
+    "input_records": 104,
+    "output_records": 104,
+    "valid_records": 96,
+    "invalid_records": 0,
+    "duplicate_candidates": 8,
+    "missing_values": 25,
+    "proposed_changes": 0,
+    "unresolved": 10
+   },
+   "expiry": {},
+   "codes": {
+    "MERGE_DUPLICATE": 8,
+    "MERGE_CONFLICT": 2
+   }
+  },
+  {
+   "task": "monthly",
+   "when": "2026-11-08T16:39:51",
+   "counts": {
+    "error": 0,
+    "review": 25,
+    "warning": 0,
+    "info": 47
+   },
+   "stats": {
+    "input_records": 1954,
+    "output_records": 70,
+    "valid_records": 988,
+    "invalid_records": 2,
+    "duplicate_candidates": 2,
+    "missing_values": 0,
+    "proposed_changes": 45,
+    "unresolved": 25
+   },
+   "expiry": {},
+   "codes": {
+    "DUPLICATE_KEY": 2,
+    "MONTHLY_MISSING_EMPLOYEE": 5,
+    "MONTHLY_SALARY_CHANGE": 15,
+    "MONTHLY_STATUS_CHANGE": 3
+   }
+  },
+  {
+   "task": "compare",
+   "when": "2026-11-08T16:39:48",
+   "counts": {
+    "error": 0,
+    "review": 2,
+    "warning": 0,
+    "info": 0
+   },
+   "stats": {
+    "input_records": 1954,
+    "output_records": 70,
+    "valid_records": 988,
+    "invalid_records": 2,
+    "duplicate_candidates": 2,
+    "missing_values": 0,
+    "proposed_changes": 45,
+    "unresolved": 2
+   },
+   "expiry": {},
+   "codes": {
+    "DUPLICATE_KEY": 2
+   }
+  },
+  {
+   "task": "payroll",
+   "when": "2026-11-08T16:39:42",
+   "counts": {
+    "error": 13,
+    "review": 71,
+    "warning": 0,
+    "info": 0
+   },
+   "stats": {
+    "input_records": 984,
+    "output_records": 984,
+    "valid_records": 972,
+    "invalid_records": 12,
+    "duplicate_candidates": 2,
+    "missing_values": 3,
+    "proposed_changes": 0,
+    "unresolved": 84
+   },
+   "expiry": {},
+   "codes": {
+    "PAYROLL_MISSING_ID": 1,
+    "PAYROLL_DUPLICATE": 2,
+    "PAYROLL_MISSING_FIELD": 2,
+    "PAYROLL_PRECISION": 2,
+    "PAYROLL_NEGATIVE_AMOUNT": 1,
+    "PAYROLL_INVALID_AMOUNT": 1,
+    "PAYROLL_TOTAL_MISMATCH": 6,
+    "PAYROLL_NEW_EMPLOYEE": 14,
+    "PAYROLL_MISSING_EMPLOYEE": 10,
+    "PAYROLL_UNEXPECTED_CHANGE": 20,
+    "OVERTIME_INVALID_VALUE": 1,
+    "OVERTIME_MISMATCH": 11,
+    "OVERTIME_NOT_APPROVED": 6,
+    "PAYROLL_TERMINATED_EMPLOYEE": 3,
+    "PAYROLL_STATUS_CONFLICT": 3,
+    "PAYROLL_NOT_IN_MASTER": 1
+   }
+  },
+  {
+   "task": "leave",
+   "when": "2026-11-08T16:39:38",
+   "counts": {
+    "error": 5,
+    "review": 11,
+    "warning": 0,
+    "info": 0
+   },
+   "stats": {
+    "input_records": 54,
+    "output_records": 51,
+    "valid_records": 49,
+    "invalid_records": 5,
+    "duplicate_candidates": 2,
+    "missing_values": 2,
+    "proposed_changes": 0,
+    "unresolved": 16
+   },
+   "expiry": {},
+   "codes": {
+    "LEAVE_STATUS_UNKNOWN": 1,
+    "LEAVE_END_BEFORE_START": 1,
+    "LEAVE_MISSING_EMPLOYEE_ID": 1,
+    "LEAVE_MISSING_DATE": 1,
+    "LEAVE_DUPLICATE": 2,
+    "LEAVE_OVERLAP": 1,
+    "LEAVE_STATUS_CONFLICT": 1,
+    "LEAVE_UNKNOWN_EMPLOYEE": 2,
+    "LEAVE_BEFORE_HIRE": 1,
+    "LEAVE_AFTER_TERMINATION": 1,
+    "ATTENDANCE_DURING_LEAVE": 4
+   }
+  },
+  {
+   "task": "attendance",
+   "when": "2026-11-08T16:39:17",
+   "counts": {
+    "error": 12,
+    "review": 72,
+    "warning": 128,
+    "info": 91
+   },
+   "stats": {
+    "input_records": 39036,
+    "output_records": 19615,
+    "valid_records": 39029,
+    "invalid_records": 7,
+    "duplicate_candidates": 10,
+    "missing_values": 33,
+    "proposed_changes": 0,
+    "unresolved": 77
+   },
+   "expiry": {},
+   "codes": {
+    "SCHEDULE_CONFLICT": 1,
+    "SCHEDULE_MISSING_ID": 1,
+    "SCHEDULE_INVALID_TIME": 1,
+    "LEAVE_STATUS_UNKNOWN": 1,
+    "LEAVE_END_BEFORE_START": 1,
+    "LEAVE_MISSING_EMPLOYEE_ID": 1,
+    "LEAVE_MISSING_DATE": 1,
+    "MISSING_ID": 2,
+    "UNKNOWN_DIRECTION": 2,
+    "INVALID_PUNCH": 2,
+    "LATE_ARRIVAL": 46,
+    "MISSING_CHECK_OUT": 21,
+    "EARLY_DEPARTURE": 25,
+    "OVERTIME_CANDIDATE": 32,
+    "ATTENDANCE_ON_LEAVE": 4,
+    "MISSING_CHECK_IN": 12,
+    "DUPLICATE_PUNCH": 10,
+    "WORK_ON_OFF_DAY": 15,
+    "LONG_SHIFT": 2,
+    "OUT_BEFORE_IN": 3,
+    "NO_PUNCHES": 29
+   }
+  },
+  {
+   "task": "validate",
+   "when": "2026-11-08T16:39:07",
+   "counts": {
+    "error": 23,
+    "review": 8,
+    "warning": 4,
+    "info": 0
+   },
+   "stats": {
+    "input_records": 205,
+    "output_records": 205,
+    "valid_records": 179,
+    "invalid_records": 23,
+    "duplicate_candidates": 8,
+    "missing_values": 4,
+    "proposed_changes": 0,
+    "unresolved": 31
+   },
+   "expiry": {},
+   "codes": {
+    "DUPLICATE_ID": 8,
+    "MISSING_MANDATORY": 4,
+    "INVALID_DATE": 2,
+    "END_BEFORE_START": 2,
+    "TERMINATION_BEFORE_HIRE": 2,
+    "HIRE_DATE_FAR_FUTURE": 1,
+    "AGE_UNUSUAL": 2,
+    "STATUS_UNKNOWN": 1,
+    "TERMINATED_WITHOUT_DATE": 2,
+    "ACTIVE_WITH_PAST_TERMINATION": 2,
+    "INVALID_NUMBER": 1,
+    "NEGATIVE_VALUE": 3,
+    "OUT_OF_RANGE": 4,
+    "HOURS_EXCEED": 1
+   }
+  },
+  {
+   "task": "clean",
+   "when": "2026-11-08T16:39:01",
+   "counts": {
+    "error": 5,
+    "review": 15,
+    "warning": 0,
+    "info": 0
+   },
+   "stats": {
+    "input_records": 205,
+    "output_records": 202,
+    "valid_records": 197,
+    "invalid_records": 5,
+    "duplicate_candidates": 10,
+    "missing_values": 2,
+    "proposed_changes": 830,
+    "unresolved": 20
+   },
+   "expiry": {},
+   "codes": {
+    "INVALID_DATE": 2,
+    "MIXED_DATE_FORMATS": 1,
+    "INVALID_NUMBER": 1,
+    "DEPARTMENT_VARIANT": 1,
+    "MISSING_ID": 2,
+    "DUPLICATE_ID": 8,
+    "CONFLICTING_RECORD": 2,
+    "SAME_NAME_DIFFERENT_ID": 1,
+    "EXACT_DUPLICATE_ROW": 2
+   }
+  },
+  {
+   "task": "inspect",
+   "when": "2026-11-08T16:38:59",
+   "counts": {
+    "error": 5,
+    "review": 11,
+    "warning": 0,
+    "info": 17
+   },
+   "stats": {
+    "input_records": 205,
+    "output_records": 205,
+    "valid_records": 200,
+    "invalid_records": 5,
+    "duplicate_candidates": 10,
+    "missing_values": 238,
+    "proposed_changes": 0,
+    "unresolved": 16
+   },
+   "expiry": {},
+   "codes": {
+    "EXACT_DUPLICATE_ROW": 2,
+    "DUPLICATE_ID": 8,
+    "MISSING_ID": 2,
+    "MIXED_DATE_FORMATS": 1,
+    "INVALID_DATE": 2,
+    "INVALID_NUMBER": 1
+   }
+  }
+ ],
+ "attendance_counts": {
+  "SCHEDULE_CONFLICT": 1,
+  "SCHEDULE_MISSING_ID": 1,
+  "SCHEDULE_INVALID_TIME": 1,
+  "LEAVE_STATUS_UNKNOWN": 1,
+  "LEAVE_END_BEFORE_START": 1,
+  "LEAVE_MISSING_EMPLOYEE_ID": 1,
+  "LEAVE_MISSING_DATE": 1,
+  "MISSING_ID": 2,
+  "UNKNOWN_DIRECTION": 2,
+  "INVALID_PUNCH": 2,
+  "LATE_ARRIVAL": 46,
+  "MISSING_CHECK_OUT": 21,
+  "EARLY_DEPARTURE": 25,
+  "ABSENCE_COVERED_BY_LEAVE": 91,
+  "OVERTIME_CANDIDATE": 32,
+  "ATTENDANCE_ON_LEAVE": 4,
+  "MISSING_CHECK_IN": 12,
+  "DUPLICATE_PUNCH": 10,
+  "WORK_ON_OFF_DAY": 15,
+  "LONG_SHIFT": 2,
+  "OUT_BEFORE_IN": 3,
+  "NO_PUNCHES": 29
+ },
+ "payroll_counts": {
+  "PAYROLL_MISSING_ID": 1,
+  "PAYROLL_DUPLICATE": 2,
+  "PAYROLL_MISSING_FIELD": 2,
+  "PAYROLL_PRECISION": 2,
+  "PAYROLL_NEGATIVE_AMOUNT": 1,
+  "PAYROLL_INVALID_AMOUNT": 1,
+  "PAYROLL_TOTAL_MISMATCH": 6,
+  "PAYROLL_NEW_EMPLOYEE": 14,
+  "PAYROLL_MISSING_EMPLOYEE": 10,
+  "PAYROLL_UNEXPECTED_CHANGE": 20,
+  "OVERTIME_INVALID_VALUE": 1,
+  "OVERTIME_MISMATCH": 11,
+  "OVERTIME_NOT_APPROVED": 6,
+  "PAYROLL_TERMINATED_EMPLOYEE": 3,
+  "PAYROLL_STATUS_CONFLICT": 3,
+  "PAYROLL_NOT_IN_MASTER": 1
+ },
+ "messages": [],
+ "log_scan": {
+  "log_lines": 39,
+  "values_searched": 2419,
+  "hr_values_found": [],
+  "sample": [
+   "2026-11-08 16:38:58,502 INFO hrflow.importers.loader: import done type=xlsx rows=205 cols=12 secs=0.01",
+   "2026-11-08 16:39:01,222 INFO hrflow.importers.loader: import done type=xlsx rows=205 cols=12 secs=0.02",
+   "2026-11-08 16:39:05,379 INFO hrflow.reports.exporter: export done type=.xlsx secs=0.99",
+   "2026-11-08 16:39:06,695 INFO hrflow.importers.loader: import done type=xlsx rows=205 cols=12 secs=0.02",
+   "2026-11-08 16:39:11,546 INFO hrflow.importers.loader: import done type=xlsx rows=39036 cols=6 secs=1.46",
+   "2026-11-08 16:39:11,832 INFO hrflow.importers.loader: import done type=xlsx rows=84 cols=3 secs=0.01",
+   "2026-11-08 16:39:12,023 INFO hrflow.importers.loader: import done type=xlsx rows=54 cols=5 secs=0.01",
+   "2026-11-08 16:39:12,344 INFO hrflow.importers.loader: import done type=xlsx rows=1000 cols=17 secs=0.08"
+  ]
+ }
+}

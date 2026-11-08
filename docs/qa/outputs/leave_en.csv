@@ -1,0 +1,17 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Error,Leave end before start,Leave ends (2026-10-15) before it starts (2026-10-20).,04_leave_requests_2026-10.xlsx [Leave],51,End Date,000468,
+Error,Missing employee ID,The leave record has no employee ID.,04_leave_requests_2026-10.xlsx [Leave],52,Employee ID,,
+Error,Missing leave date,"Leave date ""Start Date"" is empty.",04_leave_requests_2026-10.xlsx [Leave],53,Start Date,000274,
+Error,Leave before hire,"Leave starts (2026-09-29) before the hire date (2026-10-01, master row 231).",04_leave_requests_2026-10.xlsx [Leave],54,Start Date,000230,
+Error,Leave after termination,"Leave ends (2026-08-29) after the termination date (2026-08-26, master row 24).",04_leave_requests_2026-10.xlsx [Leave],55,End Date,000023,
+Needs review,Attendance during leave,"Attendance is recorded on 2026-10-19 during approved leave (leave row 31, Annual).",02_attendance_punches_2026-10.xlsx [Punches],23551,Date,000315,
+Needs review,Attendance during leave,"Attendance is recorded on 2026-10-19 during approved leave (leave row 32, Annual).",02_attendance_punches_2026-10.xlsx [Punches],23843,Date,000038,
+Needs review,Attendance during leave,"Attendance is recorded on 2026-10-19 during approved leave (leave row 33, Annual).",02_attendance_punches_2026-10.xlsx [Punches],24023,Date,000965,
+Needs review,Attendance during leave,"Attendance is recorded on 2026-10-19 during approved leave (leave row 34, Annual).",02_attendance_punches_2026-10.xlsx [Punches],24273,Date,000959,
+Needs review,Duplicate leave,Duplicate leave record (2026-10-25 to 2026-10-26); same as row 40.,04_leave_requests_2026-10.xlsx [Leave],41,,000751,
+Needs review,Duplicate leave,Duplicate leave record (2026-10-25 to 2026-10-26); same as row 42.,04_leave_requests_2026-10.xlsx [Leave],43,,000896,
+Needs review,Overlapping leave,Leave overlaps another leave record (row 44) from 2026-10-06 to 2026-10-07.,04_leave_requests_2026-10.xlsx [Leave],45,,000615,
+Needs review,Conflicting leave status,"The same leave period appears with conflicting statuses (""Approved"" at row 46, ""Rejected"" here).",04_leave_requests_2026-10.xlsx [Leave],47,Status,000919,
+Needs review,Unknown leave status,"Leave status ""Maybe"" is not recognised as approved, rejected or pending; it is not treated as approved.",04_leave_requests_2026-10.xlsx [Leave],48,Status,000783,Maybe
+Needs review,Unknown employee,The employee ID is not in the employee master file.,04_leave_requests_2026-10.xlsx [Leave],49,Employee ID,009999,
+Needs review,Unknown employee,The employee ID is not in the employee master file.,04_leave_requests_2026-10.xlsx [Leave],50,Employee ID,100500,

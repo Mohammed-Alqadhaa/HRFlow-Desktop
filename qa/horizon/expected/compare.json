@@ -1,0 +1,316 @@
+{
+ "task": "compare",
+ "files": [
+  "08_employees_2026-09.xlsx",
+  "09_employees_2026-10.xlsx"
+ ],
+ "key": "Employee ID",
+ "added": [
+  "000230",
+  "000241",
+  "000277",
+  "000307",
+  "000308",
+  "000319",
+  "000394",
+  "000421",
+  "000460",
+  "000960",
+  "198"
+ ],
+ "removed": [
+  "000007",
+  "000049",
+  "000097",
+  "000125",
+  "000198",
+  "000250",
+  "000270",
+  "000276",
+  "000377",
+  "000580",
+  "000619",
+  "000662",
+  "000681",
+  "000879"
+ ],
+ "cells": [
+  {
+   "key": "000519",
+   "column": "Department",
+   "old": "Operations",
+   "new": "IT"
+  },
+  {
+   "key": "000283",
+   "column": "Department",
+   "old": "Customer Service",
+   "new": "IT"
+  },
+  {
+   "key": "000354",
+   "column": "Department",
+   "old": "IT",
+   "new": "Logistics"
+  },
+  {
+   "key": "000679",
+   "column": "Department",
+   "old": "Customer Service",
+   "new": "Logistics"
+  },
+  {
+   "key": "000423",
+   "column": "Department",
+   "old": "Logistics",
+   "new": "IT"
+  },
+  {
+   "key": "000407",
+   "column": "Department",
+   "old": "Logistics",
+   "new": "Operations"
+  },
+  {
+   "key": "001000",
+   "column": "Department",
+   "old": "Customer Service",
+   "new": "Operations"
+  },
+  {
+   "key": "000455",
+   "column": "Department",
+   "old": "Operations",
+   "new": "Logistics"
+  },
+  {
+   "key": "000199",
+   "column": "Department",
+   "old": "Customer Service",
+   "new": "Human Resources"
+  },
+  {
+   "key": "000300",
+   "column": "Department",
+   "old": "Customer Service",
+   "new": "Logistics"
+  },
+  {
+   "key": "000098",
+   "column": "Department",
+   "old": "Operations",
+   "new": "IT"
+  },
+  {
+   "key": "000569",
+   "column": "Department",
+   "old": "Procurement",
+   "new": "IT"
+  },
+  {
+   "key": "000677",
+   "column": "Job Title",
+   "old": "Operator",
+   "new": "Senior Operator"
+  },
+  {
+   "key": "000193",
+   "column": "Job Title",
+   "old": "Operations Engineer",
+   "new": "Senior Operations Engineer"
+  },
+  {
+   "key": "000787",
+   "column": "Job Title",
+   "old": "Systems Analyst",
+   "new": "Senior Systems Analyst"
+  },
+  {
+   "key": "000791",
+   "column": "Job Title",
+   "old": "Team Leader",
+   "new": "Senior Team Leader"
+  },
+  {
+   "key": "000665",
+   "column": "Job Title",
+   "old": "Operations Engineer",
+   "new": "Senior Operations Engineer"
+  },
+  {
+   "key": "000736",
+   "column": "Job Title",
+   "old": "Support Technician",
+   "new": "Senior Support Technician"
+  },
+  {
+   "key": "000722",
+   "column": "Job Title",
+   "old": "Account Manager",
+   "new": "Senior Account Manager"
+  },
+  {
+   "key": "000089",
+   "column": "Job Title",
+   "old": "Shift Supervisor",
+   "new": "Senior Shift Supervisor"
+  },
+  {
+   "key": "000953",
+   "column": "Basic Salary",
+   "old": "7750.00",
+   "new": "7450.00"
+  },
+  {
+   "key": "000362",
+   "column": "Basic Salary",
+   "old": "22450.00",
+   "new": "23450.00"
+  },
+  {
+   "key": "000463",
+   "column": "Basic Salary",
+   "old": "16850.00",
+   "new": "17850.00"
+  },
+  {
+   "key": "000028",
+   "column": "Basic Salary",
+   "old": "43300.00",
+   "new": "43550.00"
+  },
+  {
+   "key": "000749",
+   "column": "Basic Salary",
+   "old": "16950.00",
+   "new": "18450.00"
+  },
+  {
+   "key": "000643",
+   "column": "Basic Salary",
+   "old": "21500.00",
+   "new": "22000.00"
+  },
+  {
+   "key": "000312",
+   "column": "Basic Salary",
+   "old": "10500.00",
+   "new": "11500.00"
+  },
+  {
+   "key": "000260",
+   "column": "Basic Salary",
+   "old": "20350.00",
+   "new": "21850.00"
+  },
+  {
+   "key": "000502",
+   "column": "Basic Salary",
+   "old": "25150.00",
+   "new": "25400.00"
+  },
+  {
+   "key": "000817",
+   "column": "Basic Salary",
+   "old": "23750.00",
+   "new": "24500.00"
+  },
+  {
+   "key": "000239",
+   "column": "Basic Salary",
+   "old": "13450.00",
+   "new": "13150.00"
+  },
+  {
+   "key": "000420",
+   "column": "Basic Salary",
+   "old": "23000.00",
+   "new": "22700.00"
+  },
+  {
+   "key": "000506",
+   "column": "Basic Salary",
+   "old": "11100.00",
+   "new": "11850.00"
+  },
+  {
+   "key": "000205",
+   "column": "Basic Salary",
+   "old": "12050.00",
+   "new": "12300.00"
+  },
+  {
+   "key": "000699",
+   "column": "Basic Salary",
+   "old": "7050.00",
+   "new": "7550.00"
+  },
+  {
+   "key": "000802",
+   "column": "Status",
+   "old": "Active",
+   "new": "Suspended"
+  },
+  {
+   "key": "000367",
+   "column": "Status",
+   "old": "Active",
+   "new": "Suspended"
+  },
+  {
+   "key": "000102",
+   "column": "Status",
+   "old": "Active",
+   "new": "Suspended"
+  },
+  {
+   "key": "000263",
+   "column": "Full Name",
+   "old": "Karim Hamza Badawi",
+   "new": "Kaarim Hamza Badawi"
+  },
+  {
+   "key": "000755",
+   "column": "Full Name",
+   "old": "Tariq Tariq Kanaani",
+   "new": "Taariq Tariq Kanaani"
+  },
+  {
+   "key": "000320",
+   "column": "Full Name",
+   "old": "Imran Faisal Haddadi",
+   "new": "Imraan Faisal Haddadi"
+  },
+  {
+   "key": "000875",
+   "column": "Full Name",
+   "old": "Walid Hassan Mansouri",
+   "new": "Waalid Hassan Mansouri"
+  },
+  {
+   "key": "000144",
+   "column": "Branch",
+   "old": "Jeddah",
+   "new": "Madinah"
+  },
+  {
+   "key": "000296",
+   "column": "Branch",
+   "old": "Riyadh HQ",
+   "new": "Dammam"
+  },
+  {
+   "key": "000329",
+   "column": "Branch",
+   "old": "Jeddah",
+   "new": "Dammam"
+  }
+ ],
+ "duplicate_key": "000033",
+ "rows_old": 978,
+ "rows_new": 976,
+ "notes": [
+  "Columns are in a different order and rows are shuffled: no false differences allowed.",
+  "'8500' vs '8500.00' and extra spaces are not differences (numeric-tolerant, trimmed)."
+ ]
+}

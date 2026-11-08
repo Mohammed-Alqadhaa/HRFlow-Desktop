@@ -1,0 +1,354 @@
+{
+ "task": "contracts",
+ "files": [
+  "01_employees_master.xlsx"
+ ],
+ "reference_date": "2026-11-01",
+ "periods": [
+  30,
+  60,
+  90
+ ],
+ "findings": [
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000028",
+   "days": 65,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000035",
+   "days": 80,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000102",
+   "days": 61,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000105",
+   "days": 29,
+   "period": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000110",
+   "days": 46,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRED",
+   "key": "000131",
+   "days": 5081
+  },
+  {
+   "code": "END_BEFORE_START",
+   "key": "000131"
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000147",
+   "days": 55,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRED",
+   "key": "000150",
+   "days": 400
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000199",
+   "days": 81,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000215",
+   "days": 90,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000220",
+   "days": 75,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000237",
+   "days": 88,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000240",
+   "days": 31,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000241",
+   "days": 76,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_MISSING_DATE",
+   "key": "000313"
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000314",
+   "days": 58,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000321",
+   "days": 50,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000323",
+   "days": 61,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000362",
+   "days": 30,
+   "period": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000367",
+   "days": 62,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000433",
+   "days": 63,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_MISSING_DATE",
+   "key": "000448"
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000482",
+   "days": 51,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000483",
+   "days": 46,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000494",
+   "days": 47,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000514",
+   "days": 78,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000517",
+   "days": 61,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000557",
+   "days": 47,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_MISSING_DATE",
+   "key": "000562"
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000581",
+   "days": 82,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000586",
+   "days": 71,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000590",
+   "days": 51,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRED",
+   "key": "000617",
+   "days": 1
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000621",
+   "days": 89,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000641",
+   "days": 59,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000661",
+   "days": 60,
+   "period": 60
+  },
+  {
+   "code": "INVALID_DATE",
+   "key": "000675"
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000692",
+   "days": 53,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRED",
+   "key": "000740",
+   "days": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000769",
+   "days": 76,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000806",
+   "days": 1,
+   "period": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000809",
+   "days": 48,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000815",
+   "days": 58,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000823",
+   "days": 82,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000833",
+   "days": 47,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000836",
+   "days": 57,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000843",
+   "days": 53,
+   "period": 60
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000876",
+   "days": 53,
+   "period": 60
+  },
+  {
+   "code": "AMBIGUOUS_DATE",
+   "key": "000879"
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000882",
+   "days": 85,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000888",
+   "days": 65,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_EXPIRED",
+   "key": "000913",
+   "days": 2010
+  },
+  {
+   "code": "END_BEFORE_START",
+   "key": "000913"
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000932",
+   "days": 0,
+   "period": 30
+  },
+  {
+   "code": "CONTRACT_EXPIRING",
+   "key": "000946",
+   "days": 67,
+   "period": 90
+  },
+  {
+   "code": "CONTRACT_MISSING_DATE",
+   "key": "000973"
+  },
+  {
+   "code": "INVALID_DATE",
+   "key": "000977"
+  }
+ ],
+ "bands": {
+  "later": 944,
+  "within_90": 21,
+  "within_30": 4,
+  "within_60": 19,
+  "expired": 5,
+  "missing": 4,
+  "invalid": 2,
+  "ambiguous": 1
+ },
+ "rows": 1000,
+ "notes": [
+  "Bands are exclusive: 0-30 -> 30, 31-60 -> 60, 61-90 -> 90; expiring today (0 days) is within 30; yesterday (-1) is expired.",
+  "Automatic date mode: '03/04/2027' is ambiguous and must not be guessed."
+ ]
+}

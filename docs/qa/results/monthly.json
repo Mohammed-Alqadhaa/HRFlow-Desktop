@@ -1,0 +1,63 @@
+{
+ "match": {
+  "expected": 72,
+  "matched": 72,
+  "missing": [],
+  "unexpected": [],
+  "field_mismatches": []
+ },
+ "pass": true,
+ "duplicate_id_misreported": [],
+ "run_s": 0.15,
+ "exports": {
+  "xlsx": {
+   "file": "docs/qa/outputs/monthly_en.xlsx",
+   "bytes": 24921,
+   "seconds": 0.32
+  },
+  "csv": {
+   "file": "docs/qa/outputs/monthly_en.csv",
+   "bytes": 11434,
+   "seconds": 0.01
+  },
+  "pdf": {
+   "file": "docs/qa/outputs/monthly_en.pdf",
+   "bytes": 61501,
+   "seconds": 0.18
+  }
+ },
+ "export_checks": {
+  "sheets": [
+   "Summary",
+   "Unresolved",
+   "All findings",
+   "Monthly changes",
+   "Changed values",
+   "Modified records",
+   "Added records",
+   "Removed records"
+  ],
+  "xlsx_findings_rows": 72,
+  "xlsx_findings_match": true,
+  "xlsx_contains_key_ids": true,
+  "xlsx_ids_as_text": true,
+  "xlsx_formula_like_cells": [],
+  "csv_rows": 72,
+  "csv_findings_match": true,
+  "csv_utf8_bom": true,
+  "pdf_pages": 3,
+  "pdf_text_chars": 4379,
+  "pdf_has_text": true
+ },
+ "counts": {
+  "DUPLICATE_KEY": 2,
+  "MONTHLY_NEW_EMPLOYEE": 11,
+  "MONTHLY_TERMINATION_CONFIRMED": 9,
+  "MONTHLY_MISSING_EMPLOYEE": 5,
+  "MONTHLY_TITLE_CHANGE": 8,
+  "MONTHLY_SALARY_CHANGE": 15,
+  "MONTHLY_DETAIL_CHANGE": 7,
+  "MONTHLY_DEPARTMENT_CHANGE": 12,
+  "MONTHLY_STATUS_CHANGE": 3
+ }
+}

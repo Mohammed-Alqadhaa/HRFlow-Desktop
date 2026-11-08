@@ -1,0 +1,304 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Error,Missing employee ID,"The employee identifier (""Employee ID"") is empty. It was not filled in automatically.",02_attendance_punches_2026-10.xlsx [Punches],4526,Employee ID,,
+Error,Check-out before check-in,Check-out (07:50) is earlier than check-in (08:05) on 2026-10-12.,02_attendance_punches_2026-10.xlsx [Punches],13978,,000646,2026-10-12
+Error,Check-out before check-in,Check-out (07:50) is earlier than check-in (08:05) on 2026-10-12.,02_attendance_punches_2026-10.xlsx [Punches],13980,,000686,2026-10-12
+Error,Unreadable punch,"The punch date/time in ""Time"" cannot be read.",02_attendance_punches_2026-10.xlsx [Punches],23357,Time,000160,25:61
+Error,Missing employee ID,"The employee identifier (""Employee ID"") is empty. It was not filled in automatically.",02_attendance_punches_2026-10.xlsx [Punches],25989,Employee ID,,
+Error,Check-out before check-in,Check-out (07:50) is earlier than check-in (08:05) on 2026-10-25.,02_attendance_punches_2026-10.xlsx [Punches],29557,,000203,2026-10-25
+Error,Unreadable punch,"The punch date/time in ""Time"" cannot be read.",02_attendance_punches_2026-10.xlsx [Punches],38987,Time,000490,25:61
+Error,Schedule without ID,The shift schedule row has no employee ID.,03_shift_schedule.xlsx [Schedule],84,Employee ID,,
+Error,Invalid shift time,The shift start or end time is not a valid time.,03_shift_schedule.xlsx [Schedule],85,Shift Start,000214,8 o'clock - 17:00
+Error,Leave end before start,Leave ends (2026-10-15) before it starts (2026-10-20).,04_leave_requests_2026-10.xlsx [Leave],51,End Date,000468,
+Error,Missing employee ID,The leave record has no employee ID.,04_leave_requests_2026-10.xlsx [Leave],52,Employee ID,,
+Error,Missing leave date,"Leave date ""Start Date"" is empty.",04_leave_requests_2026-10.xlsx [Leave],53,Start Date,000274,
+Needs review,No punches,No attendance recorded on working day 2026-10-08. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000336,2026-10-08
+Needs review,No punches,No attendance recorded on working day 2026-10-19. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000382,2026-10-19
+Needs review,No punches,No attendance recorded on working day 2026-10-01. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000396,2026-10-01
+Needs review,No punches,No attendance recorded on working day 2026-10-12. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000427,2026-10-12
+Needs review,No punches,No attendance recorded on working day 2026-10-25. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000483,2026-10-25
+Needs review,No punches,No attendance recorded on working day 2026-10-26. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000530,2026-10-26
+Needs review,No punches,No attendance recorded on working day 2026-10-21. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000595,2026-10-21
+Needs review,No punches,No attendance recorded on working day 2026-10-29. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000632,2026-10-29
+Needs review,No punches,No attendance recorded on working day 2026-10-21. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000650,2026-10-21
+Needs review,No punches,No attendance recorded on working day 2026-10-14. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000670,2026-10-14
+Needs review,No punches,No attendance recorded on working day 2026-10-13. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000673,2026-10-13
+Needs review,No punches,No attendance recorded on working day 2026-10-12. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000733,2026-10-12
+Needs review,No punches,No attendance recorded on working day 2026-10-06. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000734,2026-10-06
+Needs review,No punches,No attendance recorded on working day 2026-10-07. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000734,2026-10-07
+Needs review,No punches,No attendance recorded on working day 2026-10-15. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000738,2026-10-15
+Needs review,No punches,No attendance recorded on working day 2026-10-13. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000742,2026-10-13
+Needs review,No punches,No attendance recorded on working day 2026-10-14. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000783,2026-10-14
+Needs review,No punches,No attendance recorded on working day 2026-10-06. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000825,2026-10-06
+Needs review,No punches,No attendance recorded on working day 2026-10-07. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000825,2026-10-07
+Needs review,No punches,No attendance recorded on working day 2026-10-28. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000828,2026-10-28
+Needs review,No punches,No attendance recorded on working day 2026-10-01. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000829,2026-10-01
+Needs review,No punches,No attendance recorded on working day 2026-10-13. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000833,2026-10-13
+Needs review,No punches,No attendance recorded on working day 2026-10-19. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000859,2026-10-19
+Needs review,No punches,No attendance recorded on working day 2026-10-06. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000875,2026-10-06
+Needs review,No punches,No attendance recorded on working day 2026-10-07. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000875,2026-10-07
+Needs review,No punches,No attendance recorded on working day 2026-10-20. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000877,2026-10-20
+Needs review,No punches,No attendance recorded on working day 2026-10-04. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000889,2026-10-04
+Needs review,No punches,No attendance recorded on working day 2026-10-14. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,000932,2026-10-14
+Needs review,No punches,No attendance recorded on working day 2026-10-15. This is not classified as absence - please review.,02_attendance_punches_2026-10.xlsx [Punches],,,001000,2026-10-15
+Needs review,Missing check-in,No check-in recorded on 2026-10-04.,02_attendance_punches_2026-10.xlsx [Punches],3199,,000248,2026-10-04
+Needs review,Missing check-in,No check-in recorded on 2026-10-04.,02_attendance_punches_2026-10.xlsx [Punches],3207,,000584,2026-10-04
+Needs review,Missing check-out,No check-out recorded on 2026-10-06.,02_attendance_punches_2026-10.xlsx [Punches],6393,,000177,2026-10-06
+Needs review,Missing check-in,No check-in recorded on 2026-10-06.,02_attendance_punches_2026-10.xlsx [Punches],7076,,000525,2026-10-06
+Needs review,Missing check-out,No check-out recorded on 2026-10-07.,02_attendance_punches_2026-10.xlsx [Punches],9682,,000032,2026-10-07
+Needs review,Missing check-out,No check-out recorded on 2026-10-08.,02_attendance_punches_2026-10.xlsx [Punches],10294,,000117,2026-10-08
+Needs review,Missing check-in,No check-in recorded on 2026-10-08.,02_attendance_punches_2026-10.xlsx [Punches],10986,,000355,2026-10-08
+Needs review,Missing check-in,No check-in recorded on 2026-10-08.,02_attendance_punches_2026-10.xlsx [Punches],10989,,000580,2026-10-08
+Needs review,Missing check-out,No check-out recorded on 2026-10-11.,02_attendance_punches_2026-10.xlsx [Punches],12271,,000910,2026-10-11
+Needs review,Missing check-out,No check-out recorded on 2026-10-11.,02_attendance_punches_2026-10.xlsx [Punches],13589,,000108,2026-10-11
+Needs review,Missing check-out,No check-out recorded on 2026-10-12.,02_attendance_punches_2026-10.xlsx [Punches],15539,,000101,2026-10-12
+Needs review,Missing check-out,No check-out recorded on 2026-10-14.,02_attendance_punches_2026-10.xlsx [Punches],18103,,000021,2026-10-14
+Needs review,Missing check-out,No check-out recorded on 2026-10-14.,02_attendance_punches_2026-10.xlsx [Punches],18122,,000698,2026-10-14
+Needs review,Missing check-out,No check-out recorded on 2026-10-14.,02_attendance_punches_2026-10.xlsx [Punches],18125,,000749,2026-10-14
+Needs review,Unusually long shift,Recorded work of 17:30 on 2026-10-14 is unusually long - a punch may be missing.,02_attendance_punches_2026-10.xlsx [Punches],18204,,000138,2026-10-14
+Needs review,Missing check-out,No check-out recorded on 2026-10-15.,02_attendance_punches_2026-10.xlsx [Punches],20038,,000247,2026-10-15
+Needs review,Missing check-out,No check-out recorded on 2026-10-15.,02_attendance_punches_2026-10.xlsx [Punches],20040,,000256,2026-10-15
+Needs review,Missing check-in,No check-in recorded on 2026-10-15.,02_attendance_punches_2026-10.xlsx [Punches],20753,,000225,2026-10-15
+Needs review,Unknown punch direction,"Punch direction ""break"" is not recognised as IN or OUT.",02_attendance_punches_2026-10.xlsx [Punches],22384,Direction,000282,break
+Needs review,Missing check-in,No check-in recorded on 2026-10-18.,02_attendance_punches_2026-10.xlsx [Punches],22669,,000067,2026-10-18
+Needs review,Attendance on leave day,Attendance recorded on 2026-10-19 while on approved leave (leave row 31).,02_attendance_punches_2026-10.xlsx [Punches],23551,,000315,2026-10-19
+Needs review,Attendance on leave day,Attendance recorded on 2026-10-19 while on approved leave (leave row 32).,02_attendance_punches_2026-10.xlsx [Punches],23843,,000038,2026-10-19
+Needs review,Attendance on leave day,Attendance recorded on 2026-10-19 while on approved leave (leave row 33).,02_attendance_punches_2026-10.xlsx [Punches],24023,,000965,2026-10-19
+Needs review,Attendance on leave day,Attendance recorded on 2026-10-19 while on approved leave (leave row 34).,02_attendance_punches_2026-10.xlsx [Punches],24273,,000959,2026-10-19
+Needs review,Unknown punch direction,"Punch direction ""break"" is not recognised as IN or OUT.",02_attendance_punches_2026-10.xlsx [Punches],24329,Direction,000740,break
+Needs review,Missing check-in,No check-in recorded on 2026-10-19.,02_attendance_punches_2026-10.xlsx [Punches],24649,,000301,2026-10-19
+Needs review,Missing check-out,No check-out recorded on 2026-10-20.,02_attendance_punches_2026-10.xlsx [Punches],25864,,000123,2026-10-20
+Needs review,Unusually long shift,Recorded work of 17:30 on 2026-10-20 is unusually long - a punch may be missing.,02_attendance_punches_2026-10.xlsx [Punches],25971,,000551,2026-10-20
+Needs review,Missing check-in,No check-in recorded on 2026-10-20.,02_attendance_punches_2026-10.xlsx [Punches],26557,,000605,2026-10-20
+Needs review,Missing check-in,No check-in recorded on 2026-10-20.,02_attendance_punches_2026-10.xlsx [Punches],26558,,000627,2026-10-20
+Needs review,Missing check-out,No check-out recorded on 2026-10-21.,02_attendance_punches_2026-10.xlsx [Punches],27814,,000462,2026-10-21
+Needs review,Missing check-out,No check-out recorded on 2026-10-25.,02_attendance_punches_2026-10.xlsx [Punches],29759,,000069,2026-10-25
+Needs review,Missing check-in,No check-in recorded on 2026-10-25.,02_attendance_punches_2026-10.xlsx [Punches],30492,,000594,2026-10-25
+Needs review,Missing check-out,No check-out recorded on 2026-10-26.,02_attendance_punches_2026-10.xlsx [Punches],31722,,000397,2026-10-26
+Needs review,Missing check-out,No check-out recorded on 2026-10-26.,02_attendance_punches_2026-10.xlsx [Punches],31743,,000880,2026-10-26
+Needs review,Missing check-out,No check-out recorded on 2026-10-27.,02_attendance_punches_2026-10.xlsx [Punches],33698,,000365,2026-10-27
+Needs review,Missing check-out,No check-out recorded on 2026-10-27.,02_attendance_punches_2026-10.xlsx [Punches],33702,,000471,2026-10-27
+Needs review,Missing check-in,No check-in recorded on 2026-10-27.,02_attendance_punches_2026-10.xlsx [Punches],34393,,000195,2026-10-27
+Needs review,Missing check-out,No check-out recorded on 2026-10-28.,02_attendance_punches_2026-10.xlsx [Punches],35647,,000508,2026-10-28
+Needs review,Missing check-out,No check-out recorded on 2026-10-29.,02_attendance_punches_2026-10.xlsx [Punches],37630,,000600,2026-10-29
+Needs review,Missing check-out,No check-out recorded on 2026-10-29.,02_attendance_punches_2026-10.xlsx [Punches],37643,,000954,2026-10-29
+Needs review,Conflicting shifts,The employee has more than one different shift in the schedule; the first one is used.,03_shift_schedule.xlsx [Schedule],83,Employee ID,000005,
+Needs review,Unknown leave status,"Leave status ""Maybe"" is not recognised as approved, rejected or pending; it is not treated as approved.",04_leave_requests_2026-10.xlsx [Leave],48,Status,000783,Maybe
+Rule warning,Early departure,Left at 16:01 on 2026-10-01: 59 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],481,,000656,2026-10-01
+Rule warning,Late arrival,Arrived at 08:11 on 2026-10-01: 11 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],925,,000020,2026-10-01
+Rule warning,Late arrival,Arrived at 08:25 on 2026-10-01: 25 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],926,,000603,2026-10-01
+Rule warning,Late arrival,Arrived at 08:43 on 2026-10-01: 43 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],927,,000502,2026-10-01
+Rule warning,Late arrival,Arrived at 09:39 on 2026-10-01: 99 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],928,,000513,2026-10-01
+Rule warning,Late arrival,Arrived at 09:44 on 2026-10-01: 104 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],929,,000473,2026-10-01
+Rule warning,Late arrival,Arrived at 22:30 on 2026-10-01: 30 min after the shift start (22:00-06:00).,02_attendance_punches_2026-10.xlsx [Punches],1910,,000061,2026-10-01
+Rule warning,Work on day off,Worked 04:00 on 2026-10-03 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],1961,,000834,2026-10-03
+Rule warning,Late arrival,Arrived at 08:54 on 2026-10-04: 54 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],2882,,000849,2026-10-04
+Rule warning,Late arrival,Arrived at 09:54 on 2026-10-04: 114 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],2883,,000689,2026-10-04
+Rule warning,Late arrival,Arrived at 10:00 on 2026-10-04: 120 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],2884,,000947,2026-10-04
+Rule warning,Overtime candidate,Left at 17:31 on 2026-10-05: 31 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],4358,,000125,2026-10-05
+Rule warning,Overtime candidate,Left at 17:54 on 2026-10-05: 54 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],4361,,000159,2026-10-05
+Rule warning,Overtime candidate,Left at 17:47 on 2026-10-05: 47 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],4384,,000937,2026-10-05
+Rule warning,Early departure,Left at 15:35 on 2026-10-05: 85 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],4385,,000942,2026-10-05
+Rule warning,Late arrival,Arrived at 08:18 on 2026-10-05: 18 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],4840,,000806,2026-10-05
+Rule warning,Overtime candidate,Left at 19:25 on 2026-10-06: 145 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],6358,,000931,2026-10-06
+Rule warning,Early departure,Left at 15:37 on 2026-10-06: 83 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],6359,,000934,2026-10-06
+Rule warning,Duplicate punch,Duplicate punch at 07:56 on 2026-10-06 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],6364,,000114,2026-10-06
+Rule warning,Late arrival,Arrived at 08:31 on 2026-10-06: 31 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],6786,,000579,2026-10-06
+Rule warning,Late arrival,Arrived at 08:55 on 2026-10-06: 55 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],6787,,000604,2026-10-06
+Rule warning,Late arrival,Arrived at 22:30 on 2026-10-06: 30 min after the shift start (22:00-06:00).,02_attendance_punches_2026-10.xlsx [Punches],7758,,000014,2026-10-06
+Rule warning,Early departure,Left at 16:48 on 2026-10-07: 12 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],8277,,000133,2026-10-07
+Rule warning,Overtime candidate,Left at 19:29 on 2026-10-07: 149 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],8285,,000268,2026-10-07
+Rule warning,Early departure,Left at 16:18 on 2026-10-07: 42 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],8287,,000303,2026-10-07
+Rule warning,Early departure,Left at 15:39 on 2026-10-07: 81 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],8296,,000631,2026-10-07
+Rule warning,Early departure,Left at 14:30 on 2026-10-07: 150 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],8298,,000713,2026-10-07
+Rule warning,Duplicate punch,Duplicate punch at 07:55 on 2026-10-07 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],8301,,000759,2026-10-07
+Rule warning,Late arrival,Arrived at 08:45 on 2026-10-07: 45 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],8731,,000669,2026-10-07
+Rule warning,Late arrival,Arrived at 22:30 on 2026-10-07: 30 min after the shift start (22:00-06:00).,02_attendance_punches_2026-10.xlsx [Punches],9707,,000081,2026-10-07
+Rule warning,Overtime candidate,Left at 17:30 on 2026-10-08: 30 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],10231,,000037,2026-10-08
+Rule warning,Overtime candidate,Left at 18:15 on 2026-10-08: 75 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],10246,,000461,2026-10-08
+Rule warning,Late arrival,Arrived at 08:11 on 2026-10-08: 11 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],10674,,000051,2026-10-08
+Rule warning,Late arrival,Arrived at 08:41 on 2026-10-08: 41 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],10675,,000726,2026-10-08
+Rule warning,Late arrival,Arrived at 08:50 on 2026-10-08: 50 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],10676,,000664,2026-10-08
+Rule warning,Late arrival,Arrived at 09:21 on 2026-10-08: 81 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],10677,,000779,2026-10-08
+Rule warning,Work on day off,Worked 04:00 on 2026-10-09 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],11700,,000272,2026-10-09
+Rule warning,Work on day off,Worked 04:00 on 2026-10-09 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],11701,,000690,2026-10-09
+Rule warning,Work on day off,Worked 04:00 on 2026-10-09 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],11702,,000869,2026-10-09
+Rule warning,Work on day off,Worked 04:00 on 2026-10-10 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],11706,,000878,2026-10-10
+Rule warning,Early departure,Left at 15:46 on 2026-10-11: 74 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],12192,,000420,2026-10-11
+Rule warning,Overtime candidate,Left at 18:17 on 2026-10-11: 77 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],12196,,000501,2026-10-11
+Rule warning,Overtime candidate,Left at 19:12 on 2026-10-11: 132 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],12212,,000923,2026-10-11
+Rule warning,Early departure,Left at 16:36 on 2026-10-11: 24 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],12213,,000930,2026-10-11
+Rule warning,Late arrival,Arrived at 08:13 on 2026-10-11: 13 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],12630,,000926,2026-10-11
+Rule warning,Late arrival,Arrived at 08:29 on 2026-10-11: 29 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],12631,,000538,2026-10-11
+Rule warning,Late arrival,Arrived at 08:56 on 2026-10-11: 56 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],12632,,000921,2026-10-11
+Rule warning,Overtime candidate,Left at 18:21 on 2026-10-12: 81 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],14147,,000581,2026-10-12
+Rule warning,Overtime candidate,Left at 18:16 on 2026-10-12: 76 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],14161,,000993,2026-10-12
+Rule warning,Late arrival,Arrived at 08:34 on 2026-10-12: 34 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],14581,,000653,2026-10-12
+Rule warning,Late arrival,Arrived at 09:03 on 2026-10-12: 63 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],14582,,000860,2026-10-12
+Rule warning,Late arrival,Arrived at 09:06 on 2026-10-12: 66 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],14583,,000842,2026-10-12
+Rule warning,Late arrival,Arrived at 09:29 on 2026-10-12: 89 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],14584,,000999,2026-10-12
+Rule warning,Late arrival,Arrived at 09:58 on 2026-10-12: 118 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],14585,,000287,2026-10-12
+Rule warning,Overtime candidate,Left at 17:30 on 2026-10-13: 30 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],16081,,000111,2026-10-13
+Rule warning,Duplicate punch,Duplicate punch at 07:55 on 2026-10-13 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],16088,,000201,2026-10-13
+Rule warning,Overtime candidate,Left at 18:01 on 2026-10-13: 61 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],16090,,000259,2026-10-13
+Rule warning,Early departure,Left at 14:15 on 2026-10-13: 165 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],16092,,000353,2026-10-13
+Rule warning,Overtime candidate,Left at 18:48 on 2026-10-13: 108 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],16094,,000404,2026-10-13
+Rule warning,Overtime candidate,Left at 19:22 on 2026-10-13: 142 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],16098,,000637,2026-10-13
+Rule warning,Early departure,Left at 16:07 on 2026-10-13: 53 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],16102,,000668,2026-10-13
+Rule warning,Early departure,Left at 14:08 on 2026-10-13: 172 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],16105,,000706,2026-10-13
+Rule warning,Duplicate punch,Duplicate punch at 07:55 on 2026-10-13 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],16106,,000730,2026-10-13
+Rule warning,Late arrival,Arrived at 09:13 on 2026-10-13: 73 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],16533,,000723,2026-10-13
+Rule warning,Late arrival,Arrived at 09:39 on 2026-10-13: 99 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],16534,,000606,2026-10-13
+Rule warning,Late arrival,Arrived at 22:30 on 2026-10-13: 30 min after the shift start (22:00-06:00).,02_attendance_punches_2026-10.xlsx [Punches],17509,,000063,2026-10-13
+Rule warning,Early departure,Left at 16:49 on 2026-10-14: 11 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],18037,,000025,2026-10-14
+Rule warning,Early departure,Left at 15:58 on 2026-10-14: 62 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],18061,,000781,2026-10-14
+Rule warning,Overtime candidate,Left at 01:30 on 2026-10-14: 510 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],18204,,000138,2026-10-14
+Rule warning,Late arrival,Arrived at 09:27 on 2026-10-14: 87 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],18483,,000505,2026-10-14
+Rule warning,Late arrival,Arrived at 09:58 on 2026-10-14: 118 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],18484,,000585,2026-10-14
+Rule warning,Overtime candidate,Left at 18:21 on 2026-10-15: 81 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],19991,,000384,2026-10-15
+Rule warning,Early departure,Left at 15:24 on 2026-10-15: 96 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],19992,,000389,2026-10-15
+Rule warning,Early departure,Left at 15:40 on 2026-10-15: 80 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],19993,,000447,2026-10-15
+Rule warning,Early departure,Left at 16:04 on 2026-10-15: 56 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],19994,,000455,2026-10-15
+Rule warning,Work on day off,Worked 04:00 on 2026-10-16 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],21458,,000699,2026-10-16
+Rule warning,Work on day off,Worked 04:00 on 2026-10-17 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],21460,,000296,2026-10-17
+Rule warning,Work on day off,Worked 04:00 on 2026-10-17 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],21461,,000964,2026-10-17
+Rule warning,Duplicate punch,Duplicate punch at 07:55 on 2026-10-18 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],21912,,000221,2026-10-18
+Rule warning,Early departure,Left at 16:06 on 2026-10-18: 54 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],21917,,000436,2026-10-18
+Rule warning,Early departure,Left at 16:43 on 2026-10-18: 17 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],21919,,000493,2026-10-18
+Rule warning,Overtime candidate,Left at 18:11 on 2026-10-18: 71 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],21921,,000498,2026-10-18
+Rule warning,Overtime candidate,Left at 18:58 on 2026-10-18: 118 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],21933,,000927,2026-10-18
+Rule warning,Overtime candidate,Left at 18:46 on 2026-10-18: 106 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],21936,,000984,2026-10-18
+Rule warning,Late arrival,Arrived at 08:33 on 2026-10-19: 33 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],24328,,000587,2026-10-19
+Rule warning,Late arrival,Arrived at 22:30 on 2026-10-19: 30 min after the shift start (22:00-06:00).,02_attendance_punches_2026-10.xlsx [Punches],25303,,000045,2026-10-19
+Rule warning,Overtime candidate,Left at 18:29 on 2026-10-20: 89 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],25824,,000672,2026-10-20
+Rule warning,Overtime candidate,Left at 18:46 on 2026-10-20: 106 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],25827,,000691,2026-10-20
+Rule warning,Early departure,Left at 14:58 on 2026-10-20: 122 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],25830,,000775,2026-10-20
+Rule warning,Overtime candidate,Left at 01:30 on 2026-10-20: 510 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],25971,,000551,2026-10-20
+Rule warning,Late arrival,Arrived at 08:15 on 2026-10-20: 15 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],26272,,000172,2026-10-20
+Rule warning,Late arrival,Arrived at 09:41 on 2026-10-20: 101 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],26273,,000625,2026-10-20
+Rule warning,Overtime candidate,Left at 19:26 on 2026-10-21: 146 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],27764,,000676,2026-10-21
+Rule warning,Early departure,Left at 15:15 on 2026-10-21: 105 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],27771,,000780,2026-10-21
+Rule warning,Late arrival,Arrived at 09:21 on 2026-10-21: 81 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],28211,,000235,2026-10-21
+Rule warning,Late arrival,Arrived at 09:53 on 2026-10-21: 113 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],28212,,000215,2026-10-21
+Rule warning,Work on day off,Worked 04:00 on 2026-10-22 (Holiday) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],29235,,000322,2026-10-22
+Rule warning,Work on day off,Worked 04:00 on 2026-10-22 (Holiday) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],29236,,000378,2026-10-22
+Rule warning,Work on day off,Worked 04:00 on 2026-10-22 (Holiday) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],29237,,000411,2026-10-22
+Rule warning,Work on day off,Worked 04:00 on 2026-10-22 (Holiday) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],29238,,000557,2026-10-22
+Rule warning,Work on day off,Worked 04:00 on 2026-10-22 (Holiday) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],29239,,000980,2026-10-22
+Rule warning,Work on day off,Worked 04:00 on 2026-10-23 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],29245,,000120,2026-10-23
+Rule warning,Work on day off,Worked 04:00 on 2026-10-24 (Weekend) - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],29247,,000452,2026-10-24
+Rule warning,Early departure,Left at 14:07 on 2026-10-25: 173 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],29710,,000416,2026-10-25
+Rule warning,Overtime candidate,Left at 18:34 on 2026-10-25: 94 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],29722,,000831,2026-10-25
+Rule warning,Late arrival,Arrived at 08:24 on 2026-10-25: 24 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],30174,,000349,2026-10-25
+Rule warning,Overtime candidate,Left at 18:09 on 2026-10-26: 69 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],31661,,000309,2026-10-26
+Rule warning,Early departure,Left at 16:10 on 2026-10-26: 50 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],31664,,000368,2026-10-26
+Rule warning,Duplicate punch,Duplicate punch at 07:55 on 2026-10-26 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],31683,,000956,2026-10-26
+Rule warning,Late arrival,Arrived at 08:29 on 2026-10-26: 29 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],32127,,000503,2026-10-26
+Rule warning,Late arrival,Arrived at 09:36 on 2026-10-26: 96 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],32128,,000663,2026-10-26
+Rule warning,Late arrival,Arrived at 22:30 on 2026-10-26: 30 min after the shift start (22:00-06:00).,02_attendance_punches_2026-10.xlsx [Punches],33104,,000074,2026-10-26
+Rule warning,Overtime candidate,Left at 18:51 on 2026-10-27: 111 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],33624,,000146,2026-10-27
+Rule warning,Duplicate punch,Duplicate punch at 07:55 on 2026-10-27 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],33632,,000413,2026-10-27
+Rule warning,Overtime candidate,Left at 18:55 on 2026-10-27: 115 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],33633,,000418,2026-10-27
+Rule warning,Duplicate punch,Duplicate punch at 07:55 on 2026-10-27 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],33635,,000504,2026-10-27
+Rule warning,Overtime candidate,Left at 18:18 on 2026-10-27: 78 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],33648,,000739,2026-10-27
+Rule warning,Overtime candidate,Left at 19:11 on 2026-10-27: 131 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],33649,,000822,2026-10-27
+Rule warning,Duplicate punch,Duplicate punch at 07:56 on 2026-10-27 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],33686,,000920,2026-10-27
+Rule warning,Late arrival,Arrived at 08:12 on 2026-10-27: 12 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],34084,,000151,2026-10-27
+Rule warning,Late arrival,Arrived at 09:24 on 2026-10-27: 84 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],34085,,000711,2026-10-27
+Rule warning,Early departure,Left at 15:51 on 2026-10-28: 69 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],35595,,000731,2026-10-28
+Rule warning,Overtime candidate,Left at 19:16 on 2026-10-28: 136 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],35597,,000754,2026-10-28
+Rule warning,Overtime candidate,Left at 18:42 on 2026-10-28: 102 min after the shift end - overtime candidate.,02_attendance_punches_2026-10.xlsx [Punches],35602,,000870,2026-10-28
+Rule warning,Duplicate punch,Duplicate punch at 07:56 on 2026-10-28 (within the duplicate window).,02_attendance_punches_2026-10.xlsx [Punches],35611,,000193,2026-10-28
+Rule warning,Late arrival,Arrived at 08:33 on 2026-10-28: 33 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],36043,,000835,2026-10-28
+Rule warning,Early departure,Left at 14:19 on 2026-10-29: 161 min before the shift end (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],37553,,000476,2026-10-29
+Rule warning,Late arrival,Arrived at 09:42 on 2026-10-29: 102 min after the shift start (08:00-17:00).,02_attendance_punches_2026-10.xlsx [Punches],38010,,000213,2026-10-29
+Info,Covered by leave,No punches on 2026-10-08; the day is covered by approved leave (leave row 13).,02_attendance_punches_2026-10.xlsx [Punches],,,000034,2026-10-08
+Info,Covered by leave,No punches on 2026-10-11; the day is covered by approved leave (leave row 13).,02_attendance_punches_2026-10.xlsx [Punches],,,000034,2026-10-11
+Info,Covered by leave,No punches on 2026-10-12; the day is covered by approved leave (leave row 13).,02_attendance_punches_2026-10.xlsx [Punches],,,000034,2026-10-12
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 32).,02_attendance_punches_2026-10.xlsx [Punches],,,000038,2026-10-18
+Info,Covered by leave,No punches on 2026-10-20; the day is covered by approved leave (leave row 32).,02_attendance_punches_2026-10.xlsx [Punches],,,000038,2026-10-20
+Info,Covered by leave,No punches on 2026-10-21; the day is covered by approved leave (leave row 32).,02_attendance_punches_2026-10.xlsx [Punches],,,000038,2026-10-21
+Info,Covered by leave,No punches on 2026-10-21; the day is covered by approved leave (leave row 21).,02_attendance_punches_2026-10.xlsx [Punches],,,000080,2026-10-21
+Info,Covered by leave,No punches on 2026-10-25; the day is covered by approved leave (leave row 14).,02_attendance_punches_2026-10.xlsx [Punches],,,000128,2026-10-25
+Info,Covered by leave,No punches on 2026-10-26; the day is covered by approved leave (leave row 14).,02_attendance_punches_2026-10.xlsx [Punches],,,000128,2026-10-26
+Info,Covered by leave,No punches on 2026-10-13; the day is covered by approved leave (leave row 4).,02_attendance_punches_2026-10.xlsx [Punches],,,000209,2026-10-13
+Info,Covered by leave,No punches on 2026-10-14; the day is covered by approved leave (leave row 4).,02_attendance_punches_2026-10.xlsx [Punches],,,000209,2026-10-14
+Info,Covered by leave,No punches on 2026-10-15; the day is covered by approved leave (leave row 4).,02_attendance_punches_2026-10.xlsx [Punches],,,000209,2026-10-15
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 3).,02_attendance_punches_2026-10.xlsx [Punches],,,000223,2026-10-18
+Info,Covered by leave,No punches on 2026-10-19; the day is covered by approved leave (leave row 3).,02_attendance_punches_2026-10.xlsx [Punches],,,000223,2026-10-19
+Info,Covered by leave,No punches on 2026-10-11; the day is covered by approved leave (leave row 27).,02_attendance_punches_2026-10.xlsx [Punches],,,000234,2026-10-11
+Info,Covered by leave,No punches on 2026-10-12; the day is covered by approved leave (leave row 27).,02_attendance_punches_2026-10.xlsx [Punches],,,000234,2026-10-12
+Info,Covered by leave,No punches on 2026-10-13; the day is covered by approved leave (leave row 27).,02_attendance_punches_2026-10.xlsx [Punches],,,000234,2026-10-13
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 23).,02_attendance_punches_2026-10.xlsx [Punches],,,000267,2026-10-18
+Info,Covered by leave,No punches on 2026-10-19; the day is covered by approved leave (leave row 23).,02_attendance_punches_2026-10.xlsx [Punches],,,000267,2026-10-19
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 8).,02_attendance_punches_2026-10.xlsx [Punches],,,000300,2026-10-18
+Info,Covered by leave,No punches on 2026-10-19; the day is covered by approved leave (leave row 8).,02_attendance_punches_2026-10.xlsx [Punches],,,000300,2026-10-19
+Info,Covered by leave,No punches on 2026-10-20; the day is covered by approved leave (leave row 8).,02_attendance_punches_2026-10.xlsx [Punches],,,000300,2026-10-20
+Info,Covered by leave,No punches on 2026-10-21; the day is covered by approved leave (leave row 8).,02_attendance_punches_2026-10.xlsx [Punches],,,000300,2026-10-21
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 31).,02_attendance_punches_2026-10.xlsx [Punches],,,000315,2026-10-18
+Info,Covered by leave,No punches on 2026-10-20; the day is covered by approved leave (leave row 31).,02_attendance_punches_2026-10.xlsx [Punches],,,000315,2026-10-20
+Info,Covered by leave,No punches on 2026-10-21; the day is covered by approved leave (leave row 31).,02_attendance_punches_2026-10.xlsx [Punches],,,000315,2026-10-21
+Info,Covered by leave,No punches on 2026-10-01; the day is covered by approved leave (leave row 29).,02_attendance_punches_2026-10.xlsx [Punches],,,000335,2026-10-01
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 19).,02_attendance_punches_2026-10.xlsx [Punches],,,000346,2026-10-18
+Info,Covered by leave,No punches on 2026-10-19; the day is covered by approved leave (leave row 19).,02_attendance_punches_2026-10.xlsx [Punches],,,000346,2026-10-19
+Info,Covered by leave,No punches on 2026-10-20; the day is covered by approved leave (leave row 19).,02_attendance_punches_2026-10.xlsx [Punches],,,000346,2026-10-20
+Info,Covered by leave,No punches on 2026-10-15; the day is covered by approved leave (leave row 2).,02_attendance_punches_2026-10.xlsx [Punches],,,000357,2026-10-15
+Info,Covered by leave,No punches on 2026-10-11; the day is covered by approved leave (leave row 12).,02_attendance_punches_2026-10.xlsx [Punches],,,000363,2026-10-11
+Info,Covered by leave,No punches on 2026-10-08; the day is covered by approved leave (leave row 17).,02_attendance_punches_2026-10.xlsx [Punches],,,000443,2026-10-08
+Info,Covered by leave,No punches on 2026-10-19; the day is covered by approved leave (leave row 16).,02_attendance_punches_2026-10.xlsx [Punches],,,000444,2026-10-19
+Info,Covered by leave,No punches on 2026-10-20; the day is covered by approved leave (leave row 16).,02_attendance_punches_2026-10.xlsx [Punches],,,000444,2026-10-20
+Info,Covered by leave,No punches on 2026-10-21; the day is covered by approved leave (leave row 16).,02_attendance_punches_2026-10.xlsx [Punches],,,000444,2026-10-21
+Info,Covered by leave,No punches on 2026-10-04; the day is covered by approved leave (leave row 26).,02_attendance_punches_2026-10.xlsx [Punches],,,000458,2026-10-04
+Info,Covered by leave,No punches on 2026-10-05; the day is covered by approved leave (leave row 26).,02_attendance_punches_2026-10.xlsx [Punches],,,000458,2026-10-05
+Info,Covered by leave,No punches on 2026-10-06; the day is covered by approved leave (leave row 26).,02_attendance_punches_2026-10.xlsx [Punches],,,000458,2026-10-06
+Info,Covered by leave,No punches on 2026-10-07; the day is covered by approved leave (leave row 26).,02_attendance_punches_2026-10.xlsx [Punches],,,000458,2026-10-07
+Info,Covered by leave,No punches on 2026-10-08; the day is covered by approved leave (leave row 26).,02_attendance_punches_2026-10.xlsx [Punches],,,000458,2026-10-08
+Info,Covered by leave,No punches on 2026-10-21; the day is covered by approved leave (leave row 15).,02_attendance_punches_2026-10.xlsx [Punches],,,000484,2026-10-21
+Info,Covered by leave,No punches on 2026-10-21; the day is covered by approved leave (leave row 11).,02_attendance_punches_2026-10.xlsx [Punches],,,000559,2026-10-21
+Info,Covered by leave,No punches on 2026-10-04; the day is covered by approved leave (leave row 44).,02_attendance_punches_2026-10.xlsx [Punches],,,000615,2026-10-04
+Info,Covered by leave,No punches on 2026-10-05; the day is covered by approved leave (leave row 44).,02_attendance_punches_2026-10.xlsx [Punches],,,000615,2026-10-05
+Info,Covered by leave,No punches on 2026-10-06; the day is covered by approved leave (leave row 44).,02_attendance_punches_2026-10.xlsx [Punches],,,000615,2026-10-06
+Info,Covered by leave,No punches on 2026-10-07; the day is covered by approved leave (leave row 44).,02_attendance_punches_2026-10.xlsx [Punches],,,000615,2026-10-07
+Info,Covered by leave,No punches on 2026-10-08; the day is covered by approved leave (leave row 45).,02_attendance_punches_2026-10.xlsx [Punches],,,000615,2026-10-08
+Info,Covered by leave,No punches on 2026-10-11; the day is covered by approved leave (leave row 25).,02_attendance_punches_2026-10.xlsx [Punches],,,000621,2026-10-11
+Info,Covered by leave,No punches on 2026-10-12; the day is covered by approved leave (leave row 25).,02_attendance_punches_2026-10.xlsx [Punches],,,000621,2026-10-12
+Info,Covered by leave,No punches on 2026-10-13; the day is covered by approved leave (leave row 25).,02_attendance_punches_2026-10.xlsx [Punches],,,000621,2026-10-13
+Info,Covered by leave,No punches on 2026-10-04; the day is covered by approved leave (leave row 6).,02_attendance_punches_2026-10.xlsx [Punches],,,000630,2026-10-04
+Info,Covered by leave,No punches on 2026-10-05; the day is covered by approved leave (leave row 6).,02_attendance_punches_2026-10.xlsx [Punches],,,000630,2026-10-05
+Info,Covered by leave,No punches on 2026-10-04; the day is covered by approved leave (leave row 22).,02_attendance_punches_2026-10.xlsx [Punches],,,000640,2026-10-04
+Info,Covered by leave,No punches on 2026-10-05; the day is covered by approved leave (leave row 22).,02_attendance_punches_2026-10.xlsx [Punches],,,000640,2026-10-05
+Info,Covered by leave,No punches on 2026-10-06; the day is covered by approved leave (leave row 22).,02_attendance_punches_2026-10.xlsx [Punches],,,000640,2026-10-06
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 18).,02_attendance_punches_2026-10.xlsx [Punches],,,000648,2026-10-18
+Info,Covered by leave,No punches on 2026-10-05; the day is covered by approved leave (leave row 7).,02_attendance_punches_2026-10.xlsx [Punches],,,000683,2026-10-05
+Info,Covered by leave,No punches on 2026-10-06; the day is covered by approved leave (leave row 7).,02_attendance_punches_2026-10.xlsx [Punches],,,000683,2026-10-06
+Info,Covered by leave,No punches on 2026-10-07; the day is covered by approved leave (leave row 7).,02_attendance_punches_2026-10.xlsx [Punches],,,000683,2026-10-07
+Info,Covered by leave,No punches on 2026-10-06; the day is covered by approved leave (leave row 20).,02_attendance_punches_2026-10.xlsx [Punches],,,000695,2026-10-06
+Info,Covered by leave,No punches on 2026-10-07; the day is covered by approved leave (leave row 20).,02_attendance_punches_2026-10.xlsx [Punches],,,000695,2026-10-07
+Info,Covered by leave,No punches on 2026-10-08; the day is covered by approved leave (leave row 20).,02_attendance_punches_2026-10.xlsx [Punches],,,000695,2026-10-08
+Info,Covered by leave,No punches on 2026-10-11; the day is covered by approved leave (leave row 28).,02_attendance_punches_2026-10.xlsx [Punches],,,000704,2026-10-11
+Info,Covered by leave,No punches on 2026-10-12; the day is covered by approved leave (leave row 28).,02_attendance_punches_2026-10.xlsx [Punches],,,000704,2026-10-12
+Info,Covered by leave,No punches on 2026-10-13; the day is covered by approved leave (leave row 28).,02_attendance_punches_2026-10.xlsx [Punches],,,000704,2026-10-13
+Info,Covered by leave,No punches on 2026-10-05; the day is covered by approved leave (leave row 24).,02_attendance_punches_2026-10.xlsx [Punches],,,000743,2026-10-05
+Info,Covered by leave,No punches on 2026-10-06; the day is covered by approved leave (leave row 24).,02_attendance_punches_2026-10.xlsx [Punches],,,000743,2026-10-06
+Info,Covered by leave,No punches on 2026-10-25; the day is covered by approved leave (leave row 40).,02_attendance_punches_2026-10.xlsx [Punches],,,000751,2026-10-25
+Info,Covered by leave,No punches on 2026-10-26; the day is covered by approved leave (leave row 40).,02_attendance_punches_2026-10.xlsx [Punches],,,000751,2026-10-26
+Info,Covered by leave,No punches on 2026-10-04; the day is covered by approved leave (leave row 9).,02_attendance_punches_2026-10.xlsx [Punches],,,000758,2026-10-04
+Info,Covered by leave,No punches on 2026-10-05; the day is covered by approved leave (leave row 9).,02_attendance_punches_2026-10.xlsx [Punches],,,000758,2026-10-05
+Info,Covered by leave,No punches on 2026-10-06; the day is covered by approved leave (leave row 9).,02_attendance_punches_2026-10.xlsx [Punches],,,000758,2026-10-06
+Info,Covered by leave,No punches on 2026-10-07; the day is covered by approved leave (leave row 9).,02_attendance_punches_2026-10.xlsx [Punches],,,000758,2026-10-07
+Info,Covered by leave,No punches on 2026-10-08; the day is covered by approved leave (leave row 9).,02_attendance_punches_2026-10.xlsx [Punches],,,000758,2026-10-08
+Info,Covered by leave,No punches on 2026-10-29; the day is covered by approved leave (leave row 30).,02_attendance_punches_2026-10.xlsx [Punches],,,000802,2026-10-29
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 5).,02_attendance_punches_2026-10.xlsx [Punches],,,000882,2026-10-18
+Info,Covered by leave,No punches on 2026-10-19; the day is covered by approved leave (leave row 5).,02_attendance_punches_2026-10.xlsx [Punches],,,000882,2026-10-19
+Info,Covered by leave,No punches on 2026-10-20; the day is covered by approved leave (leave row 5).,02_attendance_punches_2026-10.xlsx [Punches],,,000882,2026-10-20
+Info,Covered by leave,No punches on 2026-10-25; the day is covered by approved leave (leave row 42).,02_attendance_punches_2026-10.xlsx [Punches],,,000896,2026-10-25
+Info,Covered by leave,No punches on 2026-10-26; the day is covered by approved leave (leave row 42).,02_attendance_punches_2026-10.xlsx [Punches],,,000896,2026-10-26
+Info,Covered by leave,No punches on 2026-10-27; the day is covered by approved leave (leave row 46).,02_attendance_punches_2026-10.xlsx [Punches],,,000919,2026-10-27
+Info,Covered by leave,No punches on 2026-10-28; the day is covered by approved leave (leave row 46).,02_attendance_punches_2026-10.xlsx [Punches],,,000919,2026-10-28
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 34).,02_attendance_punches_2026-10.xlsx [Punches],,,000959,2026-10-18
+Info,Covered by leave,No punches on 2026-10-20; the day is covered by approved leave (leave row 34).,02_attendance_punches_2026-10.xlsx [Punches],,,000959,2026-10-20
+Info,Covered by leave,No punches on 2026-10-21; the day is covered by approved leave (leave row 34).,02_attendance_punches_2026-10.xlsx [Punches],,,000959,2026-10-21
+Info,Covered by leave,No punches on 2026-10-18; the day is covered by approved leave (leave row 33).,02_attendance_punches_2026-10.xlsx [Punches],,,000965,2026-10-18
+Info,Covered by leave,No punches on 2026-10-20; the day is covered by approved leave (leave row 33).,02_attendance_punches_2026-10.xlsx [Punches],,,000965,2026-10-20
+Info,Covered by leave,No punches on 2026-10-21; the day is covered by approved leave (leave row 33).,02_attendance_punches_2026-10.xlsx [Punches],,,000965,2026-10-21
+Info,Covered by leave,No punches on 2026-10-14; the day is covered by approved leave (leave row 10).,02_attendance_punches_2026-10.xlsx [Punches],,,000996,2026-10-14
+Info,Covered by leave,No punches on 2026-10-15; the day is covered by approved leave (leave row 10).,02_attendance_punches_2026-10.xlsx [Punches],,,000996,2026-10-15

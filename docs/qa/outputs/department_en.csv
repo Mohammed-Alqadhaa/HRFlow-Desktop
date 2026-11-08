@@ -1,0 +1,4 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Rule warning,Sensitive column excluded,"""Basic Salary"" looks like pay or identity data and was excluded. Enable ""Include sensitive columns"" to export it.",01_employees_master.xlsx [Employees],,Basic Salary,,
+Rule warning,Sensitive column excluded,"""Housing Allowance"" looks like pay or identity data and was excluded. Enable ""Include sensitive columns"" to export it.",01_employees_master.xlsx [Employees],,Housing Allowance,,
+Rule warning,Sensitive column excluded,"""Transport Allowance"" looks like pay or identity data and was excluded. Enable ""Include sensitive columns"" to export it.",01_employees_master.xlsx [Employees],,Transport Allowance,,

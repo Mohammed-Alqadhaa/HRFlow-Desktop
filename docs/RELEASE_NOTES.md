@@ -1,3 +1,58 @@
+# HRFlow Desktop 1.1.0 — Release Candidate 4 (real-world QA)
+
+**Date:** 2026-11-08 · **Installer:** `HRFlow-Desktop-1.1.0-rc.4-Setup.exe` · **Status:** release candidate for
+product-owner review — 1.0.0 remains the stable release; rc.1, rc.2 and rc.3 are unchanged.
+
+rc.4 is the result of a full practical QA campaign on rc.3 with a synthetic 1,000-employee company, independently
+calculated expected results, the real application window in English and Arabic, exports opened in Excel and
+rendered PDFs. The design is the rc.3 design. Full report: [`docs/qa/QA_REPORT.md`](qa/QA_REPORT.md).
+
+## Fixed (13 defects found by the campaign)
+
+* **Month-to-month / Compare:** an employee listed twice in one file is no longer reported as *missing* or
+  *removed* — a duplicated key is left out of matching in both files.
+* **Readable statuses:** the *Status* and *Issues* columns (daily attendance, leave records, exceptions by
+  department) showed raw message templates such as “Arrived at {time} …” in the app and in every export; they
+  now show “Late arrival”, “Missing check-out”, …
+* **Export no longer hangs** in a folder without write permission, and a report that is open in Excel gives a
+  clear “close it or choose another name” message.
+* **Payroll:** a change of +9.995 % is no longer flagged at a 10 % threshold (the percentage was rounded before
+  the comparison); the report states that column totals count one record per employee.
+* **CSV:** a missing closing quote that merges records into one cell is now reported for review.
+* **Searching a result table** finds what the table shows (e.g. “Late arrival”).
+* **Password-protected workbooks** get a clear explanation; Arabic tables keep file names in order; layout rules
+  and blank departments are printed as words; dashboard totals list the runs they include (tooltip).
+
+## New
+
+* **Attendance — optional employee master file:** employees in the list who have no punches at all are reported
+  (as *no punches — review*, never as absence); days before hire or after termination are not expected working
+  days; punches outside employment and IDs not in the list are flagged. Without the file nothing changes.
+
+## Verification
+
+* 223 automated tests passed (18 new regression tests); Ruff and mypy clean.
+* 13 task runs on the synthetic company matched **1,097 of 1,097** independently expected findings, with exact
+  minutes, amounts, percentages and day counts; payroll totals identical to the last decimal.
+* 27 edge and failure cases, 5 end-to-end scenarios (English and Arabic), saved workflow + Quick run identical to a
+  manual run, dashboard figures reconciled with history, no network connections, no HR values in logs.
+* Performance (2 cores): 100,000 rows — import 2.4 s, cleaning 2.5 s, Excel export 11.8 s, peak 394 MB; the
+  window stays responsive (longest pause 26 ms).
+* Installer on this PC: install without admin rights, launch with Python removed from PATH, self-test 16/16,
+  clean uninstall. Hands-on workflows in the installed copy could not be driven automatically (desktop control
+  not granted); the same build's code was driven in the GUI from source and by the frozen self-test.
+
+## Known limitations
+
+* Ready for a controlled pilot, not yet production: not tested on a physical low-end PC or a clean consumer
+  Windows image; the installer is not code-signed.
+* Column mapping proposals must be confirmed (e.g. payroll overtime approval columns are not recognised
+  automatically). See `docs/qa/QA_REPORT.md` § C for the complete list.
+
+**SHA-256** `HRFlow-Desktop-1.1.0-rc.4-Setup.exe`: `D2829CD2DDAEBD93E0A1F2BB33DF081F2F1CEF298B2D8CE451A9FD087AB91519`
+
+---
+
 # HRFlow Desktop 1.1.0 — Release Candidate 3 (simplified design)
 
 **Date:** 2026-11-08 · **Installer:** `HRFlow-Desktop-1.1.0-rc.3-Setup.exe` · **Status:** release candidate for product-owner

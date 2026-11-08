@@ -1,0 +1,433 @@
+{
+ "task": "monthly",
+ "files": [
+  "08_employees_2026-09.xlsx",
+  "09_employees_2026-10.xlsx"
+ ],
+ "policy": {
+  "period_end": "2026-10-31"
+ },
+ "findings": [
+  {
+   "code": "MONTHLY_MISSING_EMPLOYEE",
+   "key": "000125"
+  },
+  {
+   "code": "MONTHLY_MISSING_EMPLOYEE",
+   "key": "000377"
+  },
+  {
+   "code": "MONTHLY_MISSING_EMPLOYEE",
+   "key": "000879"
+  },
+  {
+   "code": "MONTHLY_MISSING_EMPLOYEE",
+   "key": "000580"
+  },
+  {
+   "code": "MONTHLY_TERMINATION_CONFIRMED",
+   "key": "000007"
+  },
+  {
+   "code": "MONTHLY_TERMINATION_CONFIRMED",
+   "key": "000049"
+  },
+  {
+   "code": "MONTHLY_TERMINATION_CONFIRMED",
+   "key": "000097"
+  },
+  {
+   "code": "MONTHLY_TERMINATION_CONFIRMED",
+   "key": "000250"
+  },
+  {
+   "code": "MONTHLY_TERMINATION_CONFIRMED",
+   "key": "000270"
+  },
+  {
+   "code": "MONTHLY_TERMINATION_CONFIRMED",
+   "key": "000276"
+  },
+  {
+   "code": "MONTHLY_TERMINATION_CONFIRMED",
+   "key": "000619"
+  },
+  {
+   "code": "MONTHLY_TERMINATION_CONFIRMED",
+   "key": "000662"
+  },
+  {
+   "code": "MONTHLY_TERMINATION_CONFIRMED",
+   "key": "000681"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000230"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000241"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000277"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000307"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000308"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000319"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000394"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000421"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000460"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "000960"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000519",
+   "old": "Operations",
+   "new": "IT"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000283",
+   "old": "Customer Service",
+   "new": "IT"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000354",
+   "old": "IT",
+   "new": "Logistics"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000679",
+   "old": "Customer Service",
+   "new": "Logistics"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000423",
+   "old": "Logistics",
+   "new": "IT"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000407",
+   "old": "Logistics",
+   "new": "Operations"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "001000",
+   "old": "Customer Service",
+   "new": "Operations"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000455",
+   "old": "Operations",
+   "new": "Logistics"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000199",
+   "old": "Customer Service",
+   "new": "Human Resources"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000300",
+   "old": "Customer Service",
+   "new": "Logistics"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000098",
+   "old": "Operations",
+   "new": "IT"
+  },
+  {
+   "code": "MONTHLY_DEPARTMENT_CHANGE",
+   "key": "000569",
+   "old": "Procurement",
+   "new": "IT"
+  },
+  {
+   "code": "MONTHLY_TITLE_CHANGE",
+   "key": "000677",
+   "old": "Operator",
+   "new": "Senior Operator"
+  },
+  {
+   "code": "MONTHLY_TITLE_CHANGE",
+   "key": "000193",
+   "old": "Operations Engineer",
+   "new": "Senior Operations Engineer"
+  },
+  {
+   "code": "MONTHLY_TITLE_CHANGE",
+   "key": "000787",
+   "old": "Systems Analyst",
+   "new": "Senior Systems Analyst"
+  },
+  {
+   "code": "MONTHLY_TITLE_CHANGE",
+   "key": "000791",
+   "old": "Team Leader",
+   "new": "Senior Team Leader"
+  },
+  {
+   "code": "MONTHLY_TITLE_CHANGE",
+   "key": "000665",
+   "old": "Operations Engineer",
+   "new": "Senior Operations Engineer"
+  },
+  {
+   "code": "MONTHLY_TITLE_CHANGE",
+   "key": "000736",
+   "old": "Support Technician",
+   "new": "Senior Support Technician"
+  },
+  {
+   "code": "MONTHLY_TITLE_CHANGE",
+   "key": "000722",
+   "old": "Account Manager",
+   "new": "Senior Account Manager"
+  },
+  {
+   "code": "MONTHLY_TITLE_CHANGE",
+   "key": "000089",
+   "old": "Shift Supervisor",
+   "new": "Senior Shift Supervisor"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000953",
+   "old": "7750.00",
+   "new": "7450.00",
+   "difference": "-300.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000362",
+   "old": "22450.00",
+   "new": "23450.00",
+   "difference": "1000.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000463",
+   "old": "16850.00",
+   "new": "17850.00",
+   "difference": "1000.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000028",
+   "old": "43300.00",
+   "new": "43550.00",
+   "difference": "250.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000749",
+   "old": "16950.00",
+   "new": "18450.00",
+   "difference": "1500.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000643",
+   "old": "21500.00",
+   "new": "22000.00",
+   "difference": "500.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000312",
+   "old": "10500.00",
+   "new": "11500.00",
+   "difference": "1000.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000260",
+   "old": "20350.00",
+   "new": "21850.00",
+   "difference": "1500.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000502",
+   "old": "25150.00",
+   "new": "25400.00",
+   "difference": "250.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000817",
+   "old": "23750.00",
+   "new": "24500.00",
+   "difference": "750.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000239",
+   "old": "13450.00",
+   "new": "13150.00",
+   "difference": "-300.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000420",
+   "old": "23000.00",
+   "new": "22700.00",
+   "difference": "-300.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000506",
+   "old": "11100.00",
+   "new": "11850.00",
+   "difference": "750.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000205",
+   "old": "12050.00",
+   "new": "12300.00",
+   "difference": "250.00"
+  },
+  {
+   "code": "MONTHLY_SALARY_CHANGE",
+   "key": "000699",
+   "old": "7050.00",
+   "new": "7550.00",
+   "difference": "500.00"
+  },
+  {
+   "code": "MONTHLY_STATUS_CHANGE",
+   "key": "000802",
+   "old": "Active",
+   "new": "Suspended"
+  },
+  {
+   "code": "MONTHLY_STATUS_CHANGE",
+   "key": "000367",
+   "old": "Active",
+   "new": "Suspended"
+  },
+  {
+   "code": "MONTHLY_STATUS_CHANGE",
+   "key": "000102",
+   "old": "Active",
+   "new": "Suspended"
+  },
+  {
+   "code": "MONTHLY_DETAIL_CHANGE",
+   "key": "000263",
+   "column": "Full Name",
+   "old": "Karim Hamza Badawi",
+   "new": "Kaarim Hamza Badawi"
+  },
+  {
+   "code": "MONTHLY_DETAIL_CHANGE",
+   "key": "000755",
+   "column": "Full Name",
+   "old": "Tariq Tariq Kanaani",
+   "new": "Taariq Tariq Kanaani"
+  },
+  {
+   "code": "MONTHLY_DETAIL_CHANGE",
+   "key": "000320",
+   "column": "Full Name",
+   "old": "Imran Faisal Haddadi",
+   "new": "Imraan Faisal Haddadi"
+  },
+  {
+   "code": "MONTHLY_DETAIL_CHANGE",
+   "key": "000875",
+   "column": "Full Name",
+   "old": "Walid Hassan Mansouri",
+   "new": "Waalid Hassan Mansouri"
+  },
+  {
+   "code": "MONTHLY_DETAIL_CHANGE",
+   "key": "000144",
+   "column": "Branch",
+   "old": "Jeddah",
+   "new": "Madinah"
+  },
+  {
+   "code": "MONTHLY_DETAIL_CHANGE",
+   "key": "000296",
+   "column": "Branch",
+   "old": "Riyadh HQ",
+   "new": "Dammam"
+  },
+  {
+   "code": "MONTHLY_DETAIL_CHANGE",
+   "key": "000329",
+   "column": "Branch",
+   "old": "Jeddah",
+   "new": "Dammam"
+  },
+  {
+   "code": "MONTHLY_MISSING_EMPLOYEE",
+   "key": "000198"
+  },
+  {
+   "code": "MONTHLY_NEW_EMPLOYEE",
+   "key": "198"
+  },
+  {
+   "code": "DUPLICATE_KEY",
+   "key": "000033",
+   "file": "new",
+   "count": 2
+  },
+  {
+   "code": "DUPLICATE_KEY",
+   "key": "000033",
+   "file": "new",
+   "count": 2
+  }
+ ],
+ "no_change_expected": {
+  "000219": "salary without decimals",
+  "000206": "salary without decimals",
+  "000100": "salary without decimals",
+  "000923": "salary without decimals",
+  "000373": "salary without decimals",
+  "000218": "name with extra spaces",
+  "000861": "name with extra spaces",
+  "000568": "name with extra spaces",
+  "000322": "name with extra spaces",
+  "000860": "name with extra spaces"
+ },
+ "duplicate_id_in_current": "000033",
+ "notes": [
+  "A missing employee is 'terminated' only with a terminated status or a termination date on/before the period end; otherwise it is review.",
+  "The ID duplicated in the current month cannot be matched: it must be reported as a duplicate key and must NOT be reported as missing, terminated or changed."
+ ]
+}

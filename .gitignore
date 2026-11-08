@@ -29,6 +29,12 @@ tests/_tmp/
 !examples/**/*.csv
 !tests/fixtures/**/*.xlsx
 !tests/fixtures/**/*.csv
+# QA campaign: 100 % synthetic company (qa/horizon/generate.py) and the reports HRFlow produced from it
+!qa/horizon/data/**/*.xlsx
+!qa/horizon/data/**/*.xls
+!qa/horizon/data/**/*.csv
+!docs/qa/outputs/**/*.xlsx
+!docs/qa/outputs/**/*.csv
 
 # OS / editors
 Thumbs.db

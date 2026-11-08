@@ -1,0 +1,113 @@
+{
+ "series": {
+  "attendance": [
+   {
+    "iteration": 1,
+    "seconds": 8.33,
+    "rss_mb": 147.8
+   },
+   {
+    "iteration": 2,
+    "seconds": 11.56,
+    "rss_mb": 160.4
+   },
+   {
+    "iteration": 3,
+    "seconds": 11.19,
+    "rss_mb": 169.8
+   },
+   {
+    "iteration": 4,
+    "seconds": 10.9,
+    "rss_mb": 178.7
+   },
+   {
+    "iteration": 5,
+    "seconds": 11.1,
+    "rss_mb": 182.3
+   },
+   {
+    "iteration": 6,
+    "seconds": 11.44,
+    "rss_mb": 184.8
+   },
+   {
+    "iteration": 7,
+    "seconds": 11.28,
+    "rss_mb": 189.5
+   },
+   {
+    "iteration": 8,
+    "seconds": 10.59,
+    "rss_mb": 192.5
+   },
+   {
+    "iteration": 9,
+    "seconds": 10.57,
+    "rss_mb": 197.7
+   },
+   {
+    "iteration": 10,
+    "seconds": 11.27,
+    "rss_mb": 197.0
+   }
+  ],
+  "payroll": [
+   {
+    "iteration": 1,
+    "seconds": 0.4,
+    "rss_mb": 200.3
+   },
+   {
+    "iteration": 2,
+    "seconds": 0.36,
+    "rss_mb": 200.5
+   },
+   {
+    "iteration": 3,
+    "seconds": 0.39,
+    "rss_mb": 200.6
+   },
+   {
+    "iteration": 4,
+    "seconds": 0.39,
+    "rss_mb": 198.4
+   },
+   {
+    "iteration": 5,
+    "seconds": 0.38,
+    "rss_mb": 198.6
+   },
+   {
+    "iteration": 6,
+    "seconds": 0.37,
+    "rss_mb": 198.6
+   },
+   {
+    "iteration": 7,
+    "seconds": 0.36,
+    "rss_mb": 198.6
+   },
+   {
+    "iteration": 8,
+    "seconds": 0.79,
+    "rss_mb": 198.8
+   },
+   {
+    "iteration": 9,
+    "seconds": 0.37,
+    "rss_mb": 198.8
+   },
+   {
+    "iteration": 10,
+    "seconds": 0.39,
+    "rss_mb": 198.9
+   }
+  ]
+ },
+ "attendance_rss_growth_mb_iter2_to_10": 36.6,
+ "payroll_rss_growth_mb_iter2_to_10": -1.6,
+ "network_connections_seen": 0,
+ "sources_unchanged": true,
+ "total_seconds": 112.9
+}

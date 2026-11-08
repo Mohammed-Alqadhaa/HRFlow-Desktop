@@ -1,0 +1,29 @@
+{
+ "task": "merge",
+ "files": [
+  "12_branch_riyadh.csv",
+  "13_branch_jeddah.xlsx",
+  "14_branch_dammam.csv"
+ ],
+ "rows": {
+  "riyadh": 40,
+  "jeddah": 39,
+  "dammam": 25
+ },
+ "total_rows": 104,
+ "key": "Employee ID",
+ "duplicates_identical": [
+  "000412",
+  "000413"
+ ],
+ "duplicates_conflicting": [
+  "000414",
+  "000415"
+ ],
+ "conflict_column": "Basic Salary",
+ "missing_column_in_dammam": "Job Title",
+ "notes": [
+  "Every input row must be present exactly once in the merged output (100 + 4 = 104).",
+  "Arabic headers and 'Emp No'/'Dept'/'Salary' should align to the same columns, or the user must be shown the alignment to correct it."
+ ]
+}

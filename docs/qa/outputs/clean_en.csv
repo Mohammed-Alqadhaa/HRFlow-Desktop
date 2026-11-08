@@ -1,0 +1,21 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Error,Invalid number,"""Basic Salary"" should contain a number but contains text that is not a valid number.",11_employee_register_messy.xlsx [Register],23,Basic Salary,000123,"12,5OO"
+Error,Invalid date,"""Hire Date"" contains a value that is not a valid date.",11_employee_register_messy.xlsx [Register],24,Hire Date,000124,2026-13-01
+Error,Missing employee ID,"The employee identifier (""Employee ID"") is empty. It was not filled in automatically.",11_employee_register_messy.xlsx [Register],26,Employee ID,,
+Error,Missing employee ID,"The employee identifier (""Employee ID"") is empty. It was not filled in automatically.",11_employee_register_messy.xlsx [Register],27,Employee ID,,
+Error,Invalid date,"""Date of Birth"" contains a value that is not a valid date.",11_employee_register_messy.xlsx [Register],56,Date of Birth,000155,29/02/1990
+Needs review,Mixed date formats,"""Hire Date"" mixes date formats (iso, dmy).",11_employee_register_messy.xlsx [Register],,Hire Date,,
+Needs review,Department spelling variant,"""human resources"" (1 rows) looks like a spelling variant of ""Human Resources"". Not changed - add a mapping if they are the same.",11_employee_register_messy.xlsx [Register],,Department,,human resources
+Needs review,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 28).",11_employee_register_messy.xlsx [Register],28,Employee ID,000129,
+Needs review,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 28).",11_employee_register_messy.xlsx [Register],29,Employee ID,000129,
+Needs review,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 30).",11_employee_register_messy.xlsx [Register],30,Employee ID,000131,
+Needs review,Conflicting record,"The same ID (""Employee ID"") appears with different values in ""Full Name"".",11_employee_register_messy.xlsx [Register],30,Full Name,000131,Amal Nasser Zahrani
+Needs review,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 30).",11_employee_register_messy.xlsx [Register],31,Employee ID,000131,
+Needs review,Conflicting record,"The same ID (""Employee ID"") appears with different values in ""Full Name"".",11_employee_register_messy.xlsx [Register],31,Full Name,000131,Karim Khalid Khatibi
+Needs review,"Same name, different ID","This name appears under 2 different employee IDs (000132, 000133). Usually different people - check for a duplicated identity.",11_employee_register_messy.xlsx [Register],32,Full Name,,Layla Saeed Darwani
+Needs review,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 65).",11_employee_register_messy.xlsx [Register],65,Employee ID,000164,
+Needs review,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 66).",11_employee_register_messy.xlsx [Register],66,Employee ID,000165,
+Needs review,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 65).",11_employee_register_messy.xlsx [Register],207,Employee ID,000164,
+Needs review,Duplicate row,This row is identical to row 65.,11_employee_register_messy.xlsx [Register],207,,,
+Needs review,Duplicate ID,"The identifier in ""Employee ID"" appears 2 times (first at row 66).",11_employee_register_messy.xlsx [Register],208,Employee ID,000165,
+Needs review,Duplicate row,This row is identical to row 66.,11_employee_register_messy.xlsx [Register],208,,,

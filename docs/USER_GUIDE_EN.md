@@ -20,8 +20,8 @@ fixed rules that are explained next to each finding.
 * **Top bar:** **Search** (**Ctrl+K**) finds any task, saved workflow or action by name; the gear opens
   Settings; the sun/moon switch changes between the light and dark theme.
 * **Dashboard** shows only real information from your own recent runs: four key figures (open
-  items, errors, contracts expiring within 30 days, runs in the last 7 days), each saying which runs
-  it covers; an *Activity* chart (last 7 or 30 days — point at a bar for details); *Findings* by
+  items, errors, items expiring within 30 days in the latest contract or document check, runs in the
+  last 7 days), each saying which runs it covers (point at *Open items* or *Errors* for the list); an *Activity* chart (last 7 or 30 days — point at a bar for details); *Findings* by
   severity for the latest run of each task, with *View details*; and *Recent runs* — click a row or
   **Open** to reload the same files and settings and run again, or filter by task. *Inspect a file* and
   *Quick run* (saved workflows) are at the top right. Before your first run the cards show zeros and
@@ -119,7 +119,10 @@ Import a **punch log** (one row per clock event: employee, date + time or a time
 IN/OUT) or a **daily** file (one row per employee per day with check-in and check-out). *Automatic*
 layout detects which one you mapped. Configure working days, the default shift, grace periods,
 overtime threshold, holidays and the period. Optionally import a **shift schedule**
-(employee, shift start, shift end) and **leave records**.
+(employee, shift start, shift end), **leave records** and the **employee master data** (employee ID,
+optionally hire and termination dates). With the employee master, employees who have no punches at all are
+reported too, days before hire or after termination are not expected working days, and IDs that are not in
+the master are flagged.
 
 * Late arrival, early departure, overtime candidates, work on weekends/holidays and duplicate
   punches are *rule warnings*.

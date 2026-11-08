@@ -1,0 +1,59 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Error,End before start,"""Contract End"" (2012-12-03) is earlier than ""Contract Start"" (2012-12-13).",01_employees_master.xlsx [Employees],132,Contract End,000131,
+Error,Invalid date,"""Contract End"" contains a value that is not a valid date.",01_employees_master.xlsx [Employees],676,Contract End,000675,31/02/2027
+Error,End before start,"""Contract End"" (2021-05-01) is earlier than ""Contract Start"" (2021-05-11).",01_employees_master.xlsx [Employees],914,Contract End,000913,
+Error,Invalid date,"""Contract End"" contains a value that is not a valid date.",01_employees_master.xlsx [Employees],978,Contract End,000977,2026-02-30
+Needs review,Missing contract end,The contract expiration date is empty.,01_employees_master.xlsx [Employees],314,Contract End,000313,
+Needs review,Missing contract end,The contract expiration date is empty.,01_employees_master.xlsx [Employees],449,Contract End,000448,
+Needs review,Missing contract end,The contract expiration date is empty.,01_employees_master.xlsx [Employees],563,Contract End,000562,
+Needs review,Ambiguous date,"The date in ""Contract End"" can be read as day/month or month/day. Choose the date format explicitly.",01_employees_master.xlsx [Employees],880,Contract End,000879,03/04/2027
+Needs review,Missing contract end,The contract expiration date is empty.,01_employees_master.xlsx [Employees],974,Contract End,000973,
+Rule warning,Contract expiring,The contract expires in 65 day(s) (within 90 days).,01_employees_master.xlsx [Employees],29,Contract End,000028,2027-01-05
+Rule warning,Contract expiring,The contract expires in 80 day(s) (within 90 days).,01_employees_master.xlsx [Employees],36,Contract End,000035,2027-01-20
+Rule warning,Contract expiring,The contract expires in 61 day(s) (within 90 days).,01_employees_master.xlsx [Employees],103,Contract End,000102,2027-01-01
+Rule warning,Contract expiring,The contract expires in 29 day(s) (within 30 days).,01_employees_master.xlsx [Employees],106,Contract End,000105,2026-11-30
+Rule warning,Contract expiring,The contract expires in 46 day(s) (within 60 days).,01_employees_master.xlsx [Employees],111,Contract End,000110,2026-12-17
+Rule warning,Contract expired,The contract expired 5081 day(s) ago.,01_employees_master.xlsx [Employees],132,Contract End,000131,2012-12-03
+Rule warning,Contract expiring,The contract expires in 55 day(s) (within 60 days).,01_employees_master.xlsx [Employees],148,Contract End,000147,2026-12-26
+Rule warning,Contract expired,The contract expired 400 day(s) ago.,01_employees_master.xlsx [Employees],151,Contract End,000150,2025-09-27
+Rule warning,Contract expiring,The contract expires in 81 day(s) (within 90 days).,01_employees_master.xlsx [Employees],200,Contract End,000199,2027-01-21
+Rule warning,Contract expiring,The contract expires in 90 day(s) (within 90 days).,01_employees_master.xlsx [Employees],216,Contract End,000215,2027-01-30
+Rule warning,Contract expiring,The contract expires in 75 day(s) (within 90 days).,01_employees_master.xlsx [Employees],221,Contract End,000220,2027-01-15
+Rule warning,Contract expiring,The contract expires in 88 day(s) (within 90 days).,01_employees_master.xlsx [Employees],238,Contract End,000237,2027-01-28
+Rule warning,Contract expiring,The contract expires in 31 day(s) (within 60 days).,01_employees_master.xlsx [Employees],241,Contract End,000240,2026-12-02
+Rule warning,Contract expiring,The contract expires in 76 day(s) (within 90 days).,01_employees_master.xlsx [Employees],242,Contract End,000241,2027-01-16
+Rule warning,Contract expiring,The contract expires in 58 day(s) (within 60 days).,01_employees_master.xlsx [Employees],315,Contract End,000314,2026-12-29
+Rule warning,Contract expiring,The contract expires in 50 day(s) (within 60 days).,01_employees_master.xlsx [Employees],322,Contract End,000321,2026-12-21
+Rule warning,Contract expiring,The contract expires in 61 day(s) (within 90 days).,01_employees_master.xlsx [Employees],324,Contract End,000323,2027-01-01
+Rule warning,Contract expiring,The contract expires in 30 day(s) (within 30 days).,01_employees_master.xlsx [Employees],363,Contract End,000362,2026-12-01
+Rule warning,Contract expiring,The contract expires in 62 day(s) (within 90 days).,01_employees_master.xlsx [Employees],368,Contract End,000367,2027-01-02
+Rule warning,Contract expiring,The contract expires in 63 day(s) (within 90 days).,01_employees_master.xlsx [Employees],434,Contract End,000433,2027-01-03
+Rule warning,Contract expiring,The contract expires in 51 day(s) (within 60 days).,01_employees_master.xlsx [Employees],483,Contract End,000482,2026-12-22
+Rule warning,Contract expiring,The contract expires in 46 day(s) (within 60 days).,01_employees_master.xlsx [Employees],484,Contract End,000483,2026-12-17
+Rule warning,Contract expiring,The contract expires in 47 day(s) (within 60 days).,01_employees_master.xlsx [Employees],495,Contract End,000494,2026-12-18
+Rule warning,Contract expiring,The contract expires in 78 day(s) (within 90 days).,01_employees_master.xlsx [Employees],515,Contract End,000514,2027-01-18
+Rule warning,Contract expiring,The contract expires in 61 day(s) (within 90 days).,01_employees_master.xlsx [Employees],518,Contract End,000517,2027-01-01
+Rule warning,Contract expiring,The contract expires in 47 day(s) (within 60 days).,01_employees_master.xlsx [Employees],558,Contract End,000557,2026-12-18
+Rule warning,Contract expiring,The contract expires in 82 day(s) (within 90 days).,01_employees_master.xlsx [Employees],582,Contract End,000581,2027-01-22
+Rule warning,Contract expiring,The contract expires in 71 day(s) (within 90 days).,01_employees_master.xlsx [Employees],587,Contract End,000586,2027-01-11
+Rule warning,Contract expiring,The contract expires in 51 day(s) (within 60 days).,01_employees_master.xlsx [Employees],591,Contract End,000590,2026-12-22
+Rule warning,Contract expired,The contract expired 1 day(s) ago.,01_employees_master.xlsx [Employees],618,Contract End,000617,2026-10-31
+Rule warning,Contract expiring,The contract expires in 89 day(s) (within 90 days).,01_employees_master.xlsx [Employees],622,Contract End,000621,2027-01-29
+Rule warning,Contract expiring,The contract expires in 59 day(s) (within 60 days).,01_employees_master.xlsx [Employees],642,Contract End,000641,2026-12-30
+Rule warning,Contract expiring,The contract expires in 60 day(s) (within 60 days).,01_employees_master.xlsx [Employees],662,Contract End,000661,2026-12-31
+Rule warning,Contract expiring,The contract expires in 53 day(s) (within 60 days).,01_employees_master.xlsx [Employees],693,Contract End,000692,2026-12-24
+Rule warning,Contract expired,The contract expired 30 day(s) ago.,01_employees_master.xlsx [Employees],741,Contract End,000740,2026-10-02
+Rule warning,Contract expiring,The contract expires in 76 day(s) (within 90 days).,01_employees_master.xlsx [Employees],770,Contract End,000769,2027-01-16
+Rule warning,Contract expiring,The contract expires in 1 day(s) (within 30 days).,01_employees_master.xlsx [Employees],807,Contract End,000806,2026-11-02
+Rule warning,Contract expiring,The contract expires in 48 day(s) (within 60 days).,01_employees_master.xlsx [Employees],810,Contract End,000809,2026-12-19
+Rule warning,Contract expiring,The contract expires in 58 day(s) (within 60 days).,01_employees_master.xlsx [Employees],816,Contract End,000815,2026-12-29
+Rule warning,Contract expiring,The contract expires in 82 day(s) (within 90 days).,01_employees_master.xlsx [Employees],824,Contract End,000823,2027-01-22
+Rule warning,Contract expiring,The contract expires in 47 day(s) (within 60 days).,01_employees_master.xlsx [Employees],834,Contract End,000833,2026-12-18
+Rule warning,Contract expiring,The contract expires in 57 day(s) (within 60 days).,01_employees_master.xlsx [Employees],837,Contract End,000836,2026-12-28
+Rule warning,Contract expiring,The contract expires in 53 day(s) (within 60 days).,01_employees_master.xlsx [Employees],844,Contract End,000843,2026-12-24
+Rule warning,Contract expiring,The contract expires in 53 day(s) (within 60 days).,01_employees_master.xlsx [Employees],877,Contract End,000876,2026-12-24
+Rule warning,Contract expiring,The contract expires in 85 day(s) (within 90 days).,01_employees_master.xlsx [Employees],883,Contract End,000882,2027-01-25
+Rule warning,Contract expiring,The contract expires in 65 day(s) (within 90 days).,01_employees_master.xlsx [Employees],889,Contract End,000888,2027-01-05
+Rule warning,Contract expired,The contract expired 2010 day(s) ago.,01_employees_master.xlsx [Employees],914,Contract End,000913,2021-05-01
+Rule warning,Contract expiring,The contract expires in 0 day(s) (within 30 days).,01_employees_master.xlsx [Employees],933,Contract End,000932,2026-11-01
+Rule warning,Contract expiring,The contract expires in 67 day(s) (within 90 days).,01_employees_master.xlsx [Employees],947,Contract End,000946,2027-01-07

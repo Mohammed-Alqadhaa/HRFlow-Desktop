@@ -1,0 +1,101 @@
+{
+ "match": {
+  "expected": 303,
+  "matched": 303,
+  "missing": [],
+  "unexpected": [],
+  "field_mismatches": []
+ },
+ "pass": true,
+ "summary_rows": {
+  "expected": 19615,
+  "actual": 19615
+ },
+ "employees": {
+  "expected": 980,
+  "actual": 980
+ },
+ "auto_mapping": {
+  "employee_id": "Employee ID",
+  "name": "Employee Name",
+  "department": "Department",
+  "date": "Date",
+  "direction": "Direction",
+  "check_in": null,
+  "check_out": null,
+  "time": "Time"
+ },
+ "import_s": 0.35,
+ "run_s": 0.97,
+ "exports": {
+  "xlsx": {
+   "file": "docs/qa/outputs/attendance_en.xlsx",
+   "bytes": 1288802,
+   "seconds": 6.45
+  },
+  "csv": {
+   "file": "docs/qa/outputs/attendance_en.csv",
+   "bytes": 51116,
+   "seconds": 0.02
+  },
+  "pdf": {
+   "file": "docs/qa/outputs/attendance_en.pdf",
+   "bytes": 75307,
+   "seconds": 0.62
+  }
+ },
+ "export_checks": {
+  "sheets": [
+   "Summary",
+   "Unresolved",
+   "All findings",
+   "Daily attendance",
+   "Exceptions by department"
+  ],
+  "xlsx_findings_rows": 303,
+  "xlsx_findings_match": true,
+  "xlsx_contains_key_ids": true,
+  "xlsx_ids_as_text": true,
+  "xlsx_formula_like_cells": [],
+  "csv_rows": 303,
+  "csv_findings_match": true,
+  "csv_utf8_bom": true,
+  "pdf_pages": 10,
+  "pdf_text_chars": 23214,
+  "pdf_has_text": true
+ },
+ "counts": {
+  "SCHEDULE_CONFLICT": 1,
+  "SCHEDULE_MISSING_ID": 1,
+  "SCHEDULE_INVALID_TIME": 1,
+  "LEAVE_STATUS_UNKNOWN": 1,
+  "LEAVE_END_BEFORE_START": 1,
+  "LEAVE_MISSING_EMPLOYEE_ID": 1,
+  "LEAVE_MISSING_DATE": 1,
+  "MISSING_ID": 2,
+  "UNKNOWN_DIRECTION": 2,
+  "INVALID_PUNCH": 2,
+  "LATE_ARRIVAL": 46,
+  "MISSING_CHECK_OUT": 21,
+  "EARLY_DEPARTURE": 25,
+  "ABSENCE_COVERED_BY_LEAVE": 91,
+  "OVERTIME_CANDIDATE": 32,
+  "ATTENDANCE_ON_LEAVE": 4,
+  "MISSING_CHECK_IN": 12,
+  "DUPLICATE_PUNCH": 10,
+  "WORK_ON_OFF_DAY": 15,
+  "LONG_SHIFT": 2,
+  "OUT_BEFORE_IN": 3,
+  "NO_PUNCHES": 29
+ },
+ "stats": {
+  "input_records": 39036,
+  "output_records": 19615,
+  "valid_records": 39029,
+  "invalid_records": 7,
+  "duplicate_candidates": 10,
+  "missing_values": 33,
+  "proposed_changes": 0,
+  "unresolved": 77
+ }
+}

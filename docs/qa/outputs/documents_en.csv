@@ -1,0 +1,134 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Error,Invalid date,"""Expiry Date"" contains a value that is not a valid date.",10_employee_documents.xlsx [Documents],592,Expiry Date,000024,2026-13-01
+Needs review,Missing expiry date,The expiration date of Iqama is empty.,10_employee_documents.xlsx [Documents],590,Expiry Date,000021,
+Needs review,Missing expiry date,The expiration date of Passport is empty.,10_employee_documents.xlsx [Documents],591,Expiry Date,000022,
+Needs review,Duplicate document,Iqama is listed more than once for this employee (first at row 35).,10_employee_documents.xlsx [Documents],593,Document Type,000025,
+Rule warning,Document expired,Iqama expired 200 day(s) ago.,10_employee_documents.xlsx [Documents],2,Expiry Date,000001,2026-04-15
+Rule warning,Document expired,Iqama expired 1 day(s) ago.,10_employee_documents.xlsx [Documents],3,Expiry Date,000002,2026-10-31
+Rule warning,Document expiring,Iqama expires in 0 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],4,Expiry Date,000003,2026-11-01
+Rule warning,Document expiring,Iqama expires in 30 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],5,Expiry Date,000004,2026-12-01
+Rule warning,Document expiring,Iqama expires in 31 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],6,Expiry Date,000005,2026-12-02
+Rule warning,Document expiring,Iqama expires in 60 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],7,Expiry Date,000006,2026-12-31
+Rule warning,Document expiring,Iqama expires in 61 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],8,Expiry Date,000007,2027-01-01
+Rule warning,Document expiring,Iqama expires in 90 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],9,Expiry Date,000008,2027-01-30
+Rule warning,Document expiring,Passport expires in 179 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],11,Expiry Date,000010,2027-04-29
+Rule warning,Document expiring,Passport expires in 180 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],12,Expiry Date,000011,2027-04-30
+Rule warning,Document expiring,Passport expires in 85 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],16,Expiry Date,000014,2027-01-25
+Rule warning,Document expiring,Passport expires in 111 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],18,Expiry Date,000015,2027-02-20
+Rule warning,Document expired,Work Permit expired 42 day(s) ago.,10_employee_documents.xlsx [Documents],25,Expiry Date,000018,2026-09-20
+Rule warning,Document expired,Iqama expired 40 day(s) ago.,10_employee_documents.xlsx [Documents],26,Expiry Date,000019,2026-09-22
+Rule warning,Document expiring,Passport expires in 116 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],28,Expiry Date,000020,2027-02-25
+Rule warning,Document expired,Work Permit expired 50 day(s) ago.,10_employee_documents.xlsx [Documents],37,Expiry Date,000025,2026-09-12
+Rule warning,Document expired,Iqama expired 38 day(s) ago.,10_employee_documents.xlsx [Documents],50,Expiry Date,000032,2026-09-24
+Rule warning,Document expiring,Work Permit expires in 46 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],55,Expiry Date,000034,2026-12-17
+Rule warning,Document expiring,Iqama expires in 41 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],57,Expiry Date,000036,2026-12-12
+Rule warning,Document expired,Work Permit expired 42 day(s) ago.,10_employee_documents.xlsx [Documents],67,Expiry Date,000040,2026-09-20
+Rule warning,Document expired,Passport expired 29 day(s) ago.,10_employee_documents.xlsx [Documents],76,Expiry Date,000045,2026-10-03
+Rule warning,Document expiring,Iqama expires in 50 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],77,Expiry Date,000046,2026-12-21
+Rule warning,Document expiring,Passport expires in 117 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],88,Expiry Date,000052,2027-02-26
+Rule warning,Document expired,Passport expired 12 day(s) ago.,10_employee_documents.xlsx [Documents],90,Expiry Date,000053,2026-10-20
+Rule warning,Document expiring,Work Permit expires in 39 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],91,Expiry Date,000053,2026-12-10
+Rule warning,Document expiring,Iqama expires in 80 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],95,Expiry Date,000056,2027-01-20
+Rule warning,Document expiring,Passport expires in 113 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],96,Expiry Date,000056,2027-02-22
+Rule warning,Document expiring,Iqama expires in 63 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],98,Expiry Date,000057,2027-01-03
+Rule warning,Document expiring,Passport expires in 119 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],106,Expiry Date,000061,2027-02-28
+Rule warning,Document expiring,Passport expires in 30 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],108,Expiry Date,000062,2026-12-01
+Rule warning,Document expired,Iqama expired 36 day(s) ago.,10_employee_documents.xlsx [Documents],113,Expiry Date,000065,2026-09-26
+Rule warning,Document expired,Passport expired 21 day(s) ago.,10_employee_documents.xlsx [Documents],120,Expiry Date,000068,2026-10-11
+Rule warning,Document expiring,Work Permit expires in 9 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],121,Expiry Date,000068,2026-11-10
+Rule warning,Document expiring,Passport expires in 170 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],126,Expiry Date,000071,2027-04-20
+Rule warning,Document expiring,Iqama expires in 69 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],128,Expiry Date,000072,2027-01-09
+Rule warning,Document expiring,Work Permit expires in 86 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],145,Expiry Date,000080,2027-01-26
+Rule warning,Document expiring,Iqama expires in 43 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],149,Expiry Date,000083,2026-12-14
+Rule warning,Document expired,Iqama expired 16 day(s) ago.,10_employee_documents.xlsx [Documents],152,Expiry Date,000084,2026-10-16
+Rule warning,Document expiring,Passport expires in 175 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],156,Expiry Date,000086,2027-04-25
+Rule warning,Document expiring,Passport expires in 82 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],160,Expiry Date,000088,2027-01-22
+Rule warning,Document expired,Iqama expired 57 day(s) ago.,10_employee_documents.xlsx [Documents],171,Expiry Date,000094,2026-09-05
+Rule warning,Document expiring,Passport expires in 88 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],172,Expiry Date,000094,2027-01-28
+Rule warning,Document expired,Iqama expired 27 day(s) ago.,10_employee_documents.xlsx [Documents],173,Expiry Date,000095,2026-10-05
+Rule warning,Document expired,Work Permit expired 46 day(s) ago.,10_employee_documents.xlsx [Documents],175,Expiry Date,000095,2026-09-16
+Rule warning,Document expiring,Iqama expires in 70 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],179,Expiry Date,000099,2027-01-10
+Rule warning,Document expiring,Passport expires in 159 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],202,Expiry Date,000110,2027-04-09
+Rule warning,Document expiring,Passport expires in 173 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],204,Expiry Date,000111,2027-04-23
+Rule warning,Document expired,Iqama expired 49 day(s) ago.,10_employee_documents.xlsx [Documents],207,Expiry Date,000113,2026-09-13
+Rule warning,Document expired,Iqama expired 29 day(s) ago.,10_employee_documents.xlsx [Documents],209,Expiry Date,000114,2026-10-03
+Rule warning,Document expiring,Iqama expires in 77 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],225,Expiry Date,000122,2027-01-17
+Rule warning,Document expired,Iqama expired 40 day(s) ago.,10_employee_documents.xlsx [Documents],227,Expiry Date,000123,2026-09-22
+Rule warning,Document expiring,Iqama expires in 27 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],237,Expiry Date,000128,2026-11-28
+Rule warning,Document expiring,Iqama expires in 23 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],245,Expiry Date,000132,2026-11-24
+Rule warning,Document expiring,Passport expires in 146 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],246,Expiry Date,000132,2027-03-27
+Rule warning,Document expiring,Iqama expires in 16 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],249,Expiry Date,000134,2026-11-17
+Rule warning,Document expiring,Passport expires in 149 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],250,Expiry Date,000134,2027-03-30
+Rule warning,Document expiring,Passport expires in 34 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],252,Expiry Date,000135,2026-12-05
+Rule warning,Document expired,Passport expired 32 day(s) ago.,10_employee_documents.xlsx [Documents],256,Expiry Date,000137,2026-09-30
+Rule warning,Document expiring,Passport expires in 166 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],258,Expiry Date,000138,2027-04-16
+Rule warning,Document expired,Iqama expired 37 day(s) ago.,10_employee_documents.xlsx [Documents],269,Expiry Date,000144,2026-09-25
+Rule warning,Document expired,Iqama expired 56 day(s) ago.,10_employee_documents.xlsx [Documents],273,Expiry Date,000146,2026-09-06
+Rule warning,Document expiring,Passport expires in 41 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],276,Expiry Date,000147,2026-12-12
+Rule warning,Document expiring,Iqama expires in 47 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],278,Expiry Date,000148,2026-12-18
+Rule warning,Document expired,Passport expired 18 day(s) ago.,10_employee_documents.xlsx [Documents],288,Expiry Date,000153,2026-10-14
+Rule warning,Document expiring,Iqama expires in 17 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],290,Expiry Date,000154,2026-11-18
+Rule warning,Document expiring,Passport expires in 73 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],294,Expiry Date,000156,2027-01-13
+Rule warning,Document expired,Passport expired 30 day(s) ago.,10_employee_documents.xlsx [Documents],298,Expiry Date,000158,2026-10-02
+Rule warning,Document expiring,Iqama expires in 61 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],302,Expiry Date,000160,2027-01-01
+Rule warning,Document expired,Passport expired 11 day(s) ago.,10_employee_documents.xlsx [Documents],312,Expiry Date,000165,2026-10-21
+Rule warning,Document expired,Iqama expired 2 day(s) ago.,10_employee_documents.xlsx [Documents],315,Expiry Date,000167,2026-10-30
+Rule warning,Document expiring,Passport expires in 39 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],318,Expiry Date,000168,2026-12-10
+Rule warning,Document expiring,Iqama expires in 2 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],320,Expiry Date,000169,2026-11-03
+Rule warning,Document expiring,Iqama expires in 62 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],321,Expiry Date,000170,2027-01-02
+Rule warning,Document expiring,Passport expires in 0 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],322,Expiry Date,000170,2026-11-01
+Rule warning,Document expiring,Iqama expires in 41 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],326,Expiry Date,000172,2026-12-12
+Rule warning,Document expired,Passport expired 26 day(s) ago.,10_employee_documents.xlsx [Documents],336,Expiry Date,000177,2026-10-06
+Rule warning,Document expiring,Iqama expires in 7 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],338,Expiry Date,000178,2026-11-08
+Rule warning,Document expiring,Passport expires in 59 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],346,Expiry Date,000182,2026-12-30
+Rule warning,Document expired,Iqama expired 31 day(s) ago.,10_employee_documents.xlsx [Documents],350,Expiry Date,000185,2026-10-01
+Rule warning,Document expired,Passport expired 17 day(s) ago.,10_employee_documents.xlsx [Documents],354,Expiry Date,000187,2026-10-15
+Rule warning,Document expiring,Iqama expires in 90 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],356,Expiry Date,000188,2027-01-30
+Rule warning,Document expired,Iqama expired 25 day(s) ago.,10_employee_documents.xlsx [Documents],359,Expiry Date,000190,2026-10-07
+Rule warning,Document expiring,Passport expires in 148 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],360,Expiry Date,000190,2027-03-29
+Rule warning,Document expiring,Work Permit expires in 78 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],361,Expiry Date,000190,2027-01-18
+Rule warning,Document expiring,Iqama expires in 15 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],362,Expiry Date,000191,2026-11-16
+Rule warning,Document expired,Passport expired 8 day(s) ago.,10_employee_documents.xlsx [Documents],366,Expiry Date,000193,2026-10-24
+Rule warning,Document expiring,Passport expires in 40 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],370,Expiry Date,000195,2026-12-11
+Rule warning,Document expiring,Passport expires in 22 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],378,Expiry Date,000199,2026-11-23
+Rule warning,Document expired,Passport expired 8 day(s) ago.,10_employee_documents.xlsx [Documents],388,Expiry Date,000204,2026-10-24
+Rule warning,Document expired,Iqama expired 43 day(s) ago.,10_employee_documents.xlsx [Documents],389,Expiry Date,000205,2026-09-19
+Rule warning,Document expiring,Work Permit expires in 8 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],397,Expiry Date,000208,2026-11-09
+Rule warning,Document expiring,Passport expires in 125 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],402,Expiry Date,000211,2027-03-06
+Rule warning,Document expiring,Passport expires in 116 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],420,Expiry Date,000220,2027-02-25
+Rule warning,Document expired,Work Permit expired 16 day(s) ago.,10_employee_documents.xlsx [Documents],421,Expiry Date,000220,2026-10-16
+Rule warning,Document expiring,Iqama expires in 17 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],429,Expiry Date,000225,2026-11-18
+Rule warning,Document expired,Passport expired 30 day(s) ago.,10_employee_documents.xlsx [Documents],430,Expiry Date,000225,2026-10-02
+Rule warning,Document expired,Passport expired 18 day(s) ago.,10_employee_documents.xlsx [Documents],432,Expiry Date,000226,2026-10-14
+Rule warning,Document expired,Passport expired 60 day(s) ago.,10_employee_documents.xlsx [Documents],444,Expiry Date,000232,2026-09-02
+Rule warning,Document expiring,Passport expires in 37 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],448,Expiry Date,000234,2026-12-08
+Rule warning,Document expiring,Iqama expires in 9 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],453,Expiry Date,000237,2026-11-10
+Rule warning,Document expiring,Passport expires in 67 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],454,Expiry Date,000237,2027-01-07
+Rule warning,Document expiring,Passport expires in 151 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],456,Expiry Date,000238,2027-04-01
+Rule warning,Document expired,Work Permit expired 17 day(s) ago.,10_employee_documents.xlsx [Documents],463,Expiry Date,000241,2026-10-15
+Rule warning,Document expiring,Iqama expires in 2 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],473,Expiry Date,000247,2026-11-03
+Rule warning,Document expired,Iqama expired 43 day(s) ago.,10_employee_documents.xlsx [Documents],477,Expiry Date,000249,2026-09-19
+Rule warning,Document expiring,Iqama expires in 83 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],482,Expiry Date,000252,2027-01-23
+Rule warning,Document expiring,Passport expires in 143 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],492,Expiry Date,000257,2027-03-24
+Rule warning,Document expired,Iqama expired 21 day(s) ago.,10_employee_documents.xlsx [Documents],494,Expiry Date,000258,2026-10-11
+Rule warning,Document expiring,Iqama expires in 66 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],501,Expiry Date,000262,2027-01-06
+Rule warning,Document expiring,Passport expires in 25 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],502,Expiry Date,000262,2026-11-26
+Rule warning,Document expired,Passport expired 2 day(s) ago.,10_employee_documents.xlsx [Documents],504,Expiry Date,000263,2026-10-30
+Rule warning,Document expiring,Iqama expires in 45 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],506,Expiry Date,000264,2026-12-16
+Rule warning,Document expiring,Passport expires in 48 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],508,Expiry Date,000265,2026-12-19
+Rule warning,Document expired,Work Permit expired 58 day(s) ago.,10_employee_documents.xlsx [Documents],517,Expiry Date,000269,2026-09-04
+Rule warning,Document expired,Passport expired 52 day(s) ago.,10_employee_documents.xlsx [Documents],520,Expiry Date,000272,2026-09-10
+Rule warning,Document expiring,Iqama expires in 79 day(s) (within 90 days).,10_employee_documents.xlsx [Documents],531,Expiry Date,000279,2027-01-19
+Rule warning,Document expiring,Passport expires in 158 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],538,Expiry Date,000282,2027-04-08
+Rule warning,Document expired,Passport expired 16 day(s) ago.,10_employee_documents.xlsx [Documents],540,Expiry Date,000283,2026-10-16
+Rule warning,Document expired,Passport expired 32 day(s) ago.,10_employee_documents.xlsx [Documents],544,Expiry Date,000285,2026-09-30
+Rule warning,Document expiring,Iqama expires in 17 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],548,Expiry Date,000287,2026-11-18
+Rule warning,Document expiring,Passport expires in 158 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],550,Expiry Date,000288,2027-04-08
+Rule warning,Document expiring,Passport expires in 24 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],552,Expiry Date,000289,2026-11-25
+Rule warning,Document expiring,Passport expires in 52 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],562,Expiry Date,000294,2026-12-23
+Rule warning,Document expiring,Iqama expires in 34 day(s) (within 60 days).,10_employee_documents.xlsx [Documents],563,Expiry Date,000295,2026-12-05
+Rule warning,Document expiring,Passport expires in 17 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],576,Expiry Date,000301,2026-11-18
+Rule warning,Document expiring,Passport expires in 111 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],580,Expiry Date,000303,2027-02-20
+Rule warning,Document expiring,Iqama expires in 2 day(s) (within 30 days).,10_employee_documents.xlsx [Documents],585,Expiry Date,000306,2026-11-03
+Rule warning,Document expiring,Passport expires in 90 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],586,Expiry Date,000306,2027-01-30
+Rule warning,Document expiring,Passport expires in 72 day(s) (within 180 days).,10_employee_documents.xlsx [Documents],588,Expiry Date,000307,2027-01-12

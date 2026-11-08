@@ -1,0 +1,139 @@
+{
+ "task": "inspect/clean/validate",
+ "files": [
+  "11_employee_register_messy.xlsx"
+ ],
+ "header_row": 3,
+ "title_rows": 2,
+ "data_rows": 205,
+ "records": 202,
+ "columns": 12,
+ "empty_rows": [
+  54,
+  105,
+  156
+ ],
+ "exact_duplicate_rows": {
+  "207": 65,
+  "208": 66
+ },
+ "planted_rows": {
+  "whitespace": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "arabic_digits_id": [
+   14,
+   15,
+   16
+  ],
+  "dept_variant_mapped": [
+   17,
+   18
+  ],
+  "dept_variant_case": [
+   19
+  ],
+  "mixed_case_name": [
+   20,
+   21
+  ],
+  "thousands_sep": [
+   22
+  ],
+  "invalid_number": [
+   23
+  ],
+  "invalid_date": [
+   24
+  ],
+  "arabic_digit_date": [
+   25
+  ],
+  "missing_id": [
+   26,
+   27
+  ],
+  "dup_id_conflict": [
+   28
+  ],
+  "dup_id_diff_name": [
+   30
+  ],
+  "same_name_diff_id": [
+   32
+  ],
+  "negative_salary": [
+   34,
+   35
+  ],
+  "contract_end_before_start": [
+   36,
+   37
+  ],
+  "termination_before_hire": [
+   38,
+   39
+  ],
+  "terminated_without_date": [
+   40,
+   41
+  ],
+  "active_past_termination": [
+   42,
+   43
+  ],
+  "status_unknown": [
+   44
+  ],
+  "hours_exceed": [
+   45
+  ],
+  "negative_hours": [
+   46
+  ],
+  "age_unusual": [
+   47,
+   48
+  ],
+  "hire_far_future": [
+   49
+  ],
+  "missing_name": [
+   50,
+   51
+  ],
+  "out_of_range": [
+   52,
+   53
+  ],
+  "leap_day_valid": [
+   55
+  ],
+  "leap_day_invalid": [
+   56
+  ]
+ },
+ "reference_date": "2026-11-01",
+ "ranges": {
+  "Basic Salary": [
+   "3000",
+   "60000"
+  ]
+ },
+ "id_of_dup_conflict": "000129",
+ "id_of_dup_diff_name": "000131",
+ "notes": [
+  "Dates use dd/mm/yyyy and the file proves the order (days above 12 exist).",
+  "29/02/1990 does not exist and must be reported as an invalid date; 29/02/2024 is valid.",
+  "Cleaning must never fill a missing ID and must not delete valid records."
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "match": {
+  "expected": 133,
+  "matched": 133,
+  "missing": [],
+  "unexpected": [],
+  "field_mismatches": []
+ },
+ "pass": true,
+ "run_s": 0.03,
+ "exports": {
+  "xlsx": {
+   "file": "docs/qa/outputs/documents_en.xlsx",
+   "bytes": 49803,
+   "seconds": 0.33
+  },
+  "csv": {
+   "file": "docs/qa/outputs/documents_en.csv",
+   "bytes": 19548,
+   "seconds": 0.01
+  },
+  "pdf": {
+   "file": "docs/qa/outputs/documents_en.pdf",
+   "bytes": 65483,
+   "seconds": 0.44
+  }
+ },
+ "export_checks": {
+  "sheets": [
+   "Summary",
+   "Unresolved",
+   "All findings",
+   "Document expiration",
+   "Expiry summary"
+  ],
+  "xlsx_findings_rows": 133,
+  "xlsx_findings_match": true,
+  "xlsx_contains_key_ids": true,
+  "xlsx_ids_as_text": true,
+  "xlsx_formula_like_cells": [],
+  "csv_rows": 133,
+  "csv_findings_match": true,
+  "csv_utf8_bom": true,
+  "pdf_pages": 6,
+  "pdf_text_chars": 12023,
+  "pdf_has_text": true
+ },
+ "pdf_mentions_no_government_check": false,
+ "counts": {
+  "DOC_EXPIRED": 44,
+  "DOC_EXPIRING": 85,
+  "DOC_MISSING_DATE": 2,
+  "INVALID_DATE": 1,
+  "DOC_DUPLICATE": 1
+ }
+}

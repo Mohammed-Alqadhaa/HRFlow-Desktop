@@ -1,0 +1,3 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Needs review,Duplicate key,"The key (Employee ID) appears 2 times in this file, so the records cannot be matched reliably.",09_employees_2026-10.xlsx [Employees],704,Employee ID,000033,
+Needs review,Duplicate key,"The key (Employee ID) appears 2 times in this file, so the records cannot be matched reliably.",09_employees_2026-10.xlsx [Employees],977,Employee ID,000033,

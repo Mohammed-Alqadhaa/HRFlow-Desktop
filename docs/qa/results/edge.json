@@ -1,0 +1,164 @@
+[
+ {
+  "case": "Empty workbook",
+  "expect": "clear message, no crash",
+  "actual": "imported 0 rows; notices=['IMPORT_NO_DATA']",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Headers only",
+  "expect": "0 rows, INSPECT_NO_ROWS",
+  "actual": "0 rows, ['INSPECT_NO_ROWS']",
+  "verdict": "PASS"
+ },
+ {
+  "case": "400 columns",
+  "expect": "400 x 50",
+  "actual": "400 cols x 50 rows",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Duplicate headers",
+  "expect": "renamed + reported",
+  "actual": "cols=['Employee ID', 'Name', 'Name (2)', 'Salary', 'Salary (2)'] notices=['IMPORT_DUPLICATE_HEADER', 'IMPORT_DUPLICATE_HEADER']",
+  "verdict": "PASS"
+ },
+ {
+  "case": "32,000-char cell, Arabic, emoji",
+  "expect": "survive import + Arabic export",
+  "actual": "intact, exported",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Broken CSV quoting",
+  "expect": "merged records must be flagged (notice) or refused",
+  "actual": "1 record(s); notices=['CSV_MULTILINE_VALUE']",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Text file named .xlsx",
+  "expect": "refused with clear message",
+  "actual": "e07_not_really_excel.xlsx could not be read. It may be damaged or password-protected.",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Random bytes .xls",
+  "expect": "refused gracefully",
+  "actual": "e08_random_bytes.xls could not be read. It may be damaged or password-protected.",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Formula cells without saved values",
+  "expect": "Total empty and reported, never invented",
+  "actual": "Total=[None, None]; findings=['LEADING_ZEROS_PRESERVED', 'EMPTY_COLUMN']",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Leading-zero IDs",
+  "expect": "kept as text",
+  "actual": "['000123', '0000004567', '123', '00123']",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Ambiguous dates 01/02/2026",
+  "expect": "all 3 reported, none guessed",
+  "actual": "ambiguous rows=[2, 3, 4]",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Leap years",
+  "expect": "rows 3 (2026-02-29) and 5 (1900-02-29) invalid",
+  "actual": "invalid rows=[3, 5]",
+  "verdict": "PASS"
+ },
+ {
+  "case": "UTF-16 CSV",
+  "expect": "decoded",
+  "actual": "[('000001', 'سارة'), ('000002', 'Omar')]",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Windows-1256 CSV (no confirmation)",
+  "expect": "asks the user, suggests cp1256",
+  "actual": "asks to confirm encoding (suggested cp1256)",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Windows-1256 CSV (confirmed)",
+  "expect": "Arabic header decoded",
+  "actual": "['Employee ID', 'الاسم']",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Formula injection (=HYPERLINK, +cmd, @SUM)",
+  "expect": "neutralised in xlsx and csv",
+  "actual": "xlsx formulas=0 sample=['=HYPERLINK(\"http://example.invalid\",\"click\")', '@SUM(A1)', '+cmd']; csv first cells start with = + @: False",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Existing output file",
+  "expect": "replaced with a valid workbook",
+  "actual": "zip header=b'PK'",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Export cancelled half-way",
+  "expect": "no output file and no temporary file left",
+  "actual": "Cancelled; target exists=False; temp files=[]",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Export: Folder does not exist",
+  "expect": "useful message",
+  "actual": "The folder does not exist: %TEMP%\\tmpelt8s88_\\missing_dir",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Export: Unsupported extension",
+  "expect": "useful message",
+  "actual": "bad.docx: reports can be saved as .xlsx, .csv or .pdf.",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Export: Drive does not exist",
+  "expect": "useful message",
+  "actual": "The folder does not exist: Z:\\no_such_drive",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Export into read-only folder",
+  "expect": "useful message",
+  "actual": "You do not have permission to save files in this folder: %TEMP%\\tmpelt8s88_\\readonly. Choose another folder, such as Documents.",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Export over a file locked by Excel",
+  "expect": "useful message",
+  "actual": "locked.xlsx could not be replaced. It may be open in Excel or another program, or it is read-only. Close it or choose another name.",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Export over the source file",
+  "expect": "refused",
+  "actual": "e10_leading_zero_ids.xlsx is one of the imported files. Original files are never overwritten - choose another name.",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Import a file another app has open",
+  "expect": "reads it (read-only)",
+  "actual": "4 rows",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Password-protected workbook",
+  "expect": "clear message (cannot open encrypted file)",
+  "actual": "e16_password_protected.xlsx is password-protected (encrypted), so HRFlow cannot read it. Open it in Excel, remove the password (File > Info > Protect Workbook), save a copy and import that copy.",
+  "verdict": "PASS"
+ },
+ {
+  "case": "Source files unchanged",
+  "expect": "identical SHA-256 before/after",
+  "actual": "unchanged",
+  "verdict": "PASS"
+ }
+]

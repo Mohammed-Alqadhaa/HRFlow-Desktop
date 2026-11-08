@@ -1,0 +1,73 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Needs review,Missing employee,Employee is missing from the current month. Not assumed terminated - please review.,08_employees_2026-09.xlsx [Employees],436,,000879,
+Needs review,Missing employee,Employee is missing from the current month. Not assumed terminated - please review.,08_employees_2026-09.xlsx [Employees],570,,000377,
+Needs review,Missing employee,Employee is missing from the current month. Not assumed terminated - please review.,08_employees_2026-09.xlsx [Employees],688,,000580,
+Needs review,Missing employee,Employee is missing from the current month. Not assumed terminated - please review.,08_employees_2026-09.xlsx [Employees],698,,000198,
+Needs review,Missing employee,Employee is missing from the current month. Not assumed terminated - please review.,08_employees_2026-09.xlsx [Employees],874,,000125,
+Needs review,Salary change,"""Basic Salary"" changed from 16850.00 to 17850.00 (difference 1000.00).",09_employees_2026-10.xlsx [Employees],21,Basic Salary,000463,17850.00
+Needs review,Salary change,"""Basic Salary"" changed from 22450.00 to 23450.00 (difference 1000.00).",09_employees_2026-10.xlsx [Employees],46,Basic Salary,000362,23450.00
+Needs review,Status change,"Employment status changed from ""Active"" to ""Suspended"".",09_employees_2026-10.xlsx [Employees],89,Status,000802,Suspended
+Needs review,Salary change,"""Basic Salary"" changed from 10500.00 to 11500.00 (difference 1000.00).",09_employees_2026-10.xlsx [Employees],137,Basic Salary,000312,11500.00
+Needs review,Salary change,"""Basic Salary"" changed from 20350.00 to 21850.00 (difference 1500.00).",09_employees_2026-10.xlsx [Employees],149,Basic Salary,000260,21850.00
+Needs review,Status change,"Employment status changed from ""Active"" to ""Suspended"".",09_employees_2026-10.xlsx [Employees],156,Status,000102,Suspended
+Needs review,Salary change,"""Basic Salary"" changed from 7750.00 to 7450.00 (difference -300.00).",09_employees_2026-10.xlsx [Employees],164,Basic Salary,000953,7450.00
+Needs review,Salary change,"""Basic Salary"" changed from 25150.00 to 25400.00 (difference 250.00).",09_employees_2026-10.xlsx [Employees],268,Basic Salary,000502,25400.00
+Needs review,Salary change,"""Basic Salary"" changed from 23000.00 to 22700.00 (difference -300.00).",09_employees_2026-10.xlsx [Employees],271,Basic Salary,000420,22700.00
+Needs review,Salary change,"""Basic Salary"" changed from 43300.00 to 43550.00 (difference 250.00).",09_employees_2026-10.xlsx [Employees],308,Basic Salary,000028,43550.00
+Needs review,Salary change,"""Basic Salary"" changed from 16950.00 to 18450.00 (difference 1500.00).",09_employees_2026-10.xlsx [Employees],313,Basic Salary,000749,18450.00
+Needs review,Salary change,"""Basic Salary"" changed from 13450.00 to 13150.00 (difference -300.00).",09_employees_2026-10.xlsx [Employees],414,Basic Salary,000239,13150.00
+Needs review,Salary change,"""Basic Salary"" changed from 21500.00 to 22000.00 (difference 500.00).",09_employees_2026-10.xlsx [Employees],438,Basic Salary,000643,22000.00
+Needs review,Salary change,"""Basic Salary"" changed from 23750.00 to 24500.00 (difference 750.00).",09_employees_2026-10.xlsx [Employees],641,Basic Salary,000817,24500.00
+Needs review,Salary change,"""Basic Salary"" changed from 7050.00 to 7550.00 (difference 500.00).",09_employees_2026-10.xlsx [Employees],642,Basic Salary,000699,7550.00
+Needs review,Salary change,"""Basic Salary"" changed from 11100.00 to 11850.00 (difference 750.00).",09_employees_2026-10.xlsx [Employees],692,Basic Salary,000506,11850.00
+Needs review,Duplicate key,"The key (Employee ID) appears 2 times in this file, so the records cannot be matched reliably.",09_employees_2026-10.xlsx [Employees],704,Employee ID,000033,
+Needs review,Salary change,"""Basic Salary"" changed from 12050.00 to 12300.00 (difference 250.00).",09_employees_2026-10.xlsx [Employees],784,Basic Salary,000205,12300.00
+Needs review,Status change,"Employment status changed from ""Active"" to ""Suspended"".",09_employees_2026-10.xlsx [Employees],928,Status,000367,Suspended
+Needs review,Duplicate key,"The key (Employee ID) appears 2 times in this file, so the records cannot be matched reliably.",09_employees_2026-10.xlsx [Employees],977,Employee ID,000033,
+Info,Termination confirmed,Employee is missing from the current month; termination is confirmed by the data.,08_employees_2026-09.xlsx [Employees],12,,000049,
+Info,Termination confirmed,Employee is missing from the current month; termination is confirmed by the data.,08_employees_2026-09.xlsx [Employees],422,,000276,
+Info,Termination confirmed,Employee is missing from the current month; termination is confirmed by the data.,08_employees_2026-09.xlsx [Employees],439,,000270,
+Info,Termination confirmed,Employee is missing from the current month; termination is confirmed by the data.,08_employees_2026-09.xlsx [Employees],564,,000250,
+Info,Termination confirmed,Employee is missing from the current month; termination is confirmed by the data.,08_employees_2026-09.xlsx [Employees],581,,000619,
+Info,Termination confirmed,Employee is missing from the current month; termination is confirmed by the data.,08_employees_2026-09.xlsx [Employees],713,,000681,
+Info,Termination confirmed,Employee is missing from the current month; termination is confirmed by the data.,08_employees_2026-09.xlsx [Employees],734,,000097,
+Info,Termination confirmed,Employee is missing from the current month; termination is confirmed by the data.,08_employees_2026-09.xlsx [Employees],791,,000007,
+Info,Termination confirmed,Employee is missing from the current month; termination is confirmed by the data.,08_employees_2026-09.xlsx [Employees],825,,000662,
+Info,Department change,"Department changed from ""Customer Service"" to ""Human Resources"".",09_employees_2026-10.xlsx [Employees],3,Department,000199,Human Resources
+Info,Department change,"Department changed from ""Logistics"" to ""IT"".",09_employees_2026-10.xlsx [Employees],22,Department,000423,IT
+Info,Department change,"Department changed from ""Logistics"" to ""Operations"".",09_employees_2026-10.xlsx [Employees],120,Department,000407,Operations
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],128,,000394,
+Info,Detail change,"""Full Name"" changed from ""Tariq Tariq Kanaani"" to ""Taariq Tariq Kanaani"".",09_employees_2026-10.xlsx [Employees],142,Full Name,000755,Taariq Tariq Kanaani
+Info,Job title change,"Job title changed from ""Account Manager"" to ""Senior Account Manager"".",09_employees_2026-10.xlsx [Employees],147,Job Title,000722,Senior Account Manager
+Info,Job title change,"Job title changed from ""Shift Supervisor"" to ""Senior Shift Supervisor"".",09_employees_2026-10.xlsx [Employees],169,Job Title,000089,Senior Shift Supervisor
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],234,,000230,
+Info,Department change,"Department changed from ""Operations"" to ""IT"".",09_employees_2026-10.xlsx [Employees],251,Department,000098,IT
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],282,,000319,
+Info,Job title change,"Job title changed from ""Operations Engineer"" to ""Senior Operations Engineer"".",09_employees_2026-10.xlsx [Employees],291,Job Title,000193,Senior Operations Engineer
+Info,Job title change,"Job title changed from ""Support Technician"" to ""Senior Support Technician"".",09_employees_2026-10.xlsx [Employees],296,Job Title,000736,Senior Support Technician
+Info,Detail change,"""Full Name"" changed from ""Walid Hassan Mansouri"" to ""Waalid Hassan Mansouri"".",09_employees_2026-10.xlsx [Employees],351,Full Name,000875,Waalid Hassan Mansouri
+Info,Department change,"Department changed from ""Procurement"" to ""IT"".",09_employees_2026-10.xlsx [Employees],362,Department,000569,IT
+Info,Job title change,"Job title changed from ""Team Leader"" to ""Senior Team Leader"".",09_employees_2026-10.xlsx [Employees],368,Job Title,000791,Senior Team Leader
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],417,,000241,
+Info,Department change,"Department changed from ""Customer Service"" to ""IT"".",09_employees_2026-10.xlsx [Employees],452,Department,000283,IT
+Info,Department change,"Department changed from ""IT"" to ""Logistics"".",09_employees_2026-10.xlsx [Employees],493,Department,000354,Logistics
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],519,,000307,
+Info,Job title change,"Job title changed from ""Systems Analyst"" to ""Senior Systems Analyst"".",09_employees_2026-10.xlsx [Employees],533,Job Title,000787,Senior Systems Analyst
+Info,Detail change,"""Branch"" changed from ""Jeddah"" to ""Dammam"".",09_employees_2026-10.xlsx [Employees],536,Branch,000329,Dammam
+Info,Department change,"Department changed from ""Customer Service"" to ""Logistics"".",09_employees_2026-10.xlsx [Employees],562,Department,000300,Logistics
+Info,Detail change,"""Full Name"" changed from ""Karim Hamza Badawi"" to ""Kaarim Hamza Badawi"".",09_employees_2026-10.xlsx [Employees],571,Full Name,000263,Kaarim Hamza Badawi
+Info,Department change,"Department changed from ""Customer Service"" to ""Logistics"".",09_employees_2026-10.xlsx [Employees],611,Department,000679,Logistics
+Info,Job title change,"Job title changed from ""Operator"" to ""Senior Operator"".",09_employees_2026-10.xlsx [Employees],660,Job Title,000677,Senior Operator
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],663,,000960,
+Info,Department change,"Department changed from ""Operations"" to ""IT"".",09_employees_2026-10.xlsx [Employees],667,Department,000519,IT
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],675,,000277,
+Info,Department change,"Department changed from ""Operations"" to ""Logistics"".",09_employees_2026-10.xlsx [Employees],710,Department,000455,Logistics
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],749,,000308,
+Info,Detail change,"""Full Name"" changed from ""Imran Faisal Haddadi"" to ""Imraan Faisal Haddadi"".",09_employees_2026-10.xlsx [Employees],792,Full Name,000320,Imraan Faisal Haddadi
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],800,,000460,
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],823,,198,
+Info,Detail change,"""Branch"" changed from ""Jeddah"" to ""Madinah"".",09_employees_2026-10.xlsx [Employees],850,Branch,000144,Madinah
+Info,Job title change,"Job title changed from ""Operations Engineer"" to ""Senior Operations Engineer"".",09_employees_2026-10.xlsx [Employees],857,Job Title,000665,Senior Operations Engineer
+Info,New employee,Employee appears in the current month only.,09_employees_2026-10.xlsx [Employees],892,,000421,
+Info,Department change,"Department changed from ""Customer Service"" to ""Operations"".",09_employees_2026-10.xlsx [Employees],937,Department,001000,Operations
+Info,Detail change,"""Branch"" changed from ""Riyadh HQ"" to ""Dammam"".",09_employees_2026-10.xlsx [Employees],970,Branch,000296,Dammam

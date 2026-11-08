@@ -1,0 +1,85 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Error,Total mismatch,"""Gross Pay"" is 14875.00 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 15125.00 (difference -250.00).",05_payroll_2026-10.xlsx [Payroll Oct 2026],175,Gross Pay,000088,14875.00
+Error,Missing required field,"Required field ""Employee Name"" is empty.",05_payroll_2026-10.xlsx [Payroll Oct 2026],267,Employee Name,000443,
+Error,Invalid amount,"""Transport Allowance"" is not a valid amount.",05_payroll_2026-10.xlsx [Payroll Oct 2026],355,Transport Allowance,000195,"4,5OO"
+Error,Duplicate payroll record,The employee appears 2 times in the payroll file (first at row 371).,05_payroll_2026-10.xlsx [Payroll Oct 2026],371,Employee ID,000479,
+Error,Total mismatch,"""Gross Pay"" is 17875.01 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 17875.00 (difference 0.01).",05_payroll_2026-10.xlsx [Payroll Oct 2026],581,Gross Pay,000632,17875.01
+Error,Total mismatch,"""Gross Pay"" is 28787.50 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 28687.50 (difference 100.00).",05_payroll_2026-10.xlsx [Payroll Oct 2026],611,Gross Pay,000886,28787.50
+Error,Missing required field,"Required field ""Employee Name"" is empty.",05_payroll_2026-10.xlsx [Payroll Oct 2026],793,Employee Name,000544,
+Error,Total mismatch,"""Gross Pay"" is 27750.00 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 26750.00 (difference 1000.00).",05_payroll_2026-10.xlsx [Payroll Oct 2026],805,Gross Pay,000852,27750.00
+Error,Total mismatch,"""Gross Pay"" is 27037.50 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 27000.00 (difference 37.50).",05_payroll_2026-10.xlsx [Payroll Oct 2026],917,Gross Pay,000844,27037.50
+Error,Total mismatch,"""Gross Pay"" is 24999.99 but Basic Salary, Housing Allowance, Transport Allowance, Overtime Amount add up to 25000.00 (difference -0.01).",05_payroll_2026-10.xlsx [Payroll Oct 2026],965,Gross Pay,000661,24999.99
+Error,Duplicate payroll record,The employee appears 2 times in the payroll file (first at row 371).,05_payroll_2026-10.xlsx [Payroll Oct 2026],984,Employee ID,000479,
+Error,Missing employee ID,The payroll record has no employee ID.,05_payroll_2026-10.xlsx [Payroll Oct 2026],985,Employee ID,,
+Error,Invalid overtime value,"""Approved Hours"" in the approved overtime file is not a valid number.",07_overtime_approved_2026-10.xlsx [Overtime],12,Approved Hours,000076,abc
+Needs review,Unexpected change,"""Basic Salary"" changed from 9400 to 10904.00 (16.00%, difference 1504.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],12,Basic Salary,000151,10904.00
+Needs review,Unexpected change,"""Basic Salary"" changed from 6900 to 8280.00 (20.00%, difference 1380.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],20,Basic Salary,000066,8280.00
+Needs review,Too many decimals,"""Basic Salary"" has more than 2 decimal places.",05_payroll_2026-10.xlsx [Payroll Oct 2026],28,Basic Salary,000504,15000.125
+Needs review,Too many decimals,"""Gross Pay"" has more than 2 decimal places.",05_payroll_2026-10.xlsx [Payroll Oct 2026],28,Gross Pay,000504,17150.125
+Needs review,Unexpected change,"""Basic Salary"" changed from 5600 to 15000.125 (167.86%, difference 9400.125); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],28,Basic Salary,000504,15000.125
+Needs review,Unexpected change,"""Basic Salary"" changed from 23400 to 19890.00 (-15.00%, difference -3510.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],54,Basic Salary,000793,19890.00
+Needs review,Unexpected change,"""Basic Salary"" changed from 23600 to 25960.00 (10.00%, difference 2360.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],56,Basic Salary,000386,25960.00
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],57,Employee ID,000326,
+Needs review,Terminated employee paid,"The employee is terminated in the master data (status ""Terminated"", termination 2026-03-28) but is in the payroll.",05_payroll_2026-10.xlsx [Payroll Oct 2026],57,Employee ID,000326,
+Needs review,Status conflict,"Payroll status ""Active"" differs from master status ""Terminated"".",05_payroll_2026-10.xlsx [Payroll Oct 2026],57,Payroll Status,000326,Active
+Needs review,Negative amount,"""Housing Allowance"" is negative.",05_payroll_2026-10.xlsx [Payroll Oct 2026],78,Housing Allowance,000211,-1250.00
+Needs review,Unexpected change,"""Housing Allowance"" changed from 2675.00 to -1250.00 (-146.73%, difference -3925.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],78,Housing Allowance,000211,-1250.00
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],198,Employee ID,000421,
+Needs review,Unexpected change,"""Basic Salary"" changed from 17200 to 20984.00 (22.00%, difference 3784.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],201,Basic Salary,000378,20984.00
+Needs review,Overtime mismatch,Payroll overtime amount (3131.94) differs from approved overtime (2981.94) by 150.00.,05_payroll_2026-10.xlsx [Payroll Oct 2026],206,Overtime Amount,000830,3131.94
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],239,Employee ID,000307,
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],246,Employee ID,000960,
+Needs review,Overtime mismatch,Payroll overtime hours (0) differs from approved overtime (18) by -18.,05_payroll_2026-10.xlsx [Payroll Oct 2026],247,Overtime Hours,000120,0
+Needs review,Overtime mismatch,Payroll overtime amount (0) differs from approved overtime (624.42) by -624.42.,05_payroll_2026-10.xlsx [Payroll Oct 2026],247,Overtime Amount,000120,0
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],270,Employee ID,000230,
+Needs review,Overtime mismatch,Payroll overtime amount (3312.74) differs from approved overtime (3162.74) by 150.00.,05_payroll_2026-10.xlsx [Payroll Oct 2026],283,Overtime Amount,000322,3312.74
+Needs review,Overtime mismatch,Payroll overtime hours (17) differs from approved overtime (14) by 3.,05_payroll_2026-10.xlsx [Payroll Oct 2026],337,Overtime Hours,000154,17
+Needs review,Unexpected change,"""Basic Salary"" changed from 11550 to 13167.00 (14.00%, difference 1617.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],359,Basic Salary,000298,13167.00
+Needs review,Unexpected change,"""Basic Salary"" changed from 15550 to 17105.00 (10.00%, difference 1555.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],411,Basic Salary,000509,17105.00
+Needs review,Overtime not approved,Payroll overtime hours is 6 but no approved overtime exists for this employee.,05_payroll_2026-10.xlsx [Payroll Oct 2026],418,Overtime Hours,000963,6
+Needs review,Overtime not approved,Payroll overtime amount is 420.00 but no approved overtime exists for this employee.,05_payroll_2026-10.xlsx [Payroll Oct 2026],418,Overtime Amount,000963,420.00
+Needs review,Overtime mismatch,Payroll overtime amount (3712.56) differs from approved overtime (3562.56) by 150.00.,05_payroll_2026-10.xlsx [Payroll Oct 2026],482,Overtime Amount,000817,3712.56
+Needs review,Overtime mismatch,Payroll overtime amount (656.28) differs from approved overtime (506.28) by 150.00.,05_payroll_2026-10.xlsx [Payroll Oct 2026],485,Overtime Amount,000800,656.28
+Needs review,Overtime not approved,Payroll overtime hours is 6 but no approved overtime exists for this employee.,05_payroll_2026-10.xlsx [Payroll Oct 2026],531,Overtime Hours,000284,6
+Needs review,Overtime not approved,Payroll overtime amount is 420.00 but no approved overtime exists for this employee.,05_payroll_2026-10.xlsx [Payroll Oct 2026],531,Overtime Amount,000284,420.00
+Needs review,Unexpected change,"""Basic Salary"" changed from 8000.00 to 8800.00 (10.00%, difference 800.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],540,Basic Salary,000903,8800.00
+Needs review,Overtime not approved,Payroll overtime hours is 6 but no approved overtime exists for this employee.,05_payroll_2026-10.xlsx [Payroll Oct 2026],543,Overtime Hours,000920,6
+Needs review,Overtime not approved,Payroll overtime amount is 420.00 but no approved overtime exists for this employee.,05_payroll_2026-10.xlsx [Payroll Oct 2026],543,Overtime Amount,000920,420.00
+Needs review,Unexpected change,"""Basic Salary"" changed from 13200 to 14652.00 (11.00%, difference 1452.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],544,Basic Salary,000313,14652.00
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],570,Employee ID,000324,
+Needs review,Terminated employee paid,"The employee is terminated in the master data (status ""Terminated"", termination 2026-06-06) but is in the payroll.",05_payroll_2026-10.xlsx [Payroll Oct 2026],570,Employee ID,000324,
+Needs review,Status conflict,"Payroll status ""Active"" differs from master status ""Terminated"".",05_payroll_2026-10.xlsx [Payroll Oct 2026],570,Payroll Status,000324,Active
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],616,Employee ID,000308,
+Needs review,Unexpected change,"""Basic Salary"" changed from 13300 to 15029.00 (13.00%, difference 1729.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],668,Basic Salary,000893,15029.00
+Needs review,Unexpected change,"""Basic Salary"" changed from 24950 to 28692.50 (15.00%, difference 3742.50); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],672,Basic Salary,000657,28692.50
+Needs review,Overtime mismatch,Payroll overtime hours (22) differs from approved overtime (0) by 22.,05_payroll_2026-10.xlsx [Payroll Oct 2026],675,Overtime Hours,000076,22
+Needs review,Unexpected change,"""Transport Allowance"" changed from 0 to 750 (n/a%, difference 750); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],679,Transport Allowance,000914,750
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],724,Employee ID,000241,
+Needs review,Unexpected change,"""Basic Salary"" changed from 12200 to 15860.00 (30.00%, difference 3660.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],760,Basic Salary,000059,15860.00
+Needs review,Overtime mismatch,Payroll overtime hours (10) differs from approved overtime (7) by 3.,05_payroll_2026-10.xlsx [Payroll Oct 2026],796,Overtime Hours,000627,10
+Needs review,Unexpected change,"""Basic Salary"" changed from 11800 to 17700.00 (50.00%, difference 5900.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],799,Basic Salary,000575,17700.00
+Needs review,Unexpected change,"""Basic Salary"" changed from 9800 to 10976.00 (12.00%, difference 1176.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],835,Basic Salary,000660,10976.00
+Needs review,Unexpected change,"""Basic Salary"" changed from 15650 to 18467.00 (18.00%, difference 2817.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],846,Basic Salary,000321,18467.00
+Needs review,Unexpected change,"""Basic Salary"" changed from 4650 to 5812.50 (25.00%, difference 1162.50); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],874,Basic Salary,000133,5812.50
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],882,Employee ID,777777,
+Needs review,Not in master data,The employee is not in the employee master file.,05_payroll_2026-10.xlsx [Payroll Oct 2026],882,Employee ID,777777,
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],883,Employee ID,000394,
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],922,Employee ID,000319,
+Needs review,Overtime mismatch,Payroll overtime hours (0) differs from approved overtime (28) by -28.,05_payroll_2026-10.xlsx [Payroll Oct 2026],948,Overtime Hours,000044,0
+Needs review,Overtime mismatch,Payroll overtime amount (0) differs from approved overtime (4900.00) by -4900.00.,05_payroll_2026-10.xlsx [Payroll Oct 2026],948,Overtime Amount,000044,0
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],953,Employee ID,000277,
+Needs review,Unexpected change,"""Basic Salary"" changed from 7200 to 10080.00 (40.00%, difference 2880.00); threshold 10%.",05_payroll_2026-10.xlsx [Payroll Oct 2026],969,Basic Salary,000433,10080.00
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],977,Employee ID,000460,
+Needs review,New in payroll,Employee is in the current payroll but not in the previous one.,05_payroll_2026-10.xlsx [Payroll Oct 2026],980,Employee ID,000183,
+Needs review,Terminated employee paid,"The employee is terminated in the master data (status ""Terminated"", termination 2026-01-04) but is in the payroll.",05_payroll_2026-10.xlsx [Payroll Oct 2026],980,Employee ID,000183,
+Needs review,Status conflict,"Payroll status ""Active"" differs from master status ""Terminated"".",05_payroll_2026-10.xlsx [Payroll Oct 2026],980,Payroll Status,000183,Active
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],49,Employee ID,000049,
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],97,Employee ID,000097,
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],247,Employee ID,000250,
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],267,Employee ID,000270,
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],273,Employee ID,000276,
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],440,Employee ID,000454,
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],602,Employee ID,000619,
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],645,Employee ID,000662,
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],664,Employee ID,000681,
+Needs review,Missing from payroll,Employee was in the previous payroll but is missing from the current one.,06_payroll_2026-09.xlsx [Payroll Sep 2026],947,Employee ID,000968,

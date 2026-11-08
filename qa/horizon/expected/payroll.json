@@ -1,0 +1,494 @@
+{
+ "task": "payroll",
+ "policy": {
+  "change_threshold_pct": "10",
+  "max_decimals": 2,
+  "overtime_tolerance": "0",
+  "period_start": "2026-10-01",
+  "amount_columns": [
+   "Basic Salary",
+   "Housing Allowance",
+   "Transport Allowance"
+  ],
+  "components": [
+   "Basic Salary",
+   "Housing Allowance",
+   "Transport Allowance",
+   "Overtime Amount"
+  ],
+  "total": "Gross Pay"
+ },
+ "files": [
+  "05_payroll_2026-10.xlsx",
+  "06_payroll_2026-09.xlsx",
+  "07_overtime_approved_2026-10.xlsx",
+  "01_employees_master.xlsx"
+ ],
+ "findings": [
+  {
+   "code": "PAYROLL_DUPLICATE",
+   "key": "000479",
+   "rows": [
+    371,
+    984
+   ]
+  },
+  {
+   "code": "PAYROLL_MISSING_ID",
+   "key": null,
+   "row": 985
+  },
+  {
+   "code": "PAYROLL_NEGATIVE_AMOUNT",
+   "key": "000211",
+   "column": "Housing Allowance"
+  },
+  {
+   "code": "PAYROLL_INVALID_AMOUNT",
+   "key": "000195",
+   "column": "Transport Allowance"
+  },
+  {
+   "code": "PAYROLL_PRECISION",
+   "key": "000504",
+   "column": "Basic Salary"
+  },
+  {
+   "code": "PAYROLL_PRECISION",
+   "key": "000504",
+   "column": "Gross Pay"
+  },
+  {
+   "code": "PAYROLL_TOTAL_MISMATCH",
+   "key": "000886",
+   "difference": "100.00"
+  },
+  {
+   "code": "PAYROLL_TOTAL_MISMATCH",
+   "key": "000632",
+   "difference": "0.01"
+  },
+  {
+   "code": "PAYROLL_TOTAL_MISMATCH",
+   "key": "000088",
+   "difference": "-250.00"
+  },
+  {
+   "code": "PAYROLL_TOTAL_MISMATCH",
+   "key": "000852",
+   "difference": "1000.00"
+  },
+  {
+   "code": "PAYROLL_TOTAL_MISMATCH",
+   "key": "000661",
+   "difference": "-0.01"
+  },
+  {
+   "code": "PAYROLL_TOTAL_MISMATCH",
+   "key": "000844",
+   "difference": "37.50"
+  },
+  {
+   "code": "PAYROLL_MISSING_FIELD",
+   "key": "000544",
+   "column": "Employee Name"
+  },
+  {
+   "code": "PAYROLL_MISSING_FIELD",
+   "key": "000443",
+   "column": "Employee Name"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000183"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000230"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000241"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000277"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000307"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000308"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000319"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000324"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000326"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000394"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000421"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000460"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "000960"
+  },
+  {
+   "code": "PAYROLL_NEW_EMPLOYEE",
+   "key": "777777"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000049"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000097"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000250"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000270"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000276"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000454"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000619"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000662"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000681"
+  },
+  {
+   "code": "PAYROLL_MISSING_EMPLOYEE",
+   "key": "000968"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000059",
+   "column": "Basic Salary",
+   "difference": "3660.00",
+   "pct": "30.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000066",
+   "column": "Basic Salary",
+   "difference": "1380.00",
+   "pct": "20.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000133",
+   "column": "Basic Salary",
+   "difference": "1162.50",
+   "pct": "25.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000151",
+   "column": "Basic Salary",
+   "difference": "1504.00",
+   "pct": "16.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000211",
+   "column": "Housing Allowance",
+   "difference": "-3925.00",
+   "pct": "-146.73"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000298",
+   "column": "Basic Salary",
+   "difference": "1617.00",
+   "pct": "14.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000313",
+   "column": "Basic Salary",
+   "difference": "1452.00",
+   "pct": "11.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000321",
+   "column": "Basic Salary",
+   "difference": "2817.00",
+   "pct": "18.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000378",
+   "column": "Basic Salary",
+   "difference": "3784.00",
+   "pct": "22.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000386",
+   "column": "Basic Salary",
+   "difference": "2360.00",
+   "pct": "10.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000433",
+   "column": "Basic Salary",
+   "difference": "2880.00",
+   "pct": "40.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000504",
+   "column": "Basic Salary",
+   "difference": "9400.125",
+   "pct": "167.86"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000509",
+   "column": "Basic Salary",
+   "difference": "1555.00",
+   "pct": "10.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000575",
+   "column": "Basic Salary",
+   "difference": "5900.00",
+   "pct": "50.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000657",
+   "column": "Basic Salary",
+   "difference": "3742.50",
+   "pct": "15.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000660",
+   "column": "Basic Salary",
+   "difference": "1176.00",
+   "pct": "12.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000793",
+   "column": "Basic Salary",
+   "difference": "-3510.00",
+   "pct": "-15.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000893",
+   "column": "Basic Salary",
+   "difference": "1729.00",
+   "pct": "13.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000903",
+   "column": "Basic Salary",
+   "difference": "800.00",
+   "pct": "10.00"
+  },
+  {
+   "code": "PAYROLL_UNEXPECTED_CHANGE",
+   "key": "000914",
+   "column": "Transport Allowance",
+   "difference": "750",
+   "pct": "n/a"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000817",
+   "kind": "amount",
+   "difference": "150.00"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000800",
+   "kind": "amount",
+   "difference": "150.00"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000830",
+   "kind": "amount",
+   "difference": "150.00"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000322",
+   "kind": "amount",
+   "difference": "150.00"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000627",
+   "kind": "hours",
+   "difference": "3"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000154",
+   "kind": "hours",
+   "difference": "3"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000120",
+   "kind": "hours"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000120",
+   "kind": "amount"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000044",
+   "kind": "hours"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000044",
+   "kind": "amount"
+  },
+  {
+   "code": "OVERTIME_NOT_APPROVED",
+   "key": "000284",
+   "kind": "hours"
+  },
+  {
+   "code": "OVERTIME_NOT_APPROVED",
+   "key": "000284",
+   "kind": "amount"
+  },
+  {
+   "code": "OVERTIME_NOT_APPROVED",
+   "key": "000963",
+   "kind": "hours"
+  },
+  {
+   "code": "OVERTIME_NOT_APPROVED",
+   "key": "000963",
+   "kind": "amount"
+  },
+  {
+   "code": "OVERTIME_NOT_APPROVED",
+   "key": "000920",
+   "kind": "hours"
+  },
+  {
+   "code": "OVERTIME_NOT_APPROVED",
+   "key": "000920",
+   "kind": "amount"
+  },
+  {
+   "code": "OVERTIME_INVALID_VALUE",
+   "key": "000076",
+   "column": "Approved Hours"
+  },
+  {
+   "code": "OVERTIME_MISMATCH",
+   "key": "000076",
+   "kind": "hours"
+  },
+  {
+   "code": "PAYROLL_TERMINATED_EMPLOYEE",
+   "key": "000183"
+  },
+  {
+   "code": "PAYROLL_STATUS_CONFLICT",
+   "key": "000183"
+  },
+  {
+   "code": "PAYROLL_TERMINATED_EMPLOYEE",
+   "key": "000324"
+  },
+  {
+   "code": "PAYROLL_STATUS_CONFLICT",
+   "key": "000324"
+  },
+  {
+   "code": "PAYROLL_TERMINATED_EMPLOYEE",
+   "key": "000326"
+  },
+  {
+   "code": "PAYROLL_STATUS_CONFLICT",
+   "key": "000326"
+  },
+  {
+   "code": "PAYROLL_NOT_IN_MASTER",
+   "key": "777777"
+  }
+ ],
+ "totals": {
+  "current_all_lines": {
+   "Basic Salary": "16839589.375",
+   "Housing Allowance": "4196412.69",
+   "Transport Allowance": "724000"
+  },
+  "current": {
+   "Basic Salary": "16828289.375",
+   "Housing Allowance": "4193587.69",
+   "Transport Allowance": "722500"
+  },
+  "previous": {
+   "Basic Salary": "16749000.75",
+   "Housing Allowance": "4191075.19",
+   "Transport Allowance": "719000"
+  }
+ },
+ "comparison_rows": 31,
+ "current_rows": 984,
+ "notes": [
+  "Change flagged when |difference| x 100 >= threshold x |previous| (unrounded), or previous is 0.",
+  "Employee 'boundary +9.995 %' (10000.00 -> 10999.50) must NOT be flagged at a 10 % threshold.",
+  "Employee 'boundary +10.00 %' (8000.00 -> 8800.00) must be flagged.",
+  "+9.995 % case: 000465; exact 10 % case: 000903."
+ ],
+ "cases": {
+  "boundary_9_995": "000465",
+  "boundary_10": "000903",
+  "ceo": "000001",
+  "arabic_digits": "000921",
+  "thousands_separator": "000113"
+ }
+}

@@ -1,0 +1,1705 @@
+{
+ "task": "attendance",
+ "policy": {
+  "period_start": "2026-10-01",
+  "period_end": "2026-10-31",
+  "working_days": [
+   6,
+   0,
+   1,
+   2,
+   3
+  ],
+  "default_shift": [
+   "08:00",
+   "17:00"
+  ],
+  "grace_late": 10,
+  "grace_early": 10,
+  "overtime_threshold": 30,
+  "duplicate_window": 2,
+  "day_boundary": 240,
+  "long_shift_minutes": 960,
+  "holidays": [
+   "2026-10-22"
+  ],
+  "note": "Company-declared, fictional policy. No labour-law rules are assumed."
+ },
+ "files": [
+  "02_attendance_punches_2026-10.xlsx",
+  "03_shift_schedule.xlsx",
+  "04_leave_requests_2026-10.xlsx"
+ ],
+ "findings": [
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000014",
+   "date": "2026-10-06",
+   "minutes": 30
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000020",
+   "date": "2026-10-01",
+   "minutes": 11
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000021",
+   "date": "2026-10-14"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000025",
+   "date": "2026-10-14",
+   "minutes": 11
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000032",
+   "date": "2026-10-07"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000034",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000034",
+   "date": "2026-10-11"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000034",
+   "date": "2026-10-12"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000037",
+   "date": "2026-10-08",
+   "minutes": 30
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000038",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "ATTENDANCE_ON_LEAVE",
+   "key": "000038",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000038",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000038",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000045",
+   "date": "2026-10-19",
+   "minutes": 30
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000051",
+   "date": "2026-10-08",
+   "minutes": 11
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000061",
+   "date": "2026-10-01",
+   "minutes": 30
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000063",
+   "date": "2026-10-13",
+   "minutes": 30
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000067",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000069",
+   "date": "2026-10-25"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000074",
+   "date": "2026-10-26",
+   "minutes": 30
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000080",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000081",
+   "date": "2026-10-07",
+   "minutes": 30
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000101",
+   "date": "2026-10-12"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000108",
+   "date": "2026-10-11"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000111",
+   "date": "2026-10-13",
+   "minutes": 30
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000114",
+   "date": "2026-10-06",
+   "time": "07:56",
+   "row": 6364
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000117",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000120",
+   "date": "2026-10-23",
+   "kind": "weekend"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000123",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000125",
+   "date": "2026-10-05",
+   "minutes": 31
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000128",
+   "date": "2026-10-25"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000128",
+   "date": "2026-10-26"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000133",
+   "date": "2026-10-07",
+   "minutes": 12
+  },
+  {
+   "code": "LONG_SHIFT",
+   "key": "000138",
+   "date": "2026-10-14"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000138",
+   "date": "2026-10-14",
+   "minutes": 510
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000146",
+   "date": "2026-10-27",
+   "minutes": 111
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000151",
+   "date": "2026-10-27",
+   "minutes": 12
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000159",
+   "date": "2026-10-05",
+   "minutes": 54
+  },
+  {
+   "code": "INVALID_PUNCH",
+   "key": "000160",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000172",
+   "date": "2026-10-20",
+   "minutes": 15
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000177",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000193",
+   "date": "2026-10-28",
+   "time": "07:56",
+   "row": 35611
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000195",
+   "date": "2026-10-27"
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000201",
+   "date": "2026-10-13",
+   "time": "07:55",
+   "row": 16088
+  },
+  {
+   "code": "OUT_BEFORE_IN",
+   "key": "000203",
+   "date": "2026-10-25"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000209",
+   "date": "2026-10-13"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000209",
+   "date": "2026-10-14"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000209",
+   "date": "2026-10-15"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000213",
+   "date": "2026-10-29",
+   "minutes": 102
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000215",
+   "date": "2026-10-21",
+   "minutes": 113
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000221",
+   "date": "2026-10-18",
+   "time": "07:55",
+   "row": 21912
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000223",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000223",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000225",
+   "date": "2026-10-15"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000234",
+   "date": "2026-10-11"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000234",
+   "date": "2026-10-12"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000234",
+   "date": "2026-10-13"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000235",
+   "date": "2026-10-21",
+   "minutes": 81
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000247",
+   "date": "2026-10-15"
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000248",
+   "date": "2026-10-04"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000256",
+   "date": "2026-10-15"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000259",
+   "date": "2026-10-13",
+   "minutes": 61
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000267",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000267",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000268",
+   "date": "2026-10-07",
+   "minutes": 149
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000272",
+   "date": "2026-10-09",
+   "kind": "weekend"
+  },
+  {
+   "code": "UNKNOWN_DIRECTION",
+   "key": "000282",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000287",
+   "date": "2026-10-12",
+   "minutes": 118
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000296",
+   "date": "2026-10-17",
+   "kind": "weekend"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000300",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000300",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000300",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000300",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000301",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000303",
+   "date": "2026-10-07",
+   "minutes": 42
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000309",
+   "date": "2026-10-26",
+   "minutes": 69
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000315",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "ATTENDANCE_ON_LEAVE",
+   "key": "000315",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000315",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000315",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000322",
+   "date": "2026-10-22",
+   "kind": "holiday"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000335",
+   "date": "2026-10-01"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000336",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000346",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000346",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000346",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000349",
+   "date": "2026-10-25",
+   "minutes": 24
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000353",
+   "date": "2026-10-13",
+   "minutes": 165
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000355",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000357",
+   "date": "2026-10-15"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000363",
+   "date": "2026-10-11"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000365",
+   "date": "2026-10-27"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000368",
+   "date": "2026-10-26",
+   "minutes": 50
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000378",
+   "date": "2026-10-22",
+   "kind": "holiday"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000382",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000384",
+   "date": "2026-10-15",
+   "minutes": 81
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000389",
+   "date": "2026-10-15",
+   "minutes": 96
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000396",
+   "date": "2026-10-01"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000397",
+   "date": "2026-10-26"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000404",
+   "date": "2026-10-13",
+   "minutes": 108
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000411",
+   "date": "2026-10-22",
+   "kind": "holiday"
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000413",
+   "date": "2026-10-27",
+   "time": "07:55",
+   "row": 33632
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000416",
+   "date": "2026-10-25",
+   "minutes": 173
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000418",
+   "date": "2026-10-27",
+   "minutes": 115
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000420",
+   "date": "2026-10-11",
+   "minutes": 74
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000427",
+   "date": "2026-10-12"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000436",
+   "date": "2026-10-18",
+   "minutes": 54
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000443",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000444",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000444",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000444",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000447",
+   "date": "2026-10-15",
+   "minutes": 80
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000452",
+   "date": "2026-10-24",
+   "kind": "weekend"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000455",
+   "date": "2026-10-15",
+   "minutes": 56
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000458",
+   "date": "2026-10-04"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000458",
+   "date": "2026-10-05"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000458",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000458",
+   "date": "2026-10-07"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000458",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000461",
+   "date": "2026-10-08",
+   "minutes": 75
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000462",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000471",
+   "date": "2026-10-27"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000473",
+   "date": "2026-10-01",
+   "minutes": 104
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000476",
+   "date": "2026-10-29",
+   "minutes": 161
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000483",
+   "date": "2026-10-25"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000484",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "INVALID_PUNCH",
+   "key": "000490",
+   "date": "2026-10-29"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000493",
+   "date": "2026-10-18",
+   "minutes": 17
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000498",
+   "date": "2026-10-18",
+   "minutes": 71
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000501",
+   "date": "2026-10-11",
+   "minutes": 77
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000502",
+   "date": "2026-10-01",
+   "minutes": 43
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000503",
+   "date": "2026-10-26",
+   "minutes": 29
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000504",
+   "date": "2026-10-27",
+   "time": "07:55",
+   "row": 33635
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000505",
+   "date": "2026-10-14",
+   "minutes": 87
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000508",
+   "date": "2026-10-28"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000513",
+   "date": "2026-10-01",
+   "minutes": 99
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000525",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000530",
+   "date": "2026-10-26"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000538",
+   "date": "2026-10-11",
+   "minutes": 29
+  },
+  {
+   "code": "LONG_SHIFT",
+   "key": "000551",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000551",
+   "date": "2026-10-20",
+   "minutes": 510
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000557",
+   "date": "2026-10-22",
+   "kind": "holiday"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000559",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000579",
+   "date": "2026-10-06",
+   "minutes": 31
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000580",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000581",
+   "date": "2026-10-12",
+   "minutes": 81
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000584",
+   "date": "2026-10-04"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000585",
+   "date": "2026-10-14",
+   "minutes": 118
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000587",
+   "date": "2026-10-19",
+   "minutes": 33
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000594",
+   "date": "2026-10-25"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000595",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000600",
+   "date": "2026-10-29"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000603",
+   "date": "2026-10-01",
+   "minutes": 25
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000604",
+   "date": "2026-10-06",
+   "minutes": 55
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000605",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000606",
+   "date": "2026-10-13",
+   "minutes": 99
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000615",
+   "date": "2026-10-04"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000615",
+   "date": "2026-10-05"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000615",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000615",
+   "date": "2026-10-07"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000615",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000621",
+   "date": "2026-10-11"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000621",
+   "date": "2026-10-12"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000621",
+   "date": "2026-10-13"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000625",
+   "date": "2026-10-20",
+   "minutes": 101
+  },
+  {
+   "code": "MISSING_CHECK_IN",
+   "key": "000627",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000630",
+   "date": "2026-10-04"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000630",
+   "date": "2026-10-05"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000631",
+   "date": "2026-10-07",
+   "minutes": 81
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000632",
+   "date": "2026-10-29"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000637",
+   "date": "2026-10-13",
+   "minutes": 142
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000640",
+   "date": "2026-10-04"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000640",
+   "date": "2026-10-05"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000640",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "OUT_BEFORE_IN",
+   "key": "000646",
+   "date": "2026-10-12"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000648",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000650",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000653",
+   "date": "2026-10-12",
+   "minutes": 34
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000656",
+   "date": "2026-10-01",
+   "minutes": 59
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000663",
+   "date": "2026-10-26",
+   "minutes": 96
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000664",
+   "date": "2026-10-08",
+   "minutes": 50
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000668",
+   "date": "2026-10-13",
+   "minutes": 53
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000669",
+   "date": "2026-10-07",
+   "minutes": 45
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000670",
+   "date": "2026-10-14"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000672",
+   "date": "2026-10-20",
+   "minutes": 89
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000673",
+   "date": "2026-10-13"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000676",
+   "date": "2026-10-21",
+   "minutes": 146
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000683",
+   "date": "2026-10-05"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000683",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000683",
+   "date": "2026-10-07"
+  },
+  {
+   "code": "OUT_BEFORE_IN",
+   "key": "000686",
+   "date": "2026-10-12"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000689",
+   "date": "2026-10-04",
+   "minutes": 114
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000690",
+   "date": "2026-10-09",
+   "kind": "weekend"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000691",
+   "date": "2026-10-20",
+   "minutes": 106
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000695",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000695",
+   "date": "2026-10-07"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000695",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000698",
+   "date": "2026-10-14"
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000699",
+   "date": "2026-10-16",
+   "kind": "weekend"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000704",
+   "date": "2026-10-11"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000704",
+   "date": "2026-10-12"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000704",
+   "date": "2026-10-13"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000706",
+   "date": "2026-10-13",
+   "minutes": 172
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000711",
+   "date": "2026-10-27",
+   "minutes": 84
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000713",
+   "date": "2026-10-07",
+   "minutes": 150
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000723",
+   "date": "2026-10-13",
+   "minutes": 73
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000726",
+   "date": "2026-10-08",
+   "minutes": 41
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000730",
+   "date": "2026-10-13",
+   "time": "07:55",
+   "row": 16106
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000731",
+   "date": "2026-10-28",
+   "minutes": 69
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000733",
+   "date": "2026-10-12"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000734",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000734",
+   "date": "2026-10-07"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000738",
+   "date": "2026-10-15"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000739",
+   "date": "2026-10-27",
+   "minutes": 78
+  },
+  {
+   "code": "UNKNOWN_DIRECTION",
+   "key": "000740",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000742",
+   "date": "2026-10-13"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000743",
+   "date": "2026-10-05"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000743",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000749",
+   "date": "2026-10-14"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000751",
+   "date": "2026-10-25"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000751",
+   "date": "2026-10-26"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000754",
+   "date": "2026-10-28",
+   "minutes": 136
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000758",
+   "date": "2026-10-04"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000758",
+   "date": "2026-10-05"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000758",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000758",
+   "date": "2026-10-07"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000758",
+   "date": "2026-10-08"
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000759",
+   "date": "2026-10-07",
+   "time": "07:55",
+   "row": 8301
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000775",
+   "date": "2026-10-20",
+   "minutes": 122
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000779",
+   "date": "2026-10-08",
+   "minutes": 81
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000780",
+   "date": "2026-10-21",
+   "minutes": 105
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000781",
+   "date": "2026-10-14",
+   "minutes": 62
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000783",
+   "date": "2026-10-14"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000802",
+   "date": "2026-10-29"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000806",
+   "date": "2026-10-05",
+   "minutes": 18
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000822",
+   "date": "2026-10-27",
+   "minutes": 131
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000825",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000825",
+   "date": "2026-10-07"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000828",
+   "date": "2026-10-28"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000829",
+   "date": "2026-10-01"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000831",
+   "date": "2026-10-25",
+   "minutes": 94
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000833",
+   "date": "2026-10-13"
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000834",
+   "date": "2026-10-03",
+   "kind": "weekend"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000835",
+   "date": "2026-10-28",
+   "minutes": 33
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000842",
+   "date": "2026-10-12",
+   "minutes": 66
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000849",
+   "date": "2026-10-04",
+   "minutes": 54
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000859",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000860",
+   "date": "2026-10-12",
+   "minutes": 63
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000869",
+   "date": "2026-10-09",
+   "kind": "weekend"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000870",
+   "date": "2026-10-28",
+   "minutes": 102
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000875",
+   "date": "2026-10-06"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000875",
+   "date": "2026-10-07"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000877",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000878",
+   "date": "2026-10-10",
+   "kind": "weekend"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000880",
+   "date": "2026-10-26"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000882",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000882",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000882",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000889",
+   "date": "2026-10-04"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000896",
+   "date": "2026-10-25"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000896",
+   "date": "2026-10-26"
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000910",
+   "date": "2026-10-11"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000919",
+   "date": "2026-10-27"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000919",
+   "date": "2026-10-28"
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000920",
+   "date": "2026-10-27",
+   "time": "07:56",
+   "row": 33686
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000921",
+   "date": "2026-10-11",
+   "minutes": 56
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000923",
+   "date": "2026-10-11",
+   "minutes": 132
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000926",
+   "date": "2026-10-11",
+   "minutes": 13
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000927",
+   "date": "2026-10-18",
+   "minutes": 118
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000930",
+   "date": "2026-10-11",
+   "minutes": 24
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000931",
+   "date": "2026-10-06",
+   "minutes": 145
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "000932",
+   "date": "2026-10-14"
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000934",
+   "date": "2026-10-06",
+   "minutes": 83
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000937",
+   "date": "2026-10-05",
+   "minutes": 47
+  },
+  {
+   "code": "EARLY_DEPARTURE",
+   "key": "000942",
+   "date": "2026-10-05",
+   "minutes": 85
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000947",
+   "date": "2026-10-04",
+   "minutes": 120
+  },
+  {
+   "code": "MISSING_CHECK_OUT",
+   "key": "000954",
+   "date": "2026-10-29"
+  },
+  {
+   "code": "DUPLICATE_PUNCH",
+   "key": "000956",
+   "date": "2026-10-26",
+   "time": "07:55",
+   "row": 31683
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000959",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "ATTENDANCE_ON_LEAVE",
+   "key": "000959",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000959",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000959",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000964",
+   "date": "2026-10-17",
+   "kind": "weekend"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000965",
+   "date": "2026-10-18"
+  },
+  {
+   "code": "ATTENDANCE_ON_LEAVE",
+   "key": "000965",
+   "date": "2026-10-19"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000965",
+   "date": "2026-10-20"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000965",
+   "date": "2026-10-21"
+  },
+  {
+   "code": "WORK_ON_OFF_DAY",
+   "key": "000980",
+   "date": "2026-10-22",
+   "kind": "holiday"
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000984",
+   "date": "2026-10-18",
+   "minutes": 106
+  },
+  {
+   "code": "OVERTIME_CANDIDATE",
+   "key": "000993",
+   "date": "2026-10-12",
+   "minutes": 76
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000996",
+   "date": "2026-10-14"
+  },
+  {
+   "code": "ABSENCE_COVERED_BY_LEAVE",
+   "key": "000996",
+   "date": "2026-10-15"
+  },
+  {
+   "code": "LATE_ARRIVAL",
+   "key": "000999",
+   "date": "2026-10-12",
+   "minutes": 89
+  },
+  {
+   "code": "NO_PUNCHES",
+   "key": "001000",
+   "date": "2026-10-15"
+  },
+  {
+   "code": "MISSING_ID",
+   "key": null,
+   "date": null,
+   "row": 4526
+  },
+  {
+   "code": "MISSING_ID",
+   "key": null,
+   "date": null,
+   "row": 25989
+  },
+  {
+   "code": "LEAVE_STATUS_UNKNOWN",
+   "key": "000783",
+   "date": null,
+   "row": 48
+  },
+  {
+   "code": "LEAVE_END_BEFORE_START",
+   "key": "000468",
+   "date": null,
+   "row": 51
+  },
+  {
+   "code": "LEAVE_MISSING_EMPLOYEE_ID",
+   "key": null,
+   "date": null,
+   "row": 52
+  },
+  {
+   "code": "LEAVE_MISSING_DATE",
+   "key": "000274",
+   "date": null,
+   "row": 53
+  },
+  {
+   "code": "SCHEDULE_CONFLICT",
+   "key": "000005",
+   "date": null
+  },
+  {
+   "code": "SCHEDULE_MISSING_ID",
+   "key": null,
+   "date": null
+  },
+  {
+   "code": "SCHEDULE_INVALID_TIME",
+   "key": "000214",
+   "date": null
+  }
+ ],
+ "summary_rows": 19615,
+ "employees": 980,
+ "punch_rows": 39036,
+ "workdays": 20,
+ "notes": [
+  "Late = minutes after shift start, flagged only when > grace (10).",
+  "Early = minutes before shift end, flagged only when > grace (10).",
+  "Overtime candidate when minutes after shift end >= threshold (30).",
+  "Duplicate = same direction within <= 2 minutes; 3 minutes apart is not a duplicate.",
+  "A working day with no punches is NO_PUNCHES (review), never absence; with approved leave it is ABSENCE_COVERED_BY_LEAVE (info). Rejected, pending and unknown-status leave do not cover."
+ ]
+}

@@ -1,0 +1,1050 @@
+{
+ "task": "documents",
+ "files": [
+  "10_employee_documents.xlsx"
+ ],
+ "reference_date": "2026-11-01",
+ "periods": [
+  30,
+  60,
+  90
+ ],
+ "type_periods": {
+  "Passport": [
+   180
+  ]
+ },
+ "findings": [
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000001",
+   "doc_type": "Iqama",
+   "days": 200,
+   "row": 2
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000002",
+   "doc_type": "Iqama",
+   "days": 1,
+   "row": 3
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000003",
+   "doc_type": "Iqama",
+   "days": 0,
+   "period": 30,
+   "row": 4
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000004",
+   "doc_type": "Iqama",
+   "days": 30,
+   "period": 30,
+   "row": 5
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000005",
+   "doc_type": "Iqama",
+   "days": 31,
+   "period": 60,
+   "row": 6
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000006",
+   "doc_type": "Iqama",
+   "days": 60,
+   "period": 60,
+   "row": 7
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000007",
+   "doc_type": "Iqama",
+   "days": 61,
+   "period": 90,
+   "row": 8
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000008",
+   "doc_type": "Iqama",
+   "days": 90,
+   "period": 90,
+   "row": 9
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000010",
+   "doc_type": "Passport",
+   "days": 179,
+   "period": 180,
+   "row": 11
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000011",
+   "doc_type": "Passport",
+   "days": 180,
+   "period": 180,
+   "row": 12
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000014",
+   "doc_type": "Passport",
+   "days": 85,
+   "period": 180,
+   "row": 16
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000015",
+   "doc_type": "Passport",
+   "days": 111,
+   "period": 180,
+   "row": 18
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000018",
+   "doc_type": "Work Permit",
+   "days": 42,
+   "row": 25
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000019",
+   "doc_type": "Iqama",
+   "days": 40,
+   "row": 26
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000020",
+   "doc_type": "Passport",
+   "days": 116,
+   "period": 180,
+   "row": 28
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000025",
+   "doc_type": "Work Permit",
+   "days": 50,
+   "row": 37
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000032",
+   "doc_type": "Iqama",
+   "days": 38,
+   "row": 50
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000034",
+   "doc_type": "Work Permit",
+   "days": 46,
+   "period": 60,
+   "row": 55
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000036",
+   "doc_type": "Iqama",
+   "days": 41,
+   "period": 60,
+   "row": 57
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000040",
+   "doc_type": "Work Permit",
+   "days": 42,
+   "row": 67
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000045",
+   "doc_type": "Passport",
+   "days": 29,
+   "row": 76
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000046",
+   "doc_type": "Iqama",
+   "days": 50,
+   "period": 60,
+   "row": 77
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000052",
+   "doc_type": "Passport",
+   "days": 117,
+   "period": 180,
+   "row": 88
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000053",
+   "doc_type": "Passport",
+   "days": 12,
+   "row": 90
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000053",
+   "doc_type": "Work Permit",
+   "days": 39,
+   "period": 60,
+   "row": 91
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000056",
+   "doc_type": "Iqama",
+   "days": 80,
+   "period": 90,
+   "row": 95
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000056",
+   "doc_type": "Passport",
+   "days": 113,
+   "period": 180,
+   "row": 96
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000057",
+   "doc_type": "Iqama",
+   "days": 63,
+   "period": 90,
+   "row": 98
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000061",
+   "doc_type": "Passport",
+   "days": 119,
+   "period": 180,
+   "row": 106
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000062",
+   "doc_type": "Passport",
+   "days": 30,
+   "period": 180,
+   "row": 108
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000065",
+   "doc_type": "Iqama",
+   "days": 36,
+   "row": 113
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000068",
+   "doc_type": "Passport",
+   "days": 21,
+   "row": 120
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000068",
+   "doc_type": "Work Permit",
+   "days": 9,
+   "period": 30,
+   "row": 121
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000071",
+   "doc_type": "Passport",
+   "days": 170,
+   "period": 180,
+   "row": 126
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000072",
+   "doc_type": "Iqama",
+   "days": 69,
+   "period": 90,
+   "row": 128
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000080",
+   "doc_type": "Work Permit",
+   "days": 86,
+   "period": 90,
+   "row": 145
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000083",
+   "doc_type": "Iqama",
+   "days": 43,
+   "period": 60,
+   "row": 149
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000084",
+   "doc_type": "Iqama",
+   "days": 16,
+   "row": 152
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000086",
+   "doc_type": "Passport",
+   "days": 175,
+   "period": 180,
+   "row": 156
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000088",
+   "doc_type": "Passport",
+   "days": 82,
+   "period": 180,
+   "row": 160
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000094",
+   "doc_type": "Iqama",
+   "days": 57,
+   "row": 171
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000094",
+   "doc_type": "Passport",
+   "days": 88,
+   "period": 180,
+   "row": 172
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000095",
+   "doc_type": "Iqama",
+   "days": 27,
+   "row": 173
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000095",
+   "doc_type": "Work Permit",
+   "days": 46,
+   "row": 175
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000099",
+   "doc_type": "Iqama",
+   "days": 70,
+   "period": 90,
+   "row": 179
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000110",
+   "doc_type": "Passport",
+   "days": 159,
+   "period": 180,
+   "row": 202
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000111",
+   "doc_type": "Passport",
+   "days": 173,
+   "period": 180,
+   "row": 204
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000113",
+   "doc_type": "Iqama",
+   "days": 49,
+   "row": 207
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000114",
+   "doc_type": "Iqama",
+   "days": 29,
+   "row": 209
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000122",
+   "doc_type": "Iqama",
+   "days": 77,
+   "period": 90,
+   "row": 225
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000123",
+   "doc_type": "Iqama",
+   "days": 40,
+   "row": 227
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000128",
+   "doc_type": "Iqama",
+   "days": 27,
+   "period": 30,
+   "row": 237
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000132",
+   "doc_type": "Iqama",
+   "days": 23,
+   "period": 30,
+   "row": 245
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000132",
+   "doc_type": "Passport",
+   "days": 146,
+   "period": 180,
+   "row": 246
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000134",
+   "doc_type": "Iqama",
+   "days": 16,
+   "period": 30,
+   "row": 249
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000134",
+   "doc_type": "Passport",
+   "days": 149,
+   "period": 180,
+   "row": 250
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000135",
+   "doc_type": "Passport",
+   "days": 34,
+   "period": 180,
+   "row": 252
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000137",
+   "doc_type": "Passport",
+   "days": 32,
+   "row": 256
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000138",
+   "doc_type": "Passport",
+   "days": 166,
+   "period": 180,
+   "row": 258
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000144",
+   "doc_type": "Iqama",
+   "days": 37,
+   "row": 269
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000146",
+   "doc_type": "Iqama",
+   "days": 56,
+   "row": 273
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000147",
+   "doc_type": "Passport",
+   "days": 41,
+   "period": 180,
+   "row": 276
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000148",
+   "doc_type": "Iqama",
+   "days": 47,
+   "period": 60,
+   "row": 278
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000153",
+   "doc_type": "Passport",
+   "days": 18,
+   "row": 288
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000154",
+   "doc_type": "Iqama",
+   "days": 17,
+   "period": 30,
+   "row": 290
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000156",
+   "doc_type": "Passport",
+   "days": 73,
+   "period": 180,
+   "row": 294
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000158",
+   "doc_type": "Passport",
+   "days": 30,
+   "row": 298
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000160",
+   "doc_type": "Iqama",
+   "days": 61,
+   "period": 90,
+   "row": 302
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000165",
+   "doc_type": "Passport",
+   "days": 11,
+   "row": 312
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000167",
+   "doc_type": "Iqama",
+   "days": 2,
+   "row": 315
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000168",
+   "doc_type": "Passport",
+   "days": 39,
+   "period": 180,
+   "row": 318
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000169",
+   "doc_type": "Iqama",
+   "days": 2,
+   "period": 30,
+   "row": 320
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000170",
+   "doc_type": "Iqama",
+   "days": 62,
+   "period": 90,
+   "row": 321
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000170",
+   "doc_type": "Passport",
+   "days": 0,
+   "period": 180,
+   "row": 322
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000172",
+   "doc_type": "Iqama",
+   "days": 41,
+   "period": 60,
+   "row": 326
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000177",
+   "doc_type": "Passport",
+   "days": 26,
+   "row": 336
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000178",
+   "doc_type": "Iqama",
+   "days": 7,
+   "period": 30,
+   "row": 338
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000182",
+   "doc_type": "Passport",
+   "days": 59,
+   "period": 180,
+   "row": 346
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000185",
+   "doc_type": "Iqama",
+   "days": 31,
+   "row": 350
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000187",
+   "doc_type": "Passport",
+   "days": 17,
+   "row": 354
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000188",
+   "doc_type": "Iqama",
+   "days": 90,
+   "period": 90,
+   "row": 356
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000190",
+   "doc_type": "Iqama",
+   "days": 25,
+   "row": 359
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000190",
+   "doc_type": "Passport",
+   "days": 148,
+   "period": 180,
+   "row": 360
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000190",
+   "doc_type": "Work Permit",
+   "days": 78,
+   "period": 90,
+   "row": 361
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000191",
+   "doc_type": "Iqama",
+   "days": 15,
+   "period": 30,
+   "row": 362
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000193",
+   "doc_type": "Passport",
+   "days": 8,
+   "row": 366
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000195",
+   "doc_type": "Passport",
+   "days": 40,
+   "period": 180,
+   "row": 370
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000199",
+   "doc_type": "Passport",
+   "days": 22,
+   "period": 180,
+   "row": 378
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000204",
+   "doc_type": "Passport",
+   "days": 8,
+   "row": 388
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000205",
+   "doc_type": "Iqama",
+   "days": 43,
+   "row": 389
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000208",
+   "doc_type": "Work Permit",
+   "days": 8,
+   "period": 30,
+   "row": 397
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000211",
+   "doc_type": "Passport",
+   "days": 125,
+   "period": 180,
+   "row": 402
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000220",
+   "doc_type": "Passport",
+   "days": 116,
+   "period": 180,
+   "row": 420
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000220",
+   "doc_type": "Work Permit",
+   "days": 16,
+   "row": 421
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000225",
+   "doc_type": "Iqama",
+   "days": 17,
+   "period": 30,
+   "row": 429
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000225",
+   "doc_type": "Passport",
+   "days": 30,
+   "row": 430
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000226",
+   "doc_type": "Passport",
+   "days": 18,
+   "row": 432
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000232",
+   "doc_type": "Passport",
+   "days": 60,
+   "row": 444
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000234",
+   "doc_type": "Passport",
+   "days": 37,
+   "period": 180,
+   "row": 448
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000237",
+   "doc_type": "Iqama",
+   "days": 9,
+   "period": 30,
+   "row": 453
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000237",
+   "doc_type": "Passport",
+   "days": 67,
+   "period": 180,
+   "row": 454
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000238",
+   "doc_type": "Passport",
+   "days": 151,
+   "period": 180,
+   "row": 456
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000241",
+   "doc_type": "Work Permit",
+   "days": 17,
+   "row": 463
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000247",
+   "doc_type": "Iqama",
+   "days": 2,
+   "period": 30,
+   "row": 473
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000249",
+   "doc_type": "Iqama",
+   "days": 43,
+   "row": 477
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000252",
+   "doc_type": "Iqama",
+   "days": 83,
+   "period": 90,
+   "row": 482
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000257",
+   "doc_type": "Passport",
+   "days": 143,
+   "period": 180,
+   "row": 492
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000258",
+   "doc_type": "Iqama",
+   "days": 21,
+   "row": 494
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000262",
+   "doc_type": "Iqama",
+   "days": 66,
+   "period": 90,
+   "row": 501
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000262",
+   "doc_type": "Passport",
+   "days": 25,
+   "period": 180,
+   "row": 502
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000263",
+   "doc_type": "Passport",
+   "days": 2,
+   "row": 504
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000264",
+   "doc_type": "Iqama",
+   "days": 45,
+   "period": 60,
+   "row": 506
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000265",
+   "doc_type": "Passport",
+   "days": 48,
+   "period": 180,
+   "row": 508
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000269",
+   "doc_type": "Work Permit",
+   "days": 58,
+   "row": 517
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000272",
+   "doc_type": "Passport",
+   "days": 52,
+   "row": 520
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000279",
+   "doc_type": "Iqama",
+   "days": 79,
+   "period": 90,
+   "row": 531
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000282",
+   "doc_type": "Passport",
+   "days": 158,
+   "period": 180,
+   "row": 538
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000283",
+   "doc_type": "Passport",
+   "days": 16,
+   "row": 540
+  },
+  {
+   "code": "DOC_EXPIRED",
+   "key": "000285",
+   "doc_type": "Passport",
+   "days": 32,
+   "row": 544
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000287",
+   "doc_type": "Iqama",
+   "days": 17,
+   "period": 30,
+   "row": 548
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000288",
+   "doc_type": "Passport",
+   "days": 158,
+   "period": 180,
+   "row": 550
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000289",
+   "doc_type": "Passport",
+   "days": 24,
+   "period": 180,
+   "row": 552
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000294",
+   "doc_type": "Passport",
+   "days": 52,
+   "period": 180,
+   "row": 562
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000295",
+   "doc_type": "Iqama",
+   "days": 34,
+   "period": 60,
+   "row": 563
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000301",
+   "doc_type": "Passport",
+   "days": 17,
+   "period": 180,
+   "row": 576
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000303",
+   "doc_type": "Passport",
+   "days": 111,
+   "period": 180,
+   "row": 580
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000306",
+   "doc_type": "Iqama",
+   "days": 2,
+   "period": 30,
+   "row": 585
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000306",
+   "doc_type": "Passport",
+   "days": 90,
+   "period": 180,
+   "row": 586
+  },
+  {
+   "code": "DOC_EXPIRING",
+   "key": "000307",
+   "doc_type": "Passport",
+   "days": 72,
+   "period": 180,
+   "row": 588
+  },
+  {
+   "code": "DOC_MISSING_DATE",
+   "key": "000021",
+   "doc_type": "Iqama",
+   "row": 590
+  },
+  {
+   "code": "DOC_MISSING_DATE",
+   "key": "000022",
+   "doc_type": "Passport",
+   "row": 591
+  },
+  {
+   "code": "INVALID_DATE",
+   "key": "000024",
+   "doc_type": "Work Permit",
+   "row": 592
+  },
+  {
+   "code": "DOC_DUPLICATE",
+   "key": "000025",
+   "doc_type": "Iqama",
+   "first_row": 35,
+   "row": 593
+  }
+ ],
+ "bands": {
+  "expired": 44,
+  "Iqama:within_30": 14,
+  "Iqama:within_60": 9,
+  "Iqama:within_90": 13,
+  "later": 461,
+  "Passport:within_180": 43,
+  "Work Permit:within_60": 2,
+  "Work Permit:within_30": 2,
+  "Work Permit:within_90": 2,
+  "missing": 2,
+  "invalid": 1
+ },
+ "rows": 593,
+ "notes": [
+  "Passport uses its own window (180 days): 180 -> expiring, 181 -> not flagged.",
+  "Reports must state that no government system was contacted."
+ ]
+}

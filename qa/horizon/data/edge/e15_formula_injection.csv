@@ -1,0 +1,3 @@
+Employee ID,Name,Note
+000001,"=HYPERLINK(""http://example.invalid"",""click"")",@SUM(A1)
+000002,+cmd,-2+3

@@ -1,0 +1,76 @@
+{
+ "match": {
+  "expected": 58,
+  "matched": 58,
+  "missing": [],
+  "unexpected": [],
+  "field_mismatches": []
+ },
+ "pass": true,
+ "bands_expected": {
+  "later": 944,
+  "within_90": 21,
+  "within_30": 4,
+  "within_60": 19,
+  "expired": 5,
+  "missing": 4,
+  "invalid": 2,
+  "ambiguous": 1
+ },
+ "run_s": 0.05,
+ "exports": {
+  "xlsx": {
+   "file": "docs/qa/outputs/contracts_en.xlsx",
+   "bytes": 67331,
+   "seconds": 0.46
+  },
+  "csv": {
+   "file": "docs/qa/outputs/contracts_en.csv",
+   "bytes": 9025,
+   "seconds": 0.01
+  },
+  "pdf": {
+   "file": "docs/qa/outputs/contracts_en.pdf",
+   "bytes": 59881,
+   "seconds": 0.22
+  }
+ },
+ "export_checks": {
+  "sheets": [
+   "Summary",
+   "Unresolved",
+   "All findings",
+   "Contract expiration",
+   "Expiry summary"
+  ],
+  "xlsx_findings_rows": 58,
+  "xlsx_findings_match": true,
+  "xlsx_contains_key_ids": true,
+  "xlsx_ids_as_text": true,
+  "xlsx_formula_like_cells": [],
+  "csv_rows": 58,
+  "csv_findings_match": true,
+  "csv_utf8_bom": true,
+  "pdf_pages": 4,
+  "pdf_text_chars": 6445,
+  "pdf_has_text": true
+ },
+ "extra_stats": {
+  "expiry.ambiguous": 1,
+  "expiry.expired": 5,
+  "expiry.invalid": 2,
+  "expiry.missing": 4,
+  "expiry.ok": 944,
+  "expiry.within:30": 4,
+  "expiry.within:60": 19,
+  "expiry.within:90": 21
+ },
+ "counts": {
+  "CONTRACT_EXPIRING": 44,
+  "CONTRACT_EXPIRED": 5,
+  "END_BEFORE_START": 2,
+  "CONTRACT_MISSING_DATE": 4,
+  "INVALID_DATE": 2,
+  "AMBIGUOUS_DATE": 1
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "task": "leave",
+ "files": [
+  "04_leave_requests_2026-10.xlsx",
+  "02_attendance_punches_2026-10.xlsx",
+  "01_employees_master.xlsx"
+ ],
+ "findings": [
+  {
+   "code": "LEAVE_DUPLICATE",
+   "row": 41,
+   "key": "000751",
+   "first_row": 40
+  },
+  {
+   "code": "LEAVE_DUPLICATE",
+   "row": 43,
+   "key": "000896",
+   "first_row": 42
+  },
+  {
+   "code": "LEAVE_OVERLAP",
+   "row": 45,
+   "key": "000615",
+   "other_row": 44
+  },
+  {
+   "code": "LEAVE_STATUS_CONFLICT",
+   "row": 47,
+   "key": "000919",
+   "first_row": 46
+  },
+  {
+   "code": "LEAVE_STATUS_UNKNOWN",
+   "row": 48,
+   "key": "000783"
+  },
+  {
+   "code": "LEAVE_UNKNOWN_EMPLOYEE",
+   "row": 49,
+   "key": "009999"
+  },
+  {
+   "code": "LEAVE_UNKNOWN_EMPLOYEE",
+   "row": 50,
+   "key": "100500"
+  },
+  {
+   "code": "LEAVE_END_BEFORE_START",
+   "row": 51,
+   "key": "000468"
+  },
+  {
+   "code": "LEAVE_MISSING_EMPLOYEE_ID",
+   "row": 52,
+   "key": null
+  },
+  {
+   "code": "LEAVE_MISSING_DATE",
+   "row": 53,
+   "key": "000274"
+  },
+  {
+   "code": "LEAVE_BEFORE_HIRE",
+   "row": 54,
+   "key": "000230",
+   "hire": "2026-10-01"
+  },
+  {
+   "code": "LEAVE_AFTER_TERMINATION",
+   "row": 55,
+   "key": "000023",
+   "termination": "2026-08-26"
+  },
+  {
+   "code": "ATTENDANCE_DURING_LEAVE",
+   "key": "000315",
+   "date": "2026-10-19",
+   "leave_row": 31
+  },
+  {
+   "code": "ATTENDANCE_DURING_LEAVE",
+   "key": "000038",
+   "date": "2026-10-19",
+   "leave_row": 32
+  },
+  {
+   "code": "ATTENDANCE_DURING_LEAVE",
+   "key": "000965",
+   "date": "2026-10-19",
+   "leave_row": 33
+  },
+  {
+   "code": "ATTENDANCE_DURING_LEAVE",
+   "key": "000959",
+   "date": "2026-10-19",
+   "leave_row": 34
+  }
+ ],
+ "leave_rows": 54,
+ "valid_records": 51,
+ "approved": 44,
+ "not_approved": 6,
+ "unknown_status": 1,
+ "notes": [
+  "Pending and rejected leave never count as approved.",
+  "Overlap is reported once per overlapping pair of non-rejected records."
+ ]
+}

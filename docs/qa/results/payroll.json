@@ -1,0 +1,128 @@
+{
+ "match": {
+  "expected": 84,
+  "matched": 84,
+  "missing": [],
+  "unexpected": [],
+  "field_mismatches": []
+ },
+ "pass": true,
+ "totals_expected": {
+  "current_all_lines": {
+   "Basic Salary": "16839589.375",
+   "Housing Allowance": "4196412.69",
+   "Transport Allowance": "724000"
+  },
+  "current": {
+   "Basic Salary": "16828289.375",
+   "Housing Allowance": "4193587.69",
+   "Transport Allowance": "722500"
+  },
+  "previous": {
+   "Basic Salary": "16749000.75",
+   "Housing Allowance": "4191075.19",
+   "Transport Allowance": "719000"
+  }
+ },
+ "totals_actual": {
+  "Basic Salary": [
+   "Basic Salary",
+   "16749000.75",
+   "16828289.375",
+   "79288.625"
+  ],
+  "Housing Allowance": [
+   "Housing Allowance",
+   "4191075.19",
+   "4193587.69",
+   "2512.50"
+  ],
+  "Transport Allowance": [
+   "Transport Allowance",
+   "719000",
+   "722500",
+   "3500"
+  ]
+ },
+ "auto_mapping": {
+  "employee_id": "Employee ID",
+  "name": "Employee Name",
+  "status": "Payroll Status",
+  "overtime_hours": "Overtime Hours",
+  "overtime_amount": "Overtime Amount",
+  "gross": "Gross Pay",
+  "amount_columns": [
+   "Basic Salary",
+   "Gross Pay"
+  ],
+  "required_columns": [],
+  "components": []
+ },
+ "run_s": 0.18,
+ "exports": {
+  "xlsx": {
+   "file": "docs/qa/outputs/payroll_en.xlsx",
+   "bytes": 20685,
+   "seconds": 0.25
+  },
+  "csv": {
+   "file": "docs/qa/outputs/payroll_en.csv",
+   "bytes": 15615,
+   "seconds": 0.01
+  },
+  "pdf": {
+   "file": "docs/qa/outputs/payroll_en.pdf",
+   "bytes": 64274,
+   "seconds": 0.3
+  }
+ },
+ "export_checks": {
+  "sheets": [
+   "Summary",
+   "Unresolved",
+   "All findings",
+   "Period comparison",
+   "Column totals"
+  ],
+  "xlsx_findings_rows": 84,
+  "xlsx_findings_match": true,
+  "xlsx_contains_key_ids": false,
+  "xlsx_ids_as_text": true,
+  "xlsx_formula_like_cells": [],
+  "csv_rows": 84,
+  "csv_findings_match": true,
+  "csv_utf8_bom": true,
+  "pdf_pages": 5,
+  "pdf_text_chars": 12187,
+  "pdf_has_text": true
+ },
+ "counts": {
+  "PAYROLL_MISSING_ID": 1,
+  "PAYROLL_DUPLICATE": 2,
+  "PAYROLL_MISSING_FIELD": 2,
+  "PAYROLL_PRECISION": 2,
+  "PAYROLL_NEGATIVE_AMOUNT": 1,
+  "PAYROLL_INVALID_AMOUNT": 1,
+  "PAYROLL_TOTAL_MISMATCH": 6,
+  "PAYROLL_NEW_EMPLOYEE": 14,
+  "PAYROLL_MISSING_EMPLOYEE": 10,
+  "PAYROLL_UNEXPECTED_CHANGE": 20,
+  "OVERTIME_INVALID_VALUE": 1,
+  "OVERTIME_MISMATCH": 11,
+  "OVERTIME_NOT_APPROVED": 6,
+  "PAYROLL_TERMINATED_EMPLOYEE": 3,
+  "PAYROLL_STATUS_CONFLICT": 3,
+  "PAYROLL_NOT_IN_MASTER": 1
+ },
+ "cases": {
+  "boundary_9_995": "000465",
+  "boundary_10": "000903",
+  "ceo": "000001",
+  "arabic_digits": "000921",
+  "thousands_separator": "000113"
+ },
+ "output_keys": [
+  "out.period_changes",
+  "out.column_totals"
+ ]
+}

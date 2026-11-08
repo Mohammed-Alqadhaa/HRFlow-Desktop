@@ -1,0 +1,12 @@
+﻿Severity,Finding,Explanation,File,Source row,Column,Record / ID,Value
+Needs review,Conflicting values,"Duplicate key with different values in: Basic Salary (files: 12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]).",,,,000414,
+Needs review,Conflicting values,"Duplicate key with different values in: Basic Salary (files: 12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]).",,,,000415,
+Needs review,Duplicate across files,"This key appears 2 times across the merged files (12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]). All records were kept.",12_branch_riyadh.csv,2,,000412,
+Needs review,Duplicate across files,"This key appears 2 times across the merged files (12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]). All records were kept.",12_branch_riyadh.csv,3,,000413,
+Needs review,Duplicate across files,"This key appears 2 times across the merged files (12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]). All records were kept.",12_branch_riyadh.csv,4,,000414,
+Needs review,Duplicate across files,"This key appears 2 times across the merged files (12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]). All records were kept.",12_branch_riyadh.csv,5,,000415,
+Needs review,Duplicate across files,"This key appears 2 times across the merged files (12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]). All records were kept.",13_branch_jeddah.xlsx [جدة],37,,000412,
+Needs review,Duplicate across files,"This key appears 2 times across the merged files (12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]). All records were kept.",13_branch_jeddah.xlsx [جدة],38,,000413,
+Needs review,Duplicate across files,"This key appears 2 times across the merged files (12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]). All records were kept.",13_branch_jeddah.xlsx [جدة],39,,000414,
+Needs review,Duplicate across files,"This key appears 2 times across the merged files (12_branch_riyadh.csv, 13_branch_jeddah.xlsx [جدة]). All records were kept.",13_branch_jeddah.xlsx [جدة],40,,000415,
+Info,Column missing in file,"This file has no ""Job Title"" column; 25 row(s) are blank in that column.",14_branch_dammam.csv,,Job Title,,
