@@ -46,6 +46,7 @@ Full details: [`qa/QA_REPORT.md`](qa/QA_REPORT.md), [`qa/TEST_MATRIX.md`](qa/TES
 | GUI scenarios (EN + AR) | 5 / 5 pass; Quick run = manual run (86 = 86) |
 | Defects | 13 found, 13 fixed, 0 open |
 | Installer rc.4 (local) | install exit 0 (no admin), launch 5.9 s / 172 MB with Python off PATH, self-test 16/16, clean uninstall |
+| GitHub Actions (clean Windows Server) | run 42486553917: 223 passed; installer launch 4.8 s / 149 MB, self-test 16/16 |
 
 **Installer (rc.4):** `HRFlow-Desktop-1.1.0-rc.4-Setup.exe`, SHA-256 `D2829CD2DDAEBD93E0A1F2BB33DF081F2F1CEF298B2D8CE451A9FD087AB91519`.
 

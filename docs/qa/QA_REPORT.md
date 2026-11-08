@@ -16,7 +16,7 @@ salaries or documents were used. Nothing was sent online.
 | Defects found | **13** (3 High, 4 Medium, 6 Low) |
 | Defects fixed | **13** — each with a regression test and an end-to-end re-run |
 | Unresolved defects | **0** |
-| Installer | rc.4 installer built and verified on this PC: install (no admin), launch without Python on PATH, frozen self-test 16/16, uninstall clean. GitHub Actions: see release notes. Hands-on GUI workflows in the *installed* copy: **BLOCKED** (desktop control was not granted) — the same code was driven in the GUI from source |
+| Installer | rc.4 installer built and verified on this PC: install (no admin), launch without Python on PATH, frozen self-test 16/16, uninstall clean. **GitHub Actions** (clean Windows Server runner, run 42486553917): 223 tests passed; installer built, installed, launched in 4.8 s (149 MB), self-test 16/16, passed. Hands-on GUI workflows in the *installed* copy: **BLOCKED** (desktop control was not granted) — the same code was driven in the GUI from source |
 
 ## B. Evidence
 

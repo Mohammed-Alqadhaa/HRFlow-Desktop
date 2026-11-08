@@ -41,6 +41,8 @@ rendered PDFs. The design is the rc.3 design. Full report: [`docs/qa/QA_REPORT.m
 * Installer on this PC: install without admin rights, launch with Python removed from PATH, self-test 16/16,
   clean uninstall. Hands-on workflows in the installed copy could not be driven automatically (desktop control
   not granted); the same build's code was driven in the GUI from source and by the frozen self-test.
+* GitHub Actions on a clean Windows Server runner: 223 tests passed; installer built, installed, launched
+  (4.8 s, 149 MB) and self-tested 16/16.
 
 ## Known limitations
 

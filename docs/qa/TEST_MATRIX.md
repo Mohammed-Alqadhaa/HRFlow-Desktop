@@ -93,5 +93,9 @@ Defects found are listed in `DEFECT_LOG.md`; the status shown is the status **af
 
 ## F. Installer
 
-See `QA_REPORT.md` § Installer for the rc.4 build: local install/launch/self-test/representative workflows/
-uninstall, and the GitHub Actions run on a clean Windows Server runner.
+| Check | Where | Result | Status |
+|---|---|---|---|
+| Build + frozen self-test | this PC | 16/16 | PASS |
+| Install without admin, launch with Python off PATH, uninstall | this PC | 5.9 s, 172 MB, clean removal | PASS |
+| Hands-on GUI workflows in the installed copy | this PC | desktop control not granted | BLOCKED |
+| Test suite + installer build/install/launch/self-test | GitHub Actions, clean Windows Server (run 42486553917) | 223 passed; 4.8 s, 149 MB, 16/16 | PASS |
