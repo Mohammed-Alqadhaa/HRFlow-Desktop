@@ -66,6 +66,7 @@ UI_V11: dict[str, tuple[str, str]] = {
     "task.needs": ("Still needed: {items}", "ما زال مطلوبًا: {items}"),
     "task.finished_in": ("Done in {secs} s", "اكتمل خلال {secs} ث"),
     "task.done_toast": ("{task} finished in {secs} s", "اكتملت {task} خلال {secs} ث"),
+    "results.reviews_only": ("{reviews} items to review — no definite errors.", "{reviews} عنصر للمراجعة — لا توجد أخطاء مؤكدة."),
     "results.show_issues": ("Show issues", "عرض المشكلات"),
     "results.clean": ("No errors or items to review.", "لا توجد أخطاء أو عناصر للمراجعة."),
     "results.with_unresolved": ("{errors} errors and {reviews} items to review.", "{errors} خطأ و{reviews} عنصر للمراجعة."),

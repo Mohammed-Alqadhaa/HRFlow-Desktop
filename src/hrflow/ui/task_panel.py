@@ -130,7 +130,7 @@ class TaskPanel(QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         inner = QWidget()
         lay = QVBoxLayout(inner)
-        lay.setContentsMargins(0, 0, 6, 0)
+        lay.setContentsMargins(2, 0, 18, 0)
         lay.setSpacing(14)
         scroll.setWidget(inner)
         cl.addWidget(scroll, 1)
@@ -148,9 +148,7 @@ class TaskPanel(QWidget):
                 mapper = RoleMapper(slot.roles)
                 mapper.changed.connect(lambda s=slot.id: self._mapping_changed(s))
                 exp = Expander(
-                    tr("map.columns")
-                    if len(self.spec.slots) == 1
-                    else tr("map.columns_of", slot=tr(slot.label)),
+                    tr("map.columns"),
                     mapper,
                     icon_name="columns",
                 )
@@ -229,6 +227,7 @@ class TaskPanel(QWidget):
         self.search.setClearButtonEnabled(True)
         self.search.addAction(icons.icon("search", "text3", 16), QLineEdit.ActionPosition.LeadingPosition)
         self.search.setMaximumWidth(220)
+        self.search.setMinimumWidth(150)
         self.search.setToolTip(tr("view.search_tip"))
         self.search.setAccessibleName(tr("view.search"))
         self._search_timer = QTimer(self)
@@ -683,7 +682,7 @@ class TaskPanel(QWidget):
         self.cancel_btn.setVisible(False)
         set_props(self.progress, state="done")
         motion.progress_to(self.progress, 100, motion.NORMAL)
-        QTimer.singleShot(900, lambda: self.progress.setVisible(self._worker is not None))
+        QTimer.singleShot(900, self.progress, lambda: self.progress.setVisible(self._worker is not None))
         secs = time.perf_counter() - self._run_started
         self.stage.setText(tr("task.finished_in", secs=f"{secs:.1f}"))
         self.result = result
@@ -781,8 +780,9 @@ class TaskPanel(QWidget):
             self.status_banner.set_tone("error")
             self.status_banner.set_text(tr("results.incomplete"))
         elif errors or reviews:
-            self.status_banner.set_tone("review")
-            self.status_banner.set_text(tr("results.with_unresolved", errors=errors, reviews=reviews))
+            self.status_banner.set_tone("review" if not errors else "error")
+            key = "results.with_unresolved" if errors else "results.reviews_only"
+            self.status_banner.set_text(tr(key, errors=errors, reviews=reviews))
         else:
             self.status_banner.set_tone("success")
             self.status_banner.set_text(tr("results.clean"))
@@ -876,7 +876,9 @@ class TaskPanel(QWidget):
             self.stack.setCurrentWidget(self.data_view)
         self._set_chips()
         self._apply_search()
-        motion.fade_in(self.stack.currentWidget(), motion.FAST)
+        current = self.stack.currentWidget()
+        if current is not None:
+            motion.fade_in(current, motion.FAST)
 
     def _set_chips(self) -> None:
         r = self.result

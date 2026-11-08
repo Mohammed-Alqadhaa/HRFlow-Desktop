@@ -227,6 +227,10 @@ class PreExportDialog(QDialog):
         ]
 
 
+def _open_folder(folder: str) -> None:
+    QDesktopServices.openUrl(QUrl.fromLocalFile(folder))
+
+
 def run_export(
     parent: QWidget,
     result: TaskResult,
@@ -277,7 +281,7 @@ def run_export(
             tr(key, file=isolate(Path(target).name), errors=review.errors, reviews=review.reviews),
             "success" if review.export_status == "export.clean" else "review",
             tr("export.open_folder"),
-            lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(folder_)),
+            lambda: _open_folder(folder_),
         )
         if on_done:
             on_done(str(target))

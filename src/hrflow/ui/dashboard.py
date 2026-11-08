@@ -7,6 +7,7 @@ there is no data, a short empty state with a useful action is shown instead.
 from __future__ import annotations
 
 import datetime as dt
+from functools import partial
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
@@ -56,10 +57,10 @@ class Dashboard(QWidget):
         self.profiles = profiles
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        outer.addWidget(self.scroll)
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        outer.addWidget(self.scroll_area)
         self.refresh()
 
     # ------------------------------------------------------------------ build
@@ -95,8 +96,8 @@ class Dashboard(QWidget):
         lay.addWidget(self._recent_card(records))
         lay.addWidget(self._tasks_card())
         lay.addStretch(1)
-        old = self.scroll.takeWidget()
-        self.scroll.setWidget(body)
+        old = self.scroll_area.takeWidget()
+        self.scroll_area.setWidget(body)
         if old is not None:
             old.deleteLater()
         motion.fade_in(body, motion.NORMAL)
@@ -156,7 +157,7 @@ class Dashboard(QWidget):
                 None,
                 "play",
                 tr("dash.run_new_file_tip"),
-                lambda prof=p: self.quick_run.emit(prof),
+                partial(self.quick_run.emit, p),
                 icon_tone="accent_fg",
             )
             self.workflow_buttons[p.id] = b
@@ -232,7 +233,7 @@ class Dashboard(QWidget):
                 tr("dash.review"),
                 "subtle",
                 "chevron_right",
-                on_click=lambda rec=r: self.open_record.emit(rec),
+                on_click=partial(self.open_record.emit, r),
             )
             self.attention_rows.append(b)
             row.addWidget(b)
@@ -255,9 +256,7 @@ class Dashboard(QWidget):
             col.addWidget(label(tr("task." + task), "body"))
             col.addWidget(label(f"{isolate(r.files_label)} · {when_text(r.when)}", "caption"))
             row.addLayout(col, 1)
-            b = button(
-                "", "subtle", "chevron_right", tr("dash.review"), lambda rec=r: self.open_record.emit(rec)
-            )
+            b = button("", "subtle", "chevron_right", tr("dash.review"), partial(self.open_record.emit, r))
             b.setFixedWidth(36)
             row.addWidget(b)
             card.lay.addLayout(row)
@@ -328,7 +327,7 @@ class Dashboard(QWidget):
                 "subtle",
                 "refresh",
                 tr("dash.open_tip"),
-                lambda rec=r: self.open_record.emit(rec),
+                partial(self.open_record.emit, r),
             )
             self.recent_rows.append(b)
             row.addWidget(b)
@@ -352,7 +351,7 @@ class Dashboard(QWidget):
                 "tile",
                 TASK_ICONS[tid],
                 tr("short." + tid),
-                lambda t=tid: self.open_task.emit(t),
+                partial(self.open_task.emit, tid),
                 icon_tone="accent_fg",
             )
             b.setMinimumHeight(44)
@@ -365,7 +364,7 @@ class Dashboard(QWidget):
     def _scroll_recent(self) -> None:
         card = getattr(self, "recent_card", None)
         if card is not None:
-            self.scroll.ensureWidgetVisible(card)
+            self.scroll_area.ensureWidgetVisible(card)
 
     def _open_first_unresolved(self, latest: list[RunRecord]) -> None:
         rec = next((r for r in latest if r.unresolved), None)

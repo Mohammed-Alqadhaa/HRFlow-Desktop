@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +39,7 @@ from hrflow.ui.theme import SIDEBAR_COLLAPSED, SIDEBAR_EXPANDED
 from hrflow.ui.widgets import FILE_FILTER
 from hrflow.utils.settings import Settings
 
-AUTO_COLLAPSE_WIDTH = 1240
+AUTO_COLLAPSE_WIDTH = 1340
 
 
 def resource_dir() -> Path:
@@ -272,8 +273,8 @@ class MainWindow(QMainWindow):
         self.settings_page.profiles_page.changed.connect(self._profiles_changed)
         self.settings_page.profiles_page.run_requested.connect(self.quick_run)
         self._add_page("settings", self.settings_page)
-        self.palette = CommandPalette(self)
-        self.palette.chosen.connect(self._palette_chosen)
+        self.command_palette = CommandPalette(self)
+        self.command_palette.chosen.connect(self._palette_chosen)
         self.current = ""
         self.navigate("home")
         self._shortcuts()
@@ -378,7 +379,7 @@ class MainWindow(QMainWindow):
         return items
 
     def open_palette(self) -> None:
-        self.palette.open(self.palette_items())
+        self.command_palette.open(self.palette_items())
 
     def _palette_chosen(self, kind: str, payload: Any) -> None:
         if kind == "task":
@@ -398,12 +399,29 @@ class MainWindow(QMainWindow):
 
         sc("Ctrl+K", self.open_palette)
         sc("Ctrl+B", self.sidebar.toggle_collapsed)
-        sc("Ctrl+O", lambda: p.open_primary() if (p := self.current_panel()) else self.inspect_file())
-        sc("Ctrl+Return", lambda: (p := self.current_panel()) and p.run())
-        sc("F5", lambda: (p := self.current_panel()) and p.run())
-        sc("Ctrl+E", lambda: (p := self.current_panel()) and p.export())
-        sc("Ctrl+F", lambda: (p := self.current_panel()) and p.focus_search())
-        sc("Ctrl+I", lambda: (p := self.current_panel()) and p.toggle_inspector())
+
+        def on_panel(method: str) -> Callable[[], None]:
+            def call() -> None:
+                p = self.current_panel()
+                if p is not None:
+                    getattr(p, method)()
+
+            return call
+
+        def open_file() -> None:
+            p = self.current_panel()
+            if p is not None:
+                p.open_primary()
+            else:
+                self.inspect_file()
+
+        sc("Ctrl+O", open_file)
+        sc("Ctrl+Return", on_panel("run"))
+        sc("F5", on_panel("run"))
+        sc("Ctrl+E", on_panel("export"))
+        sc("Ctrl+F", on_panel("focus_search"))
+        sc("Ctrl+I", on_panel("toggle_inspector"))
+        sc("Ctrl+L", on_panel("toggle_config"))
         sc("Escape", self._escape)
         sc("Ctrl+,", lambda: self.open_settings())
         sc("Alt+Home", lambda: self.navigate("home"))
@@ -419,8 +437,8 @@ class MainWindow(QMainWindow):
             save_settings(self.settings)
 
     def _escape(self) -> None:
-        if self.palette.isVisible():
-            self.palette.hide()
+        if self.command_palette.isVisible():
+            self.command_palette.hide()
             return
         p = self.current_panel()
         if p is not None and p.inspector_open:
@@ -432,8 +450,8 @@ class MainWindow(QMainWindow):
         if not self.property("sidebar_user"):
             narrow = e.size().width() < AUTO_COLLAPSE_WIDTH
             self.sidebar.set_collapsed(narrow or self.settings.sidebar_collapsed, animate=False)
-        if self.palette.isVisible():
-            self.palette.move((self.width() - self.palette.width()) // 2, 70)
+        if self.command_palette.isVisible():
+            self.command_palette.move((self.width() - self.command_palette.width()) // 2, 70)
 
     def busy(self) -> bool:
         return any(

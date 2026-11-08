@@ -274,7 +274,7 @@ class Segmented(QFrame):
         self.group = QButtonGroup(self)
         self.group.setExclusive(True)
         self.buttons: dict[str, QPushButton] = {}
-        self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         for key, text in items or []:
             self.add(key, text)
 
@@ -282,6 +282,7 @@ class Segmented(QFrame):
         b = button(text, "segment", icon_name)
         b.setCheckable(True)
         b.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        b.setMinimumWidth(b.sizeHint().width() + 14)  # room for the bold "selected" state
         b.clicked.connect(lambda _c=False, k=key: self._clicked(k))
         self.group.addButton(b)
         self.buttons[key] = b
@@ -335,6 +336,7 @@ class ChipBar(QScrollArea):
         for b in self.chips.values():
             self.group.removeButton(b)
             self.lay.removeWidget(b)
+            b.hide()
             b.deleteLater()
         self.chips.clear()
         for i, (key, text, count, tone) in enumerate(chips):
@@ -346,6 +348,7 @@ class ChipBar(QScrollArea):
             )
             b.setCheckable(True)
             b.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+            b.setMinimumWidth(b.sizeHint().width() + 14)
             b.setAccessibleName(f"{text} {count}")
             b.clicked.connect(lambda _c=False, k=key: self.changed.emit(k))
             self.group.addButton(b)
@@ -617,12 +620,17 @@ class Toast(QFrame):
         lay.setSpacing(10)
         icon_name = {"error": "error", "review": "review", "success": "success"}.get(tone, "info")
         lay.addWidget(icon_label(icon_name, tone if tone != "info" else "accent_fg", 18))
-        msg = label(text, wrap=True)
-        msg.setMaximumWidth(380)
+        msg = label(text, wrap=len(text) > 70)
+        msg.setMaximumWidth(440)
         lay.addWidget(msg, 1)
         if action and on_action:
-            act = button(action, "link", on_click=lambda: (on_action(), self._dismiss()))
-            lay.addWidget(act)
+            callback = on_action
+
+            def run_action() -> None:
+                callback()
+                self._dismiss()
+
+            lay.addWidget(button(action, "link", on_click=run_action))
         lay.addWidget(icon_button("close", tr("common.close"), self._dismiss, 26))
         self.adjustSize()
         self.setAccessibleName(text)
@@ -630,7 +638,7 @@ class Toast(QFrame):
         self.show()
         self.raise_()
         motion.fade_in(self, motion.NORMAL)
-        QTimer.singleShot(ms, self._dismiss)
+        QTimer.singleShot(ms if not action else max(ms, 6000), self, self._dismiss)
 
     def _place(self) -> None:
         parent = self.parentWidget()

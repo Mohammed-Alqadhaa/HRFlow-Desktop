@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from hrflow.core.models import ROW_COL, Dataset, Finding, Severity, TaskResult
-from hrflow.i18n import tr
+from hrflow.i18n import is_rtl, tr
 from hrflow.ui import icons
 from hrflow.ui.components import Badge, button, divider, icon_button, icon_label, label
 from hrflow.utils.text import isolate
@@ -33,10 +34,10 @@ class Inspector(QFrame):
         head.addWidget(self.title, 1)
         head.addWidget(icon_button("close", tr("insp.close"), self.closed.emit, 28))
         outer.addLayout(head)
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        outer.addWidget(self.scroll, 1)
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        outer.addWidget(self.scroll_area, 1)
         self._body: QWidget | None = None
         self.mode = "empty"
         self._new_body()
@@ -47,7 +48,7 @@ class Inspector(QFrame):
         lay = QVBoxLayout(body)
         lay.setContentsMargins(16, 4, 16, 16)
         lay.setSpacing(10)
-        self.scroll.setWidget(body)
+        self.scroll_area.setWidget(body)
         self._body = body
         return lay
 
@@ -60,6 +61,11 @@ class Inspector(QFrame):
             text = "—" if v is None or v == "" else str(v)
             val = label(isolate(text), "body", wrap=True)
             val.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            # Align by the interface direction, not by the value's script (Arabic names in an English UI).
+            val.setAlignment(
+                Qt.AlignmentFlag.AlignAbsolute
+                | (Qt.AlignmentFlag.AlignRight if is_rtl() else Qt.AlignmentFlag.AlignLeft)
+            )
             if highlight and k == highlight:
                 val.setProperty("tone", "error")
                 key.setProperty("tone", "error")
@@ -108,11 +114,11 @@ class Inspector(QFrame):
         if result is not None:
             lay.addWidget(label(tr("insp.result"), "subtitle"))
             for sev in Severity:
-                n = result.count(sev)
+                count = result.count(sev)
                 row = QHBoxLayout()
                 row.addWidget(icon_label(icons.SEVERITY_ICON[sev.value], sev.value, 16))
                 row.addWidget(label(tr("sev." + sev.value), "body"), 1)
-                row.addWidget(label(f"{n:,}", "subtitle"))
+                row.addWidget(label(f"{count:,}", "subtitle"))
                 lay.addLayout(row)
             lay.addWidget(label(tr("insp.hint_select"), "caption", wrap=True))
         lay.addStretch(1)
@@ -141,7 +147,7 @@ class Inspector(QFrame):
         )
         if f.row is not None:
             jump = button(
-                tr("insp.show_in_data"), "link", "table", on_click=lambda r=f.row: self.jump_to_row.emit(r)
+                tr("insp.show_in_data"), "link", "table", on_click=partial(self.jump_to_row.emit, f.row)
             )
             lay.addWidget(jump, 0, Qt.AlignmentFlag.AlignLeading)
         if rec:

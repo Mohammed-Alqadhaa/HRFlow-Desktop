@@ -227,6 +227,9 @@ class FileSlot(QWidget):
         names.setSpacing(0)
         self.name = label("", "body")
         self.info = label("", "caption")
+        for lab in (self.name, self.info):  # long file names must not widen the setup rail
+            lab.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+            lab.setMinimumWidth(0)
         names.addWidget(self.name)
         names.addWidget(self.info)
         row.addLayout(names, 1)
@@ -653,7 +656,7 @@ class DaysWidget(QWidget):
             b.setToolTip(tr(key))
             b.setAccessibleName(tr(key))
             self.boxes[d] = b
-            lay.addWidget(b, 0, i)
+            lay.addWidget(b, i // 4, i % 4)
 
     def set_value(self, days: list[int]) -> None:
         for d, b in self.boxes.items():

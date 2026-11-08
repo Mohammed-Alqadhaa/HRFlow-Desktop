@@ -227,8 +227,8 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QPushButton[variant="segment"]:checked {{ background: {t["card"]}; color: {t["text"]}; font-weight: 600;
         border: 1px solid {t["stroke"]}; }}
     QFrame[surface="segmented"] {{ background: {t["base"]}; border: 1px solid {t["stroke"]}; border-radius: 8px; }}
-    QPushButton[variant="tile"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 8px;
-        padding: 10px; text-align: {lead}; }}
+    QPushButton[variant="tile"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 8px; min-height: 40px;
+        padding: 8px 10px; text-align: {lead}; }}
     QPushButton[variant="tile"]:hover {{ background: {t["card_hover"]}; border-color: {t["stroke_strong"]}; }}
     QPushButton[variant="tile"]:checked {{ border: 2px solid {t["accent"]}; background: {t["accent_tint"]}; }}
 
