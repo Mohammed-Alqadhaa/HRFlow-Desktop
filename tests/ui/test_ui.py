@@ -85,7 +85,7 @@ def test_main_window_builds_and_navigates(qtbot, qapp, tmp_path, lang):
     apply_theme(qapp, "dark", lang)
     try:
         w = window(qtbot, tmp_path, lang=lang)
-        assert len(w.task_panels) == 12
+        assert len(w.task_panels) == 0  # workspaces are built on first use
         assert w.sidebar.buttons["home"].text() == tr("nav.home", lang)
         for key, _title, _icon, tasks in GROUPS:
             w.sidebar.buttons[key].click()
@@ -94,6 +94,7 @@ def test_main_window_builds_and_navigates(qtbot, qapp, tmp_path, lang):
             for tid in tasks:  # every workflow within two navigation actions
                 w.pages[key].show_task(tid)
                 assert w.current_panel().spec.id == tid
+        assert len(w.task_panels) == 12
         w.sidebar.buttons["settings"].click()
         assert w.current == "settings"
         if lang == "ar":
@@ -230,7 +231,7 @@ def test_dashboard_reflects_history_and_reopens(qtbot, tmp_path, examples, histo
     w = window(qtbot, tmp_path, history)
     assert not hasattr(w.dashboard, "attention_rows") or not w.dashboard.attention_rows
     w.inspect_file(str(examples / "employees_master.xlsx"))  # dashboard action
-    p = w.task_panels["inspect"]
+    p = w.panel("inspect")
     qtbot.waitUntil(lambda: p.result is not None, timeout=60000)
     assert w.current == "inspect"
     rec = history.load()[0]

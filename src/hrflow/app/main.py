@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     from hrflow.i18n import set_language
     from hrflow.profiles.store import ProfileStore
     from hrflow.ui.main_window import MainWindow, resource_dir
-    from hrflow.ui.theme import apply_theme
+    from hrflow.ui.theme import apply_theme, stylesheet
     from hrflow.utils.settings import load_settings, save_settings
 
     existing = QApplication.instance()
@@ -62,9 +62,13 @@ def main(argv: list[str] | None = None) -> int:
         app.setLayoutDirection(
             Qt.LayoutDirection.RightToLeft if settings.language == "ar" else Qt.LayoutDirection.LeftToRight
         )
-        apply_theme(app, settings.theme, settings.language)
+        # Build the window before the style sheet is applied: one polish pass instead of
+        # re-polishing every widget as it is added (roughly halves start-up time).
+        apply_theme(app, settings.theme, settings.language)  # tokens, palette and font first
+        app.setStyleSheet("")
         old = holder.get("w")
         win = MainWindow(settings, profiles)
+        app.setStyleSheet(stylesheet(settings.theme, rtl=settings.language == "ar"))
         win.settings_changed.connect(on_settings)
         if old is not None:
             win.setGeometry(old.geometry())

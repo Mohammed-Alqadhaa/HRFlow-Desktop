@@ -147,7 +147,6 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     lead = "right" if rtl else "left"
     trail = "left" if rtl else "right"
     return f"""
-    QWidget {{ color: {t["text"]}; font-size: 10pt; }}
     QMainWindow, QWidget#AppRoot, QWidget#Sidebar {{ background: {t["base"]}; }}
     QDialog {{ background: {t["layer"]}; }}
     QWidget#ContentLayer {{ background: {t["layer"]}; border: 1px solid {t["stroke"]};

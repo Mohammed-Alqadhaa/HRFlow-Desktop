@@ -781,7 +781,13 @@ class TaskPanel(QWidget):
             self.status_banner.set_text(tr("results.incomplete"))
         elif errors or reviews:
             self.status_banner.set_tone("review" if not errors else "error")
-            key = "results.with_unresolved" if errors else "results.reviews_only"
+            key = (
+                "results.with_unresolved"
+                if errors and reviews
+                else "results.errors_only"
+                if errors
+                else "results.reviews_only"
+            )
             self.status_banner.set_text(tr(key, errors=errors, reviews=reviews))
         else:
             self.status_banner.set_tone("success")
@@ -818,7 +824,12 @@ class TaskPanel(QWidget):
             self.data_model.set_marks(
                 self._marks.get(self._current_ds.label, {}), self._tips.get(self._current_ds.label, {})
             )
-        self.views.buttons["issues"].setText(f"{tr('view.issues')}  {len(result.findings):,}")
+        self.views.buttons["issues"].setProperty(
+            "full_text", f"{tr('view.issues')}  {len(result.findings):,}"
+        )
+        if not getattr(self, "_compact", False):
+            self.views.buttons["issues"].setText(f"{tr('view.issues')}  {len(result.findings):,}")
+        self._fit_toolbar()
         self._update_views()
         target = "issues" if (errors or reviews or not result.outputs) and result.findings else "results"
         self.views.set_current(target)
@@ -844,7 +855,10 @@ class TaskPanel(QWidget):
         self.views.buttons["results"].setVisible(has_result and bool(self.result and self.result.outputs))
         self.views.buttons["changes"].setVisible(has_result and bool(self.result and self.result.changes))
         if not has_result:
-            self.views.buttons["issues"].setText(tr("view.issues"))
+            self.views.buttons["issues"].setProperty("full_text", tr("view.issues"))
+            self.views.buttons["issues"].setText(
+                "" if getattr(self, "_compact", False) else tr("view.issues")
+            )
         self.views.setVisible(has_data)
         self.search.setVisible(has_data)
         self.inspector_btn.setVisible(has_data)
@@ -861,6 +875,7 @@ class TaskPanel(QWidget):
             return
         self.output_combo.setVisible(view == "results")
         self.source_combo.setVisible(view == "data" and len(self.all_datasets()) > 1)
+        self._fit_toolbar()
         if view == "issues":
             if self.result is not None and not self.result.findings:
                 self.stack.setCurrentWidget(self.no_issues)
@@ -943,6 +958,7 @@ class TaskPanel(QWidget):
             return
         self.inspector_open = on
         self.inspector_btn.setChecked(on)
+        self._fit_toolbar()
         if on:
             if self.inspector.mode in ("empty", "summary"):
                 self.inspector.show_summary(self.all_datasets(), self.result)
@@ -956,6 +972,20 @@ class TaskPanel(QWidget):
                 self.inspector, 0, motion.SLOW, lambda: self.inspector.setVisible(self.inspector_open)
             )
 
+    def resizeEvent(self, e) -> None:
+        super().resizeEvent(e)
+        self._fit_toolbar()
+
+    def _fit_toolbar(self) -> None:
+        rail = CONFIG_WIDTH if getattr(self, "config_open", True) else 0
+        insp = INSPECTOR_WIDTH if getattr(self, "inspector_open", False) else 0
+        centre = self.width() - rail - insp
+        needed = 980 if self.output_combo.isVisible() or self.source_combo.isVisible() else 780
+        compact = centre < needed
+        if compact != getattr(self, "_compact", None):
+            self._compact = compact
+            self.views.set_compact(compact)
+
     def toggle_config(self) -> None:
         self.set_config(not self.config_open)
 
@@ -964,6 +994,7 @@ class TaskPanel(QWidget):
             return
         self.config_open = on
         self.config_btn.setChecked(on)
+        self._fit_toolbar()
         if on:
             self.config.setVisible(True)
             motion.animate_width(self.config, CONFIG_WIDTH, motion.SLOW)
@@ -1110,6 +1141,8 @@ def _lang() -> str:
 class GroupPage(QWidget):
     """A navigation group: page header plus one workspace per task (switched with a segmented control)."""
 
+    panel_created = Signal(object)
+
     def __init__(
         self,
         key: str,
@@ -1145,15 +1178,26 @@ class GroupPage(QWidget):
         lay.addLayout(head)
         self.stack = QStackedWidget()
         self.panels: list[TaskPanel] = []
-        for tid in task_ids:
-            p = TaskPanel(tid, settings, profiles, history=history)
+        self.task_ids = task_ids
+        self.active_task = task_ids[0]
+        self._args = (settings, profiles, history)
+        lay.addWidget(self.stack, 1)
+        self.subtitle.setText(tr("short." + task_ids[0]))
+
+    def panel(self, task_id: str) -> TaskPanel:
+        """Workspaces are built on first use, which keeps start-up fast on modest PCs."""
+        p = next((p for p in self.panels if p.spec.id == task_id), None)
+        if p is None:
+            settings, profiles, history = self._args
+            p = TaskPanel(task_id, settings, profiles, history=history)
             self.panels.append(p)
             self.stack.addWidget(p)
-        lay.addWidget(self.stack, 1)
-        self.show_task(task_ids[0])
+            self.panel_created.emit(p)
+        return p
 
     def show_task(self, task_id: str) -> None:
-        p = next(p for p in self.panels if p.spec.id == task_id)
+        p = self.panel(task_id)
+        self.active_task = task_id
         self.tabs.set_current(task_id)
         self.subtitle.setText(tr("short." + task_id))
         if self.stack.currentWidget() is not p:
@@ -1161,9 +1205,7 @@ class GroupPage(QWidget):
             motion.fade_in(p, motion.NORMAL)
 
     def current(self) -> TaskPanel:
-        w = self.stack.currentWidget()
-        assert isinstance(w, TaskPanel)
-        return w
+        return self.panel(self.active_task)
 
 
 __all__ = ["TASK_ICONS", "GroupPage", "Path", "TaskPanel"]

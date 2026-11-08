@@ -291,6 +291,16 @@ class Segmented(QFrame):
             b.setChecked(True)
         return b
 
+    def set_compact(self, compact: bool) -> None:
+        """Icon-only buttons when space is short (full names stay available as tooltips)."""
+        for b in self.buttons.values():
+            full = b.property("full_text") or b.text()
+            b.setProperty("full_text", full)
+            b.setToolTip(full.replace("&&", "&"))
+            b.setText("" if compact else full)
+            b.setMinimumWidth(0)
+            b.setMinimumWidth(b.sizeHint().width() + (0 if compact else 14))
+
     def remove_all(self) -> None:
         for b in self.buttons.values():
             self.group.removeButton(b)

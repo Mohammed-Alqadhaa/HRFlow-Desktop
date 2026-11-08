@@ -263,9 +263,7 @@ class MainWindow(QMainWindow):
         self._add_page("home", self.dashboard)
         for key, title, icon_name, tasks in GROUPS:
             page = GroupPage(key, title, icon_name, tasks, settings, profiles, self.history)
-            for p in page.panels:
-                self.task_panels[p.spec.id] = p
-                p.history_changed.connect(self._history_changed)
+            page.panel_created.connect(self._panel_created)
             self._add_page(key, page)
         self.settings_page = SettingsPage(settings, profiles, self.history)
         self.settings_page.apply_requested.connect(self.settings_changed)
@@ -292,6 +290,8 @@ class MainWindow(QMainWindow):
             return
         self.current = key
         page = self.pages[key]
+        if isinstance(page, GroupPage):
+            page.show_task(page.active_task)
         self.stack.setCurrentWidget(page)
         motion.fade_in(page, motion.NORMAL)
         if key == "settings":
@@ -307,7 +307,17 @@ class MainWindow(QMainWindow):
         page = self.pages[group]
         assert isinstance(page, GroupPage)
         page.show_task(task_id)
-        return self.task_panels[task_id]
+        return page.panel(task_id)
+
+    def panel(self, task_id: str) -> TaskPanel:
+        """The workspace for ``task_id`` (built on first use) without navigating to it."""
+        page = self.pages[group_of(task_id)]
+        assert isinstance(page, GroupPage)
+        return page.panel(task_id)
+
+    def _panel_created(self, p: TaskPanel) -> None:
+        self.task_panels[p.spec.id] = p
+        p.history_changed.connect(self._history_changed)
 
     def open_settings(self, tab: str = "general") -> None:
         self.navigate("settings")
