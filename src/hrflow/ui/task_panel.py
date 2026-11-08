@@ -31,9 +31,10 @@ from PySide6.QtWidgets import (
 )
 
 from hrflow.app.history import History, InputRef, RunRecord, record_from_result
-from hrflow.app.tasks import TASK_ICONS, TASKS, TaskInputs, run_task, suggest_mapping
+from hrflow.app.tasks import TASK_ICONS, TASKS, TaskInputs, payroll_review, run_task, suggest_mapping
 from hrflow.core.models import Dataset, Finding, Severity, TaskResult
 from hrflow.i18n import is_rtl, tr
+from hrflow.payroll.mapping_review import BLOCK, MappingIssue
 from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.reports.excel import changes_frame
 from hrflow.reports.localize import table_title
@@ -60,7 +61,7 @@ from hrflow.ui.merge_panel import MergePanel
 from hrflow.ui.models import ROW_HEADER, FindingsModel, FrameModel
 from hrflow.ui.tables import DataTable
 from hrflow.ui.theme import CONFIG_WIDTH, INSPECTOR_WIDTH, set_props
-from hrflow.ui.widgets import DropFrame, FileSlot, OptionsForm, RoleMapper, show_error
+from hrflow.ui.widgets import DropFrame, FileSlot, MappingReviewCard, OptionsForm, RoleMapper, show_error
 from hrflow.ui.workers import Worker, start
 from hrflow.utils.settings import Settings
 
@@ -126,6 +127,12 @@ class TaskPanel(QWidget):
         self._tips: dict[str, dict[tuple[int, str], str]] = {}
         self._current_ds: Dataset | None = None
         self.inspector_open = False
+        # saved/reopened mapping entries whose column is not in the newly loaded file
+        # (slot -> role -> columns); they block the run until that role is chosen again
+        self._stale: dict[str, dict[str, list[str]]] = {}
+        self._applied: dict[str, dict[str, Any]] = {}
+        self._confirmed_fp: str | None = None  # payroll column check confirmed for this fingerprint
+        self._review: Any = None
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -219,6 +226,13 @@ class TaskPanel(QWidget):
         lay.setSpacing(14)
         scroll.setWidget(inner)
         cl.addWidget(scroll, 1)
+
+        self.review_card: MappingReviewCard | None = None
+        if self.spec.id == "payroll":
+            self.review_card = MappingReviewCard()
+            self.review_card.setVisible(False)
+            self.review_card.confirmed_changed.connect(self._review_confirmed)
+            lay.addWidget(self.review_card)
 
         self.mappers: dict[str, RoleMapper] = {}
         self.mapping_boxes: dict[str, Expander] = {}
@@ -421,6 +435,7 @@ class TaskPanel(QWidget):
     def _slot_changed(self, slot_id: str) -> None:
         dss = self.datasets(slot_id)
         mapper = self.mappers.get(slot_id)
+        self._stale.pop(slot_id, None)  # a newly loaded file starts from fresh suggestions
         if mapper is not None:
             if dss:
                 spec = next(s for s in self.spec.slots if s.id == slot_id)
@@ -439,6 +454,7 @@ class TaskPanel(QWidget):
                 self.data_model.set_frame(self.data_model.frame.clear())
         self._reset_result()
         self._refresh_sources()
+        self._refresh_review()
         if dss and self._pending is None:
             self._check_profiles(slot_id, dss[0])
         self._update_views()
@@ -448,6 +464,12 @@ class TaskPanel(QWidget):
     def _mapping_changed(self, slot_id: str) -> None:
         mapper = self.mappers[slot_id]
         box = self.mapping_boxes[slot_id]
+        stale = self._stale.get(slot_id)
+        if stale:
+            now = mapper.mapping()
+            for role in list(stale):
+                if not _same(now.get(role), self._applied.get(slot_id, {}).get(role)):
+                    del stale[role]  # the user chose this role again
         missing = mapper.missing_required()
         got, total = mapper.matched()
         if missing:
@@ -456,7 +478,48 @@ class TaskPanel(QWidget):
                 box.set_expanded(True)
         else:
             box.set_summary(tr("map.matched", got=got, total=total), "success")
+        self._refresh_review()
         self._update_state()
+
+    # ------------------------------------------------------------------ payroll column check
+    def _refresh_review(self) -> None:
+        if self.review_card is None:
+            return
+        if not self.datasets("current"):
+            self._review = None
+            self.review_card.setVisible(False)
+            return
+        review = payroll_review(self.inputs())
+        for slot_id, roles in self._stale.items():
+            for role, cols in roles.items():
+                for c in cols:
+                    review.issues.insert(
+                        0,
+                        MappingIssue(
+                            BLOCK,
+                            "map.block.column_missing",
+                            {
+                                "column": c,
+                                "role": self._role_label(slot_id, role),
+                                "file": self.datasets(slot_id)[0].label if self.datasets(slot_id) else "",
+                            },
+                            slot_id,
+                        ),
+                    )
+        self._review = review
+        self.review_card.set_review(review, self._confirmed_fp == review.fingerprint)
+        self.review_card.setVisible(True)
+
+    def _review_confirmed(self, on: bool) -> None:
+        self._confirmed_fp = self._review.fingerprint if (on and self._review is not None) else None
+        if self._review is not None and self.review_card is not None:
+            self.review_card.set_review(self._review, on)
+        self._update_state()
+
+    def _role_label(self, slot_id: str, role: str) -> str:
+        spec = next((s for s in self.spec.slots if s.id == slot_id), None)
+        r = next((r for r in spec.roles if r.id == role), None) if spec else None
+        return r.label if r else role
 
     # ------------------------------------------------------------------ profiles (saved workflows)
     def reload_profiles(self) -> None:
@@ -550,7 +613,9 @@ class TaskPanel(QWidget):
             )
             if ans != QMessageBox.StandardButton.Yes:
                 return False
+        self._confirmed_fp = prof.options.get("_mapping_confirmed") or None
         self._apply_setup(prof.mappings, prof.options)
+        self._refresh_review()
         self._active_profile = prof.id
         self._dismissed_profiles.add(prof.id)
         toast(self, tr("profile.applied", name=prof.name), "success")
@@ -569,11 +634,19 @@ class TaskPanel(QWidget):
             if mapper is not None and dss:
                 cols = dss[0].columns
                 clean: dict[str, Any] = {}
+                stale: dict[str, list[str]] = {}
                 for role, v in mapping.items():
                     clean[role] = (
                         [c for c in v if c in cols] if isinstance(v, list) else (v if v in cols else None)
                     )
+                    gone = [c for c in (v if isinstance(v, list) else [v]) if c and c not in cols]
+                    if gone:
+                        stale[role] = gone  # never drop a saved column silently
+                self._stale[slot_id] = stale
+                self._applied[slot_id] = clean
                 mapper.set_columns(cols, clean)
+                if stale:
+                    self.mapping_boxes[slot_id].set_expanded(True)
         self.options.set_values(options)
         alignment_items = merge_alignment if merge_alignment is not None else options.get("merge_alignment")
         if self.merge_panel is not None and alignment_items:
@@ -604,6 +677,8 @@ class TaskPanel(QWidget):
         if not ok or not name.strip():
             return
         options = {**self.options.values(), **self._merge_extra()}
+        if self._confirmed_fp and self._review is not None and self._review.needs_confirmation:
+            options["_mapping_confirmed"] = self._confirmed_fp
         prof = Profile(
             name=name.strip(),
             task=self.spec.id,
@@ -668,9 +743,11 @@ class TaskPanel(QWidget):
             self.apply_profile(p["profile"], confirm=True)
         else:
             extra = p["extra"]
+            self._confirmed_fp = extra.get("mapping_confirmed") or None
             self._apply_setup(
                 p["mappings"], p["options"], extra.get("merge_alignment"), extra.get("merge_keys")
             )
+            self._refresh_review()
         self.banner.setVisible(False)
         self.run()
 
@@ -698,6 +775,8 @@ class TaskPanel(QWidget):
         if self.merge_panel is not None:
             t.extra["alignment"] = self.merge_panel.alignment()
             t.extra["key_columns"] = self.merge_panel.key_columns()
+        if self._confirmed_fp:
+            t.extra["mapping_confirmed"] = self._confirmed_fp
         return t
 
     def missing_inputs(self) -> list[str]:
@@ -707,6 +786,15 @@ class TaskPanel(QWidget):
         for sid, mapper in self.mappers.items():
             if self.datasets(sid):
                 missing += mapper.missing_required()
+        for sid, roles in self._stale.items():
+            if self.datasets(sid):
+                for role, cols in roles.items():
+                    missing += [tr("map.stale", column=c, role=tr(self._role_label(sid, role))) for c in cols]
+        if self._review is not None and not missing:
+            if self._review.blocked:
+                missing.append(tr("map.needs_fix"))
+            elif not self._review.confirmed_by(self._confirmed_fp):
+                missing.append(tr("map.needs_confirm"))
         return missing
 
     def run(self) -> None:
@@ -717,6 +805,8 @@ class TaskPanel(QWidget):
             self.needs.setText(tr("task.needs", items=", ".join(missing)))
             self.needs.setVisible(True)
             motion.fade_in(self.needs)
+            if not self.config_open:
+                self.set_config(True)  # the column check / mapping that needs attention is there
             return
         self.run_btn.setEnabled(False)
         self.cancel_btn.setVisible(True)
@@ -795,6 +885,9 @@ class TaskPanel(QWidget):
                     )
                 )
         mapping = {sid: m.mapping() for sid, m in self.mappers.items() if self.datasets(sid)}
+        extra = self._merge_extra()
+        if self._confirmed_fp:
+            extra["mapping_confirmed"] = self._confirmed_fp
         try:
             rec = self.history.add(
                 record_from_result(
@@ -803,7 +896,7 @@ class TaskPanel(QWidget):
                     refs,
                     mapping,
                     self.options.values(),
-                    self._merge_extra(),
+                    extra,
                     self._active_profile,
                 )
             )
@@ -1225,6 +1318,12 @@ class TaskPanel(QWidget):
         if self.search.isVisible():
             self.search.setFocus()
             self.search.selectAll()
+
+
+def _same(a: Any, b: Any) -> bool:
+    if isinstance(a, list) or isinstance(b, list):
+        return set(a or []) == set(b or [])
+    return (a or None) == (b or None)
 
 
 def _lang() -> str:

@@ -33,6 +33,7 @@ from hrflow.leave.periods import LeaveColumns, leave_index, parse_date_list, par
 from hrflow.leave.reconcile import AttendanceColumns, LeaveReconConfig, reconcile_leave
 from hrflow.leave.reconcile import MasterColumns as LeaveMaster
 from hrflow.merging.merge import MergeConfig, merge_datasets
+from hrflow.payroll.mapping_review import review_payroll_mapping, suggest_payroll_current
 from hrflow.payroll.precheck import MasterColumns as PayMaster
 from hrflow.payroll.precheck import OvertimeColumns, PayrollConfig, precheck_payroll
 from hrflow.reports.department import DepartmentReportConfig, department_report
@@ -77,6 +78,7 @@ class SlotSpec:
     multiple: bool = False
     roles: tuple[RoleSpec, ...] = ()
     help: str = ""
+    suggest: str = ""  # task-specific suggester ("payroll"), applied over the generic one
 
 
 @dataclass(frozen=True)
@@ -157,6 +159,8 @@ def suggest_mapping(spec: SlotSpec, ds: Dataset) -> dict[str, Any]:
             out[r.id] = []
         else:
             out[r.id] = None
+    if spec.suggest == "payroll":
+        out.update(suggest_payroll_current(ds))
     return out
 
 
@@ -441,9 +445,21 @@ def run_leave(t: TaskInputs, p: Progress) -> TaskResult:
     return reconcile_leave(ds, cfg, att, master, p)
 
 
+def payroll_review(t: TaskInputs):
+    return review_payroll_mapping(
+        {s: t.one(s) for s in ("current", "previous", "overtime", "master")}, t.mapping
+    )
+
+
 def run_payroll(t: TaskInputs, p: Progress) -> TaskResult:
     cur = _need(t.one("current"), "slot.current")
     ot, master = t.one("overtime"), t.one("master")
+    # The column mapping is safety-critical: never run on a conflicting or unconfirmed one.
+    review = payroll_review(t)
+    if review.blocked:
+        raise ConfigError("err.mapping_blocked", text=" ".join(i.message() for i in review.blocks))
+    if not review.confirmed_by(t.extra.get("mapping_confirmed")):
+        raise ConfigError("err.mapping_unconfirmed", text=" ".join(i.message() for i in review.confirmations))
     cfg = PayrollConfig(
         id_column=_need_col(t.col("current", "employee_id"), "role.employee_id"),
         amount_columns=t.cols("current", "amount_columns"),
@@ -476,7 +492,14 @@ def run_payroll(t: TaskInputs, p: Progress) -> TaskResult:
         period_start=_date(t.opt("period_start")),
         date_format=t.opt("date_format", "auto"),
     )
-    return precheck_payroll(cur, cfg, t.one("previous"), ot, master, p)
+    res = precheck_payroll(cur, cfg, t.one("previous"), ot, master, p)
+    res.rules.append(
+        (
+            "rule.mapping_check",
+            "rule.mapping_check_confirmed" if review.needs_confirmation else "rule.mapping_check_ok",
+        )
+    )
+    return res
 
 
 def run_contracts(t: TaskInputs, p: Progress) -> TaskResult:
@@ -829,6 +852,7 @@ _register(
             SlotSpec(
                 "current",
                 "slot.current_payroll",
+                suggest="payroll",
                 roles=(
                     R("employee_id", "role.employee_id", required=True),
                     R("name", "role.name"),
@@ -854,8 +878,16 @@ _register(
                 required=False,
                 roles=(
                     R("employee_id", "role.employee_id", required=True),
-                    R("overtime_hours", "role.overtime_hours"),
-                    R("overtime_amount", "role.overtime_amount"),
+                    R(
+                        "overtime_hours",
+                        "role.approved_ot_hours",
+                        auto="roles:approved_ot_hours,overtime_hours",
+                    ),
+                    R(
+                        "overtime_amount",
+                        "role.approved_ot_amount",
+                        auto="roles:approved_ot_amount,overtime_amount",
+                    ),
                 ),
             ),
             SlotSpec(

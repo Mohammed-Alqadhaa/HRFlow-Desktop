@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from PySide6.QtCore import QDate, Qt, Signal
 from PySide6.QtGui import QAction, QDragEnterEvent, QDropEvent, QMouseEvent
@@ -857,3 +857,73 @@ __all__ = [
     "compact_combo",
     "show_error",
 ]
+
+
+class MappingReviewCard(QFrame):
+    """Inline payroll column check: what each column is used for, problems and one confirmation.
+
+    No dialog: blocking problems and points to confirm are listed in place, and a single check box
+    confirms the reviewed mapping for exactly these files (the task re-checks every new file).
+    """
+
+    confirmed_changed = Signal(bool)
+
+    _MARK: ClassVar[dict[str, tuple[str, str | None]]] = {
+        "block": ("✕", "error"),
+        "confirm": ("!", "review"),
+        "info": ("i", None),
+    }
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setProperty("surface", "banner")
+        self.setProperty("tone", "info")
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(12, 10, 12, 10)
+        lay.setSpacing(6)
+        lay.addWidget(label(tr("map.review_title"), "subtitle"))
+        self.status = label("", "caption", wrap=True)
+        lay.addWidget(self.status)
+        self.lines = QVBoxLayout()
+        self.lines.setSpacing(4)
+        lay.addLayout(self.lines)
+        self.confirm = QCheckBox(tr("map.confirm_box"))
+        self.confirm.setAccessibleName(tr("map.confirm_box"))
+        self.confirm.toggled.connect(self.confirmed_changed)
+        lay.addWidget(self.confirm)
+        self.review: Any = None
+
+    def set_review(self, review: Any, confirmed: bool) -> None:
+        self.review = review
+        while self.lines.count():
+            item = self.lines.takeAt(0)
+            w = item.widget() if item is not None else None
+            if w is not None:
+                w.hide()  # deleteLater() alone leaves the old line drawn until the next event loop pass
+                w.setParent(None)
+                w.deleteLater()
+        if review.blocked:
+            tone, text = "error", tr("map.review_blocked")
+        elif review.needs_confirmation:
+            tone, text = (
+                ("success", tr("map.confirmed")) if confirmed else ("review", tr("map.review_confirm"))
+            )
+        else:
+            tone, text = "success", tr("map.review_ok")
+        set_props(self, tone="error" if tone == "error" else ("review" if tone == "review" else "success"))
+        set_props(self.status, tone=tone)
+        self.status.setText(text)
+        order = {"block": 0, "confirm": 1, "info": 2}
+        for issue in sorted(review.issues, key=lambda i: order[i.level]):
+            mark, mtone = self._MARK[issue.level]
+            lab = label(f"{mark}  {issue.message()}", "caption", tone=mtone, wrap=True)
+            lab.setProperty("mapping_issue", issue.level)
+            self.lines.addWidget(lab)
+        for key, value in review.summary:
+            lab = label(f"{tr(key)}: {value}", "caption", wrap=True)
+            lab.setProperty("mapping_summary", key)
+            self.lines.addWidget(lab)
+        self.confirm.blockSignals(True)
+        self.confirm.setChecked(confirmed and review.needs_confirmation)
+        self.confirm.blockSignals(False)
+        self.confirm.setVisible(review.needs_confirmation and not review.blocked)

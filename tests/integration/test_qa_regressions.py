@@ -18,7 +18,7 @@ from hrflow.app.tasks import TaskInputs, run_task
 from hrflow.attendance.auditor import AttendanceConfig, audit_attendance
 from hrflow.comparison.compare import CompareConfig, compare_datasets
 from hrflow.comparison.monthly import MonthlyConfig, compare_months
-from hrflow.core.errors import UnsafePathError
+from hrflow.core.errors import FileImportError, UnsafePathError
 from hrflow.core.models import Severity
 from hrflow.i18n.findings_catalog import MESSAGES, TITLES
 from hrflow.importers.csv_reader import read_csv
@@ -125,13 +125,14 @@ def test_qa_d05_replacing_a_file_open_in_excel_gives_a_clear_message(tmp_path, m
 
 
 # ---------------------------------------------------------------- QA-D06 unclosed quote in CSV
-def test_qa_d06_unclosed_csv_quote_is_reported(tmp_path: Path):
+def test_qa_d06_unclosed_csv_quote_is_refused(tmp_path: Path):
+    # rc.4 imported this file as ONE record plus a review notice (the second employee was swallowed).
+    # Since rc.5 (QA-D14) the file is refused: a merged employee table must never be produced.
     p = tmp_path / "broken.csv"
     p.write_text('ID,Name,Salary\n1,"Unclosed,5000\n2,Normal,6000\n', "utf-8")
-    ds = read_csv(p)
-    assert ds.height == 1  # the second record was swallowed - which must not pass silently
-    notes = [n for n in ds.notices if n.code == "CSV_MULTILINE_VALUE"]
-    assert notes and notes[0].severity == Severity.REVIEW and notes[0].params["first_row"] == 2
+    with pytest.raises(FileImportError) as err:
+        read_csv(p)
+    assert err.value.key == "err.csv_unclosed_quote" and err.value.params["row"] == 2
     ok = tmp_path / "ok.csv"
     ok.write_text("ID,Name\n1,A\n2,B\n", "utf-8")
     assert not read_csv(ok).notices
@@ -289,3 +290,27 @@ def test_qa_d13_payroll_report_states_the_scope_of_column_totals(ds_factory):
     totals = res.output("out.column_totals")
     assert totals.row(0)[2] == "100"  # one record per employee; the repeat and the ID-less line are findings
     assert {f.code for f in res.findings} >= {"PAYROLL_DUPLICATE", "PAYROLL_MISSING_ID"}
+
+
+# ---------------------------------------------------------------- QA-D16 Arabic PDF crashed on isolate marks
+def test_qa_d16_arabic_pdf_accepts_unicode_isolate_marks(ds_factory, tmp_path: Path):
+    from hrflow.reports.pdf import shape
+    from hrflow.validation.inspection import inspect_dataset
+
+    # text copied from Windows / Word can carry isolate marks (U+2066..U+2069) around file names
+    assert "file.xlsx" in shape("الملف ⁨file.xlsx⁩ هنا")
+    ds = ds_factory(["الرقم", "الملاحظة"], [["1", "انظر ⁨report.xlsx⁩ ⁦ABC⁩"], ["1", "x"]])
+    out = tmp_path / "ar.pdf"
+    export_result(inspect_dataset(ds), out, lang="ar")
+    assert out.read_bytes()[:4] == b"%PDF"
+
+
+# ---------------------------------------------------------------- QA-D17 Arabic PDF minus sign and dates
+def test_qa_d17_arabic_pdf_keeps_signed_numbers_and_iso_dates_left_to_right():
+    from hrflow.reports.pdf import shape
+
+    assert "-250.00" in shape("الفرق -250.00 يساوي") and "250.00-" not in shape("الفرق -250.00 يساوي")
+    assert "-146.73%" in shape("نسبة -146.73% من")
+    assert "2026-10-05" in shape("التاريخ 2026-10-05 هنا")
+    assert "1,250.75" in shape("بقيمة 1,250.75 فقط")
+    assert shape("English -5 on 2026-01-02") == "English -5 on 2026-01-02"  # non-Arabic text untouched

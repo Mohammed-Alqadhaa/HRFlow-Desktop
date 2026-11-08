@@ -100,3 +100,128 @@ def test_qa_d09_open_items_tooltip_lists_contributing_runs(qtbot, tmp_path):
     assert d.kpis["open"].value.text() == "8"
     assert "pay.xlsx" in tip and "3 errors, 4 to review" in tip and "staff.xlsx" in tip
     assert "staff.xlsx" in d.kpis["errors"].toolTip()
+
+
+# ---------------------------------------------------------------- release gate 2: payroll column check
+def _payroll_panel(qtbot, tmp_path, profiles=None):
+    from hrflow.app.history import History
+    from hrflow.ui.task_panel import TaskPanel
+    from hrflow.utils.settings import Settings
+
+    p = TaskPanel(
+        "payroll",
+        Settings(),
+        profiles or ProfileStore(tmp_path / "profiles"),
+        history=History(tmp_path / "h.json"),
+    )
+    qtbot.addWidget(p)
+    p.resize(1400, 820)
+    p.show()
+    return p
+
+
+def _load(qtbot, p, slot, path):
+    with qtbot.waitSignal(p.slots[slot].changed, timeout=30000):
+        p.slots[slot].add_files([str(path)])
+
+
+def _payroll_csv(path, headers, rows):
+    import csv
+
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(headers)
+        w.writerows(rows)
+    return path
+
+
+PAY_HEAD = ["Employee ID", "Employee Name", "Basic Salary", "Housing Allowance", "Gross Pay"]
+PAY_ROWS = [[f"{i:04d}", f"Emp {i}", "5000.50", "1000", "6000.50"] for i in range(30)]
+
+
+def test_payroll_column_check_is_inline_and_gates_the_run(qtbot, tmp_path):
+    p = _payroll_panel(qtbot, tmp_path)
+    _load(qtbot, p, "current", _payroll_csv(tmp_path / "pay.csv", PAY_HEAD, PAY_ROWS))
+    card = p.review_card
+    assert card is not None and card.isVisible()
+    m = p.mappers["current"].mapping()
+    assert m["amount_columns"] == ["Basic Salary", "Housing Allowance"] and m["gross"] == "Gross Pay"
+    assert not p._review.needs_confirmation and not p.missing_inputs()
+    summary = [w.text() for w in card.findChildren(type(card.status)) if w.property("mapping_summary")]
+    assert any("Gross Pay = Basic Salary + Housing Allowance" in s for s in summary)
+    # the rc.4 combination (basic + gross compared together) needs an explicit confirmation
+    _pick(p, "amount_columns", PAY_HEAD, ["Basic Salary", "Gross Pay"])
+    assert p._review.needs_confirmation and card.confirm.isVisible()
+    assert tr_needs(p) == "confirm the column check"
+    p.run()
+    assert p._worker is None  # refused, no dialog
+    card.confirm.setChecked(True)
+    assert not p.missing_inputs()
+    p.run()
+    qtbot.waitUntil(lambda: p.result is not None, timeout=60000)
+    assert ("rule.mapping_check", "rule.mapping_check_confirmed") in p.result.rules
+    # a conflicting assignment blocks the run and hides the confirmation
+    _pick(p, "components", PAY_HEAD, ["Basic Salary", "Gross Pay"])
+    assert p._review.blocked and not card.confirm.isVisible()
+    assert "correct the column check" in p.missing_inputs()
+
+
+def _pick(p, role, items, checked):
+    """Tick columns in a multi-column picker as the user would (the picker then signals a change)."""
+    w = p.mappers["current"].widgets[role]
+    w.set_items(items, checked)
+    w.changed.emit()
+
+
+def tr_needs(p):
+    return p.missing_inputs()[-1]
+
+
+def test_saved_workflow_keeps_confirmation_and_rechecks_new_schemas(qtbot, tmp_path):
+    p = _payroll_panel(qtbot, tmp_path)
+    _load(qtbot, p, "current", _payroll_csv(tmp_path / "pay.csv", PAY_HEAD, PAY_ROWS))
+    _pick(p, "amount_columns", PAY_HEAD, ["Basic Salary", "Gross Pay"])
+    p.review_card.confirm.setChecked(True)
+    from unittest import mock
+
+    with mock.patch("hrflow.ui.task_panel.QInputDialog.getText", return_value=("Monthly payroll", True)):
+        p.save_profile()
+    prof = p.profiles.profiles("payroll")[0]
+    assert prof.options["_mapping_confirmed"] == p._confirmed_fp
+    # next month, same layout: the saved confirmation applies, nothing to click
+    p2 = _payroll_panel(qtbot, tmp_path, p.profiles)
+    _load(qtbot, p2, "current", _payroll_csv(tmp_path / "pay_nov.csv", PAY_HEAD, PAY_ROWS[:20]))
+    p2.apply_profile(prof, confirm=False)
+    assert not p2.missing_inputs()
+    # renamed column: the saved "Gross Pay" is never dropped silently - the run is blocked
+    renamed = [c if c != "Gross Pay" else "Total Pay" for c in PAY_HEAD]
+    p3 = _payroll_panel(qtbot, tmp_path, p.profiles)
+    _load(qtbot, p3, "current", _payroll_csv(tmp_path / "pay_dec.csv", renamed, PAY_ROWS))
+    p3.apply_profile(prof, confirm=False)
+    needs = p3.missing_inputs()
+    assert any('"Gross Pay"' in n and "not in the new file" in n for n in needs)
+    assert p3._review.blocked
+    p3.run()
+    assert p3._worker is None
+    # choosing the role again clears the stale entry
+    combo = p3.mappers["current"].widgets["gross"]
+    combo.setCurrentIndex(combo.findData("Total Pay"))
+    _pick(p3, "amount_columns", renamed, ["Basic Salary", "Housing Allowance"])
+    assert not any("not in the new file" in n for n in p3.missing_inputs())
+    assert not p3._review.blocked
+
+
+def test_column_check_card_replaces_its_lines(qtbot, tmp_path):
+    p = _payroll_panel(qtbot, tmp_path)
+    _load(qtbot, p, "current", _payroll_csv(tmp_path / "pay.csv", PAY_HEAD, PAY_ROWS))
+    for _ in range(3):  # several updates in one event-loop pass (e.g. ticking columns quickly)
+        _pick(p, "amount_columns", PAY_HEAD, ["Basic Salary", "Gross Pay"])
+        _pick(p, "amount_columns", PAY_HEAD, ["Basic Salary", "Housing Allowance"])
+    card = p.review_card
+    # before any event processing: replaced lines must already be gone (not merely scheduled for deletion)
+    shown = [
+        w
+        for w in card.findChildren(type(card.status))
+        if w.parent() is card and (w.property("mapping_issue") or w.property("mapping_summary"))
+    ]
+    assert len(shown) == len(p._review.issues) + len(p._review.summary)

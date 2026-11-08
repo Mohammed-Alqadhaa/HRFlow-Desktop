@@ -1,4 +1,8 @@
-"""CSV import with explicit, never-silent encoding handling."""
+"""CSV import with explicit, never-silent encoding handling and strict record structure.
+
+A malformed CSV must never turn into a plausible-looking but wrong employee table: quoting
+errors, records with the wrong number of fields and records swallowed by an unclosed quote
+are refused with the line number to fix (see :func:`_check_structure`)."""
 
 from __future__ import annotations
 
@@ -6,6 +10,7 @@ import codecs
 import csv
 import io
 import re
+from array import array
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -120,43 +125,108 @@ def read_csv(
     delimiter = delimiter or sniff_delimiter(sample)
 
     source = SourceInfo(str(path), None, "csv", encoding, delimiter, 1, size)
-    multiline: list[int] = []  # records whose quoted text spans several physical lines
+    # Structure of every record, checked once the header is known (see module docstring):
+    # field count, last non-empty field and the physical line where the record starts.
+    raw_counts = array("I")
+    filled = array("I")
+    start_lines = array("I")
+    multiline: list[tuple[int, int]] = []  # (record, delimiters inside its multi-line values)
 
     def rows() -> Iterator[tuple[int, list[str | None]]]:
         with path.open("rb") as raw:
             counting = _CountingReader(raw)
             text = io.TextIOWrapper(counting, encoding=encoding, errors="strict", newline="")  # type: ignore[type-var]
-            reader = csv.reader(text, delimiter=delimiter)
+            # strict=True: text after a closing quote, or end of file inside quotes, is an error
+            # instead of being silently glued into a value.
+            reader = csv.reader(text, delimiter=delimiter, strict=True)
             n = 0
             last_line = 0
             try:
                 for n, rec in enumerate(reader, start=1):
+                    first_line = last_line + 1
                     if reader.line_num - last_line > 1:
-                        multiline.append(n)
+                        delims = sum(v.count(delimiter) for v in rec if "\n" in v or "\r" in v)
+                        multiline.append((n, delims))
                     last_line = reader.line_num
+                    width = len(rec)
+                    while width and rec[width - 1].strip() == "":
+                        width -= 1
+                    raw_counts.append(len(rec))
+                    filled.append(width)
+                    start_lines.append(first_line)
                     if n % 2000 == 0:
                         progress.update(counting.pos / size if size else 0.0, "stage.reading")
                     yield n, [v if v != "" else None for v in rec]
             except UnicodeDecodeError as exc:
                 raise FileImportError("err.encoding_failed", file=path.name, encoding=encoding) from exc
             except csv.Error as exc:
-                raise FileImportError("err.csv_malformed", file=path.name, row=n + 1) from exc
+                line = last_line + 1
+                if "unexpected end of data" in str(exc):
+                    raise FileImportError("err.csv_unclosed_quote", file=path.name, row=line) from exc
+                raise FileImportError("err.csv_bad_quote", file=path.name, row=line) from exc
 
     ds = build_dataset(rows(), source, header_row=header_row, progress=progress)
+    _check_structure(path.name, ds.source.header_row or 1, raw_counts, filled, start_lines, multiline)
     if multiline:
-        # Legitimate for multi-line text, but it is also exactly what an unclosed quote looks like:
-        # every following record is swallowed into one cell. Never let that pass silently.
+        # Multi-line text that passed the structure checks above: shown for information only.
         ds.notices.append(
             Finding(
                 "CSV_MULTILINE_VALUE",
-                Severity.REVIEW,
-                {"count": len(multiline), "first_row": multiline[0]},
+                Severity.INFO,
+                {"count": len(multiline), "first_row": multiline[0][0]},
                 ds.label,
-                multiline[0],
+                multiline[0][0],
             )
         )
     progress.update(1.0, "stage.reading", force=True)
     return ds
+
+
+def _check_structure(
+    file: str,
+    header_record: int,
+    raw_counts: array,
+    filled: array,
+    start_lines: array,
+    multiline: list[tuple[int, int]],
+) -> None:
+    """Refuse a CSV whose records do not line up with its header.
+
+    Policy (never guess, never silently merge or drop records):
+
+    * every record after the header must have as many fields as the header. Empty lines are
+      allowed, and so are extra *empty* trailing fields (a trailing delimiter);
+    * a record with fewer fields, or with values beyond the header, means a value was split or
+      shifted (unquoted delimiter or line break, missing quote) -> error with its line number;
+    * a quoted value that spans several lines is accepted, unless it contains as many delimiters
+      as a whole record would: that is what an unclosed quote looks like when the parser resumes
+      at a later quote, swallowing whole records into one cell -> error.
+
+    Rows above the header (report titles) are not checked; the header row itself is the reference.
+    """
+    if header_record < 1 or header_record > len(raw_counts):
+        return
+    h = header_record - 1
+    expected = filled[h]
+    if expected < 2:
+        return  # a single-column file has no structure to check
+    allowed_raw = max(raw_counts[h], expected)
+    for i in range(h + 1, len(raw_counts)):
+        width = filled[i]
+        if width == 0:
+            continue  # empty line
+        if raw_counts[i] < expected or width > allowed_raw:
+            raise FileImportError(
+                "err.csv_field_count",
+                file=file,
+                row=start_lines[i],
+                expected=expected,
+                found=raw_counts[i] if raw_counts[i] < expected else width,
+            )
+    threshold = max(2, expected - 1)
+    for record, delims in multiline:
+        if record > header_record and delims >= threshold:
+            raise FileImportError("err.csv_merged_records", file=file, row=start_lines[record - 1])
 
 
 class _CountingReader(io.RawIOBase):

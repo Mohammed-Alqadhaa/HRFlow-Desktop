@@ -60,13 +60,46 @@ def _fonts() -> tuple[str, str]:
     return _font_cache
 
 
+# python-bidi implements explicit embeddings but not the newer isolates (it raises on them), and
+# source cells copied from Windows or Word can contain them (QA-D16): map isolates to embeddings.
+_LRE, _RLE, _PDF = "‪", "‫", "‬"
+_STRONG_RTL = re.compile("[֐-ࣿיִ-﷿ﹰ-﻿]")
+_STRONG_LTR = re.compile("[A-Za-zÀ-ɏ]")
+# A signed number ("-250.00", "-146.73%") or an ISO date stays one left-to-right unit, so the minus
+# sign is shown directly before the digits and dates read 2026-10-05 as in the Excel report, instead
+# of "250.00-" and "05-10-2026" inside right-to-left text (QA-D17).
+_SIGNED = re.compile(r"(?<![\w.])(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?|[-−+]\d[\d,]*(?:\.\d+)?%?)")
+
+
+def _embeddings(s: str) -> str:
+    if not any(c in s for c in "⁦⁧⁨⁩"):
+        return s
+    out = []
+    for i, c in enumerate(s):
+        if c == "⁦":
+            out.append(_LRE)
+        elif c == "⁧":
+            out.append(_RLE)
+        elif c == "⁨":  # first strong isolate: direction of the first strong character after it
+            rest = s[i + 1 :]
+            r, left = _STRONG_RTL.search(rest), _STRONG_LTR.search(rest)
+            out.append(_RLE if r and (not left or r.start() < left.start()) else _LRE)
+        elif c == "⁩":
+            out.append(_PDF)
+        else:
+            out.append(c)
+    return "".join(out)
+
+
 def shape(text: Any) -> str:
     s = "" if text is None else str(text)
     if _ARABIC.search(s):
         import arabic_reshaper
         from bidi.algorithm import get_display
 
+        s = _SIGNED.sub(_LRE + r"\1" + _PDF, _embeddings(s))
         s = get_display(arabic_reshaper.reshape(s))
+        s = s.translate({ord(_LRE): None, ord(_RLE): None, ord(_PDF): None})
     return s
 
 

@@ -21,6 +21,81 @@ class _NoNetwork(socket.socket):
         raise RuntimeError("network access attempted")
 
 
+def _window_workflow(out: Path, files: dict[str, str]) -> dict[str, Any]:
+    """Drive the real main window without showing it: payroll page, file cards, column check,
+    Run, results and export - the same widgets a user operates, rendered off-screen."""
+    import os
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    # the off-screen platform has no font database of its own: use the Windows fonts
+    os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
+    from PySide6.QtCore import QCoreApplication, QElapsedTimer
+    from PySide6.QtWidgets import QApplication
+
+    from hrflow.app.history import History
+    from hrflow.profiles.store import ProfileStore
+    from hrflow.reports.exporter import export_result
+    from hrflow.ui import motion
+    from hrflow.ui.main_window import MainWindow
+    from hrflow.utils.settings import Settings
+
+    existing = QApplication.instance()
+    app = (
+        existing if isinstance(existing, QApplication) else QApplication(["HRFlow", "-platform", "offscreen"])
+    )
+    motion.set_reduce_motion(True)
+    from hrflow.ui.theme import apply_theme
+
+    apply_theme(app, "dark", "en")
+
+    def wait(cond, ms: int = 120000) -> None:
+        timer = QElapsedTimer()
+        timer.start()
+        while not cond():
+            QCoreApplication.processEvents()
+            if timer.elapsed() > ms:
+                raise TimeoutError("window workflow timed out")
+
+    home = out / "window"
+    w = MainWindow(
+        Settings(reduce_motion=True, theme="dark"),
+        ProfileStore(home / "profiles"),
+        History(home / "history.json"),
+    )
+    w.resize(1400, 860)
+    w.show()
+    try:
+        p = w.open_task("payroll")
+        for slot, key in (("current", "payroll_cur"), ("previous", "payroll_prev")):
+            fs = p.slots[slot]
+            fs.add_files([files[key]])
+            wait(lambda fs=fs: bool(fs.datasets) and not fs.busy())
+        card = p.review_card
+        if card is None or not card.isVisible() or p._review is None or p._review.blocked:
+            raise AssertionError("column check not shown or blocked")
+        if p._review.needs_confirmation:
+            card.confirm.setChecked(True)
+        p.run()
+        wait(lambda: p.result is not None and p._worker is None)
+        result = p.result
+        if result is None:
+            raise AssertionError("no result")
+        target = out / "exports" / "window_payroll.xlsx"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        export_result(result, target, "en")
+        grab = out / "window_payroll.png"
+        w.grab().save(str(grab))
+        return {
+            "findings": len(result.findings),
+            "export": target.name,
+            "screenshot": grab.name,
+            "platform": app.platformName(),
+        }
+    finally:
+        w.close()
+        app.processEvents()
+
+
 def run_self_test(output_dir: str) -> int:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -104,6 +179,35 @@ def run_self_test(output_dir: str) -> int:
                 "attendance",
                 lambda: run_task("attendance", auto("attendance", {"attendance": ds["attendance"]})),
             )
+
+            def payroll() -> Any:
+                from hrflow.app.tasks import payroll_review
+
+                t = auto("payroll", {"current": ds["payroll_cur"], "previous": ds["payroll_prev"]})
+                review = payroll_review(t)
+                if review.blocked:
+                    raise AssertionError("payroll column check blocked the suggested mapping")
+                t.extra["mapping_confirmed"] = review.fingerprint
+                return run_task("payroll", t)
+
+            results["payroll"] = step("payroll with column check", payroll)
+
+        def malformed_csv() -> str:
+            from hrflow.core.errors import FileImportError
+
+            bad = data / "broken.csv"
+            bad.write_text('Employee ID,Name,Salary\n1,"Unclosed,5000\n2,Normal,6000\n', encoding="utf-8")
+            try:
+                load(bad)
+            except FileImportError as exc:
+                if exc.key != "err.csv_unclosed_quote":
+                    raise
+                return exc.key
+            raise AssertionError("malformed CSV was imported")
+
+        step("malformed CSV refused", malformed_csv)
+        if files:
+            step("application window workflow (offscreen)", lambda: _window_workflow(out, files))
         exports = out / "exports"
         exports.mkdir(exist_ok=True)
         for name, res in results.items():
