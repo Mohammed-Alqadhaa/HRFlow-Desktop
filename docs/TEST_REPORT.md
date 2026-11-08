@@ -11,7 +11,7 @@ Polars 2.1.0, pytest 9.2.0, Hypothesis 6.170, Ruff 0.17.3, mypy 2.4.1.
 | Lint (`ruff check`, `ruff format --check`) | **clean** |
 | Static types (`mypy src/hrflow`) | **no issues** |
 | Frozen-build self-test (`HRFlow.exe --self-test`) | **16/16 steps passed** (build script and installed copy) |
-| Installer lifecycle (install → launch → self-test → uninstall) | **passed** for 1.1.0 on the development PC (1.0.0 also on a freshly provisioned GitHub Actions Windows runner; details below) |
+| Installer lifecycle (install → launch → self-test → uninstall) | **passed** for 1.1.0 on the development PC and on a freshly provisioned GitHub Actions Windows runner (details below) |
 | Upgrade 1.0.0 → 1.1.0 | **passed** — in-place upgrade, one uninstall entry (1.1.0), launches, clean uninstall |
 | Visual review of the rendered UI | EN/AR × dark/light at 1440×900 and 1366×768, 150 % scaling at 1280×720 — defects found and fixed (below) |
 
@@ -64,6 +64,15 @@ from `PATH` ([`installer_check.json`](installer_check.json)): install exit 0 wit
 Start-menu shortcut, HKCU uninstall entry, 13 example files; window "HRFlow Desktop 1.1.0" after
 5.3 s, responding, 177 MB, closed with exit code 0; self-test 16/16; uninstall exit 0 with program
 folder, shortcut and uninstall entry removed.
+
+**Fresh machine (CI):** `build-windows` job of run 42447935593 (manual run on `v1.1-redesign`, commit
+"CI: artifact uploads no longer fail the build") on a freshly provisioned GitHub-hosted Windows runner:
+192 tests passed, frozen self-test 16/16, then `verify_installer.ps1` on the installer built there —
+install exit 0, shortcut, HKCU uninstall entry, 13 example files, window "HRFlow Desktop 1.1.0" after
+5.1 s, responding, 154 MB, clean close, self-test 16/16, uninstall exit 0 with folder, shortcut and
+entry removed: **passed**. (CI builds are not bit-identical to local builds, so the SHA-256 differs:
+`5C2186702EF1816E047E26997C052083E2CD78606EBB8D85D46F065558CF6DFE`. The artifact upload was refused
+because the account's artifact storage quota was full; the result is in the job log.)
 
 **Upgrade:** 1.0.0 installed, then 1.1.0 installed over it: both exit 0, `HRFlow.exe` version 1.1.0,
 a single uninstall entry with DisplayVersion 1.1.0, window "HRFlow Desktop 1.1.0", clean close,

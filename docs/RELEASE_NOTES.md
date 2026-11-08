@@ -43,7 +43,7 @@ theme in English and Arabic); 150 % scaling in [`docs/screenshots/scale/`](scree
 * 192 automated tests passed (unit, integration, security, property-based, 15 GUI tests); Ruff and
   mypy clean.
 * Installer: install without admin rights → first launch → offline self-test 16/16 → uninstall:
-  passed. Upgrade from 1.0.0 in place: passed (one uninstall entry, version 1.1.0, clean uninstall).
+  passed on the development PC and on a fresh GitHub Actions Windows runner. Upgrade from 1.0.0 in place: passed (one uninstall entry, version 1.1.0, clean uninstall).
 * Details: [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Installation and upgrade

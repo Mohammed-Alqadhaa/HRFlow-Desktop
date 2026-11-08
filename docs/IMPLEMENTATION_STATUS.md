@@ -29,7 +29,7 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 1) · Current phase
 | All 12 workflows and safety/privacy guarantees preserved | Met | Engines unchanged; all integration/security tests pass; history stores no cell values |
 | Tested at 1366×768, 1920×1080-class and scaling | Met | Screenshots at 1366×768 and 1440×900; 150 % scaling at 1280×720 logical (= 1920×1080 physical) |
 | GUI tests added, all tests pass | Met | 15 GUI tests, 192 passed |
-| Updated installer built and verified | Met | `installer_check.json` (passed), upgrade 1.0 → 1.1 passed |
+| Updated installer built and verified | Met | `installer_check.json` (passed on the development PC), fresh GitHub Actions Windows runner (CI run 42447935593, passed), upgrade 1.0 → 1.1 passed |
 | Physical low-spec PC | **Not verified** | No such PC available; start-up and memory measured on the development PC only |
 
 ## Acceptance criteria (1.0)
