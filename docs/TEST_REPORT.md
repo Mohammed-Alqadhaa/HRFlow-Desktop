@@ -7,7 +7,7 @@ Polars 2.1.0, pytest 9.2.0, Hypothesis 6.170, Ruff 0.17.3, mypy 2.4.1.
 
 | Check | Result |
 |---|---|
-| Automated tests (`pytest`) | **305 passed, 0 failed** — JUnit XML: `benchmarks/results/junit.xml` |
+| Automated tests (`pytest`) | **306 passed, 0 failed** — JUnit XML: `benchmarks/results/junit.xml` |
 | Lint (`ruff check`, `ruff format --check`) | **clean** |
 | Static types (`mypy src/hrflow`) | **no issues** |
 | Frozen-build self-test (`HRFlow.exe --self-test`) | **16/16 steps passed** (build script and installed copy) |
@@ -39,13 +39,13 @@ Full details: [`operations/QA_REPORT.md`](operations/QA_REPORT.md), [`operations
 
 | Check | Result |
 |---|---|
-| Automated tests | **305 passed, 0 failed** (32 new: operations payroll/attendance/Bridge, real window) |
+| Automated tests | **306 passed, 0 failed** (33 new: operations payroll/attendance/Bridge, real window) |
 | Acceptance scenarios A–H | covered; A, B, C, E, G also through the real window |
 | Independent validation (Horizon) | payroll closing 26/26, attendance & leave closing 16/16 |
-| Defects | 4 found (OPS-D01 … D04), 4 fixed, 0 open |
+| Defects | 5 found (OPS-D01 … D05), 5 fixed, 0 open |
 | Frozen application self-test | 23/23 (includes a complete monthly payroll closing package) |
 | Local install / uninstall | not run — HRFlow 1.1.0-rc.5 is installed on this PC for the owner's test |
-| Installer (1.2.0-rc.1) | `HRFlow-Desktop-1.2.0-rc.1-Setup.exe`, SHA-256 `BFAE2D5D921C3FE82031330ADA0AF7191628CDA570E94661ED70EB0EF96B04EA` |
+| Installer (1.2.0-rc.1) | `HRFlow-Desktop-1.2.0-rc.1-Setup.exe`, SHA-256 `8547E9E838008BC856B718B1C791B6021E25EC69E0129AA2C6685E62CDC2F109` |
 
 ## Version 1.1 rc.5 final release gates
 

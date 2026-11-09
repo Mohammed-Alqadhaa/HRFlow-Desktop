@@ -30,7 +30,7 @@ review — not an approval and not a payment instruction. Everything stays offli
 
 ## Verification
 
-* 305 automated tests passed (32 new); Ruff and mypy clean. Acceptance scenarios A–H covered.
+* 306 automated tests passed (33 new); Ruff and mypy clean. Acceptance scenarios A–H covered.
 * Independent validation on the synthetic 1,000-employee company: payroll closing 26/26, attendance &
   leave closing 16/16 (expected values from the raw cells, not from HRFlow code).
 * 60 screenshots of the real window (English, Arabic, light theme).
@@ -45,7 +45,7 @@ review — not an approval and not a payment instruction. Everything stays offli
 * Employee-data, department and expiry operations and saved recurring operations are not built yet.
 * Not tested on a physical low-end office PC; installer not code-signed.
 
-**SHA-256** `HRFlow-Desktop-1.2.0-rc.1-Setup.exe` (65,267,553 bytes): `BFAE2D5D921C3FE82031330ADA0AF7191628CDA570E94661ED70EB0EF96B04EA`
+**SHA-256** `HRFlow-Desktop-1.2.0-rc.1-Setup.exe` (65,265,012 bytes): `8547E9E838008BC856B718B1C791B6021E25EC69E0129AA2C6685E62CDC2F109`
 
 ---
 

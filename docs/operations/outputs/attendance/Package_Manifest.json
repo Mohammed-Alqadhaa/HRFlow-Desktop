@@ -2,13 +2,13 @@
   "manifest_version": 1,
   "application": "HRFlow Desktop 1.2.0",
   "operation": {
-    "id": "op-01b63f4fad",
+    "id": "op-c68aeb1196",
     "kind": "attendance",
     "period": "2026-10",
     "period_start": "2026-10-01",
     "period_end": "2026-10-31"
   },
-  "generated_at": "2026-11-09T10:38:50",
+  "generated_at": "2026-11-09T10:46:58",
   "status": "valid",
   "nature": "proposed files prepared for HR review; locally recorded decisions; not an approval or a payment instruction",
   "inputs": [
@@ -81,7 +81,7 @@
   "processing": [
     {
       "run": 1,
-      "finished_at": "2026-11-09T10:38:21",
+      "finished_at": "2026-11-09T10:46:40",
       "findings": 303,
       "counts": {
         "error": 12,
@@ -92,7 +92,7 @@
     },
     {
       "run": 2,
-      "finished_at": "2026-11-09T10:38:21",
+      "finished_at": "2026-11-09T10:46:40",
       "findings": 16,
       "counts": {
         "error": 5,
@@ -145,37 +145,37 @@
       "file": "Attendance_Proposed_For_Import.xlsx",
       "kind": "proposed_output",
       "rows": 39041,
-      "sha256": "ef29687b9213e14ddaac08d98e7e059f4dd9b08549454a8e9404868c16c22da2"
+      "sha256": "68834e0759421799f0d06effd7bba947abb87fb38514dc437763a9afa5f02c72"
     },
     {
       "file": "Attendance_Corrections.xlsx",
       "kind": "changes",
       "rows": 5,
-      "sha256": "56d1b38a47efd0c366df56f062cee4bc54bb647193e78cada8a9a47bb7467ba5"
+      "sha256": "96a06de55eb96bc328060f39e7be6cce0aa015f4d75ced75af68b9e155b6f415"
     },
     {
       "file": "Exceptions_Resolved.xlsx",
       "kind": "resolved",
       "rows": 28,
-      "sha256": "55e530ffe4ec68613e015fee95ab550f7bb622c0c85facbe0db1cb03816858f2"
+      "sha256": "56edd6e03feba6f273d7bfb939d24c9c15e00a717a1b4773d46d5c7834f5aeea"
     },
     {
       "file": "Exceptions_Pending.xlsx",
       "kind": "pending",
       "rows": 297,
-      "sha256": "08353ab0ec05a009fd5dc26c5a3bc8375682a6ea40a28fa495c0057d132cca30"
+      "sha256": "33da50a2baba6c527f35a73be7a65002eb79e4aebbd5273ea6afea63a301240c"
     },
     {
       "file": "Change_Audit_Log.csv",
       "kind": "audit_log",
       "rows": 345,
-      "sha256": "93f6bcc092dd283e3fe21744f95a9bac4674ba723e53faf4b791006bbae9e9e3"
+      "sha256": "34d41727b7fbc9a018c344cbee02723d0c4d085a87d20215624a75e2a3c6af1d"
     },
     {
       "file": "Monthly_Closing_Summary.pdf",
       "kind": "summary",
       "rows": null,
-      "sha256": "5c3ab78c700b49a6b6e83ab6b589fe4da5a67b8d6f52cbbcf15f440f3c13188b"
+      "sha256": "72965dda4dd9f901e7dba34de1be9ca5c6cce7a4e37e9d6da533f2c3cf92ff88"
     }
   ],
   "validation": {

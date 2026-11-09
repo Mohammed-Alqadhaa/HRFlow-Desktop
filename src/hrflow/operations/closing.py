@@ -418,7 +418,8 @@ def _pdf(
         table(
             [[tr("ops.col.check", lang), tr("ops.col.status", lang)]]
             + [[tr(f"ops.chk.{c.id}", lang), tr(f"ops.status.{c.status}", lang)] for c in report.checks]
-            + [[tr("ops.chk.export_verified", lang), tr("ops.status.pass", lang)]],
+            # the summary is written before the package is verified: say where the result is recorded
+            + [[tr("ops.chk.export_verified", lang), tr("ops.status.after_writing", lang)]],
             [120 * mm, 50 * mm],
         ),
         P(tr("ops.pdf.cases", lang), st_h),
@@ -447,7 +448,7 @@ def _pdf(
     story += [
         P(tr("ops.pdf.files", lang), st_h),
         table(
-            [[tr("ops.col.file", lang), tr("ops.col.rows", lang)]]
+            [[tr("ops.col.file", lang), tr("ops.col.file_rows", lang)]]
             + [[n, "" if r is None else r] for n, _k, r in outputs],
             [120 * mm, 50 * mm],
         ),

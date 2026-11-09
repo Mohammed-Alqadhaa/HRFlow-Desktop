@@ -434,3 +434,21 @@ def test_ops_d02_accepted_value_that_leaves_the_issue_blocks_closing(tmp_path: P
     fixed = _decide(svc, svc.store.case(total.id), Action.REOPEN, "wrong total entered")
     _decide(svc, _decide(svc, fixed, Action.PROPOSE, "5000 + 1250 + 500", value="6750.00"), Action.ACCEPT)
     assert evaluate(svc, op, ds).ready
+
+
+def test_ops_d05_summary_pdf_does_not_claim_a_verification_that_runs_later(tmp_path: Path) -> None:
+    from pypdf import PdfReader
+
+    svc, op, ds = _ready_operation(tmp_path)
+    dup = case_of(svc, op, "PAYROLL_DUPLICATE", "E003")
+    _decide(svc, _decide(svc, dup, Action.PROPOSE, "dup", retain=4), Action.ACCEPT)
+    bad = case_of(svc, op, "PAYROLL_INVALID_AMOUNT", "E004")
+    _decide(svc, _decide(svc, bad, Action.PROPOSE, "typo", value="1750.00"), Action.ACCEPT)
+    _resolve_rest(svc, op)
+    pkg = generate_package(svc, op, ds)
+    text = " ".join(
+        p.extract_text() for p in PdfReader(Path(pkg.folder) / "Monthly_Closing_Summary.pdf").pages
+    )
+    text = " ".join(text.split())
+    assert "Export contents verified (after writing) Checked after this summary was written" in text
+    assert "not a payment instruction" in text

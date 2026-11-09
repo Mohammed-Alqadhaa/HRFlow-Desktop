@@ -7,15 +7,15 @@ Date: 2026-11-09. Branch `feature/hrflow-operations` from `v1.1.0-rc.5`. All dat
 
 | Item | Result |
 |---|---|
-| Automated tests | **305 passed**, 0 failed (rc.5: 273; **32 new**: 27 operations — payroll, attendance, Bridge — and 5 real-window). Ruff and mypy clean. No existing test changed or removed. |
+| Automated tests | **306 passed**, 0 failed (rc.5: 273; **33 new**: 28 operations — payroll, attendance, Bridge — and 5 real-window). Ruff and mypy clean. No existing test changed or removed. |
 | Acceptance scenarios A–H | all covered by automated tests; A, B, C, E, G also through the real window (`TEST_SCENARIOS.md`) |
 | Independent validation — payroll closing (1,000 employees) | **26 / 26** checks (`results/payroll_validation.json`) |
 | Independent validation — attendance & leave closing | **16 / 16** checks (`results/attendance_validation.json`) |
 | Original QA ground truth (12 workflows) | unchanged: the engines were not modified (one refactor extracted `payroll_config()`; payroll findings on Horizon still 84 = ground truth, attendance 303 = ground truth) |
-| Defects found while building and testing | **4** (OPS-D01 … D04: 1 High, 2 Medium, 1 Low) — **all fixed** with regression tests |
+| Defects found while building and testing | **5** (OPS-D01 … D05: 1 High, 3 Medium, 1 Low) — **all fixed** with regression tests |
 | Real-window screenshots | **60** (English dark, Arabic dark, English light) — `evidence/GALLERY.md` |
 | Performance (100,000 rows) | see below; heavy work on worker threads |
-| Installer | built (`HRFlow-Desktop-1.2.0-rc.1-Setup.exe`, 65,267,553 bytes, SHA-256 `BFAE2D5D…04EA`); frozen application self-test **23/23** (new step: complete monthly payroll closing package). Local install/uninstall **not run** (see Limitations); GitHub Actions results below. |
+| Installer | built (`HRFlow-Desktop-1.2.0-rc.1-Setup.exe`, 65,265,012 bytes, SHA-256 `8547E9E8…F109`); frozen application self-test **23/23** (new step: complete monthly payroll closing package). Local install/uninstall **not run** (see Limitations); GitHub Actions results below. |
 
 ## Defects
 
@@ -24,6 +24,7 @@ Date: 2026-11-09. Branch `feature/hrflow-operations` from `v1.1.0-rc.5`. All dat
 | OPS-D02 | **High** | independent attendance validation | An accepted correction that left its own finding in place (a 17:00 check-out proposed for a night shift that started at 21:56; a gross total still not equal to its components) counted as resolved, so the package could be prepared with the problem unresolved. | The *Corrected output re-checked* gate also blocks accepted corrections whose finding is still present in the re-checked output (a deliberate salary change that still exceeds the threshold is exempt). | `test_ops_d02_accepted_value_that_leaves_the_issue_blocks_closing`, `test_ops_d02_correction_that_does_not_resolve_its_finding_blocks_closing`; attendance validation check "gate refuses corrections that do not resolve their finding" |
 | OPS-D03 | Medium | screenshot review | "Show N blockers" in the closing checklist filtered the Resolution Center only for an instant, then showed all cases again. | Blockers are pinned with a visible *Showing N cases from the closing checklist — Show all cases* bar until the user clears it. | `test_ops_d03_closing_blockers_stay_listed_until_show_all` |
 | OPS-D04 | Medium | Arabic screenshot run | `QTableView.selectRow()` selected nothing in right-to-left layouts, so in Arabic the details panel went blank after each decision. The same call drives the existing *show source row* jump in the task pages, which therefore also failed in Arabic. | `DataTable.selectRow` selects through the selection model. | `test_ops_d04_select_row_works_right_to_left` |
+| OPS-D05 | Medium | review of the rendered PDF | The closing summary PDF listed *Export contents verified — Passed*, but it is written before that verification runs, so an invalid package would still have claimed it. | The PDF says the check runs after the summary is written and that the result is in `Package_Manifest.json`; the files table header reads *Rows*. | `test_ops_d05_summary_pdf_does_not_claim_a_verification_that_runs_later` |
 | OPS-D01 | Low | attendance window test | A screen refresh queued by the last decision could run after the window closed and touch the closed database (exception in the event loop). | The page detaches from the operation before the store closes; queued refreshes are bound to the widget. | `test_attendance_missing_checkout_through_the_window` |
 
 Also corrected during review (not defects of released code): the re-check gate double-counted open
@@ -108,4 +109,7 @@ files). The pytest-qt window tests drive the same widgets.
 
 ## GitHub Actions
 
-Recorded after the run: see the section added below.
+| Run | Commit | Result |
+|---|---|---|
+| [42581161172](https://github.com/Mohammed-Alqadhaa/HRFlow-Desktop/actions/runs/42581161172) (manual, branch) | `3b17230` (before the OPS-D05 fix) | lint, types, 305 tests passed; installer built, installed, launched and self-tested on a clean Windows Server runner — **success** |
+| final run on the release commit | see below | recorded when finished |

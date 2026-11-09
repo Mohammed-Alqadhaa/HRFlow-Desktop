@@ -11,8 +11,8 @@
     ]
   },
   "timings_s": {
-    "import_and_checks": 0.21,
-    "package_write_and_verify": 1.13
+    "import_and_checks": 0.2,
+    "package_write_and_verify": 0.74
   },
   "package_files": [
     "Change_Audit_Log.csv",

@@ -60,7 +60,7 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 3) · Current phase
 | 17 | Works offline | Met | Network-blocked tests and self-test |
 | 18 | No AI/Ollama/separate runtimes | Met | Bundled Python runtime; launched with Python removed from PATH |
 | 19 | Responsive on low-resource hardware | **Partly verified** | ≤ 47 ms UI gaps at 100k rows on 2 efficiency cores (N100-class proxy). No physical 4 GB / dual-core PC was available. |
-| 20 | Automated tests pass | Met | 305 passed (1.2.0-rc.1) |
+| 20 | Automated tests pass | Met | 306 passed (1.2.0-rc.1) |
 | 21 | Security tests pass | Met | 26 passed |
 | 22 | Windows installer verified | Met | Install → launch → self-test → uninstall passed on the development PC (Windows 11) and on a freshly provisioned GitHub Actions Windows Server 2025 VM; not yet on a clean consumer Windows 10/11 image |
 | 23 | Documentation complete | Met | README, PRD, architecture, user guides EN/AR, developer guide, security, test report, benchmarks, changelog |
@@ -69,7 +69,7 @@ Last updated: 2026-11-08 · Version 1.1.0 (release candidate 3) · Current phase
 
 ## Passing / failing tests
 
-305 passed, 0 failed (see [TEST_REPORT.md](TEST_REPORT.md)).
+306 passed, 0 failed (see [TEST_REPORT.md](TEST_REPORT.md)).
 
 ## Known issues and limitations
 

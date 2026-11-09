@@ -26,6 +26,7 @@ from the raw spreadsheet cells — not computed with HRFlow code.
   `test_ops_d02_correction_that_does_not_resolve_its_finding_blocks_closing`.
 * Pinned closing blockers (OPS-D03) and right-to-left row selection (OPS-D04) — UI tests.
 * Arabic page — `test_operations_page_in_arabic`.
+* The summary PDF does not claim the post-write verification (OPS-D05) — `test_ops_d05_summary_pdf_does_not_claim_a_verification_that_runs_later`.
 * Installed program: the self-test (`HRFlow.exe --self-test`) now prepares a complete monthly payroll
   closing package (23 steps).
 

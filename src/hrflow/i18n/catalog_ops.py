@@ -413,6 +413,7 @@ UI_OPS: dict[str, tuple[str, str]] = {
     "ops.status.fail": ("Blocking", "مانع"),
     "ops.status.exception": ("With recorded exceptions", "مع استثناءات مسجلة"),
     "ops.status.na": ("Not applicable", "غير منطبق"),
+    "ops.status.after_writing": ("Checked after this summary was written — result in Package_Manifest.json", "يُفحص بعد كتابة هذا الملخص — النتيجة في Package_Manifest.json"),
     "ops.status.pending": ("Not checked yet", "لم يُفحص بعد"),
     # package files
     "ops.col.case_id": ("Case ID", "رقم الحالة"),
@@ -440,6 +441,7 @@ UI_OPS: dict[str, tuple[str, str]] = {
     "ops.col.status": ("Status", "الحالة"),
     "ops.col.measure": ("Measure", "المقياس"),
     "ops.col.count": ("Count", "العدد"),
+    "ops.col.file_rows": ("Rows", "الصفوف"),
     "ops.col.file": ("File", "الملف"),
     "ops.sheet.changes": ("Accepted changes", "التغييرات المقبولة"),
     "ops.sheet.excluded": ("Records left out", "السجلات المستبعدة"),

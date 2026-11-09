@@ -1,346 +1,346 @@
 ﻿Decision,Case ID,Action,From,To,Proposed value,Previous proposal,Kept row,Reason,Entered by (label),Recorded at,Case version
-1,C-96FB816F2541,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:38:32,2
-2,C-96FB816F2541,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:38:32,3
-3,C-8D3C837B9F63,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:38:32,2
-4,C-8D3C837B9F63,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:38:32,3
-5,C-77B95FB83CA8,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:38:32,2
-6,C-77B95FB83CA8,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:38:32,3
-7,C-B0CDD287134F,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:38:32,2
-8,C-B0CDD287134F,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:38:32,3
-9,C-BD03206A5724,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:38:32,2
-10,C-BD03206A5724,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:38:32,3
-11,C-943DA96077AA,Correction proposed,Open,Correction proposed,08:00,,,supervisor confirmed the time,QA script,2026-11-09T10:38:32,2
-12,C-943DA96077AA,Accepted for output,Correction proposed,Accepted for output,08:00,08:00,,,QA script,2026-11-09T10:38:32,3
-13,C-CFDAC57F1820,Correction proposed,Open,Correction proposed,08:00,,,supervisor confirmed the time,QA script,2026-11-09T10:38:32,2
-14,C-CFDAC57F1820,Accepted for output,Correction proposed,Accepted for output,08:00,08:00,,,QA script,2026-11-09T10:38:32,3
-15,C-75537FE5DD89,Correction proposed,Open,Correction proposed,08:00,,,supervisor confirmed the time,QA script,2026-11-09T10:38:32,2
-16,C-75537FE5DD89,Accepted for output,Correction proposed,Accepted for output,08:00,08:00,,,QA script,2026-11-09T10:38:32,3
-17,C-D86D1CCA37A3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-18,C-4E5A6B1F2C1D,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-19,C-6E980A9A9E6D,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-20,C-C88B54D07BFC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-21,C-CF85E037C07B,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-22,C-F60683AA24EB,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-23,C-29309A414BC3,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-24,C-58E53DF95422,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-25,C-ED724E1470E7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-26,C-3B5DE6D42806,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-27,C-2CBAE1682B4A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-28,C-2A0E27CA06DC,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-29,C-9B0A2F04C396,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-30,C-3FE19139F02F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-31,C-58AB85FA5F91,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-32,C-6047341C5D11,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-33,C-28B8EA9F3AD0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-34,C-5A3F5D386EE5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-35,C-6DAF50D10BB9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-36,C-65D9E4BAFC9E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-37,C-869448587277,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-38,C-23502061B944,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-39,C-87335F4FF05C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-40,C-85FA59130D5E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-41,C-9F6A17B48610,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-42,C-6926994CBB6F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-43,C-76625C266151,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-44,C-4FD0E2AC028F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-45,C-E4C70A4181D1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-46,C-FC310249BCB7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-47,C-AC42A186C853,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-48,C-D8D5E78805F6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-49,C-2E16654F4CD3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-50,C-0A99E9CFD883,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-51,C-558D97441996,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-52,C-97B4EBAB4B1D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-53,C-95DFC24B8B5F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-54,C-80DD758A8A16,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-55,C-89A7415A44BB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-56,C-0421120EE1EB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-57,C-2239EC8EF449,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-58,C-A6F87079187D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-59,C-00947C7DD3A0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-60,C-18A31C57A610,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-61,C-BB3BCE60E6A6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-62,C-D8A7AF78E9A9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-63,C-2BCC1EFC9EEB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-64,C-C74E68396E8E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-65,C-3EB3B68F7944,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-66,C-703871A795F2,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-67,C-2942A2816C0F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-68,C-DBA268651571,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-69,C-E11C1C82D8BD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-70,C-0EE291FBC7BA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-71,C-02FDCECD545E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-72,C-21A74FBC8BBE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-73,C-78485C778BEC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-74,C-ADFA6C248A36,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-75,C-86280AFAE007,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-76,C-FEEB453FF76D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-77,C-93041E9B358D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-78,C-D07F731B5CBF,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-79,C-BA7790C859A4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-80,C-75661BFCA7A1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-81,C-D9D6CFDBE28C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-82,C-FA800F33611C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-83,C-707612382679,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-84,C-8BCB8A7A0F4A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-85,C-73CCF5B9C27C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-86,C-546BEB1830BB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-87,C-66577EEB1B2E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-88,C-16C63B4299A9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-89,C-BA9B45C797A8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-90,C-05CA0ACAA594,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-91,C-043CB80D7D12,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-92,C-0C57BEC2C3DC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-93,C-5BE401C402F7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-94,C-48E2D591258B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-95,C-4DAED938F578,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-96,C-52239B2D01A1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-97,C-1EB361845F69,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-98,C-1937E032485E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-99,C-4E186118233D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-100,C-AC85C00BD6C1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-101,C-9C3229A33F3B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-102,C-C2BE5510A0CB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-103,C-454A31906FC9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-104,C-85C340FE90E1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-105,C-1EE7C9289A9B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-106,C-10FEBD9413EB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-107,C-C22231F943EB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-108,C-E58BC8D5A12D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-109,C-94BC989F339C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-110,C-391C03FA4125,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-111,C-4DF555E54BBF,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:32,2
-112,C-A0CA70A376FD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-113,C-A3406DAB6EC9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-114,C-4B3E30AFA130,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-115,C-A6FE0EF33379,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-116,C-5F57AD329D4C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-117,C-B373760E6B14,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-118,C-BEAE1E147B37,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-119,C-013949FF9FE8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-120,C-ED1DE676C5AB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-121,C-6B999676A580,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-122,C-DB87C4470F9C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-123,C-4E813533FF37,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-124,C-30AE61E05F42,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-125,C-AF37CB707508,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-126,C-7271A4FAE4C9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-127,C-3590EE6CDD51,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-128,C-30D022FB209B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-129,C-73D430839CAE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-130,C-5E61002BF39E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-131,C-66FDABB66394,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-132,C-0285AC45B5C1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-133,C-094BEB446FBA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-134,C-BFFE215FB470,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-135,C-6D9FA7A11361,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-136,C-06B9544ADAAF,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-137,C-B4DC937BCAED,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-138,C-C7B90D616A4E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-139,C-9A89FABA33F4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-140,C-5A8DA340E3A8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-141,C-EF4B93B74E90,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-142,C-EAE54F10549C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-143,C-3E4151FF1BE2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-144,C-621FE106C564,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-145,C-331298FF8E6F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-146,C-71D13A11ED34,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-147,C-35FB4E9D66B8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-148,C-8E2EAF802504,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-149,C-3272F5775F62,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-150,C-8623B41C70D8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-151,C-08AA6344DC70,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-152,C-0EB3C2EA078B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-153,C-403C1FBC5208,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-154,C-3B59E673DFE7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-155,C-0309154D1F2E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-156,C-CA7F8F49EBA4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-157,C-ED7EC7F157DC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-158,C-4C6894EC8B85,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-159,C-CA314D2D3C2E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-160,C-CE253B9D9769,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-161,C-55D405E288E6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-162,C-C092BF7D34E0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-163,C-92B9FD0ADEEC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-164,C-0F1D9DD5C69C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-165,C-224424C19FB7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-166,C-22B1F6475AAC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-167,C-AB70E88F41AF,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-168,C-27C15FFB66F5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-169,C-ED3D1B6EF25B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-170,C-A69DD335C49F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-171,C-890435F1FD71,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-172,C-699314C72F62,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-173,C-1BC646F17B3B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-174,C-483C1CF6827B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-175,C-2ED111AD1AB7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-176,C-6E8C6684693E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-177,C-45907C043CBE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-178,C-AAFCCEF1EB5D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-179,C-2EA406BF6531,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-180,C-BAA54C0DA354,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-181,C-0916446C2BA1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-182,C-6B4DAA50847D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-183,C-6BA2B60C7D80,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-184,C-B648A08D9FD5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-185,C-D9EF751BFD85,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-186,C-C92AFA637FAB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-187,C-ECC7CD5BA5FC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-188,C-9EB006817F24,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-189,C-3175EDD5026A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-190,C-749CD761F67C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-191,C-B1A584B975A5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-192,C-A46A0AEE2407,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-193,C-698B29112AAA,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-194,C-7CB2825F011B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-195,C-C10C2A0C5237,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-196,C-D3A1DF1986F4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-197,C-98A6988BE1C2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-198,C-0404495AC39D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-199,C-985DB8354A44,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-200,C-952D6D0E3703,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-201,C-18CA2E093ADF,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-202,C-A780EC4E4659,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-203,C-AFE2B7195904,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-204,C-38D268EB334F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-205,C-B52854250478,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-206,C-70CFEDA45891,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-207,C-17EA4A63FAAA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-208,C-9354A81EAF0D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-209,C-BECD9C658283,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-210,C-AB2AED698993,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-211,C-7AC95C731737,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-212,C-B35C088D327C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-213,C-B1EFE428AC83,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-214,C-6E9FB904A26B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-215,C-3D8A11F0B4DE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-216,C-79A1447967A5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-217,C-D4B70DFA6C84,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-218,C-A3F7C22CDB5F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-219,C-75AC25E67255,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-220,C-90F5D07C0461,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-221,C-FF367BB3BA4C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-222,C-64E71974CC1A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-223,C-40875B36AA3F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-224,C-B7B0177955BD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-225,C-9C8F06EFF193,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-226,C-F4C59C603274,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-227,C-62B7A0DD1F05,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-228,C-30E8C18F392F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-229,C-3DA12258680F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-230,C-48B8701889D3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-231,C-69F0FCDB848F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-232,C-4B76C1D34ACD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-233,C-C53B8C215A97,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-234,C-D5DE8D2ECD19,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-235,C-53CB43413097,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-236,C-E04AE2C03B63,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-237,C-9FB7C9E38C00,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-238,C-3E3C5C74557F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-239,C-91DC8275665F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-240,C-60F12E1DD257,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-241,C-26B3B8213D0D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-242,C-F1724115914C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-243,C-EA9C95451BA6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-244,C-CBAFC0B54571,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-245,C-613FA12C6F53,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-246,C-DD9BCD2E5AB9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-247,C-D332BF3BC0CB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-248,C-DAA2BCD84276,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-249,C-5E87C3BE30AA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-250,C-311CA125E5A1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-251,C-7B3B81BA0AD8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-252,C-944F50594ADD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-253,C-A27DC90D37F5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-254,C-3C6C2DB28F5F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-255,C-B575978AF4C3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-256,C-B3A256ADDD1F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-257,C-361071135274,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-258,C-83F5CE5ECAAD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-259,C-5AD3E272BBE7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-260,C-D7CD9165DF5B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-261,C-5B949EF6B384,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-262,C-9070557E2F68,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-263,C-9BB60552DA22,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-264,C-5454088ABD79,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-265,C-B810EAD9288C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-266,C-34728857B996,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-267,C-D531930E033F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-268,C-32E0166AC550,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-269,C-1EAF5DDB2704,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-270,C-F4D986E040EC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-271,C-1C20636287DC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-272,C-E39E3445C694,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-273,C-689B6CC36C1C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-274,C-07521E78D8F0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-275,C-3260A542AC0E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-276,C-15F25D153391,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-277,C-385E2F8275B5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-278,C-AD9ACCBB4CF5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-279,C-F572AC221A8A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-280,C-F5D0CFFE0EF2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-281,C-567590D52C3E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-282,C-D5DB863BCBC7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-283,C-AA0EBD86100C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-284,C-D799F82F667F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-285,C-7B6D99856642,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-286,C-5D2457BFD6B9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-287,C-550C69A9C935,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-288,C-7D67E3B94B8D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-289,C-60B42203BF66,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-290,C-8DA0F3FD7797,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-291,C-8E08DFE72171,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-292,C-BAAFA3351F74,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-293,C-031C2CF85E2E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-294,C-11FFACE44E7B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-295,C-E9AF7BFAEC61,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-296,C-1ED67E223B2B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-297,C-2B25274CCEDA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-298,C-75690ACB2FEF,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-299,C-843BB3FCC744,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-300,C-9D8F789D7AB8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-301,C-28F4C4014375,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-302,C-1CE955ACC507,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-303,C-9732F2540015,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-304,C-F9E640A59C20,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-305,C-1AD87AD3DC64,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-306,C-0F4B6BE334FA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-307,C-465C119306BD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-308,C-715490BE0FF8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-309,C-55C87C18A164,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-310,C-A806E6FD5646,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-311,C-EB6F24284885,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-312,C-6004AB79E436,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-313,C-1AE13C6CD852,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-314,C-971521A11279,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-315,C-C326AA7DA3BC,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-316,C-813DEE97EA0C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-317,C-865A6859E995,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-318,C-6B88EAE1B778,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-319,C-8C05303408F2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-320,C-E01EBC6B9758,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-321,C-C3CDD8B5F8A7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-322,C-ED13CB4D53D3,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-323,C-9CE4C0FC1759,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-324,C-594938B58479,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-325,C-836FF90EB0CB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:33,2
-326,C-BE395D152886,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:34,2
-327,C-8291FCA7A6A1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:38:34,2
-328,C-8D3C837B9F63,Reopened,Accepted for output,Under review,17:00,17:00,,overnight shift: check-out belongs to the next day,QA script,2026-11-09T10:38:40,4
-329,C-8D3C837B9F63,Exception recorded,Under review,Under review,17:00,17:00,,corrected in the time system for the next day,QA script,2026-11-09T10:38:40,5
-330,C-B0CDD287134F,Reopened,Accepted for output,Under review,17:00,17:00,,overnight shift: check-out belongs to the next day,QA script,2026-11-09T10:38:40,4
-331,C-B0CDD287134F,Exception recorded,Under review,Under review,17:00,17:00,,corrected in the time system for the next day,QA script,2026-11-09T10:38:40,5
-332,C-BD03206A5724,Reopened,Accepted for output,Under review,17:00,17:00,,overnight shift: check-out belongs to the next day,QA script,2026-11-09T10:38:40,4
-333,C-BD03206A5724,Exception recorded,Under review,Under review,17:00,17:00,,corrected in the time system for the next day,QA script,2026-11-09T10:38:40,5
-334,C-04E948E9911A,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:38:40,2
-335,C-EC31E2AACDCC,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:38:40,2
-336,C-61F414F4CC57,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:38:40,2
-337,C-C3880A5D4F98,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:38:40,2
-338,C-A11FE2FC706E,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:38:40,2
-339,C-59947DB155C3,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:38:40,2
-340,C-04E948E9911A,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:38:44,3
-341,C-EC31E2AACDCC,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:38:44,3
-342,C-61F414F4CC57,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:38:44,3
-343,C-C3880A5D4F98,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:38:44,3
-344,C-A11FE2FC706E,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:38:44,3
-345,C-59947DB155C3,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:38:44,3
+1,C-F8ADFFB74204,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:46:47,2
+2,C-F8ADFFB74204,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:46:47,3
+3,C-A7717B031B1F,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:46:47,2
+4,C-A7717B031B1F,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:46:47,3
+5,C-A7F7637284F0,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:46:47,2
+6,C-A7F7637284F0,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:46:47,3
+7,C-2C816F1EADDC,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:46:47,2
+8,C-2C816F1EADDC,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:46:47,3
+9,C-478DC66BC010,Correction proposed,Open,Correction proposed,17:00,,,supervisor confirmed the time,QA script,2026-11-09T10:46:47,2
+10,C-478DC66BC010,Accepted for output,Correction proposed,Accepted for output,17:00,17:00,,,QA script,2026-11-09T10:46:47,3
+11,C-B464588E8B8C,Correction proposed,Open,Correction proposed,08:00,,,supervisor confirmed the time,QA script,2026-11-09T10:46:47,2
+12,C-B464588E8B8C,Accepted for output,Correction proposed,Accepted for output,08:00,08:00,,,QA script,2026-11-09T10:46:47,3
+13,C-6B821F2E9567,Correction proposed,Open,Correction proposed,08:00,,,supervisor confirmed the time,QA script,2026-11-09T10:46:47,2
+14,C-6B821F2E9567,Accepted for output,Correction proposed,Accepted for output,08:00,08:00,,,QA script,2026-11-09T10:46:47,3
+15,C-71C4270D6A63,Correction proposed,Open,Correction proposed,08:00,,,supervisor confirmed the time,QA script,2026-11-09T10:46:47,2
+16,C-71C4270D6A63,Accepted for output,Correction proposed,Accepted for output,08:00,08:00,,,QA script,2026-11-09T10:46:47,3
+17,C-46A92CC67B4D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+18,C-CF27B5C693D6,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+19,C-872892B3459A,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+20,C-92369FFF114B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+21,C-C9E81E614717,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+22,C-3AADC2E7ECA9,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+23,C-8F3D6DABABD0,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+24,C-0DB7E3F6A6E4,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+25,C-9F1CC2DBA5D2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+26,C-BE2E4EAFDBBA,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+27,C-DA0C29B53375,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+28,C-0D6FEBB707F8,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+29,C-BD5C881CF643,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+30,C-697202A489A3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+31,C-D837342DD326,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+32,C-521CFD0C3948,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+33,C-DAE0D50CEF80,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+34,C-682EF691641B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+35,C-0C922CCF3B28,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+36,C-0CBFA73CD19D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+37,C-0A9BB478B148,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+38,C-B69091AE1DAD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+39,C-374A20666576,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+40,C-59D5AC352572,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+41,C-E339DB162753,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+42,C-94F842A8D478,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+43,C-753D3BF4A2B0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+44,C-1C197F54E715,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+45,C-BE7671AEA477,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+46,C-5A3D3756F5C9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+47,C-35EDC89BD560,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+48,C-127C14BE61B3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+49,C-7779ECC25DE5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+50,C-424916C89CBD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+51,C-EFF204EDBD85,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+52,C-5FEB97E35E3E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+53,C-D8BBF5B65509,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+54,C-6B42EBBE2FC5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+55,C-F6DFDD31A28F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+56,C-C0631BC70486,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+57,C-4316ABD50C2B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+58,C-B62C8A2CC316,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+59,C-852916FBBDF5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+60,C-3AE28D73F8A5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+61,C-392728DA0F72,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+62,C-EC824670D4D5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+63,C-7FD97DB53802,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+64,C-0707E269CDC9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+65,C-D6A787D79236,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+66,C-1B54498146A1,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+67,C-21C238400E53,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+68,C-3B22FF838417,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+69,C-45F7F374392B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+70,C-7C5C2B1189C7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+71,C-A9F7BA2F0895,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+72,C-23FCB5103A5F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+73,C-8A1316C30A22,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+74,C-EF159F36C3E9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+75,C-6D455D2BB0B2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+76,C-AD8F8D3E1947,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+77,C-45303A75025B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+78,C-5504D61ED786,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+79,C-B8427E68A870,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+80,C-D02ADE10EA57,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+81,C-C6B434EE445B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+82,C-9C610259EEEC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+83,C-3421C8173122,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+84,C-2D87FAA3105C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+85,C-5F8144CFD8BE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+86,C-CDE716559FC4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+87,C-8600D2E78182,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+88,C-B4766F71EA1A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+89,C-D290E7A3DE7E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+90,C-86DB7F39B40A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+91,C-12111EB40B73,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+92,C-C0B298DA97C2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+93,C-C64481F9BEE6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+94,C-9C596AD100CE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+95,C-85EB787E0765,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+96,C-2D9F2D766560,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+97,C-C508B373DD18,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+98,C-197AA6E8D8B6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+99,C-5E823DEC9BFA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+100,C-046A04EE90F5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+101,C-A4A479DB3256,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+102,C-C949604BC733,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+103,C-13D4E5E2615D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+104,C-BEBDA093F8A4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+105,C-FA0EA9F0F941,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+106,C-4847B2E5153E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+107,C-2C633012BABB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+108,C-0D9EB4DC3E0F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+109,C-D0017CE8AED8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+110,C-E38262F18342,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+111,C-6D2BBC141995,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+112,C-6320920EF8B7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+113,C-DE12F47553A8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+114,C-1317663A49A0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+115,C-C04901EBE12D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+116,C-9546AC7F23C4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+117,C-D5F59BA6BEC6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+118,C-920EC552D9CA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+119,C-F25EC8E597D5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+120,C-9C24ACF0FDCD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+121,C-22114ADE78A0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+122,C-EF36A261E377,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+123,C-C62FEA1854E6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+124,C-3182CEF34C28,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+125,C-8EA3E2BD72DE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+126,C-D4EC5171B28A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+127,C-FB5AD467FD58,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+128,C-2D49F3DB1F1E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+129,C-D5B2B7B8E1FC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+130,C-0A4E7744543E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+131,C-DF6C6F405FB7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+132,C-404D0F0628A3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+133,C-06A0F1C31825,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+134,C-81034FC7CF86,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+135,C-8EEB4EF0C1FE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+136,C-B58AEBB6A4C8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+137,C-A02EDF3A33F1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+138,C-A25F94B30960,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+139,C-B98C5072350A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+140,C-7CEF8EFBE8A9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+141,C-4498DB423D72,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+142,C-F17469F50819,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+143,C-B6BCA1A3FE6E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+144,C-4D10B2515C16,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+145,C-CCAF73AF549C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+146,C-C63B9A433B5F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+147,C-DC25CEDB1AAA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+148,C-4B452504D5BD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+149,C-E5FBE143F14E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+150,C-06A30E2CF9F2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+151,C-04D75396049D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+152,C-9BF30F9E98E9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+153,C-57794DEA58D9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+154,C-AF0BACB946D6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+155,C-A91964AF22AC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+156,C-F5ED3BB816A8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+157,C-D059B167DDB4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+158,C-AACE63FA045D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+159,C-56CBB2CEC0F1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+160,C-930B40791CB7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+161,C-B4A9DABA07A7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+162,C-D3524A117371,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+163,C-115885A46D48,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+164,C-22F4AB095676,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+165,C-96D5BD0D97B4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+166,C-04679F81D7CC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+167,C-DED55768A4CE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+168,C-F9EF4F2FE18F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+169,C-1E0DC0FF54BB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+170,C-00A5DF890F0E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+171,C-DA65D53AC8B1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+172,C-4EB551022F69,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+173,C-9CDA3E61CFF3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+174,C-0F97EE9FC7C6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+175,C-6A134CCA12E8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+176,C-B222471A9EA6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+177,C-0058EEB10AB2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+178,C-B05B5066E28A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+179,C-E2F4419D35DF,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+180,C-5C92DF5E9C28,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+181,C-B9112C1AC6E3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+182,C-642EA09B77AD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+183,C-2249B203C2C4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+184,C-AF86B78CE44F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+185,C-14251EB79971,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+186,C-CC19F35F8D6E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+187,C-51397814CDB2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+188,C-9E428EDACE09,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+189,C-E22619312C93,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+190,C-72554B5B9E0B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+191,C-B762598BE724,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+192,C-5A9AA95D5E9A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+193,C-846970C9F3AD,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+194,C-278D9C8E4B7E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+195,C-B7ACCBD37FE1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+196,C-2C3E5B540E01,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+197,C-4EE93ED4ECFD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+198,C-8E4754869BC1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+199,C-B3A86F017AA5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+200,C-619B01DB6877,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+201,C-B157CBC3A5C4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+202,C-C16FDFCB4387,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+203,C-ED4ED4874C8A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+204,C-457CE15D2BDD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+205,C-7485F5D63E6C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+206,C-B0C1E2C436E1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+207,C-737B957D1B0C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+208,C-BECE524B0E36,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+209,C-A2513DC6DAE7,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+210,C-551EA888A140,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+211,C-1C852FC5CAAE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+212,C-395BB10ECBF2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+213,C-94E29E1C2185,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+214,C-75F2724A5E67,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+215,C-E1D0460BAD93,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+216,C-FA12117AFBB8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+217,C-ADF319714E4C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+218,C-0CB28DB0E579,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+219,C-60F5C740C09A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+220,C-4C2105DBC631,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+221,C-EAB50C31AA91,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+222,C-AB02A7AF3600,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+223,C-3446B7BD61BA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+224,C-9F235AC8C24B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+225,C-ABE3079E5934,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+226,C-F2C33EC0FDD0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+227,C-962C95473788,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+228,C-1CA189577C92,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+229,C-DF1709C9468C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+230,C-01FE47E221FA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+231,C-C0E5C9275B4D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+232,C-BE3F736EC358,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+233,C-7DD5B10A946E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+234,C-1B9A72F7A613,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+235,C-4EDEED3BE7B0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+236,C-F47EBBE05280,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+237,C-358D47232CC4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+238,C-8369D347E4A7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+239,C-5241D908E2ED,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+240,C-3258C32DB939,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+241,C-E1C4B1CD6660,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+242,C-8392C250E146,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+243,C-E65D950AAE83,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+244,C-6DD33A8B1573,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+245,C-718A9226ABA2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+246,C-CF8ECFC11304,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+247,C-26CD4918776A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+248,C-78554345309C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+249,C-D6C909E27C44,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+250,C-CAA41D058CFB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+251,C-873FED61CFA6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+252,C-789A5E638781,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+253,C-53CA552BE08B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+254,C-18628D1C0450,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+255,C-AFEDF61E0B16,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+256,C-11005D2044DA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+257,C-5C2FD55A0A80,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+258,C-F417885400D5,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+259,C-CCFD6BDB0761,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+260,C-86E9DFB3D867,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+261,C-F4D022F40145,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+262,C-F013F2F4785A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+263,C-61D5EDF04B38,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+264,C-2A6BAAF4985A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+265,C-02D79F080F3D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+266,C-2B63BDE2695D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+267,C-9315C4126810,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+268,C-37D4C412B3A8,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+269,C-85C68B0D039B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+270,C-94A3D5298B14,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+271,C-25719CEB34CE,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+272,C-E93C5F34BDE4,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+273,C-2AA536061459,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+274,C-0E099072EC01,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+275,C-BA7CAF4C1C08,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+276,C-740C094F5FEC,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+277,C-F6B5CE62B443,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+278,C-8C5EDD23C42F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+279,C-BC12D4DC3525,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+280,C-5901C8336AB7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+281,C-5195AB5250D9,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+282,C-6C39B0904EDB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+283,C-A8B7B488BCC3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+284,C-12FFD8C2AE62,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+285,C-8CF836C34E44,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+286,C-CECD0A4258CA,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+287,C-04EFEFA4D2B6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+288,C-7455DFB98E21,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+289,C-6DF5AA6CCB81,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+290,C-0A562D8C84A1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+291,C-FE5246891D53,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+292,C-F38DF3461CD1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+293,C-FBFBBF8C3A6B,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+294,C-1E852C559A14,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+295,C-0014BDA57C69,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+296,C-38D121487147,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+297,C-BB0AAE786496,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+298,C-B2B2108D10FB,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+299,C-13CD54C8A9EF,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+300,C-1EC8220E12F3,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+301,C-CF198AC314A1,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+302,C-33E9CFE1F71E,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+303,C-DC604E6F7B63,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+304,C-0368810B5F8C,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+305,C-A224D2F68982,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+306,C-7011254CC0AF,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+307,C-ED4368D4CD84,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+308,C-3E4F442699B7,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+309,C-3F540FB1DB82,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+310,C-23A7D2B2F131,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+311,C-EF073F0B3BAD,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+312,C-941147459AA2,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+313,C-FC634816C285,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+314,C-B94C260B87F8,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+315,C-D5846E4264A8,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+316,C-7B5B05CD4E21,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+317,C-65A6BC4712C6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+318,C-CA9C9CF26D5D,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+319,C-27AD04B5016F,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+320,C-D66EA95C9157,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+321,C-AB9BFAAF35A0,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+322,C-A871A0F1FF59,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+323,C-3CA661F98F64,Confirmed correct,Open,Confirmed correct,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+324,C-235120ADB0D6,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+325,C-4A25500CB63A,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+326,C-C90CEA847796,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+327,C-44B6C377E570,Exception recorded,Open,Open,,,,reviewed with the department manager,QA script,2026-11-09T10:46:47,2
+328,C-A7717B031B1F,Reopened,Accepted for output,Under review,17:00,17:00,,overnight shift: check-out belongs to the next day,QA script,2026-11-09T10:46:52,4
+329,C-A7717B031B1F,Exception recorded,Under review,Under review,17:00,17:00,,corrected in the time system for the next day,QA script,2026-11-09T10:46:52,5
+330,C-2C816F1EADDC,Reopened,Accepted for output,Under review,17:00,17:00,,overnight shift: check-out belongs to the next day,QA script,2026-11-09T10:46:52,4
+331,C-2C816F1EADDC,Exception recorded,Under review,Under review,17:00,17:00,,corrected in the time system for the next day,QA script,2026-11-09T10:46:52,5
+332,C-478DC66BC010,Reopened,Accepted for output,Under review,17:00,17:00,,overnight shift: check-out belongs to the next day,QA script,2026-11-09T10:46:52,4
+333,C-478DC66BC010,Exception recorded,Under review,Under review,17:00,17:00,,corrected in the time system for the next day,QA script,2026-11-09T10:46:52,5
+334,C-A2314F958C96,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:46:52,2
+335,C-466595C4BB5B,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:46:52,2
+336,C-AA7869E97DCF,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:46:52,2
+337,C-0E7CFEA3D642,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:46:52,2
+338,C-3047AA74B271,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:46:52,2
+339,C-1492041E3466,Exception recorded,Open,Open,,,,reviewed after correction,QA script,2026-11-09T10:46:52,2
+340,C-A2314F958C96,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:46:56,3
+341,C-466595C4BB5B,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:46:56,3
+342,C-AA7869E97DCF,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:46:56,3
+343,C-0E7CFEA3D642,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:46:56,3
+344,C-3047AA74B271,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:46:56,3
+345,C-1492041E3466,Closed by HRFlow,Open,Closed (no longer found),,,,The finding is no longer present in the checked files.,HRFlow,2026-11-09T10:46:56,3

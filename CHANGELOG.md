@@ -27,7 +27,7 @@ HRFlow Operations: monthly payroll and attendance closing. See `docs/operations/
   reconciliation in the same operation, `Attendance_Corrections.xlsx`.
 - Self-test step preparing a complete monthly payroll closing package (23 steps).
 - QA: `qa/operations/` independent payroll (26 checks) and attendance (16 checks) validation, 100k-row
-  benchmark, real-window screenshots (English, Arabic, light); 32 new tests (305 in total).
+  benchmark, real-window screenshots (English, Arabic, light); 33 new tests (306 in total).
 
 ### Fixed
 - Row selection in right-to-left tables (also the *show source row* jump in Arabic) (OPS-D04).

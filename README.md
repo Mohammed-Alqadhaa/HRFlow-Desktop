@@ -57,7 +57,7 @@ Example files are available from the Start menu (*HRFlow Desktop - Example files
 
 ## Quality
 
-* 305 automated tests (unit, integration, security, property-based with Hypothesis, GUI with
+* 306 automated tests (unit, integration, security, property-based with Hypothesis, GUI with
   pytest-qt) — all passing; Ruff and mypy clean.
 * 100,000-row files on two low-end-class CPU cores: import 2–8 s, clean 7 s, compare 1 s,
   attendance audit 5.5 s, UI never blocked more than 47 ms ([details](docs/BENCHMARKS.md)).
