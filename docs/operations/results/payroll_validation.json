@@ -1,0 +1,160 @@
+{
+  "dataset": "qa/horizon (synthetic, 1,000 employees)",
+  "operation": {
+    "period": "2026-10",
+    "cases": 87,
+    "decisions": 102,
+    "intended_changes": 11,
+    "excluded_rows": [
+      980,
+      984
+    ]
+  },
+  "timings_s": {
+    "import_and_checks": 0.2,
+    "package_write_and_verify": 0.72
+  },
+  "package_files": [
+    "Change_Audit_Log.csv",
+    "Exceptions_Pending.xlsx",
+    "Exceptions_Resolved.xlsx",
+    "Monthly_Closing_Summary.pdf",
+    "Package_Manifest.json",
+    "Payroll_Changes.xlsx",
+    "Payroll_Proposed_For_Import.xlsx"
+  ],
+  "checks": [
+    {
+      "check": "findings match the Horizon ground truth count",
+      "passed": true,
+      "detail": "84 findings"
+    },
+    {
+      "check": "one case per finding (duplicate rows grouped)",
+      "passed": true,
+      "detail": "83 cases"
+    },
+    {
+      "check": "closing gates pass after the documented decisions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "package verified by HRFlow itself",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "proposed file has the source columns in order",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "record count = source − accepted exclusions",
+      "passed": true,
+      "detail": "982 = 984 − 2"
+    },
+    {
+      "check": "every cell equals source + intended changes (amounts exact)",
+      "passed": true,
+      "detail": "0 differing cells"
+    },
+    {
+      "check": "employee IDs exact (leading zeros kept)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "total Basic Salary exact",
+      "passed": true,
+      "detail": "16815739.38"
+    },
+    {
+      "check": "total Housing Allowance exact",
+      "passed": true,
+      "detail": "4194425.19"
+    },
+    {
+      "check": "total Transport Allowance exact",
+      "passed": true,
+      "detail": "722750"
+    },
+    {
+      "check": "total Overtime Amount exact",
+      "passed": true,
+      "detail": "202655.76"
+    },
+    {
+      "check": "total Gross Pay exact",
+      "passed": true,
+      "detail": "21935357.83"
+    },
+    {
+      "check": "rejected correction not applied",
+      "passed": true,
+      "detail": "15860.00 kept"
+    },
+    {
+      "check": "change file lists exactly the intended changes",
+      "passed": true,
+      "detail": "11 changes on sheet 'Accepted changes'"
+    },
+    {
+      "check": "exclusion sheet lists exactly the excluded rows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "pending + resolved files cover every case",
+      "passed": true,
+      "detail": "30 pending, 57 resolved, 87 cases"
+    },
+    {
+      "check": "pending cases carry their recorded reason",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "audit log holds every decision",
+      "passed": true,
+      "detail": "102 decisions"
+    },
+    {
+      "check": "audit log keeps the rejected proposal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "manifest checksums match the files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "manifest input fingerprints = the source files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "manifest contains no employee IDs or names",
+      "passed": true,
+      "detail": "0 found"
+    },
+    {
+      "check": "summary PDF renders and states its nature",
+      "passed": true,
+      "detail": "1 page(s)"
+    },
+    {
+      "check": "summary PDF reconciliation figures",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source files unchanged",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "passed": 26,
+  "total": 26
+}

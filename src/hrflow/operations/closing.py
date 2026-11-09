@@ -223,8 +223,15 @@ def evaluate(service: Any, op: Operation, datasets: dict[str, Dataset] | None) -
             )
         )
     introduced = service.unresolved_in_output(op, datasets, recheck)
+    ineffective = service.ineffective_corrections(op, datasets, recheck)
+    blockers = introduced + ineffective
     checks.append(
-        Check("output_recheck", FAIL if introduced else PASS, {"count": len(introduced)}, introduced)
+        Check(
+            "output_recheck",
+            FAIL if blockers else PASS,
+            {"count": len(introduced), "ineffective": len(ineffective)},
+            blockers,
+        )
     )
     profile = active_profile(
         service, op, [c for c in out.df.columns if c != ROW_COL], store.mappings(op.id).get(role, {})
@@ -864,8 +871,17 @@ def _key_dest(prof: BridgeProfile, id_column: str | None) -> str | None:
 def _unauthorised(
     src: pl.DataFrame, out: pl.DataFrame, allowed: set[tuple[int, str]], excluded: set[int]
 ) -> int:
-    """Cells of the proposed output that differ from the source without an accepted case, plus lost rows."""
+    """Cells of the proposed output that differ from the source without an accepted case, plus lost rows.
+
+    Rows added by accepted cases (negative row numbers) must each be backed by an applied change.
+    """
     cols = [c for c in src.columns if c != ROW_COL]
+    added = out.filter(pl.col(ROW_COL) < 0)
+    allowed_added = {r for r, _c in allowed if r < 0}
+    stray = sum(1 for r in added[ROW_COL].to_list() if r not in allowed_added)
+    out = out.filter(pl.col(ROW_COL) >= 0)
+    if stray:
+        return stray
     s = src.filter(~pl.col(ROW_COL).is_in(sorted(excluded))) if excluded else src
     if s.height != out.height or s[ROW_COL].to_list() != out[ROW_COL].to_list():
         return abs(s.height - out.height) or 1

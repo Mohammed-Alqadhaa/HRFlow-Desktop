@@ -256,6 +256,7 @@ class OverviewStage(QScrollArea):
         k = svc.case_counts(op)
         pkgs = store.packages(op.id)
         current_run = run is not None and svc.run_is_current(op, run)
+        explained = sum(1 for c in svc.cases_for(op) if c.outstanding and c.exception_reason)
         tiles = [
             (
                 f"{sum(1 for r in needed if r in files)}/{len(needed)}",
@@ -273,7 +274,7 @@ class OverviewStage(QScrollArea):
             ),
             (
                 f"{k.open:,}",
-                tr("ops.ov.open", critical=k.critical_open),
+                tr("ops.ov.open", critical=k.critical_open, explained=explained),
                 "review",
                 "error" if k.critical_open else "amber",
                 "resolve",
@@ -326,7 +327,7 @@ class OverviewStage(QScrollArea):
         # recent activity (audit log, newest first; never cell values)
         clear_layout(self.activity.lay)
         self.activity.lay.addWidget(label(tr("ops.ov.activity"), "subtitle"))
-        events = store.audit_events(op.id)[-8:]
+        events = [e for e in store.audit_events(op.id) if e["kind"] != "run.output_recheck"][-8:]
         for e in reversed(events):
             self.activity.lay.addWidget(
                 label(
@@ -474,7 +475,7 @@ class ChecksStage(QScrollArea):
                 self,
                 tr(
                     "ops.chk.done",
-                    n=len(result.findings),
+                    n=sum(len(r.findings) for r in result.values()),
                     created=sync.created,
                     closed=sync.closed,
                     changed=sync.invalidated,
@@ -491,7 +492,7 @@ class ChecksStage(QScrollArea):
             if "mapping" in getattr(exc, "key", ""):
                 self.open_stage.emit("files")
 
-        self.ctl.run(lambda p: self.ctl.service.compute(op, self.ctl.datasets, p), done, on_failed=failed)
+        self.ctl.run(lambda p: self.ctl.service.compute_all(op, self.ctl.datasets, p), done, on_failed=failed)
 
 
 # ---------------------------------------------------------------------------- page
@@ -754,6 +755,8 @@ class OperationsPage(QWidget):
         return self.ctl is not None and self.ctl.busy
 
     def close_store(self) -> None:
+        if self.ctl is not None:
+            self.ctl.op = None  # queued screen refreshes become no-ops (OPS-D01)
         if self._store is not None:
             self._store.close()
 

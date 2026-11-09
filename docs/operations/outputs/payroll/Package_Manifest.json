@@ -1,0 +1,248 @@
+{
+  "manifest_version": 1,
+  "application": "HRFlow Desktop 1.1.0",
+  "operation": {
+    "id": "op-a62b06d837",
+    "kind": "payroll",
+    "period": "2026-10",
+    "period_start": "2026-10-01",
+    "period_end": "2026-10-31"
+  },
+  "generated_at": "2026-11-09T10:06:12",
+  "status": "valid",
+  "nature": "proposed files prepared for HR review; locally recorded decisions; not an approval or a payment instruction",
+  "inputs": [
+    {
+      "role": "current",
+      "file": "05_payroll_2026-10.xlsx",
+      "sheet": "Payroll Oct 2026",
+      "sha256": "e5eb834b792a5f02c4c77775fcfda07038b5d35c9c302c91ceadfb3c7205357f",
+      "rows": 984,
+      "columns": 9
+    },
+    {
+      "role": "master",
+      "file": "01_employees_master.xlsx",
+      "sheet": "Employees",
+      "sha256": "a45fb085ee7584a7396657259da80e6c7a161ee49de6dd316c68750dd6e1554e",
+      "rows": 1000,
+      "columns": 17
+    },
+    {
+      "role": "overtime",
+      "file": "07_overtime_approved_2026-10.xlsx",
+      "sheet": "Overtime",
+      "sha256": "248d470b3a7a951e6ab11f9ebf3846d8067a6535142c4f404f84ea7f5539bf16",
+      "rows": 121,
+      "columns": 4
+    },
+    {
+      "role": "previous",
+      "file": "06_payroll_2026-09.xlsx",
+      "sheet": "Payroll Sep 2026",
+      "sha256": "f82d67b15d895c910fe326607eeeba4bafa696a57f92d3d48b6b945cece37914",
+      "rows": 978,
+      "columns": 9
+    }
+  ],
+  "mapping_versions": {
+    "current": 1,
+    "master": 1,
+    "overtime": 1,
+    "previous": 1
+  },
+  "policy": {
+    "version": 1,
+    "options": {
+      "change_threshold_pct": "10",
+      "max_decimals": 2
+    }
+  },
+  "bridge_profile": {
+    "id": "source-layout",
+    "name": "source-layout",
+    "version": 1,
+    "fingerprint": "2c0195d08fd3cbcaea1355893a146a8c049fee00e23b3920593ae3a42dc54c1c"
+  },
+  "processing": [
+    {
+      "run": 1,
+      "finished_at": "2026-11-09T10:06:12",
+      "findings": 84,
+      "counts": {
+        "error": 13,
+        "info": 0,
+        "review": 71,
+        "warning": 0
+      }
+    }
+  ],
+  "cases": {
+    "total": 87,
+    "open": 30,
+    "resolved": 57,
+    "pending_review": 0,
+    "critical_open": 0,
+    "proposed": 0,
+    "accepted": 13,
+    "deferred": 0,
+    "closed": 0
+  },
+  "outstanding_by_code": {
+    "PAYROLL_NEW_EMPLOYEE": 15,
+    "PAYROLL_MISSING_EMPLOYEE": 10,
+    "PAYROLL_STATUS_CONFLICT": 3,
+    "PAYROLL_NOT_IN_MASTER": 2
+  },
+  "reconciliation": {
+    "source_records": 984,
+    "output_records": 982,
+    "excluded_records": 2,
+    "changed_cells": 11
+  },
+  "outputs": [
+    {
+      "file": "Payroll_Proposed_For_Import.xlsx",
+      "kind": "proposed_output",
+      "rows": 982,
+      "sha256": "171c4fb14d6d94a239268436ec47ade084a2f4acbe0cdb45d7eedaec507ecf09"
+    },
+    {
+      "file": "Payroll_Changes.xlsx",
+      "kind": "changes",
+      "rows": 13,
+      "sha256": "2434bc7e071627bdea8ae97e760e0fa5c842df10d53db181c5b6c68fed1ea47d"
+    },
+    {
+      "file": "Exceptions_Resolved.xlsx",
+      "kind": "resolved",
+      "rows": 57,
+      "sha256": "4870dd125ef7cda6783a7bf8662bf069ee060bcd99908016c8d9476a914a7094"
+    },
+    {
+      "file": "Exceptions_Pending.xlsx",
+      "kind": "pending",
+      "rows": 30,
+      "sha256": "2e42a549892f0edbc508ec427b8bf9865be47a4b7c3078f82b669fd3fe6d7c79"
+    },
+    {
+      "file": "Change_Audit_Log.csv",
+      "kind": "audit_log",
+      "rows": 102,
+      "sha256": "947e86668bb0ec9b0338ee71b4c973ad57e402c72b5115035b3519c6fa516f2a"
+    },
+    {
+      "file": "Monthly_Closing_Summary.pdf",
+      "kind": "summary",
+      "rows": null,
+      "sha256": "2baf1e0269ccfd3e2be7d269e8c2eb05fd49765b32e35809fba5bdb9d7331768"
+    }
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "files_present",
+        "status": "pass"
+      },
+      {
+        "id": "import_integrity",
+        "status": "pass"
+      },
+      {
+        "id": "mappings_verified",
+        "status": "pass"
+      },
+      {
+        "id": "processing_current",
+        "status": "pass"
+      },
+      {
+        "id": "critical_reviewed",
+        "status": "pass"
+      },
+      {
+        "id": "corrections_decided",
+        "status": "pass"
+      },
+      {
+        "id": "outstanding_recorded",
+        "status": "exception"
+      },
+      {
+        "id": "record_reconciliation",
+        "status": "pass"
+      },
+      {
+        "id": "output_recheck",
+        "status": "pass"
+      },
+      {
+        "id": "output_schema",
+        "status": "pass"
+      }
+    ],
+    "verification": [
+      {
+        "step": "ver.schema",
+        "passed": true
+      },
+      {
+        "step": "ver.rows",
+        "passed": true
+      },
+      {
+        "step": "ver.values",
+        "passed": true
+      },
+      {
+        "step": "ver.ids",
+        "passed": true
+      },
+      {
+        "step": "ver.amounts",
+        "passed": true
+      },
+      {
+        "step": "ver.amounts",
+        "passed": true
+      },
+      {
+        "step": "ver.amounts",
+        "passed": true
+      },
+      {
+        "step": "ver.amounts",
+        "passed": true
+      },
+      {
+        "step": "ver.amounts",
+        "passed": true
+      },
+      {
+        "step": "ver.authorised",
+        "passed": true
+      },
+      {
+        "step": "ver.file_rows",
+        "passed": true
+      },
+      {
+        "step": "ver.file_rows",
+        "passed": true
+      },
+      {
+        "step": "ver.file_rows",
+        "passed": true
+      },
+      {
+        "step": "ver.file_rows",
+        "passed": true
+      },
+      {
+        "step": "ver.pdf",
+        "passed": true
+      }
+    ]
+  },
+  "blockers": []
+}

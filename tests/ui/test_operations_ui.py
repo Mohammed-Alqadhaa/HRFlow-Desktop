@@ -53,7 +53,9 @@ def _idle(qtbot, page) -> None:
 
 def _press(widget, action: str) -> None:
     QApplication.processEvents()  # newly added children are shown on the next event-loop pass
-    b = next(b for b in widget.findChildren(QPushButton) if b.property("ops_action") == action and b.isVisible())
+    b = next(
+        b for b in widget.findChildren(QPushButton) if b.property("ops_action") == action and b.isVisible()
+    )
     b.click()
 
 
@@ -123,7 +125,7 @@ def test_payroll_closing_through_the_window(qtbot, tmp_path: Path, monkeypatch) 
     assert store.case(change.id).state == CaseState.ACCEPTED
     _press_count = len(store.decisions(change.id))
     _select(page, dup.id)
-    rb = [b for b in details.retain_group.buttons() if b.property("row") == 4][0]
+    rb = next(b for b in details.retain_group.buttons() if b.property("row") == 4)
     rb.setChecked(True)
     details.reason.setText("same record exported twice")
     _press(details, "propose_correction")
@@ -141,7 +143,11 @@ def test_payroll_closing_through_the_window(qtbot, tmp_path: Path, monkeypatch) 
     page.show_stage("output")
     page.output.recheck()
     _idle(qtbot, page)
-    gross = next(c for c in ctl.service.cases_for(ctl.op) if c.code == "PAYROLL_TOTAL_MISMATCH" and c.employee_key == "E002")
+    gross = next(
+        c
+        for c in ctl.service.cases_for(ctl.op)
+        if c.code == "PAYROLL_TOTAL_MISMATCH" and c.employee_key == "E002"
+    )
     assert gross.task == "payroll.output"
     page.show_stage("resolve")
     _select(page, gross.id)
@@ -164,7 +170,7 @@ def test_payroll_closing_through_the_window(qtbot, tmp_path: Path, monkeypatch) 
     assert out.output is not None and out.output.output_rows == 5 and out.output.reconciled
     assert out.result is not None and out.result.ok
     assert out.export_btn.isEnabled()
-    e002 = [r for r in out.result.export_frame().rows() if r[0] == "E002"][0]
+    e002 = next(r for r in out.result.export_frame().rows() if r[0] == "E002")
     assert Decimal(e002[2]) == Decimal("6600.00")
 
     # 14. closing gates and the package
@@ -198,7 +204,9 @@ def test_payroll_closing_through_the_window(qtbot, tmp_path: Path, monkeypatch) 
     w2 = _window(qtbot, tmp_path, store2)
     w2.navigate("operations")
     page2 = w2.operations
-    assert any(c.property("operation_id") == op_id for c in page2.findChildren(type(page2.cards.itemAt(0).widget())))
+    assert any(
+        c.property("operation_id") == op_id for c in page2.findChildren(type(page2.cards.itemAt(0).widget()))
+    )
     page2.open_operation(op_id)
     _idle(qtbot, page2)
     assert page2.ctl is not None and set(page2.ctl.datasets) == {"current", "previous", "master"}
@@ -228,3 +236,107 @@ def test_operations_page_in_arabic(qtbot, tmp_path: Path) -> None:
     assert page.stage_tabs.buttons["resolve"].text() == "المعالجة"
     w.close()
     store.close()
+
+
+def test_attendance_missing_checkout_through_the_window(qtbot, tmp_path: Path, monkeypatch) -> None:
+    from tests.conftest import write_xlsx
+    from tests.operations.test_attendance_operation import LEAVE, LEAVE_HEAD, PUNCH_HEAD, PUNCHES
+
+    inp = tmp_path / "in"
+    inp.mkdir()
+    files = {
+        "attendance": write_xlsx(inp / "punches.xlsx", {"Punches": (PUNCH_HEAD, PUNCHES)}),
+        "leave": write_xlsx(inp / "leave.xlsx", {"Leave": (LEAVE_HEAD, LEAVE)}),
+    }
+    store = OperationStore(tmp_path / "ops.db")
+    w = _window(qtbot, tmp_path, store)
+    w.navigate("operations")
+    page = w.operations
+    page.show_create()
+    form = page.create_host.itemAt(0).widget()
+    form.period.setDate(QDate(2026, 10, 1))
+    form.kind.set_current("attendance", emit=True)
+    form.folder.setText(str(tmp_path / "ws"))
+    form.create_btn.click()
+    ctl = page.ctl
+    assert ctl is not None and ctl.op is not None and ctl.op.kind == "attendance"
+    for role in ("attendance", "leave"):
+        monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, r=role, **k: (str(files[r]), ""))
+        _idle(qtbot, page)
+        page.files.choose(role)
+        _idle(qtbot, page)
+    page.show_stage("checks")
+    page.checks.form.set_values({"report_missing_days": False})  # not offered: keep the company default
+    store.set_options(ctl.op.id, {**ctl.op.options, "report_missing_days": False})
+    ctl.reload_op()
+    page.checks.rebuild()
+    page.checks.run()
+    _idle(qtbot, page)
+    miss = next(c for c in ctl.service.cases_for(ctl.reload_op()) if c.code == "MISSING_CHECK_OUT")
+    page.show_stage("resolve")
+    _select(page, miss.id)
+    details = page.resolve.details
+    details.value.setText("17:00")
+    details.reason.setText("badge reader fault")
+    _press(details, "propose_correction")
+    _select(page, miss.id)
+    _press(details, "accept_for_output")
+    page.show_stage("output")
+    out = page.output.output
+    assert out is not None and out.added_rows() == 1 and out.reconciled
+    assert page.output.result is not None and page.output.result.ok
+    w.close()
+    store.close()
+
+
+def test_ops_d03_closing_blockers_stay_listed_until_show_all(qtbot, tmp_path: Path, monkeypatch) -> None:
+    files = write_files(tmp_path / "inputs")
+    store = OperationStore(tmp_path / "ops.db")
+    w = _window(qtbot, tmp_path, store)
+    w.navigate("operations")
+    page = w.operations
+    page.show_create()
+    form = page.create_host.itemAt(0).widget()
+    form.folder.setText(str(tmp_path / "ws"))
+    form.create_btn.click()
+    for role in ("current", "previous", "master"):
+        monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, r=role, **k: (str(files[r]), ""))
+        _idle(qtbot, page)
+        page.files.choose(role)
+        _idle(qtbot, page)
+    card = page.files.cards["current"]
+    if card.review_card is not None and card.review_card.review.needs_confirmation:
+        card.review_card.confirm.setChecked(True)
+    page.show_stage("checks")
+    page.checks.run()
+    _idle(qtbot, page)
+    ctl = page.ctl
+    crit = [c.id for c in ctl.service.cases_for(ctl.reload_op()) if c.critical][:2]
+    page._show_cases(crit)
+    QApplication.processEvents()
+    res = page.resolve
+    assert [c.id for c in res.model.rows] == crit and res.pin_bar.isVisible()
+    res.refresh()  # e.g. after a decision: the pinned cases stay listed
+    assert [c.id for c in res.model.rows] == crit
+    res.pin_clear.click()
+    assert len(res.model.rows) > len(crit) and not res.pin_bar.isVisible()
+    w.close()
+    store.close()
+
+
+def test_ops_d04_select_row_works_right_to_left(qtbot) -> None:
+    import polars as pl
+    from PySide6.QtCore import Qt
+
+    from hrflow.ui.models import FrameModel
+    from hrflow.ui.tables import DataTable
+
+    t = DataTable(FrameModel(pl.DataFrame({"a": ["1", "2", "3"], "b": ["x", "y", "z"]}), show_row=False))
+    t.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    qtbot.addWidget(t)
+    t.resize(600, 300)
+    t.show()
+    t.selectRow(1)
+    assert [i.row() for i in t.selectionModel().selectedRows()] == [1]
+    t.selectRow(2)
+    assert [i.row() for i in t.selectionModel().selectedRows()] == [2]

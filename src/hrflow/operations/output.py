@@ -46,11 +46,14 @@ class ProposedOutput:
     def output_rows(self) -> int:
         return self.df.height
 
+    def added_rows(self) -> int:
+        """Records added by accepted cases (attendance: a proposed punch); they have negative row numbers."""
+        return len({ch.row for ch in self.changes if ch.row < 0})
+
     @property
     def reconciled(self) -> bool:
-        return (
-            not self.problems and self.source_rows - len({e.row for e in self.excluded}) == self.output_rows
-        )
+        excluded = len({e.row for e in self.excluded})
+        return not self.problems and self.source_rows - excluded + self.added_rows() == self.output_rows
 
     def export_frame(self) -> pl.DataFrame:
         return self.df.drop(ROW_COL)

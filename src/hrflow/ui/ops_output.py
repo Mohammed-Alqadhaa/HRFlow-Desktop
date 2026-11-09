@@ -95,6 +95,9 @@ class BridgeEditor(Card):
         self.table.setHorizontalHeaderLabels([tr(f"ops.br.c.{c}") for c in EDIT_COLS])
         self.table.verticalHeader().setVisible(False)
         self.table.setMinimumHeight(260)
+        for i, w in enumerate((150, 190, 160, 130, 80, 140, 180, 170, 90)):
+            self.table.setColumnWidth(i, w)
+        self.table.horizontalHeader().setStretchLastSection(True)
         self.lay.addWidget(self.table)
         row = QHBoxLayout()
         for key, fn in (

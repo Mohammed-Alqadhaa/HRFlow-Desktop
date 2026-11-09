@@ -408,3 +408,29 @@ def test_audit_log_csv_matches_decisions(tmp_path: Path) -> None:
         rows = list(csv.reader(fh))
     assert len(rows) - 1 == len(svc.store.all_decisions(op.id))
     assert any(r[1] == dup.id and r[7] == "4" for r in rows[1:])
+
+
+def test_ops_d02_accepted_value_that_leaves_the_issue_blocks_closing(tmp_path: Path) -> None:
+    current = [list(r) for r in CURRENT]
+    current[0][5] = "6800.00"  # E001 gross does not equal 5000 + 1250 + 500
+    svc, op, ds = make_operation(tmp_path, write_files(tmp_path / "in2", current))
+    m = svc.store.mapping(op.id, "current") or {}
+    m.update(gross="Gross Pay", components=["Basic Salary", "Housing Allowance", "Transport Allowance"])
+    svc.store.save_mapping(op.id, "current", m)
+    _confirm_mapping(svc, op, ds)  # the formula holds for fewer rows: the column check asks to confirm
+    run(svc, svc.store.operation(op.id), ds)
+    op = svc.store.operation(op.id)
+    total = case_of(svc, op, "PAYROLL_TOTAL_MISMATCH", "E001")
+    total = _decide(
+        svc, _decide(svc, total, Action.PROPOSE, "typo", value="6790.00"), Action.ACCEPT
+    )  # still wrong
+    dup = case_of(svc, op, "PAYROLL_DUPLICATE", "E003")
+    _decide(svc, _decide(svc, dup, Action.PROPOSE, "dup", retain=4), Action.ACCEPT)
+    bad = case_of(svc, op, "PAYROLL_INVALID_AMOUNT", "E004")
+    _decide(svc, _decide(svc, bad, Action.PROPOSE, "typo", value="1750.00"), Action.ACCEPT)
+    _resolve_rest(svc, op)
+    gate = evaluate(svc, op, ds).check("output_recheck")
+    assert gate.status == "fail" and gate.blockers == [total.id] and gate.params["ineffective"] == 1
+    fixed = _decide(svc, svc.store.case(total.id), Action.REOPEN, "wrong total entered")
+    _decide(svc, _decide(svc, fixed, Action.PROPOSE, "5000 + 1250 + 500", value="6750.00"), Action.ACCEPT)
+    assert evaluate(svc, op, ds).ready

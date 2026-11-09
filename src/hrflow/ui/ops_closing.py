@@ -220,7 +220,9 @@ class ClosingStage(QScrollArea):
             return tr(p["reason"]) if p.get("reason") else tr("ops.cl.d.mapping_ok")
         if chk.id == "processing_current":
             return tr(p["reason"]) if p.get("reason") else tr("ops.cl.d.processed", n=p.get("findings", 0))
-        if chk.id in ("critical_reviewed", "corrections_decided", "outstanding_recorded", "output_recheck"):
+        if chk.id == "output_recheck":
+            return tr("ops.cl.d.output_recheck", n=p.get("count", 0), m=p.get("ineffective", 0))
+        if chk.id in ("critical_reviewed", "corrections_decided", "outstanding_recorded"):
             return tr(f"ops.cl.d.{chk.id}", n=p.get("count", 0))
         if chk.id == "record_reconciliation":
             if "source" in p:

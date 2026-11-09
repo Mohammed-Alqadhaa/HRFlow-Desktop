@@ -35,6 +35,9 @@ tests/_tmp/
 !qa/horizon/data/**/*.csv
 !docs/qa/outputs/**/*.xlsx
 !docs/qa/outputs/**/*.csv
+# HRFlow Operations: closing packages generated from the same synthetic company
+!docs/operations/outputs/**/*.xlsx
+!docs/operations/outputs/**/*.csv
 
 # OS / editors
 Thumbs.db

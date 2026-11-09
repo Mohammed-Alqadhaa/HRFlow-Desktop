@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QButtonGroup,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLineEdit,
     QListWidget,
@@ -156,6 +157,7 @@ class CaseDetails(QScrollArea):
         self.ctl = ctl
         self.setWidgetResizable(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.host = QWidget()
         self.host.setObjectName("Transparent")
         self.setWidget(self.host)
@@ -211,14 +213,17 @@ class CaseDetails(QScrollArea):
             rows.append(("ops.res.proposed", case.proposed_value))
         if case.exception_reason:
             rows.append(("ops.res.exception", case.exception_reason))
-        for k, v in rows:
-            r = QHBoxLayout()
-            r.addWidget(label(tr(k), "caption"))
-            r.addStretch(1)
-            val = label(str(v), "body")
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(4)
+        grid.setColumnStretch(1, 1)
+        for i, (k, v) in enumerate(rows):
+            grid.addWidget(label(tr(k), "caption"), i, 0, Qt.AlignmentFlag.AlignTop)
+            val = label(str(v), "body", wrap=True)  # long file names wrap instead of widening the panel
             val.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            r.addWidget(val)
-            facts.lay.addLayout(r)
+            val.setMinimumWidth(40)
+            grid.addWidget(val, i, 1)
+        facts.lay.addLayout(grid)
         self.lay.addWidget(facts)
 
         if case.state == CaseState.CLOSED:
@@ -287,10 +292,10 @@ class CaseDetails(QScrollArea):
         add(Action.DEFER, "ops.act.defer")
         add(Action.EXCEPTION, "ops.act.exception")
         add(Action.REOPEN, "ops.act.reopen")
-        for i in range(0, len(buttons), 3):  # rows of three keep the panel usable on small laptops
+        for i in range(0, len(buttons), 2):  # rows of two keep the panel usable on small laptops
             row = QHBoxLayout()
             row.setSpacing(6)
-            for b in buttons[i : i + 3]:
+            for b in buttons[i : i + 2]:
                 row.addWidget(b)
             row.addStretch(1)
             box.lay.addLayout(row)
@@ -419,7 +424,7 @@ class ResolutionCenter(QWidget):
         self.search.setProperty("role", "search")
         self.search.setPlaceholderText(tr("ops.res.search"))
         self.search.addAction(icons.icon("search", "text3", 16), QLineEdit.ActionPosition.LeadingPosition)
-        self.search.textChanged.connect(lambda _t: self._apply())
+        self.search.textChanged.connect(lambda _t: self._unpin_and_apply())
         top.addWidget(self.search, 1)
         self.summary = label("", "caption")
         top.addWidget(self.summary)
@@ -447,6 +452,19 @@ class ResolutionCenter(QWidget):
         self.batch.hide()
         lay.addWidget(self.batch)
 
+        # cases pinned from the closing checklist ("Show N blockers") stay listed until "Show all"
+        self.pin_bar = QFrame()
+        self.pin_bar.setProperty("surface", "banner")
+        self.pin_bar.setProperty("tone", "review")
+        pl_ = QHBoxLayout(self.pin_bar)
+        pl_.setContentsMargins(12, 6, 12, 6)
+        self.pin_label = label("", "body")
+        pl_.addWidget(self.pin_label, 1)
+        self.pin_clear = button(tr("ops.res.show_all"), "link", on_click=self._unpin_and_apply)
+        pl_.addWidget(self.pin_clear)
+        self.pin_bar.hide()
+        lay.addWidget(self.pin_bar)
+
         self.split = QSplitter(Qt.Orientation.Horizontal)
         self.split.setChildrenCollapsible(True)
         # left: filters and categories
@@ -457,12 +475,12 @@ class ResolutionCenter(QWidget):
         ll.addWidget(label(tr("ops.res.show"), "overline"))
         self.filters = QListWidget()
         self.filters.setProperty("surface", "plain")
-        self.filters.currentRowChanged.connect(lambda _r: self._apply())
+        self.filters.currentRowChanged.connect(lambda _r: self._unpin_and_apply())
         ll.addWidget(self.filters, 3)
         ll.addWidget(label(tr("ops.res.categories"), "overline"))
         self.cats = QListWidget()
         self.cats.setProperty("surface", "plain")
-        self.cats.currentRowChanged.connect(lambda _r: self._apply())
+        self.cats.currentRowChanged.connect(lambda _r: self._unpin_and_apply())
         ll.addWidget(self.cats, 2)
         self.left = left
         self.split.addWidget(left)
@@ -479,10 +497,9 @@ class ResolutionCenter(QWidget):
         self.split.setStretchFactor(0, 0)
         self.split.setStretchFactor(1, 3)
         self.split.setStretchFactor(2, 2)
-        self.split.setSizes([210, 640, 420])
+        self.split.setSizes([200, 560, 500])
         lay.addWidget(self.split, 1)
-        self._pending_select: str | None = None
-        self._only_ids: set[str] | None = None
+        self._pinned: list[str] | None = None
 
     # ------------------------------------------------------------------ data
     def refresh(self, select: str | None = None) -> None:
@@ -537,21 +554,29 @@ class ResolutionCenter(QWidget):
         self._apply(select)
 
     def show_only(self, ids: list[str]) -> None:
-        """Show just these cases (used by closing blockers)."""
-        self._only_ids = set(ids)
-        self.filters.setCurrentRow(len(FILTERS) - 1)
+        """Pin these cases (closing blockers): they stay listed until the user chooses "Show all"."""
+        self._pinned = list(ids)
+        self.pin_label.setText(tr("ops.res.pinned", n=len(ids)))
+        self.pin_bar.show()
+        self._apply(ids[0] if ids else None)
+
+    def _unpin_and_apply(self) -> None:
+        if self._pinned is not None:
+            self._pinned = None
+            self.pin_bar.hide()
         self._apply()
 
     def _apply(self, select: str | None = None) -> None:
         item = self.filters.currentItem()
         key = item.data(Qt.ItemDataRole.UserRole) if item else "needs_action"
         pred = dict(FILTERS).get(key, FILTERS[0][1])
-        only = self._only_ids
         cat_item = self.cats.currentItem()
         cat = cat_item.data(Qt.ItemDataRole.UserRole) if cat_item else None
-        self.model.apply((lambda c: c.id in only) if only is not None else pred, self.search.text(), cat)
-        if only is not None:
-            self._only_ids = None
+        if self._pinned is not None:
+            pinned = set(self._pinned)
+            self.model.apply(lambda c: c.id in pinned, "", None)
+        else:
+            self.model.apply(pred, self.search.text(), cat)
         motion.fade_in(self.table.viewport(), motion.FAST)
         target = select or (self.details.case.id if self.details.case else None)
         row = next((i for i, c in enumerate(self.model.rows) if c.id == target), None)
@@ -582,7 +607,7 @@ class ResolutionCenter(QWidget):
 
     def _after_decision(self, case_id: str) -> None:
         self.ctl.notify()
-        QTimer.singleShot(0, lambda: self.refresh(case_id))
+        QTimer.singleShot(0, self, lambda: self.refresh(case_id))
 
     def _batch(self, action: Action) -> None:
         rows = sorted({i.row() for i in self.table.selectionModel().selectedRows()})

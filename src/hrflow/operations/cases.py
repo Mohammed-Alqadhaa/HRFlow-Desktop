@@ -97,6 +97,9 @@ MONEY_CODES = {
     "OVERTIME_NOT_APPROVED",
 }
 
+# A corrected value may still differ from last month by more than the threshold on purpose.
+DELIBERATE_CODES = {"PAYROLL_UNEXPECTED_CHANGE"}
+
 # Actions a batch may apply. Corrections, acceptances and exclusions are never batched.
 BATCH_ACTIONS = {Action.CONFIRM, Action.REVIEW, Action.DEFER, Action.EXCEPTION}
 
@@ -347,7 +350,8 @@ def sync_cases(
                 old.version + 1,
             )
             res.closed += 1
-        store.audit(op_id, "cases.synced", "task", task, after=res.__dict__)
+        if res.created or res.closed or res.reopened or res.invalidated:  # a quiet re-check adds no entry
+            store.audit(op_id, "cases.synced", "task", task, after=res.__dict__)
     return res
 
 

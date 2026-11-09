@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QAbstractItemModel, Qt
+from PySide6.QtCore import QAbstractItemModel, QItemSelectionModel, Qt
 from PySide6.QtGui import QGuiApplication, QKeySequence
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableView
 
@@ -51,6 +51,20 @@ class DataTable(QTableView):
                 text = str(model.index(r, c).data() or "")
                 w = max(w, fm.horizontalAdvance(text[:60]) + 28)
             self.setColumnWidth(c, min(max(w, 64), max_w))
+
+    def selectRow(self, row: int) -> None:
+        """Select a whole row through the selection model.
+
+        ``QTableView.selectRow`` locates the row at the viewport edge, which in right-to-left layouts
+        can fall just outside the last column and then selects nothing (OPS-D04, Arabic).
+        """
+        model = self.model()
+        sm = self.selectionModel()
+        if model is None or sm is None or not 0 <= row < model.rowCount():
+            return
+        index = model.index(row, 0)
+        flags = QItemSelectionModel.SelectionFlag.ClearAndSelect | QItemSelectionModel.SelectionFlag.Rows
+        sm.setCurrentIndex(index, flags)
 
     def keyPressEvent(self, e) -> None:
         if e.matches(QKeySequence.StandardKey.Copy):

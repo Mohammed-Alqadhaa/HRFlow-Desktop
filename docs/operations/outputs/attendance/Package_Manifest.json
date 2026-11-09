@@ -1,0 +1,268 @@
+{
+  "manifest_version": 1,
+  "application": "HRFlow Desktop 1.1.0",
+  "operation": {
+    "id": "op-faf4f8ab90",
+    "kind": "attendance",
+    "period": "2026-10",
+    "period_start": "2026-10-01",
+    "period_end": "2026-10-31"
+  },
+  "generated_at": "2026-11-09T10:05:21",
+  "status": "valid",
+  "nature": "proposed files prepared for HR review; locally recorded decisions; not an approval or a payment instruction",
+  "inputs": [
+    {
+      "role": "attendance",
+      "file": "02_attendance_punches_2026-10.xlsx",
+      "sheet": "Punches",
+      "sha256": "4773d2699c44d455afbb9c389032dc4c31f9167d6eb3f69d36315be46a4a052f",
+      "rows": 39036,
+      "columns": 6
+    },
+    {
+      "role": "leave",
+      "file": "04_leave_requests_2026-10.xlsx",
+      "sheet": "Leave",
+      "sha256": "2cd718106586823af1505c1d9b4cf62788412ac922a9d76bf2e141b25c681d3a",
+      "rows": 54,
+      "columns": 5
+    },
+    {
+      "role": "master",
+      "file": "01_employees_master.xlsx",
+      "sheet": "Employees",
+      "sha256": "a45fb085ee7584a7396657259da80e6c7a161ee49de6dd316c68750dd6e1554e",
+      "rows": 1000,
+      "columns": 17
+    },
+    {
+      "role": "schedule",
+      "file": "03_shift_schedule.xlsx",
+      "sheet": "Schedule",
+      "sha256": "5bc7bcd881ed899ff2208b6b6985b9aadb7067861cfcc102d20bc225122bf038",
+      "rows": 84,
+      "columns": 3
+    }
+  ],
+  "mapping_versions": {
+    "attendance": 1,
+    "leave": 1,
+    "master": 1,
+    "schedule": 1
+  },
+  "policy": {
+    "version": 1,
+    "options": {
+      "day_boundary": 240,
+      "duplicate_window": 2,
+      "grace_early": 10,
+      "grace_late": 10,
+      "holidays": "2026-10-22",
+      "overtime_threshold": 30,
+      "report_missing_days": true,
+      "shift_end": "17:00",
+      "shift_start": "08:00",
+      "working_days": [
+        6,
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "bridge_profile": {
+    "id": "source-layout",
+    "name": "source-layout",
+    "version": 1,
+    "fingerprint": "663ef5519b41343cabc657a0debf7ca7de33ab8ee6b7efa6dd82cd6841c1c2ec"
+  },
+  "processing": [
+    {
+      "run": 1,
+      "finished_at": "2026-11-09T10:04:50",
+      "findings": 303,
+      "counts": {
+        "error": 12,
+        "info": 91,
+        "review": 72,
+        "warning": 128
+      }
+    },
+    {
+      "run": 2,
+      "finished_at": "2026-11-09T10:04:50",
+      "findings": 16,
+      "counts": {
+        "error": 5,
+        "info": 0,
+        "review": 11,
+        "warning": 0
+      }
+    }
+  ],
+  "cases": {
+    "total": 325,
+    "open": 297,
+    "resolved": 28,
+    "pending_review": 3,
+    "critical_open": 0,
+    "proposed": 0,
+    "accepted": 5,
+    "deferred": 0,
+    "closed": 6
+  },
+  "outstanding_by_code": {
+    "SCHEDULE_CONFLICT": 1,
+    "LEAVE_STATUS_UNKNOWN": 2,
+    "UNKNOWN_DIRECTION": 2,
+    "LATE_ARRIVAL": 46,
+    "EARLY_DEPARTURE": 25,
+    "MISSING_CHECK_OUT": 19,
+    "ABSENCE_COVERED_BY_LEAVE": 91,
+    "OVERTIME_CANDIDATE": 32,
+    "ATTENDANCE_ON_LEAVE": 4,
+    "DUPLICATE_PUNCH": 10,
+    "WORK_ON_OFF_DAY": 15,
+    "LONG_SHIFT": 2,
+    "MISSING_CHECK_IN": 9,
+    "NO_PUNCHES": 29,
+    "LEAVE_DUPLICATE": 2,
+    "LEAVE_OVERLAP": 1,
+    "LEAVE_STATUS_CONFLICT": 1,
+    "LEAVE_UNKNOWN_EMPLOYEE": 2,
+    "ATTENDANCE_DURING_LEAVE": 4
+  },
+  "reconciliation": {
+    "source_records": 39036,
+    "output_records": 39041,
+    "excluded_records": 0,
+    "changed_cells": 5
+  },
+  "outputs": [
+    {
+      "file": "Attendance_Proposed_For_Import.xlsx",
+      "kind": "proposed_output",
+      "rows": 39041,
+      "sha256": "7d6e7e46a4a45409a7084c68e4c7a578cb6e8f8b260e2c9dc091a95c18a5b48f"
+    },
+    {
+      "file": "Attendance_Corrections.xlsx",
+      "kind": "changes",
+      "rows": 5,
+      "sha256": "eb243c55950697cf3ca6214777eb29cd50b63502cdc8d78689e234b911159abd"
+    },
+    {
+      "file": "Exceptions_Resolved.xlsx",
+      "kind": "resolved",
+      "rows": 28,
+      "sha256": "365611dafcf2aa34100881ac1bb59998b0961cb521d2e9e139cc9c8bce421649"
+    },
+    {
+      "file": "Exceptions_Pending.xlsx",
+      "kind": "pending",
+      "rows": 297,
+      "sha256": "32db1cc7722b8ded83bad0b62e0addfe8e61de321724bfc71b371ca4e696a345"
+    },
+    {
+      "file": "Change_Audit_Log.csv",
+      "kind": "audit_log",
+      "rows": 345,
+      "sha256": "aace11a14c60189178222523c4b5bea995fdf10da65e7bc79099a348e8447472"
+    },
+    {
+      "file": "Monthly_Closing_Summary.pdf",
+      "kind": "summary",
+      "rows": null,
+      "sha256": "b2c2511160e6dc73925369cef65fa8433f8b25cafc4139b91cc2568a3a1d564b"
+    }
+  ],
+  "validation": {
+    "checks": [
+      {
+        "id": "files_present",
+        "status": "pass"
+      },
+      {
+        "id": "import_integrity",
+        "status": "pass"
+      },
+      {
+        "id": "mappings_verified",
+        "status": "pass"
+      },
+      {
+        "id": "processing_current",
+        "status": "pass"
+      },
+      {
+        "id": "critical_reviewed",
+        "status": "pass"
+      },
+      {
+        "id": "corrections_decided",
+        "status": "pass"
+      },
+      {
+        "id": "outstanding_recorded",
+        "status": "exception"
+      },
+      {
+        "id": "record_reconciliation",
+        "status": "pass"
+      },
+      {
+        "id": "output_recheck",
+        "status": "pass"
+      },
+      {
+        "id": "output_schema",
+        "status": "pass"
+      }
+    ],
+    "verification": [
+      {
+        "step": "ver.schema",
+        "passed": true
+      },
+      {
+        "step": "ver.rows",
+        "passed": true
+      },
+      {
+        "step": "ver.values",
+        "passed": true
+      },
+      {
+        "step": "ver.ids",
+        "passed": true
+      },
+      {
+        "step": "ver.authorised",
+        "passed": true
+      },
+      {
+        "step": "ver.file_rows",
+        "passed": true
+      },
+      {
+        "step": "ver.file_rows",
+        "passed": true
+      },
+      {
+        "step": "ver.file_rows",
+        "passed": true
+      },
+      {
+        "step": "ver.file_rows",
+        "passed": true
+      },
+      {
+        "step": "ver.pdf",
+        "passed": true
+      }
+    ]
+  },
+  "blockers": []
+}

@@ -24,6 +24,7 @@ from hrflow.operations.model import (
     Case,
     CaseState,
     ClosingState,
+    Correction,
     Operation,
     OperationKind,
     Run,
@@ -128,7 +129,20 @@ class OperationService:
         )
 
     def task(self, op: Operation) -> str:
+        """The primary engine task (the one whose output is prepared)."""
         return TASK_OF[op.kind]
+
+    def tasks(self, op: Operation, roles: set[str] | None = None) -> list[str]:
+        """Engine tasks run for this operation; leave reconciliation joins when a leave file is present."""
+        if op.kind == OperationKind.PAYROLL:
+            return ["payroll"]
+        present = roles if roles is not None else set(self.store.active_files(op.id))
+        return ["attendance", *(["leave"] if "leave" in present else [])]
+
+    def _specs(self, op: Operation) -> list[Any]:
+        return [
+            TASKS[t] for t in (["payroll"] if op.kind == OperationKind.PAYROLL else ["attendance", "leave"])
+        ]
 
     # ------------------------------------------------------------------ files
     def register(
@@ -200,14 +214,19 @@ class OperationService:
 
     # ------------------------------------------------------------------ mappings
     def suggest(self, op: Operation, role: str, ds: Dataset) -> dict[str, Any]:
-        spec = TASKS[self.task(op)]
-        slot = next((s for s in spec.slots if s.id == role), None)
-        if slot is None or not slot.roles:
-            return {}
-        return suggest_mapping(slot, ds)
+        """Column suggestions for a file role, merged over every task that reads it."""
+        out: dict[str, Any] = {}
+        for spec in self._specs(op):
+            slot = next((s for s in spec.slots if s.id == role), None)
+            if slot is not None and slot.roles:
+                for k, v in suggest_mapping(slot, ds).items():
+                    if k not in out or out.get(k) in (None, [], ""):
+                        out[k] = v
+        return out
 
-    def inputs(self, op: Operation, datasets: dict[str, Dataset]) -> TaskInputs:
-        spec = TASKS[self.task(op)]
+    def inputs(self, op: Operation, datasets: dict[str, Dataset], task: str | None = None) -> TaskInputs:
+        task = task or self.task(op)
+        spec = TASKS[task]
         options = {o.id: o.default for o in spec.options}
         options.update(op.options)
         if op.kind == OperationKind.PAYROLL:
@@ -218,9 +237,14 @@ class OperationService:
         extra: dict[str, Any] = {}
         if op.kind == OperationKind.PAYROLL:
             extra["mapping_confirmed"] = self.store.confirmed_fp(op.id, "current")
+        mapping = {r: dict(m) for r, m in mappings.items() if r in datasets}
+        att = mapping.get("attendance")
+        if task == "leave" and att is not None and not att.get("date") and att.get("time"):
+            att["date"] = att["time"]  # a timestamp column holds the date
+        slots = {s.id for s in spec.slots}
         return TaskInputs(
-            datasets={r: [d] for r, d in datasets.items()},
-            mapping={r: m for r, m in mappings.items() if r in datasets},
+            datasets={r: [d] for r, d in datasets.items() if r in slots},
+            mapping={r: m for r, m in mapping.items() if r in slots},
             options=options,
             extra=extra,
         )
@@ -246,10 +270,13 @@ class OperationService:
 
     def missing_mappings(self, op: Operation, datasets: dict[str, Dataset]) -> list[str]:
         """Roles whose required columns are not chosen (or no longer exist in the file)."""
-        spec = TASKS[self.task(op)]
         mappings = self.store.mappings(op.id)
-        out = []
-        for slot in spec.slots:
+        out: list[str] = []
+        active = set(self.tasks(op, set(datasets)))
+        slots = [s for spec in self._specs(op) if spec.id in active for s in spec.slots]
+        for slot in slots:
+            if slot.id in out:
+                continue
             ds = datasets.get(slot.id)
             if ds is None or not slot.roles:
                 continue
@@ -269,49 +296,78 @@ class OperationService:
     def compute(
         self, op: Operation, datasets: dict[str, Dataset], progress: Progress = NULL_PROGRESS
     ) -> TaskResult:
-        """Run the engine on the source files (pure; worker thread)."""
+        """Run the primary engine on the source files (pure; worker thread)."""
         return run_task(self.task(op), self.inputs(op, datasets), progress)
 
+    def compute_all(
+        self, op: Operation, datasets: dict[str, Dataset], progress: Progress = NULL_PROGRESS
+    ) -> dict[str, TaskResult]:
+        """Run every engine of the operation (pure; worker thread)."""
+        tasks = self.tasks(op, set(datasets))
+        out: dict[str, TaskResult] = {}
+        for i, task in enumerate(tasks):
+            sub = progress.sub(i / len(tasks), (i + 1) / len(tasks))
+            out[task] = run_task(task, self.inputs(op, datasets, task), sub)
+        return out
+
     def record_run(
-        self, op: Operation, datasets: dict[str, Dataset], result: TaskResult, started_at: str
+        self,
+        op: Operation,
+        datasets: dict[str, Dataset],
+        result: TaskResult | dict[str, TaskResult],
+        started_at: str,
     ) -> tuple[Run, C.SyncResult]:
+        """Record the run(s) and update the cases. Returns the primary run and the summed case changes."""
+        results = result if isinstance(result, dict) else {self.task(op): result}
         files = self.store.active_files(op.id)
         inputs = {r: files[r].sha256 for r in datasets if r in files}
-        counts = {s.value: result.count(s) for s in Severity}
-        run = self.store.add_run(
-            op.id,
-            self.task(op),
-            "source",
-            started_at,
-            inputs,
-            self.mapping_fp(op.id),
-            op.policy_version,
-            counts,
-            len(result.findings),
-        )
         role_of = {ds.label: r for r, ds in datasets.items()}
-        sync = C.sync_cases(self.store, op.id, self.task(op), result, role_of, run.id)
+        total = C.SyncResult()
+        primary: Run | None = None
+        for task, res in results.items():
+            counts = {s.value: res.count(s) for s in Severity}
+            run = self.store.add_run(
+                op.id,
+                task,
+                "source",
+                started_at,
+                inputs,
+                self.mapping_fp(op.id),
+                op.policy_version,
+                counts,
+                len(res.findings),
+            )
+            sync = C.sync_cases(self.store, op.id, task, res, role_of, run.id)
+            for k in ("created", "updated", "closed", "reopened", "invalidated"):
+                setattr(total, k, getattr(total, k) + getattr(sync, k))
+            if task == self.task(op):
+                primary = run
         self.store.touch(op.id, "checks")
         self.refresh_state(op.id)
-        return run, sync
+        assert primary is not None
+        return primary, total
 
     def run_is_current(self, op: Operation, run: Run | None = None) -> bool:
-        run = run or self.store.last_run(op.id, self.task(op))
-        if run is None:
-            return False
+        """True when every engine of the operation ran on the current files, mappings and policy."""
         files = self.store.active_files(op.id)
         current_inputs = {r: f.sha256 for r, f in files.items()}
-        return (
-            run.inputs == current_inputs
-            and run.mapping_fp == self.mapping_fp(op.id)
-            and run.policy_version == self.store.operation(op.id).policy_version
-        )
+        policy = self.store.operation(op.id).policy_version
+        fp = self.mapping_fp(op.id)
+        for task in self.tasks(op):
+            r = run if (run is not None and run.task == task) else self.store.last_run(op.id, task)
+            if r is None or r.inputs != current_inputs or r.mapping_fp != fp or r.policy_version != policy:
+                return False
+        return True
 
     # ------------------------------------------------------------------ output
     def cases_for(self, op: Operation, include_output: bool = True) -> list[Case]:
-        """Source cases, plus cases for issues introduced in the proposed output."""
+        """Source cases of every engine, plus cases for issues introduced in the proposed output."""
         task = self.task(op)
-        out = self.store.cases(op.id, task)
+        out: list[Case] = []
+        for t in self.tasks(op):
+            out += self.store.cases(op.id, t)
+        if op.kind == OperationKind.ATTENDANCE and "leave" not in self.tasks(op):
+            out += self.store.cases(op.id, "leave")  # kept visible after the leave file is removed
         return out + self.store.cases(op.id, task + ".output") if include_output else out
 
     def proposed_output(
@@ -371,16 +427,42 @@ class OperationService:
     def unresolved_in_output(
         self, op: Operation, datasets: dict[str, Dataset], result: TaskResult
     ) -> list[str]:
-        """Critical findings in the re-checked output that no resolved case covers (case ids or codes)."""
+        """Critical issues the corrections introduced (no source case) that are not resolved yet.
+
+        Findings that a source case covers are reported by the critical-findings gate, not here.
+        """
         task = self.task(op)
         role_of = {ds.label: r for r, ds in datasets.items()}
         crit = [f for f in result.findings if C.rule_of(f.code, str(f.severity))[2]]
         if not crit:
             return []
+        source = {c.id for c in self.store.cases(op.id, task)}
         resolved = {c.id for c in self.cases_for(op) if c.resolved}
         src_ids = C.case_ids(op.id, task, crit, role_of)
         out_ids = C.case_ids(op.id, task + ".output", crit, role_of)
-        return [o for s, o in zip(src_ids, out_ids, strict=True) if s not in resolved and o not in resolved]
+        return [o for s, o in zip(src_ids, out_ids, strict=True) if s not in source and o not in resolved]
+
+    def ineffective_corrections(
+        self, op: Operation, datasets: dict[str, Dataset], result: TaskResult
+    ) -> list[str]:
+        """Accepted corrections whose finding is still present in the re-checked output (OPS-D02).
+
+        A corrected value or time that leaves the same problem in place (for example a check-out
+        before the check-in of a night shift) does not resolve the case. An accepted salary change
+        that still exceeds the threshold is a deliberate decision and is not counted.
+        """
+        role_of = {ds.label: r for r, ds in datasets.items()}
+        task = self.task(op)
+        present = set(C.case_ids(op.id, task, result.findings, role_of))
+        present |= set(C.case_ids(op.id, task + ".output", result.findings, role_of))
+        return [
+            c.id
+            for c in self.cases_for(op)
+            if c.state == CaseState.ACCEPTED
+            and c.correction in (Correction.VALUE, Correction.TIME)
+            and c.code not in C.DELIBERATE_CODES
+            and c.id in present
+        ]
 
     # ------------------------------------------------------------------ dependency fingerprint
     def dependency_fp(self, op_id: str) -> str:

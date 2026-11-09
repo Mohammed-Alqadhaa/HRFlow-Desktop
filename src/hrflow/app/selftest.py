@@ -96,6 +96,92 @@ def _window_workflow(out: Path, files: dict[str, str]) -> dict[str, Any]:
         app.processEvents()
 
 
+def _operation_package(out: Path) -> dict[str, Any]:
+    """A complete monthly payroll operation on fictional data: import, checks, decisions, package."""
+    from hrflow.demo import synthetic as S
+    from hrflow.importers.loader import ImportRequest
+    from hrflow.operations import cases as C
+    from hrflow.operations.closing import evaluate, generate_package
+    from hrflow.operations.model import Action, Correction
+    from hrflow.operations.service import OperationService, import_file
+    from hrflow.operations.store import OperationStore
+
+    base = out / "operation"
+    base.mkdir(parents=True, exist_ok=True)
+    head = [
+        "Employee ID",
+        "Employee Name",
+        "Basic Salary",
+        "Housing Allowance",
+        "Transport Allowance",
+        "Gross Pay",
+    ]
+    prev = [
+        ["E1", "A", "5000", "1250", "500", "6750"],
+        ["E2", "B", "6000", "1500", "500", "8000"],
+        ["E3", "C", "4500", "1125", "400", "6025"],
+    ]
+    cur = [
+        ["E1", "A", "5000", "1250", "500", "6750"],
+        ["E2", "B", "7500", "1500", "500", "9500"],
+        ["E3", "C", "4500", "1125", "400", "6025"],
+        ["E3", "C", "4500", "1125", "400", "6025"],
+    ]
+    files = {
+        "current": S.write_xlsx(base / "payroll_cur.xlsx", {"Payroll": S.Table(head, cur)}),
+        "previous": S.write_xlsx(base / "payroll_prev.xlsx", {"Payroll": S.Table(head, prev)}),
+        "master": S.write_xlsx(
+            base / "master.xlsx",
+            {
+                "Staff": S.Table(
+                    ["Employee ID", "Status"], [["E1", "Active"], ["E2", "Active"], ["E3", "Active"]]
+                )
+            },
+        ),
+    }
+    store = OperationStore(base / "state" / "ops.db")  # never the user's own operations database
+    try:
+        svc = OperationService(store)
+        op = svc.create("payroll", "2026-10", str(base / "workspace"), "Self-test closing", {})
+        ds = {}
+        for role, path in files.items():
+            req = ImportRequest(str(path))
+            d, size, digest = import_file(req)
+            svc.register(op, role, req, d, size, digest, "self-test")
+            ds[role] = d
+            store.save_mapping(op.id, role, svc.suggest(op, role, d))
+        op = store.operation(op.id)
+        review = svc.mapping_review(op, ds, store.mappings(op.id))
+        if review.needs_confirmation:
+            store.save_mapping(op.id, "current", store.mapping(op.id, "current") or {}, review.fingerprint)
+        op = store.operation(op.id)
+        svc.record_run(op, ds, svc.compute_all(op, ds), svc.stamp())
+        cases = svc.cases_for(op)
+        for c in cases:
+            if c.correction == Correction.RETAIN:
+                c = C.decide(
+                    store, c.id, Action.PROPOSE, c.version, "duplicate", "self-test", retain_row=c.rows[0]
+                )
+                C.decide(store, c.id, Action.ACCEPT, c.version, "", "self-test")
+            elif c.critical:
+                C.decide(store, c.id, Action.CONFIRM, c.version, "self-test", "self-test")
+            else:
+                C.decide(store, c.id, Action.EXCEPTION, c.version, "self-test", "self-test")
+        report = evaluate(svc, store.operation(op.id), ds)
+        if not report.ready:
+            raise AssertionError("closing gates: " + ", ".join(c.id for c in report.blockers))
+        pkg = generate_package(svc, store.operation(op.id), ds, "en", "self-test")
+        if pkg.status != "valid":
+            raise AssertionError("package verification failed")
+        return {
+            "cases": len(cases),
+            "package_files": len(list(Path(pkg.folder).iterdir())),
+            "verification_steps": len(pkg.verification["steps"]),
+        }
+    finally:
+        store.close()
+
+
 def run_self_test(output_dir: str) -> int:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -206,6 +292,7 @@ def run_self_test(output_dir: str) -> int:
             raise AssertionError("malformed CSV was imported")
 
         step("malformed CSV refused", malformed_csv)
+        step("monthly operation: payroll closing package", lambda: _operation_package(out))
         if files:
             step("application window workflow (offscreen)", lambda: _window_workflow(out, files))
         exports = out / "exports"

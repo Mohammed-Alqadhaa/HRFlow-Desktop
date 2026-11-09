@@ -1,0 +1,142 @@
+{
+  "lang": "en",
+  "theme": "dark",
+  "steps": [
+    {
+      "step": "payroll checks",
+      "cases": 83,
+      "files": 4
+    },
+    {
+      "step": "closing before review",
+      "ready": false,
+      "blockers": [
+        "critical_reviewed",
+        "outstanding_recorded",
+        "output_recheck",
+        "output_schema"
+      ]
+    },
+    {
+      "step": "bridge with gross mapped to basic",
+      "ok": false,
+      "confirmations": [
+        "bridge.money_role_mismatch"
+      ]
+    },
+    {
+      "step": "bridge after fixing the mapping",
+      "ok": true,
+      "blocks": 0,
+      "issues": []
+    },
+    {
+      "step": "closing after review",
+      "ready": true,
+      "statuses": {
+        "files_present": "pass",
+        "import_integrity": "pass",
+        "mappings_verified": "pass",
+        "processing_current": "pass",
+        "critical_reviewed": "pass",
+        "corrections_decided": "pass",
+        "outstanding_recorded": "exception",
+        "record_reconciliation": "pass",
+        "output_recheck": "pass",
+        "output_schema": "pass"
+      }
+    },
+    {
+      "step": "package",
+      "status": "valid",
+      "files": [
+        "Change_Audit_Log.csv",
+        "Exceptions_Pending.xlsx",
+        "Exceptions_Resolved.xlsx",
+        "Monthly_Closing_Summary.pdf",
+        "Package_Manifest.json",
+        "Payroll_Changes.xlsx",
+        "Payroll_Proposed_For_Import.xlsx"
+      ],
+      "verification": [
+        [
+          "ver.schema",
+          true,
+          ""
+        ],
+        [
+          "ver.rows",
+          true,
+          "983/983"
+        ],
+        [
+          "ver.values",
+          true,
+          "0"
+        ],
+        [
+          "ver.ids",
+          true,
+          "983"
+        ],
+        [
+          "ver.amounts",
+          true,
+          "BasicSalary: 16827389.38"
+        ],
+        [
+          "ver.amounts",
+          true,
+          "Housing: 4194837.69"
+        ],
+        [
+          "ver.amounts",
+          true,
+          "Transport: 723500.00"
+        ],
+        [
+          "ver.authorised",
+          true,
+          "0"
+        ],
+        [
+          "ver.file_rows",
+          true,
+          "Payroll_Changes.xlsx: 6/6"
+        ],
+        [
+          "ver.file_rows",
+          true,
+          "Exceptions_Resolved.xlsx: 56/56"
+        ],
+        [
+          "ver.file_rows",
+          true,
+          "Exceptions_Pending.xlsx: 30/30"
+        ],
+        [
+          "ver.file_rows",
+          true,
+          "Change_Audit_Log.csv: 92/92"
+        ],
+        [
+          "ver.pdf",
+          true,
+          "1"
+        ],
+        [
+          "ver.manifest",
+          true,
+          ""
+        ]
+      ]
+    },
+    {
+      "step": "attendance output",
+      "added": 1,
+      "reconciled": true,
+      "cases": 319
+    }
+  ],
+  "note": "Routine confirmations of the remaining cases were recorded with the same decide() call the Resolution Center buttons use."
+}

@@ -1,0 +1,98 @@
+{
+  "dataset": "qa/horizon (synthetic punch log)",
+  "cases": 325,
+  "added_punches": 5,
+  "package_files": [
+    "Attendance_Corrections.xlsx",
+    "Attendance_Proposed_For_Import.xlsx",
+    "Change_Audit_Log.csv",
+    "Exceptions_Pending.xlsx",
+    "Exceptions_Resolved.xlsx",
+    "Monthly_Closing_Summary.pdf",
+    "Package_Manifest.json"
+  ],
+  "checks": [
+    {
+      "check": "attendance findings match the Horizon ground truth",
+      "passed": true,
+      "detail": "303 / 303"
+    },
+    {
+      "check": "leave reconciliation ran in the same operation",
+      "passed": true,
+      "detail": "16 leave findings"
+    },
+    {
+      "check": "cases created for both engines",
+      "passed": true,
+      "detail": "319 cases"
+    },
+    {
+      "check": "gate refuses corrections that do not resolve their finding",
+      "passed": true,
+      "detail": "3 refused: night-shift days"
+    },
+    {
+      "check": "closing gates pass",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "package verified by HRFlow itself",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "corrected punch log keeps the source columns",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "record count = source + accepted punches",
+      "passed": true,
+      "detail": "39041 = 39036 + 5"
+    },
+    {
+      "check": "source rows unchanged, in order",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "added punches exactly as intended",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "recalculated: the corrected days no longer miss a punch",
+      "passed": true,
+      "detail": "5 days fixed"
+    },
+    {
+      "check": "missing-punch findings drop by exactly the corrections",
+      "passed": true,
+      "detail": "33 -> 28"
+    },
+    {
+      "check": "corrections file lists every added punch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "manifest checksums match the files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "manifest input fingerprints = the source files",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source files unchanged",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "passed": 16,
+  "total": 16
+}
