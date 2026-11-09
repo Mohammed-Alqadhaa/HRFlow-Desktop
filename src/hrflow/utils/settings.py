@@ -26,6 +26,7 @@ class Settings:
     reduce_motion: bool = False
     sidebar_collapsed: bool = False
     keep_history: bool = True
+    reviewer_label: str = ""  # optional name shown with locally recorded decisions (not an identity check)
 
     @property
     def max_file_bytes(self) -> int:

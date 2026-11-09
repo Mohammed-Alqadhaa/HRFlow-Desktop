@@ -460,7 +460,20 @@ def run_payroll(t: TaskInputs, p: Progress) -> TaskResult:
         raise ConfigError("err.mapping_blocked", text=" ".join(i.message() for i in review.blocks))
     if not review.confirmed_by(t.extra.get("mapping_confirmed")):
         raise ConfigError("err.mapping_unconfirmed", text=" ".join(i.message() for i in review.confirmations))
-    cfg = PayrollConfig(
+    res = precheck_payroll(cur, payroll_config(t), t.one("previous"), ot, master, p)
+    res.rules.append(
+        (
+            "rule.mapping_check",
+            "rule.mapping_check_confirmed" if review.needs_confirmation else "rule.mapping_check_ok",
+        )
+    )
+    return res
+
+
+def payroll_config(t: TaskInputs) -> PayrollConfig:
+    """The typed payroll configuration for these inputs (also used to re-check a proposed output)."""
+    ot, master = t.one("overtime"), t.one("master")
+    return PayrollConfig(
         id_column=_need_col(t.col("current", "employee_id"), "role.employee_id"),
         amount_columns=t.cols("current", "amount_columns"),
         name_column=t.col("current", "name"),
@@ -492,14 +505,6 @@ def run_payroll(t: TaskInputs, p: Progress) -> TaskResult:
         period_start=_date(t.opt("period_start")),
         date_format=t.opt("date_format", "auto"),
     )
-    res = precheck_payroll(cur, cfg, t.one("previous"), ot, master, p)
-    res.rules.append(
-        (
-            "rule.mapping_check",
-            "rule.mapping_check_confirmed" if review.needs_confirmation else "rule.mapping_check_ok",
-        )
-    )
-    return res
 
 
 def run_contracts(t: TaskInputs, p: Progress) -> TaskResult:

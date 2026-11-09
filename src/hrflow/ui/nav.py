@@ -59,6 +59,7 @@ ITEM_HEIGHT = 42
 # Each page keeps one colour everywhere in the menu (icon tile, selection band, glow).
 HUES = {
     "home": "accent",
+    "operations": "hue_violet",
     "inspect": "hue_violet",
     "attendance": "hue_teal",
     "employees": "hue_blue",
@@ -446,6 +447,7 @@ class Sidebar(QWidget):
         self._group_tasks = {g: tasks for g, (_t, _i, tasks) in groups.items()}
         self._overline(hl, tr("nav.main_menu"), first=True)
         self._add(hl, "home", tr("nav.home"), "dashboard")
+        self._add(hl, "operations", tr("nav.operations"), "calendar")
         for cat, keys in CATEGORIES:
             self._overline(hl, tr(cat))
             for k in keys:

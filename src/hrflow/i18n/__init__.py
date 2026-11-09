@@ -11,11 +11,17 @@ import re
 from typing import Any
 
 from hrflow.i18n.catalog import UI_STRINGS
+from hrflow.i18n.catalog_ops import UI_OPS
 from hrflow.i18n.catalog_v11 import UI_V11
 from hrflow.i18n.findings_catalog import MESSAGES, TITLES
 
 FINDINGS: dict[str, tuple[str, str]] = dict(MESSAGES)
-UI: dict[str, tuple[str, str]] = {**UI_STRINGS, **UI_V11, **{"code." + k: v for k, v in TITLES.items()}}
+UI: dict[str, tuple[str, str]] = {
+    **UI_STRINGS,
+    **UI_V11,
+    **UI_OPS,
+    **{"code." + k: v for k, v in TITLES.items()},
+}
 _KEY_LIKE = re.compile(r"^[a-z_]+\.[a-z_.]+$")
 
 _current = "en"

@@ -179,6 +179,7 @@ class Dashboard(QWidget):
     open_record = Signal(object)
     quick_run = Signal(object)
     manage_workflows = Signal()
+    open_operations = Signal()
 
     def __init__(self, history: History, profiles: ProfileStore) -> None:
         super().__init__()
@@ -258,6 +259,11 @@ class Dashboard(QWidget):
             qr.setStyleSheet(f"padding-{'left' if is_rtl() else 'right'}: 30px;")
             self.quick_run_btn = qr
             row.addWidget(qr, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.ops_btn = button(
+            tr("dash.operations"), "ghost", "calendar", tr("dash.operations_tip"), self.open_operations.emit
+        )
+        self.ops_btn.setMinimumHeight(36)
+        row.addWidget(self.ops_btn, 0, Qt.AlignmentFlag.AlignVCenter)
         self.inspect_btn = button(
             tr("dash.inspect_title"), "primary", "upload", tr("shortcut.open"), self.inspect_file.emit
         )

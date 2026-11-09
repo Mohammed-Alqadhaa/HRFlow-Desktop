@@ -55,6 +55,7 @@ from hrflow.ui import icons, motion, theme
 from hrflow.ui.components import icon_button
 from hrflow.ui.dashboard import Dashboard
 from hrflow.ui.nav import Sidebar
+from hrflow.ui.ops_page import OperationsPage
 from hrflow.ui.pages import SettingsPage
 from hrflow.ui.task_panel import GroupPage, TaskPanel
 from hrflow.ui.widgets import FILE_FILTER
@@ -316,7 +317,10 @@ class MainWindow(QMainWindow):
         self.dashboard.open_record.connect(self.open_record)
         self.dashboard.quick_run.connect(self.quick_run)
         self.dashboard.manage_workflows.connect(lambda: self.open_settings("workflows"))
+        self.dashboard.open_operations.connect(lambda: self.navigate("operations"))
         self._add_page("home", self.dashboard)
+        self.operations = OperationsPage(settings, profiles)
+        self._add_page("operations", self.operations)
         for key, title, icon_name, tasks in GROUPS:
             page = GroupPage(key, title, icon_name, tasks, settings, profiles, self.history)
             page.panel_created.connect(self._panel_created)
@@ -463,6 +467,7 @@ class MainWindow(QMainWindow):
         for p in self.profiles.profiles():
             items.append(("workflow", tr("palette.run_workflow", name=p.name), "bookmark", p))
         items.append(("page", tr("nav.home"), "home", "home"))
+        items.append(("page", tr("nav.operations"), "calendar", "operations"))
         items.append(("page", tr("nav.settings"), "settings", "settings"))
         return items
 
@@ -542,6 +547,8 @@ class MainWindow(QMainWindow):
             self.command_palette.move((self.width() - self.command_palette.width()) // 2, 70)
 
     def busy(self) -> bool:
+        if self.operations.busy():
+            return True
         return any(
             p._worker is not None or any(s.busy() for s in p.slots.values())
             for p in self.task_panels.values()
@@ -557,4 +564,7 @@ class MainWindow(QMainWindow):
                 p.cancel()
                 for s in p.slots.values():
                     s.cancel()
+            if self.operations.ctl is not None:
+                self.operations.ctl.cancel()
+        self.operations.close_store()
         event.accept()

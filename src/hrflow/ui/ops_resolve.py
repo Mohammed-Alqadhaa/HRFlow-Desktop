@@ -1,0 +1,612 @@
+"""Resolution Center: filters on the left, cases in the middle, details and actions on the right.
+
+Every action calls :func:`hrflow.operations.cases.decide` with the case version that is on screen, so
+a repeated click records nothing. Corrections and acceptances are item-level; the batch bar offers only
+the safe actions (confirm / request review / defer / record exception) and refuses critical cases.
+"""
+
+from __future__ import annotations
+
+from functools import partial
+from typing import Any
+
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, QTimer, Signal
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QButtonGroup,
+    QFrame,
+    QHBoxLayout,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QRadioButton,
+    QScrollArea,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
+
+from hrflow.core.models import ROW_COL
+from hrflow.i18n import finding_message, tr
+from hrflow.operations import cases as C
+from hrflow.operations.model import Action, Case, CaseState, Correction, allowed
+from hrflow.operations.store import StaleVersionError
+from hrflow.ui import icons, motion, theme
+from hrflow.ui.components import Badge, Card, button, divider, label, toast
+from hrflow.ui.ops_common import OpsController, clear_layout, error_text
+from hrflow.ui.tables import DataTable
+
+STATE_TONE = {
+    CaseState.OPEN: "error",
+    CaseState.UNDER_REVIEW: "review",
+    CaseState.PROPOSED: "accent",
+    CaseState.CONFIRMED: "success",
+    CaseState.ACCEPTED: "success",
+    CaseState.DEFERRED: "warning",
+    CaseState.REJECTED: "review",
+    CaseState.CLOSED: "text3",
+}
+
+# left-hand filters: key -> predicate
+FILTERS: list[tuple[str, Any]] = [
+    ("needs_action", lambda c: c.outstanding),
+    ("critical", lambda c: c.critical and c.outstanding),
+    ("proposed", lambda c: c.state == CaseState.PROPOSED),
+    ("under_review", lambda c: c.state == CaseState.UNDER_REVIEW),
+    ("deferred", lambda c: c.state == CaseState.DEFERRED),
+    ("accepted", lambda c: c.state == CaseState.ACCEPTED),
+    ("confirmed", lambda c: c.state == CaseState.CONFIRMED),
+    ("closed", lambda c: c.state == CaseState.CLOSED),
+    ("all", lambda c: True),
+]
+
+
+class CaseModel(QAbstractTableModel):
+    COLS = ("case", "issue", "employee", "where", "original", "proposed", "state")
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.all: list[Case] = []
+        self.rows: list[Case] = []
+
+    def set_cases(self, cases: list[Case], keep: list[str] | None = None) -> None:
+        self.beginResetModel()
+        self.all = cases
+        self.rows = cases
+        self.endResetModel()
+
+    def apply(self, pred: Any, text: str, category: str | None) -> None:
+        t = text.strip().casefold()
+        self.beginResetModel()
+        self.rows = [
+            c
+            for c in self.all
+            if pred(c)
+            and (category is None or c.category == category)
+            and (
+                not t
+                or t in (c.employee_key or "").casefold()
+                or t in c.id.casefold()
+                or t in tr(f"code.{c.code}").casefold()
+                or t in (c.column or "").casefold()
+            )
+        ]
+        self.endResetModel()
+
+    def rowCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:  # noqa: B008
+        return 0 if parent.isValid() else len(self.rows)
+
+    def columnCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:  # noqa: B008
+        return 0 if parent.isValid() else len(self.COLS)
+
+    def headerData(
+        self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole
+    ) -> Any:
+        if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
+            return tr(f"ops.cm.{self.COLS[section]}")
+        return None
+
+    def data(
+        self, index: QModelIndex | QPersistentModelIndex, role: int = Qt.ItemDataRole.DisplayRole
+    ) -> Any:
+        if not index.isValid():
+            return None
+        c = self.rows[index.row()]
+        col = self.COLS[index.column()]
+        if role == Qt.ItemDataRole.DisplayRole:
+            if col == "case":
+                return c.id
+            if col == "issue":
+                return tr(f"code.{c.code}")
+            if col == "employee":
+                return c.employee_key or "—"
+            if col == "where":
+                return c.date or c.column or "—"
+            if col == "original":
+                return c.original_value or ""
+            if col == "proposed":
+                if c.correction == Correction.RETAIN and c.retain_row is not None:
+                    return tr("ops.keep_row", row=c.retain_row)
+                if c.correction == Correction.EXCLUDE and c.state in (CaseState.PROPOSED, CaseState.ACCEPTED):
+                    return tr("ops.excluded_record")
+                return c.proposed_value or ""
+            if col == "state":
+                return tr(f"state.{c.state}")
+        if role == Qt.ItemDataRole.ForegroundRole and col == "state":
+            return QColor(theme.color(STATE_TONE.get(c.state, "text2")))
+        if role == Qt.ItemDataRole.DecorationRole and col == "issue":
+            sev = "error" if c.critical and c.outstanding else c.severity
+            return icons.icon(icons.SEVERITY_ICON.get(sev, "info"), sev, 14)
+        if role == Qt.ItemDataRole.ToolTipRole and col == "issue":
+            return finding_message(c.code, c.params)
+        return None
+
+    def case(self, row: int) -> Case:
+        return self.rows[row]
+
+
+class CaseDetails(QScrollArea):
+    """The selected case: what was found, the values, the actions allowed now and the history."""
+
+    decided = Signal(str)
+
+    def __init__(self, ctl: OpsController) -> None:
+        super().__init__()
+        self.ctl = ctl
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.host = QWidget()
+        self.host.setObjectName("Transparent")
+        self.setWidget(self.host)
+        self.lay = QVBoxLayout(self.host)
+        self.lay.setContentsMargins(4, 4, 4, 4)
+        self.lay.setSpacing(10)
+        self.case: Case | None = None
+        self.show_empty()
+
+    def show_empty(self) -> None:
+        clear_layout(self.lay)
+        self.case = None
+        hint = label(tr("ops.res.pick"), "muted", wrap=True)
+        hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lay.addStretch(1)
+        self.lay.addWidget(hint)
+        self.lay.addStretch(1)
+
+    # ------------------------------------------------------------------ building
+    def show_case(self, case: Case) -> None:
+        clear_layout(self.lay)
+        self.case = case
+        head = QHBoxLayout()
+        title = label(tr(f"code.{case.code}"), "subtitle", wrap=True)
+        head.addWidget(title, 1)
+        self.state_badge = Badge(tr(f"state.{case.state}"), STATE_TONE.get(case.state, "info"))
+        head.addWidget(self.state_badge, 0, Qt.AlignmentFlag.AlignTop)
+        self.lay.addLayout(head)
+        badges = QHBoxLayout()
+        badges.setSpacing(6)
+        badges.addWidget(Badge(tr(f"sev.{case.severity}"), case.severity))
+        if case.critical:
+            badges.addWidget(Badge(tr("ops.res.critical"), "error"))
+        badges.addWidget(Badge(tr(case.category), "info"))
+        badges.addStretch(1)
+        self.lay.addLayout(badges)
+        self.lay.addWidget(label(finding_message(case.code, case.params), "body", wrap=True))
+
+        facts = Card(padding=12, spacing=4)
+        rows = [
+            ("ops.res.case", case.id),
+            ("ops.res.employee", case.employee_key or "—"),
+            ("ops.res.source", f"{self.ctl.role_label(case.role)} · {case.source_label}"),
+            ("ops.res.rows", ", ".join(str(r) for r in case.rows) or "—"),
+        ]
+        if case.column:
+            rows.append(("ops.res.column", case.column))
+        if case.date:
+            rows.append(("ops.res.day", case.date))
+        if case.correction not in (Correction.RETAIN,):
+            rows.append(("ops.res.original", case.original_value or "—"))
+        if case.proposed_value:
+            rows.append(("ops.res.proposed", case.proposed_value))
+        if case.exception_reason:
+            rows.append(("ops.res.exception", case.exception_reason))
+        for k, v in rows:
+            r = QHBoxLayout()
+            r.addWidget(label(tr(k), "caption"))
+            r.addStretch(1)
+            val = label(str(v), "body")
+            val.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            r.addWidget(val)
+            facts.lay.addLayout(r)
+        self.lay.addWidget(facts)
+
+        if case.state == CaseState.CLOSED:
+            self.lay.addWidget(label(tr("ops.res.closed_note"), "caption", wrap=True))
+        else:
+            self._actions(case)
+        self._history(case)
+        self.lay.addStretch(1)
+        motion.fade_in(self.host, motion.FAST)
+
+    def _actions(self, case: Case) -> None:
+        box = Card(padding=12, spacing=8)
+        box.lay.addWidget(label(tr("ops.res.decide"), "subtitle"))
+        self.value: QLineEdit | None = None
+        self.retain_group: QButtonGroup | None = None
+        can_propose = allowed(Action.PROPOSE, case.state) and case.correction != Correction.NONE
+        if can_propose and case.correction in (Correction.VALUE, Correction.TIME):
+            self.value = QLineEdit()
+            self.value.setPlaceholderText(
+                tr("ops.res.time_placeholder")
+                if case.correction == Correction.TIME
+                else tr("ops.res.value_placeholder")
+            )
+            if case.proposed_value:
+                self.value.setText(case.proposed_value)
+            self.value.textChanged.connect(self._preview_impact)
+            box.lay.addWidget(label(tr("ops.res.new_value"), "caption"))
+            box.lay.addWidget(self.value)
+            self.impact = label("", "caption", wrap=True)
+            box.lay.addWidget(self.impact)
+        if can_propose and case.correction == Correction.RETAIN:
+            box.lay.addWidget(label(tr("ops.res.keep_which"), "caption"))
+            self.retain_group = QButtonGroup(box)
+            for r in case.rows:
+                rb = QRadioButton(self._row_summary(case, r))
+                rb.setProperty("row", r)
+                rb.setChecked(case.retain_row == r)
+                self.retain_group.addButton(rb)
+                box.lay.addWidget(rb)
+            box.lay.addWidget(label(tr("ops.res.keep_note"), "caption", wrap=True))
+        self.reason = QLineEdit()
+        self.reason.setPlaceholderText(tr("ops.res.reason_placeholder"))
+        box.lay.addWidget(self.reason)
+        buttons: list[Any] = []
+
+        def add(action: Action, key: str, variant: str = "ghost") -> None:
+            if not allowed(action, case.state):
+                return
+            if action == Action.PROPOSE and case.correction == Correction.NONE:
+                return
+            if action == Action.EXCEPTION and case.critical:
+                return
+            b = button(tr(key), variant, on_click=partial(self._do, action))
+            b.setProperty("ops_action", str(action))
+            buttons.append(b)
+
+        add(
+            Action.PROPOSE,
+            "ops.act.propose_exclude" if case.correction == Correction.EXCLUDE else "ops.act.propose",
+            "primary",
+        )
+        add(Action.ACCEPT, "ops.act.accept", "primary")
+        add(Action.REJECT, "ops.act.reject")
+        add(Action.CONFIRM, "ops.act.confirm")
+        add(Action.REVIEW, "ops.act.review")
+        add(Action.DEFER, "ops.act.defer")
+        add(Action.EXCEPTION, "ops.act.exception")
+        add(Action.REOPEN, "ops.act.reopen")
+        for i in range(0, len(buttons), 3):  # rows of three keep the panel usable on small laptops
+            row = QHBoxLayout()
+            row.setSpacing(6)
+            for b in buttons[i : i + 3]:
+                row.addWidget(b)
+            row.addStretch(1)
+            box.lay.addLayout(row)
+        box.lay.addWidget(
+            label(
+                tr("ops.res.local_note", who=self.ctl.reviewer() or tr("ops.res.no_label")),
+                "caption",
+                wrap=True,
+            )
+        )
+        self.lay.addWidget(box)
+
+    def _row_summary(self, case: Case, row: int) -> str:
+        ds = self.ctl.datasets.get(case.role)
+        if ds is None:
+            return tr("ops.res.row", row=row)
+        rec = ds.df.filter(ds.df[ROW_COL] == row)
+        if rec.height == 0:
+            return tr("ops.res.row", row=row)
+        vals = [f"{c}: {rec[c][0]}" for c in ds.columns[:6] if rec[c][0] not in (None, "")]
+        return tr("ops.res.row", row=row) + " — " + " · ".join(vals)
+
+    def _preview_impact(self) -> None:
+        if self.case is None or self.value is None:
+            return
+        from hrflow.validation.values import parse_decimal
+
+        new = parse_decimal(self.value.text())
+        old = parse_decimal(self.case.original_value)
+        if new is not None and old is not None and self.case.code in C.MONEY_CODES:
+            self.impact.setText(tr("ops.res.impact", old=str(old), new=str(new), diff=str(new - old)))
+        else:
+            self.impact.setText("")
+
+    def _history(self, case: Case) -> None:
+        hist = self.ctl.store.decisions(case.id)
+        self.lay.addWidget(divider())
+        self.lay.addWidget(label(tr("ops.res.history", n=len(hist)), "subtitle"))
+        if not hist:
+            self.lay.addWidget(label(tr("ops.res.no_history"), "caption"))
+        for d in reversed(hist):
+            text = tr(
+                "ops.res.hist_line",
+                at=d.at.replace("T", " "),
+                action=tr(f"act.{d.action}"),
+                frm=tr(f"state.{d.from_state}"),
+                to=tr(f"state.{d.to_state}"),
+            )
+            item = QVBoxLayout()
+            item.setSpacing(1)
+            item.addWidget(label(text, "caption", wrap=True))
+            detail = []
+            if d.proposed_value:
+                detail.append(tr("ops.res.hist_value", value=d.proposed_value))
+            if d.retain_row is not None:
+                detail.append(tr("ops.keep_row", row=d.retain_row))
+            if d.reason:
+                detail.append(tr(d.reason) if d.reason.startswith("sys.") else d.reason)
+            if d.entered_by:
+                detail.append(tr("ops.res.hist_by", who=d.entered_by))
+            if detail:
+                item.addWidget(label(" · ".join(detail), "body", wrap=True))
+            self.lay.addLayout(item)
+
+    # ------------------------------------------------------------------ actions
+    def _do(self, action: Action) -> None:
+        if self.case is None:
+            return
+        case = self.case
+        value = self.value.text() if self.value is not None else None
+        retain = None
+        checked = self.retain_group.checkedButton() if self.retain_group is not None else None
+        if checked is not None:
+            retain = checked.property("row")
+        op = self.ctl.op
+        decimals = int((op.options if op else {}).get("max_decimals", 2) or 2)
+        ids: set[str] | None = None
+        ds = self.ctl.datasets.get(case.role)
+        mapping = self.ctl.store.mapping(case.operation_id, case.role) or {}
+        id_col = mapping.get("employee_id")
+        if ds is not None and isinstance(id_col, str) and id_col in ds.columns:
+            ids = {str(v).strip() for v in ds.df[id_col].drop_nulls().to_list()}
+        try:
+            after = C.decide(
+                self.ctl.store,
+                case.id,
+                action,
+                case.version,
+                self.reason.text(),
+                self.ctl.reviewer(),
+                value=value,
+                retain_row=retain,
+                max_decimals=decimals,
+                existing_ids=ids,
+            )
+        except StaleVersionError:
+            toast(self, tr("err.ops_stale_case"), "review")
+            self.decided.emit(case.id)
+            return
+        except C.DecisionError as exc:
+            toast(self, exc.user_message(), "error")
+            if action in (Action.PROPOSE, Action.DEFER, Action.EXCEPTION, Action.CONFIRM, Action.REJECT):
+                self.reason.setFocus()
+            return
+        except Exception as exc:  # pragma: no cover - shown to the user, never hidden
+            toast(self, error_text(exc), "error")
+            return
+        if after.version != case.version:
+            toast(self, tr("ops.res.recorded", state=tr(f"state.{after.state}")), "success")
+        self.decided.emit(case.id)
+
+
+class ResolutionCenter(QWidget):
+    open_stage = Signal(str)
+
+    def __init__(self, ctl: OpsController) -> None:
+        super().__init__()
+        self.ctl = ctl
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(10)
+        top = QHBoxLayout()
+        self.filter_toggle = button(tr("ops.res.filters"), "ghost", "filter", on_click=self._toggle_filters)
+        top.addWidget(self.filter_toggle)
+        self.search = QLineEdit()
+        self.search.setProperty("role", "search")
+        self.search.setPlaceholderText(tr("ops.res.search"))
+        self.search.addAction(icons.icon("search", "text3", 16), QLineEdit.ActionPosition.LeadingPosition)
+        self.search.textChanged.connect(lambda _t: self._apply())
+        top.addWidget(self.search, 1)
+        self.summary = label("", "caption")
+        top.addWidget(self.summary)
+        lay.addLayout(top)
+
+        self.batch = QFrame()
+        self.batch.setProperty("surface", "banner")
+        self.batch.setProperty("tone", "info")
+        bl = QHBoxLayout(self.batch)
+        bl.setContentsMargins(12, 8, 12, 8)
+        self.batch_label = label("", "body")
+        bl.addWidget(self.batch_label)
+        self.batch_reason = QLineEdit()
+        self.batch_reason.setPlaceholderText(tr("ops.res.batch_reason"))
+        bl.addWidget(self.batch_reason, 1)
+        for action, key in (
+            (Action.CONFIRM, "ops.act.confirm"),
+            (Action.REVIEW, "ops.act.review"),
+            (Action.DEFER, "ops.act.defer"),
+            (Action.EXCEPTION, "ops.act.exception"),
+        ):
+            b = button(tr(key), "ghost", on_click=partial(self._batch, action))
+            b.setProperty("ops_batch", str(action))
+            bl.addWidget(b)
+        self.batch.hide()
+        lay.addWidget(self.batch)
+
+        self.split = QSplitter(Qt.Orientation.Horizontal)
+        self.split.setChildrenCollapsible(True)
+        # left: filters and categories
+        left = QWidget()
+        ll = QVBoxLayout(left)
+        ll.setContentsMargins(0, 0, 6, 0)
+        ll.setSpacing(6)
+        ll.addWidget(label(tr("ops.res.show"), "overline"))
+        self.filters = QListWidget()
+        self.filters.setProperty("surface", "plain")
+        self.filters.currentRowChanged.connect(lambda _r: self._apply())
+        ll.addWidget(self.filters, 3)
+        ll.addWidget(label(tr("ops.res.categories"), "overline"))
+        self.cats = QListWidget()
+        self.cats.setProperty("surface", "plain")
+        self.cats.currentRowChanged.connect(lambda _r: self._apply())
+        ll.addWidget(self.cats, 2)
+        self.left = left
+        self.split.addWidget(left)
+        # centre: cases
+        self.model = CaseModel()
+        self.table = DataTable(self.model)
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.table.selectionModel().selectionChanged.connect(lambda *_a: self._selected())
+        self.split.addWidget(self.table)
+        # right: details
+        self.details = CaseDetails(ctl)
+        self.details.decided.connect(self._after_decision)
+        self.split.addWidget(self.details)
+        self.split.setStretchFactor(0, 0)
+        self.split.setStretchFactor(1, 3)
+        self.split.setStretchFactor(2, 2)
+        self.split.setSizes([210, 640, 420])
+        lay.addWidget(self.split, 1)
+        self._pending_select: str | None = None
+        self._only_ids: set[str] | None = None
+
+    # ------------------------------------------------------------------ data
+    def refresh(self, select: str | None = None) -> None:
+        op = self.ctl.op
+        if op is None:
+            return
+        cases = self.ctl.service.cases_for(op)
+        current_filter = (
+            self.filters.currentItem().data(Qt.ItemDataRole.UserRole) if self.filters.currentItem() else None
+        )
+        current_cat = (
+            self.cats.currentItem().data(Qt.ItemDataRole.UserRole) if self.cats.currentItem() else None
+        )
+        self.filters.blockSignals(True)
+        self.filters.clear()
+        for key, pred in FILTERS:
+            n = sum(1 for c in cases if pred(c))
+            it = QListWidgetItem(f"{tr(f'ops.flt.{key}')}  {n:,}")
+            it.setData(Qt.ItemDataRole.UserRole, key)
+            self.filters.addItem(it)
+        keys = [k for k, _p in FILTERS]
+        self.filters.setCurrentRow(keys.index(current_filter) if current_filter in keys else 0)
+        self.filters.blockSignals(False)
+        self.cats.blockSignals(True)
+        self.cats.clear()
+        counts: dict[str, int] = {}
+        for c in cases:
+            if c.outstanding:
+                counts[c.category] = counts.get(c.category, 0) + 1
+        all_item = QListWidgetItem(tr("ops.res.all_categories"))
+        all_item.setData(Qt.ItemDataRole.UserRole, None)
+        self.cats.addItem(all_item)
+        for cat in sorted({c.category for c in cases}):
+            it = QListWidgetItem(f"{tr(cat)}  {counts.get(cat, 0):,}")
+            it.setData(Qt.ItemDataRole.UserRole, cat)
+            self.cats.addItem(it)
+        idx = next(
+            (
+                i
+                for i in range(self.cats.count())
+                if self.cats.item(i).data(Qt.ItemDataRole.UserRole) == current_cat
+            ),
+            0,
+        )
+        self.cats.setCurrentRow(idx)
+        self.cats.blockSignals(False)
+        self.model.set_cases(cases)
+        k = C.counts(cases)
+        self.summary.setText(
+            tr("ops.res.summary", open=k.open, critical=k.critical_open, resolved=k.resolved)
+        )
+        self._apply(select)
+
+    def show_only(self, ids: list[str]) -> None:
+        """Show just these cases (used by closing blockers)."""
+        self._only_ids = set(ids)
+        self.filters.setCurrentRow(len(FILTERS) - 1)
+        self._apply()
+
+    def _apply(self, select: str | None = None) -> None:
+        item = self.filters.currentItem()
+        key = item.data(Qt.ItemDataRole.UserRole) if item else "needs_action"
+        pred = dict(FILTERS).get(key, FILTERS[0][1])
+        only = self._only_ids
+        cat_item = self.cats.currentItem()
+        cat = cat_item.data(Qt.ItemDataRole.UserRole) if cat_item else None
+        self.model.apply((lambda c: c.id in only) if only is not None else pred, self.search.text(), cat)
+        if only is not None:
+            self._only_ids = None
+        motion.fade_in(self.table.viewport(), motion.FAST)
+        target = select or (self.details.case.id if self.details.case else None)
+        row = next((i for i, c in enumerate(self.model.rows) if c.id == target), None)
+        if row is not None:
+            self.table.selectRow(row)
+        elif self.model.rows:
+            self.table.selectRow(0)
+        else:
+            self.details.show_empty()
+
+    def _selected(self) -> None:
+        rows = sorted({i.row() for i in self.table.selectionModel().selectedRows()})
+        if len(rows) > 1:
+            self.batch_label.setText(tr("ops.res.selected", n=len(rows)))
+            if not self.batch.isVisible():
+                self.batch.show()
+                motion.fade_in(self.batch, motion.FAST)
+        else:
+            self.batch.hide()
+        if rows:
+            case = self.model.case(rows[0])
+            if (
+                self.details.case is None
+                or self.details.case.id != case.id
+                or self.details.case.version != case.version
+            ):
+                self.details.show_case(case)
+
+    def _after_decision(self, case_id: str) -> None:
+        self.ctl.notify()
+        QTimer.singleShot(0, lambda: self.refresh(case_id))
+
+    def _batch(self, action: Action) -> None:
+        rows = sorted({i.row() for i in self.table.selectionModel().selectedRows()})
+        ids = [self.model.case(r).id for r in rows]
+        try:
+            changed, refused = C.batch_decide(
+                self.ctl.store, ids, action, self.batch_reason.text(), self.ctl.reviewer()
+            )
+        except C.DecisionError as exc:
+            toast(self, exc.user_message(), "error")
+            return
+        self.batch_reason.clear()
+        tone = "success" if not refused else "review"
+        toast(self, tr("ops.res.batch_done", n=changed, refused=len(refused)), tone)
+        self.ctl.notify()
+        self.refresh()
+
+    def _toggle_filters(self) -> None:
+        self.left.setVisible(not self.left.isVisible())
+
+    def resizeEvent(self, e: Any) -> None:
+        super().resizeEvent(e)
+        narrow = self.width() < 980
+        if narrow and self.left.isVisible() and not self.property("filters_user"):
+            self.left.hide()
+        elif not narrow and not self.left.isVisible() and not self.property("filters_user"):
+            self.left.show()

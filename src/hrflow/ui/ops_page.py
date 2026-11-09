@@ -1,0 +1,761 @@
+"""Monthly Operations page: the list of operations, a short create form and the operation workspace.
+
+Workspace stages: Overview · Files · Checks · Resolve · Output · Closing. Every figure shown comes from
+recorded local data (files registered, runs, cases, packages) - never from what was merely viewed.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import datetime as dt
+from pathlib import Path
+from typing import Any
+
+from PySide6.QtCore import QDate, Qt, QTimer, Signal
+from PySide6.QtWidgets import (
+    QComboBox,
+    QDateEdit,
+    QFileDialog,
+    QFormLayout,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QLineEdit,
+    QMessageBox,
+    QProgressBar,
+    QScrollArea,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from hrflow.app.tasks import TASKS
+from hrflow.i18n import finding_message, tr
+from hrflow.operations import cases as C
+from hrflow.operations.model import ROLES, ClosingState, Operation, OperationKind, required_roles
+from hrflow.operations.service import OPTION_IDS
+from hrflow.operations.store import OperationStore
+from hrflow.ui import motion
+from hrflow.ui.components import (
+    Badge,
+    Card,
+    MetricTile,
+    Segmented,
+    Stepper,
+    button,
+    icon_button,
+    label,
+    page_header,
+    toast,
+)
+from hrflow.ui.ops_closing import ClosingStage
+from hrflow.ui.ops_common import OpsController, clear_layout, error_text
+from hrflow.ui.ops_files import FilesStage
+from hrflow.ui.ops_output import OutputStage
+from hrflow.ui.ops_resolve import ResolutionCenter
+from hrflow.ui.widgets import OptionsForm
+from hrflow.utils.settings import Settings
+
+STATE_TONE = {
+    ClosingState.DRAFT: "info",
+    ClosingState.IN_PROGRESS: "accent",
+    ClosingState.REVIEW_REQUIRED: "review",
+    ClosingState.READY: "success",
+    ClosingState.PREPARED: "success",
+    ClosingState.REOPENED: "review",
+}
+STAGES = ("overview", "files", "checks", "resolve", "output", "closing")
+STAGE_ICONS = {
+    "overview": "dashboard",
+    "files": "upload",
+    "checks": "shield",
+    "resolve": "review",
+    "output": "columns",
+    "closing": "check",
+}
+
+
+def default_workspace() -> str:
+    docs = Path.home() / "Documents"
+    return str((docs if docs.is_dir() else Path.home()) / "HRFlow Operations")
+
+
+# ---------------------------------------------------------------------------- list view
+class OperationCard(Card):
+    opened = Signal(str)
+    deleted = Signal(str)
+
+    def __init__(self, op: Operation, files: int, needed: int, counts: C.CaseCounts) -> None:
+        super().__init__(clickable=True, padding=16, spacing=6)
+        self.op_id = op.id
+        self.setProperty("operation_id", op.id)
+        head = QHBoxLayout()
+        head.addWidget(label(op.name, "subtitle", wrap=True), 1)
+        head.addWidget(
+            Badge(tr(f"ops.state.{op.closing_state}"), STATE_TONE[op.closing_state]),
+            0,
+            Qt.AlignmentFlag.AlignTop,
+        )
+        self.lay.addLayout(head)
+        self.lay.addWidget(
+            label(
+                tr("ops.card.sub", kind=tr(f"ops.kind.{op.kind}"), start=op.period_start, end=op.period_end),
+                "caption",
+            )
+        )
+        stats = QHBoxLayout()
+        stats.setSpacing(14)
+        for text in (
+            tr("ops.card.files", n=files, of=needed),
+            tr("ops.card.open", n=counts.open),
+            tr("ops.card.resolved", n=counts.resolved),
+        ):
+            stats.addWidget(label(text, "body"))
+        stats.addStretch(1)
+        menu = icon_button("trash", tr("ops.delete"), lambda: self.deleted.emit(self.op_id), 28)
+        stats.addWidget(menu)
+        self.lay.addLayout(stats)
+        last = tr(f"ops.step.{op.last_step}") if op.last_step else tr("ops.step.created")
+        self.lay.addWidget(
+            label(tr("ops.card.updated", step=last, when=op.updated_at.replace("T", " ")), "caption")
+        )
+        self.clicked.connect(lambda: self.opened.emit(self.op_id))
+
+
+class CreateForm(Card):
+    created = Signal(str)
+    cancelled = Signal()
+
+    def __init__(self, ctl: OpsController, workflows: list[Any]) -> None:
+        super().__init__(padding=16, spacing=10)
+        self.ctl = ctl
+        self.lay.addWidget(label(tr("ops.new.title"), "subtitle"))
+        form = QFormLayout()
+        form.setHorizontalSpacing(14)
+        form.setVerticalSpacing(10)
+        self.period = QDateEdit()
+        self.period.setDisplayFormat("MMMM yyyy")
+        self.period.setCalendarPopup(False)
+        today = QDate.currentDate()
+        self.period.setDate(QDate(today.year(), today.month(), 1).addMonths(-1))
+        self.kind = Segmented()
+        self.kind.add(OperationKind.PAYROLL, tr("ops.kind.payroll"), "payroll")
+        self.kind.add(OperationKind.ATTENDANCE, tr("ops.kind.attendance"), "attendance")
+        self.folder = QLineEdit(default_workspace())
+        browse = button(tr("ops.new.browse"), "ghost", "folder", on_click=self._browse)
+        frow = QHBoxLayout()
+        frow.addWidget(self.folder, 1)
+        frow.addWidget(browse)
+        self.name = QLineEdit()
+        self.name.setPlaceholderText(tr("ops.new.name_placeholder"))
+        self.workflow = QComboBox()
+        self.workflow.addItem(tr("ops.new.no_workflow"), None)
+        self._workflows = workflows
+        self.kind.changed.connect(lambda _k: self._fill_workflows())
+        self._fill_workflows()
+        form.addRow(label(tr("ops.new.period"), "muted"), self.period)
+        form.addRow(label(tr("ops.new.kind"), "muted"), self.kind)
+        form.addRow(label(tr("ops.new.folder"), "muted"), frow)
+        form.addRow(label(tr("ops.new.name"), "muted"), self.name)
+        form.addRow(label(tr("ops.new.workflow"), "muted"), self.workflow)
+        self.lay.addLayout(form)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(button(tr("common.cancel"), "ghost", on_click=self.cancelled.emit))
+        self.create_btn = button(tr("ops.new.create"), "primary", "plus", on_click=self._create)
+        row.addWidget(self.create_btn)
+        self.lay.addLayout(row)
+
+    def _fill_workflows(self) -> None:
+        kind = self.kind.current() or OperationKind.PAYROLL
+        task = "payroll" if kind == OperationKind.PAYROLL else "attendance"
+        self.workflow.clear()
+        self.workflow.addItem(tr("ops.new.no_workflow"), None)
+        for p in self._workflows:
+            if p.task == task:
+                self.workflow.addItem(p.name, p.id)
+
+    def _browse(self) -> None:
+        d = QFileDialog.getExistingDirectory(self, tr("ops.new.folder"), self.folder.text())
+        if d:
+            self.folder.setText(d)
+
+    def _create(self) -> None:
+        folder = self.folder.text().strip()
+        if not folder:
+            toast(self, tr("ops.new.need_folder"), "error")
+            return
+        d = self.period.date()
+        period = f"{d.year():04d}-{d.month():02d}"
+        kind = self.kind.current() or OperationKind.PAYROLL
+        options: dict[str, Any] = {}
+        wf_id = self.workflow.currentData()
+        wf = next((p for p in self._workflows if p.id == wf_id), None)
+        if wf is not None:
+            spec = TASKS["payroll" if kind == OperationKind.PAYROLL else "attendance"]
+            keep = {o.id for o in spec.options} - {"period_start", "period_end"}
+            options = {k: v for k, v in wf.options.items() if k in keep and not k.startswith("_")}
+            options["_workflow"] = wf.id
+        try:
+            op = self.ctl.service.create(
+                kind, period, folder, self.name.text().strip(), options, self.ctl.reviewer()
+            )
+        except Exception as exc:
+            toast(self, error_text(exc), "error")
+            return
+        if wf is not None:  # saved column choices are used as suggestions and checked against each file
+            for role, mapping in wf.mapping.items():
+                if isinstance(mapping, dict) and role in [r for r, _l, _q in ROLES[op.kind]]:
+                    self.ctl.store.save_mapping(op.id, role, mapping, None, self.ctl.reviewer())
+        self.created.emit(op.id)
+
+
+# ---------------------------------------------------------------------------- stages
+class OverviewStage(QScrollArea):
+    open_stage = Signal(str)
+
+    def __init__(self, ctl: OpsController) -> None:
+        super().__init__()
+        self.ctl = ctl
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        host = QWidget()
+        host.setObjectName("Transparent")
+        self.setWidget(host)
+        self.lay = QVBoxLayout(host)
+        self.lay.setContentsMargins(0, 0, 6, 0)
+        self.lay.setSpacing(14)
+        self.stepper = Stepper([tr(f"ops.stage.{s}") for s in STAGES[1:]])
+        self.lay.addWidget(self.stepper)
+        self.grid = QGridLayout()
+        self.grid.setSpacing(12)
+        self.lay.addLayout(self.grid)
+        self.next_card = Card(padding=16, spacing=6)
+        self.next_title = label("", "subtitle")
+        self.next_text = label("", "caption", wrap=True)
+        self.next_btn = button("", "primary", "chevron_right")
+        self.next_btn.clicked.connect(
+            lambda: self.open_stage.emit(self.next_btn.property("target") or "files")
+        )
+        self.next_card.lay.addWidget(self.next_title)
+        self.next_card.lay.addWidget(self.next_text)
+        self.next_card.lay.addWidget(self.next_btn, 0, Qt.AlignmentFlag.AlignLeft)
+        self.lay.addWidget(self.next_card)
+        self.activity = Card(padding=16, spacing=4)
+        self.lay.addWidget(self.activity)
+        self.lay.addStretch(1)
+
+    def refresh(self) -> None:
+        op = self.ctl.op
+        if op is None:
+            return
+        svc, store = self.ctl.service, self.ctl.store
+        files = store.active_files(op.id)
+        needed = required_roles(op.kind)
+        run = store.last_run(op.id, svc.task(op))
+        k = svc.case_counts(op)
+        pkgs = store.packages(op.id)
+        current_run = run is not None and svc.run_is_current(op, run)
+        tiles = [
+            (
+                f"{sum(1 for r in needed if r in files)}/{len(needed)}",
+                tr("ops.ov.files", n=len(files)),
+                "upload",
+                "accent",
+                "files",
+            ),
+            (
+                "—" if run is None else f"{run.findings:,}",
+                tr("ops.ov.checks_stale") if run is not None and not current_run else tr("ops.ov.checks"),
+                "shield",
+                "review" if run is not None and not current_run else "teal",
+                "checks",
+            ),
+            (
+                f"{k.open:,}",
+                tr("ops.ov.open", critical=k.critical_open),
+                "review",
+                "error" if k.critical_open else "amber",
+                "resolve",
+            ),
+            (f"{k.resolved:,}", tr("ops.ov.resolved"), "success", "success", "resolve"),
+            (f"{k.pending_review:,}", tr("ops.ov.pending"), "history", "info", "resolve"),
+            (f"{len(pkgs)}", tr("ops.ov.packages"), "export", "accent", "closing"),
+        ]
+        clear_layout(self.grid)
+        cols = 3
+        widgets: list[QWidget] = []
+        for i, (value, caption, icon, tone, target) in enumerate(tiles):
+            t = MetricTile(value, caption, icon, tone)
+            t.clicked.connect(lambda tg=target: self.open_stage.emit(tg))
+            t.setProperty("ops_tile", target)
+            self.grid.addWidget(t, i // cols, i % cols)
+            widgets.append(t)
+        motion.stagger_in(widgets, 35)
+        # progress through the stages, from recorded data only
+        done = 0
+        if all(r in files for r in needed):
+            done = 1
+        if done == 1 and current_run:
+            done = 2
+        if done == 2 and k.critical_open == 0 and k.proposed == 0:
+            done = 3
+        if done == 3 and op.closing_state in (ClosingState.READY, ClosingState.PREPARED):
+            done = 4
+        if op.closing_state == ClosingState.PREPARED:
+            done = 5
+        self.stepper.set_state(done, min(done, 4))
+        # next step
+        if done == 0:
+            missing = [r for r in needed if r not in files]
+            self._next(
+                "ops.next.files",
+                tr("ops.next.files_text", files=", ".join(self.ctl.role_label(r) for r in missing)),
+                "files",
+            )
+        elif done == 1:
+            self._next("ops.next.checks", tr("ops.next.checks_text"), "checks")
+        elif done == 2:
+            self._next(
+                "ops.next.resolve", tr("ops.next.resolve_text", n=k.critical_open, p=k.proposed), "resolve"
+            )
+        elif done in (3, 4) and op.closing_state != ClosingState.PREPARED:
+            self._next("ops.next.closing", tr("ops.next.closing_text"), "closing")
+        else:
+            self._next("ops.next.prepared", tr("ops.next.prepared_text"), "closing")
+        # recent activity (audit log, newest first; never cell values)
+        clear_layout(self.activity.lay)
+        self.activity.lay.addWidget(label(tr("ops.ov.activity"), "subtitle"))
+        events = store.audit_events(op.id)[-8:]
+        for e in reversed(events):
+            self.activity.lay.addWidget(
+                label(
+                    tr(
+                        "ops.ev.line",
+                        when=e["at"].replace("T", " "),
+                        what=tr(f"ops.ev.{e['kind']}"),
+                        who=e["entered_by"] or "—",
+                    ),
+                    "caption",
+                )
+            )
+
+    def _next(self, title: str, text: str, target: str) -> None:
+        self.next_title.setText(tr(title))
+        self.next_text.setText(text)
+        self.next_btn.setText(tr(f"ops.go.{target}"))
+        self.next_btn.setProperty("target", target)
+
+
+class ChecksStage(QScrollArea):
+    open_stage = Signal(str)
+
+    def __init__(self, ctl: OpsController) -> None:
+        super().__init__()
+        self.ctl = ctl
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        host = QWidget()
+        host.setObjectName("Transparent")
+        self.setWidget(host)
+        self.lay = QVBoxLayout(host)
+        self.lay.setContentsMargins(0, 0, 6, 0)
+        self.lay.setSpacing(12)
+        self.opt_card = Card(padding=14, spacing=8)
+        self.opt_card.lay.addWidget(label(tr("ops.chk.policy"), "subtitle"))
+        self.opt_host = QVBoxLayout()
+        self.opt_card.lay.addLayout(self.opt_host)
+        row = QHBoxLayout()
+        self.stale = label("", "caption", tone="review", wrap=True)
+        row.addWidget(self.stale, 1)
+        self.run_btn = button(tr("ops.chk.run"), "primary", "play", on_click=self.run)
+        row.addWidget(self.run_btn)
+        self.opt_card.lay.addLayout(row)
+        self.progress = QProgressBar()
+        self.progress.setTextVisible(False)
+        self.progress.setFixedHeight(6)
+        self.progress.hide()
+        self.opt_card.lay.addWidget(self.progress)
+        self.lay.addWidget(self.opt_card)
+        self.result_card = Card(padding=14, spacing=6)
+        self.lay.addWidget(self.result_card)
+        self.lay.addStretch(1)
+        self.form: OptionsForm | None = None
+        ctl.progress.connect(lambda f, _s: self.progress.setValue(int(f * 100)))
+
+    def rebuild(self) -> None:
+        clear_layout(self.opt_host)
+        op = self.ctl.op
+        if op is None:
+            return
+        spec = TASKS[self.ctl.service.task(op)]
+        opts = tuple(o for o in spec.options if o.id in OPTION_IDS[op.kind])
+        self.form = OptionsForm(opts, "")
+        self.form.set_values(op.options)
+        self.opt_host.addWidget(self.form)
+        self.opt_host.addWidget(
+            label(tr("ops.chk.period", start=op.period_start, end=op.period_end), "caption")
+        )
+        self.refresh()
+
+    def refresh(self) -> None:
+        op = self.ctl.op
+        if op is None:
+            return
+        svc = self.ctl.service
+        run = self.ctl.store.last_run(op.id, svc.task(op))
+        current = run is not None and svc.run_is_current(op, run)
+        self.stale.setText("" if run is None or current else tr("ops.chk.stale"))
+        clear_layout(self.result_card.lay)
+        self.result_card.lay.addWidget(label(tr("ops.chk.results"), "subtitle"))
+        if run is None:
+            self.result_card.lay.addWidget(label(tr("ops.chk.not_run"), "caption"))
+            return
+        self.result_card.lay.addWidget(
+            label(tr("ops.chk.run_line", when=run.finished_at.replace("T", " "), n=run.findings), "caption")
+        )
+        sev = QHBoxLayout()
+        for s in ("error", "review", "warning", "info"):
+            sev.addWidget(Badge(f"{tr(f'sev.{s}')}  {run.counts.get(s, 0):,}", s))
+        sev.addStretch(1)
+        self.result_card.lay.addLayout(sev)
+        by_code: dict[str, list[Any]] = {}
+        for c in self.ctl.service.cases_for(op):
+            by_code.setdefault(c.code, []).append(c)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(16)
+        for i, (code, items) in enumerate(
+            sorted(by_code.items(), key=lambda kv: (-sum(1 for c in kv[1] if c.critical), -len(kv[1])))
+        ):
+            open_n = sum(1 for c in items if c.outstanding)
+            title = label(tr(f"code.{code}"), "body")
+            title.setToolTip(finding_message(code, items[0].params))
+            grid.addWidget(title, i, 0)
+            grid.addWidget(label(tr("ops.chk.code_counts", n=len(items), open=open_n), "caption"), i, 1)
+            if any(c.critical for c in items):
+                grid.addWidget(Badge(tr("ops.res.critical"), "error"), i, 2)
+        self.result_card.lay.addLayout(grid)
+        go = button(
+            tr("ops.go.resolve"), "primary", "chevron_right", on_click=lambda: self.open_stage.emit("resolve")
+        )
+        self.result_card.lay.addWidget(go, 0, Qt.AlignmentFlag.AlignLeft)
+
+    def run(self) -> None:
+        op = self.ctl.op
+        if op is None or self.form is None:
+            return
+        missing = self.ctl.service.required_missing(op)
+        if missing:
+            toast(
+                self,
+                tr("ops.chk.need_files", files=", ".join(self.ctl.role_label(r) for r in missing)),
+                "review",
+            )
+            self.open_stage.emit("files")
+            return
+        if any(r not in self.ctl.datasets for r in self.ctl.store.active_files(op.id)):
+            toast(self, tr("ops.chk.files_not_loaded"), "review")
+            self.open_stage.emit("files")
+            return
+        values = {k: v for k, v in self.form.values().items()}
+        keep = {k: v for k, v in op.options.items() if k.startswith("_")}
+        self.ctl.store.set_options(op.id, {**keep, **values}, self.ctl.reviewer())
+        op = self.ctl.reload_op()
+        started = self.ctl.service.stamp()
+        self.progress.setValue(0)
+        self.progress.show()
+        self.run_btn.setEnabled(False)
+
+        def done(result: Any) -> None:
+            self.progress.hide()
+            self.run_btn.setEnabled(True)
+            _run, sync = self.ctl.service.record_run(op, self.ctl.datasets, result, started)
+            toast(
+                self,
+                tr(
+                    "ops.chk.done",
+                    n=len(result.findings),
+                    created=sync.created,
+                    closed=sync.closed,
+                    changed=sync.invalidated,
+                ),
+                "success",
+            )
+            self.ctl.notify()
+            self.refresh()
+
+        def failed(exc: BaseException) -> None:
+            self.progress.hide()
+            self.run_btn.setEnabled(True)
+            toast(self, error_text(exc), "error")
+            if "mapping" in getattr(exc, "key", ""):
+                self.open_stage.emit("files")
+
+        self.ctl.run(lambda p: self.ctl.service.compute(op, self.ctl.datasets, p), done, on_failed=failed)
+
+
+# ---------------------------------------------------------------------------- page
+class OperationsPage(QWidget):
+    def __init__(self, settings: Settings, profiles: Any, store: OperationStore | None = None) -> None:
+        super().__init__()
+        self.settings = settings
+        self.profiles = profiles
+        self._store = store
+        self.ctl: OpsController | None = None
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(26, 18, 26, 18)
+        lay.setSpacing(14)
+        self.views = QStackedWidget()
+        lay.addWidget(self.views, 1)
+        # list
+        self.list_view = QWidget()
+        ll = QVBoxLayout(self.list_view)
+        ll.setContentsMargins(0, 0, 0, 0)
+        ll.setSpacing(14)
+        head, _t, _s = page_header(tr("ops.title"), tr("ops.subtitle"))
+        self.new_btn = button(tr("ops.new"), "primary", "plus", on_click=self.show_create)
+        head.addWidget(self.new_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+        ll.addLayout(head)
+        self.create_host = QVBoxLayout()
+        ll.addLayout(self.create_host)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        cards_host = QWidget()
+        cards_host.setObjectName("Transparent")
+        self.cards = QGridLayout(cards_host)
+        self.cards.setSpacing(12)
+        self.cards.setContentsMargins(0, 0, 0, 0)
+        scroll.setWidget(cards_host)
+        ll.addWidget(scroll, 1)
+        self.views.addWidget(self.list_view)
+        # workspace
+        self.work = QWidget()
+        wl = QVBoxLayout(self.work)
+        wl.setContentsMargins(0, 0, 0, 0)
+        wl.setSpacing(12)
+        whead = QHBoxLayout()
+        whead.addWidget(icon_button("chevron_left", tr("ops.back"), self.show_list, 34))
+        tcol = QVBoxLayout()
+        tcol.setSpacing(0)
+        self.w_title = label("", "display")
+        self.w_sub = label("", "muted")
+        tcol.addWidget(self.w_title)
+        tcol.addWidget(self.w_sub)
+        whead.addLayout(tcol, 1)
+        self.w_state = Badge("", "info")
+        whead.addWidget(self.w_state, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.w_reviewer = QLineEdit(settings.reviewer_label)
+        self.w_reviewer.setPlaceholderText(tr("ops.reviewer_placeholder"))
+        self.w_reviewer.setToolTip(tr("ops.reviewer_tip"))
+        self.w_reviewer.setFixedWidth(200)
+        self.w_reviewer.editingFinished.connect(self._save_reviewer)
+        whead.addWidget(self.w_reviewer, 0, Qt.AlignmentFlag.AlignVCenter)
+        wl.addLayout(whead)
+        self.stage_tabs = Segmented()
+        for s in STAGES:
+            b = self.stage_tabs.add(s, tr(f"ops.stage.{s}"), STAGE_ICONS[s])
+            b.setProperty("ops_stage", s)
+        self.stage_tabs.changed.connect(self.show_stage)
+        srow = QHBoxLayout()
+        srow.addWidget(self.stage_tabs)
+        srow.addStretch(1)
+        self.busy_label = label("", "caption")
+        srow.addWidget(self.busy_label)
+        wl.addLayout(srow)
+        self.stages = QStackedWidget()
+        wl.addWidget(self.stages, 1)
+        self.views.addWidget(self.work)
+        self.stage_widgets: dict[str, QWidget] = {}
+        self.current_stage = "overview"
+
+    # ------------------------------------------------------------------ setup
+    def store(self) -> OperationStore:
+        if self._store is None:
+            self._store = OperationStore()
+        return self._store
+
+    def controller(self) -> OpsController:
+        if self.ctl is None:
+            self.ctl = OpsController(
+                self.store(), self.settings.max_file_bytes, lambda: self.settings.reviewer_label
+            )
+            self.ctl.changed.connect(self._changed)
+            self.ctl.busy_changed.connect(lambda b: self.busy_label.setText(tr("ops.working") if b else ""))
+            self.ctl.error.connect(lambda e: toast(self, error_text(e), "error"))
+            self._build_stages()
+        return self.ctl
+
+    def _build_stages(self) -> None:
+        ctl = self.ctl
+        assert ctl is not None
+        self.overview = OverviewStage(ctl)
+        self.files = FilesStage(ctl)
+        self.checks = ChecksStage(ctl)
+        self.resolve = ResolutionCenter(ctl)
+        self.output = OutputStage(ctl)
+        self.closing = ClosingStage(ctl)
+        for key, w in zip(
+            STAGES,
+            (self.overview, self.files, self.checks, self.resolve, self.output, self.closing),
+            strict=True,
+        ):
+            self.stage_widgets[key] = w
+            self.stages.addWidget(w)
+            if hasattr(w, "open_stage"):
+                w.open_stage.connect(self.show_stage)
+        self.closing.show_cases.connect(self._show_cases)
+        self.files.files_changed.connect(lambda: None)
+
+    def showEvent(self, e: Any) -> None:
+        super().showEvent(e)
+        if self.views.currentWidget() is self.list_view:
+            self.reload()
+
+    # ------------------------------------------------------------------ list
+    def reload(self) -> None:
+        ctl = self.controller()
+        clear_layout(self.cards)
+        ops = ctl.store.operations()
+        if not ops:
+            empty = Card(padding=24, spacing=8)
+            empty.lay.addWidget(label(tr("ops.empty_title"), "title"))
+            empty.lay.addWidget(label(tr("ops.empty_text"), "muted", wrap=True))
+            empty.lay.addWidget(
+                button(tr("ops.new"), "primary", "plus", on_click=self.show_create),
+                0,
+                Qt.AlignmentFlag.AlignLeft,
+            )
+            self.cards.addWidget(empty, 0, 0, 1, 2)
+            return
+        widgets: list[QWidget] = []
+        for i, op in enumerate(ops):
+            files = ctl.store.active_files(op.id)
+            needed = required_roles(op.kind)
+            counts = C.counts(ctl.service.cases_for(op))
+            card = OperationCard(op, sum(1 for r in needed if r in files), len(needed), counts)
+            card.opened.connect(self.open_operation)
+            card.deleted.connect(self.delete_operation)
+            self.cards.addWidget(card, i // 2, i % 2)
+            widgets.append(card)
+        self.cards.setRowStretch(len(ops) // 2 + 1, 1)
+        motion.stagger_in(widgets, 35)
+
+    def show_create(self) -> None:
+        ctl = self.controller()
+        if self.create_host.count():
+            return
+        form = CreateForm(ctl, self.profiles.profiles() if self.profiles is not None else [])
+        form.created.connect(self._created)
+        form.cancelled.connect(lambda: clear_layout(self.create_host))
+        self.create_host.addWidget(form)
+        motion.slide_fade_in(form, 0, 10, motion.NORMAL)
+
+    def _created(self, op_id: str) -> None:
+        clear_layout(self.create_host)
+        self.open_operation(op_id, "files")
+
+    def delete_operation(self, op_id: str) -> None:
+        ctl = self.controller()
+        op = ctl.store.operation(op_id)
+        ans = QMessageBox.question(self, tr("ops.delete"), tr("ops.delete_confirm", name=op.name))
+        if ans != QMessageBox.StandardButton.Yes:
+            return
+        ctl.store.delete_operation(op_id)
+        toast(self, tr("ops.deleted"), "success")
+        self.reload()
+
+    # ------------------------------------------------------------------ workspace
+    def open_operation(self, op_id: str, stage: str = "overview") -> None:
+        ctl = self.controller()
+        ctl.open(op_id)
+        self.views.setCurrentWidget(self.work)
+        motion.slide_fade_in(self.work, 0, 10, motion.SLOW)
+        self.files.rebuild()
+        self.checks.rebuild()
+        self._header()
+        self.show_stage(stage)
+        ctl.load_files(self._loaded)
+
+    def _loaded(self) -> None:
+        ctl = self.ctl
+        if ctl is None or ctl.op is None:
+            return
+        ctl.service.refresh_state(ctl.op.id, ctl.datasets)
+        ctl.notify()
+        if ctl.load_errors:
+            toast(self, tr("ops.load_problems", n=len(ctl.load_errors)), "review")
+
+    def show_list(self) -> None:
+        if self.ctl is not None and self.ctl.busy:
+            toast(self, tr("ops.busy"), "review")
+            return
+        self.views.setCurrentWidget(self.list_view)
+        self.reload()
+
+    def show_stage(self, key: str) -> None:
+        if key not in self.stage_widgets:
+            return
+        self.current_stage = key
+        self.stage_tabs.set_current(key)
+        w = self.stage_widgets[key]
+        self.stages.setCurrentWidget(w)
+        motion.slide_fade_in(w, 0, 8, motion.NORMAL)
+        self._refresh_stage(key)
+
+    def _refresh_stage(self, key: str) -> None:
+        if key == "overview":
+            self.overview.refresh()
+        elif key == "files":
+            self.files.refresh()
+        elif key == "checks":
+            self.checks.refresh()
+        elif key == "resolve":
+            self.resolve.refresh()
+        elif key == "output":
+            self.output.refresh()
+        elif key == "closing":
+            self.closing.show_report()
+            if self.ctl is not None and not self.ctl.busy:
+                self.closing.evaluate()
+
+    def _show_cases(self, ids: list) -> None:
+        self.show_stage("resolve")
+        QTimer.singleShot(0, lambda: self.resolve.show_only(ids))
+
+    def _changed(self) -> None:
+        self._header()
+        if self.current_stage == "overview":
+            self.overview.refresh()
+
+    def _header(self) -> None:
+        ctl = self.ctl
+        if ctl is None or ctl.op is None:
+            return
+        op = ctl.op
+        self.w_title.setText(op.name)
+        self.w_sub.setText(
+            tr("ops.card.sub", kind=tr(f"ops.kind.{op.kind}"), start=op.period_start, end=op.period_end)
+        )
+        self.w_state.setText(tr(f"ops.state.{op.closing_state}"))
+        self.w_state.set_tone(STATE_TONE[op.closing_state])
+
+    def _save_reviewer(self) -> None:
+        from hrflow.utils.settings import save_settings
+
+        text = self.w_reviewer.text().strip()[:80]
+        if text == self.settings.reviewer_label:
+            return
+        self.settings.reviewer_label = text
+        with contextlib.suppress(OSError):
+            save_settings(self.settings)
+
+    def busy(self) -> bool:
+        return self.ctl is not None and self.ctl.busy
+
+    def close_store(self) -> None:
+        if self._store is not None:
+            self._store.close()
+
+
+_ = dt
