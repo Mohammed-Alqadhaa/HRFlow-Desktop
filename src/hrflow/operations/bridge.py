@@ -435,12 +435,11 @@ def read_back(path: Path, profile: BridgeProfile) -> tuple[list[str], list[list[
             rows = list(csv.reader(fh, delimiter=profile.csv_delimiter))
         csv_rows: list[list[str | None]] = [[None if v == "" else v for v in r] for r in rows[1:]]
         return rows[0], csv_rows
-    from openpyxl import load_workbook
+    from python_calamine import CalamineWorkbook
 
-    wb = load_workbook(path, read_only=True, data_only=True)
+    wb = CalamineWorkbook.from_path(str(path))
     try:
-        ws = wb.worksheets[0]
-        it = ws.iter_rows(values_only=True)
+        it = iter(wb.get_sheet_by_index(0).to_python(skip_empty_area=False))
         header = [str(v) for v in next(it)]
         places = {c.name: int(c.fmt or "2") for c in profile.columns if c.type == "decimal"}
         numbers = {c.name for c in profile.columns if c.type == "number"}
@@ -448,7 +447,7 @@ def read_back(path: Path, profile: BridgeProfile) -> tuple[list[str], list[list[
         for r in it:
             out: list[str | None] = []
             for name, v in zip(header, r, strict=False):
-                if v is None:
+                if v is None or v == "":
                     out.append(None)
                 elif isinstance(v, float | int) and not isinstance(v, bool):
                     d = Decimal(repr(v)) if isinstance(v, float) else Decimal(v)

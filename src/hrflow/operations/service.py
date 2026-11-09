@@ -422,6 +422,13 @@ class OperationService:
         role_of = {ds.label: r for r, ds in datasets.items()}
         C.sync_cases(self.store, op.id, task + ".output", res1, role_of, run.id, {c.id for c in source_cases})
         full = self.proposed_output(op, datasets)
+        output_fixes = [
+            c
+            for c in self.store.cases(op.id, task + ".output")
+            if c.state == CaseState.ACCEPTED and c.correction != Correction.NONE
+        ]
+        if not output_fixes:  # same data as the first re-check: no need to run the engine again
+            return full, res1
         return full, self.recheck(op, datasets, full)
 
     def unresolved_in_output(

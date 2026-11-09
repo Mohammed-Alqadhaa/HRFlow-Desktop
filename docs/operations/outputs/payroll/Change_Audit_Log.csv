@@ -1,103 +1,103 @@
 ﻿Decision,Case ID,Action,From,To,Proposed value,Previous proposal,Kept row,Reason,Entered by (label),Recorded at,Case version
-1,C-927346DD93D2,Correction proposed,Open,Correction proposed,,,371,second export of the same line,QA script,2026-11-09T10:06:12,2
-2,C-927346DD93D2,Accepted for output,Correction proposed,Accepted for output,,,371,,QA script,2026-11-09T10:06:12,3
-3,C-A502C3F578B4,Correction proposed,Open,Correction proposed,009999,,,ID confirmed by the branch office,QA script,2026-11-09T10:06:12,2
-4,C-A502C3F578B4,Accepted for output,Correction proposed,Accepted for output,009999,009999,,,QA script,2026-11-09T10:06:12,3
-5,C-D76F471189E4,Correction proposed,Open,Correction proposed,1250.00,,,sign typed wrongly,QA script,2026-11-09T10:06:12,2
-6,C-D76F471189E4,Accepted for output,Correction proposed,Accepted for output,1250.00,1250.00,,,QA script,2026-11-09T10:06:12,3
-7,C-2DEDBF24DFD3,Correction proposed,Open,Correction proposed,500,,,restored from September payroll,QA script,2026-11-09T10:06:12,2
-8,C-2DEDBF24DFD3,Accepted for output,Correction proposed,Accepted for output,500,500,,,QA script,2026-11-09T10:06:12,3
-9,C-03F460BCD7B2,Correction proposed,Open,Correction proposed,15000.13,,,currency has 2 decimals,QA script,2026-11-09T10:06:12,2
-10,C-03F460BCD7B2,Accepted for output,Correction proposed,Accepted for output,15000.13,15000.13,,,QA script,2026-11-09T10:06:12,3
-11,C-003A1B7BB816,Correction proposed,Open,Correction proposed,17150.13,,,currency has 2 decimals,QA script,2026-11-09T10:06:12,2
-12,C-003A1B7BB816,Accepted for output,Correction proposed,Accepted for output,17150.13,17150.13,,,QA script,2026-11-09T10:06:12,3
-13,C-4DCD18148AA2,Correction proposed,Open,Correction proposed,11800,,,increase not approved,QA script,2026-11-09T10:06:12,2
-14,C-4DCD18148AA2,Accepted for output,Correction proposed,Accepted for output,11800,11800,,,QA script,2026-11-09T10:06:12,3
-15,C-DAD353E28AE6,Correction proposed,Open,Correction proposed,12200,,,suspected typo,QA script,2026-11-09T10:06:12,2
-16,C-DAD353E28AE6,Correction rejected,Correction proposed,Correction rejected,12200,12200,,promotion letter found,QA script,2026-11-09T10:06:12,3
-17,C-DAD353E28AE6,Confirmed correct,Correction rejected,Confirmed correct,12200,12200,,promotion approved 2026-09-25,QA script,2026-11-09T10:06:12,4
-18,C-F4CFF87149A6,Correction proposed,Open,Correction proposed,28687.50,,,gross recomputed from components,QA script,2026-11-09T10:06:12,2
-19,C-F4CFF87149A6,Accepted for output,Correction proposed,Accepted for output,28687.50,28687.50,,,QA script,2026-11-09T10:06:12,3
-20,C-E01804F24B08,Correction proposed,Open,Correction proposed,26750.00,,,gross recomputed from components,QA script,2026-11-09T10:06:12,2
-21,C-E01804F24B08,Accepted for output,Correction proposed,Accepted for output,26750.00,26750.00,,,QA script,2026-11-09T10:06:12,3
-22,C-80A74AB03CBE,Correction proposed,Open,Correction proposed,Nadia Omar Saleh,,,name from the employee master,QA script,2026-11-09T10:06:12,2
-23,C-80A74AB03CBE,Accepted for output,Correction proposed,Accepted for output,Nadia Omar Saleh,Nadia Omar Saleh,,,QA script,2026-11-09T10:06:12,3
-24,C-4C804E440821,Correction proposed,Open,Correction proposed,,,,terminated 2026-09-15; final settlement paid separately,QA script,2026-11-09T10:06:12,2
-25,C-4C804E440821,Accepted for output,Correction proposed,Accepted for output,,,,,QA script,2026-11-09T10:06:12,3
-26,C-7719C246E721,Correction proposed,Open,Correction proposed,12700.00,,,gross follows corrected components,QA script,2026-11-09T10:06:12,2
-27,C-7719C246E721,Accepted for output,Correction proposed,Accepted for output,12700.00,12700.00,,,QA script,2026-11-09T10:06:12,3
-28,C-706BD64FC3E7,Correction proposed,Open,Correction proposed,15750.00,,,gross follows corrected components,QA script,2026-11-09T10:06:12,2
-29,C-706BD64FC3E7,Accepted for output,Correction proposed,Accepted for output,15750.00,15750.00,,,QA script,2026-11-09T10:06:12,3
-30,C-987D829AA6CA,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-31,C-8A1860AC5848,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-32,C-6F422754C866,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-33,C-4501D65B5273,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-34,C-F04EDC9EC17C,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-35,C-C0FA22587EC2,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-36,C-756943DD0395,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-37,C-4AEC5EAB9274,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-38,C-B823BA5AB528,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-39,C-C4FEF98BA33A,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-40,C-3DA0A42C6479,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-41,C-97BE86C1C986,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-42,C-CCB28D23E4CF,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-43,C-58CD4B1D996A,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-44,C-4E579AC38EEE,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-45,C-9EF8EF8F5F0C,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-46,C-5CAD0A101801,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-47,C-1D39320B835F,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-48,C-3B2A9B852A8E,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-49,C-724DD1D780D0,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-50,C-87EE719C4EDF,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-51,C-D75B827A3015,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-52,C-395F915789B2,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-53,C-6C22493EEE82,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-54,C-940D87333E9F,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-55,C-DB1667448CBF,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-56,C-C2C3EC48EEAD,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-57,C-62BB6EEF8414,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-58,C-32526F9C2FB2,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-59,C-D2CF4AE45507,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-60,C-9E309EF5C538,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-61,C-627AD8510FDB,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-62,C-FA6DA6A96229,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-63,C-A808294B6785,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-64,C-48764C7C60B0,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-65,C-1A0BD7807E24,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-66,C-80DBE9B32A6B,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-67,C-64557AE2F029,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-68,C-0691C7DCA6B4,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-69,C-109AC43C906E,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-70,C-479E31DE43CD,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-71,C-95B3422797B0,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-72,C-FCD3D13A989E,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-73,C-00D85BAB2E93,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-74,C-6D37F716A687,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-75,C-B37D84208F9F,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-76,C-2D16985A6F71,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-77,C-2A5F4BEA1CA7,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-78,C-0ECEF583F89A,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-79,C-A3377BAEB5B7,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-80,C-CCAFF0B1D5AC,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-81,C-3C34F48409DC,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-82,C-BE8B55C7C7D7,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-83,C-058F08C0F8DF,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-84,C-CE5E097D484C,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-85,C-510EC9A13B18,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-86,C-0BD326174A77,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-87,C-EDB80F3AF520,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-88,C-6A5B1E1C000A,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-89,C-3A7F32BE20CD,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-90,C-B0B622108B51,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-91,C-93FF0C7AC730,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-92,C-AACE0B72C31D,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-93,C-507915CE3B00,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-94,C-B920065BAA4D,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-95,C-EB08F436F900,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-96,C-22B22F906ADC,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-97,C-721A29673725,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:06:12,2
-98,C-30F30E226E51,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-99,C-3791C2F564BE,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-100,C-38915C4E29DB,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-101,C-6DCABF049D93,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
-102,C-117CC86BA642,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:06:12,2
+1,C-6C417CC13489,Correction proposed,Open,Correction proposed,,,371,second export of the same line,QA script,2026-11-09T10:38:15,2
+2,C-6C417CC13489,Accepted for output,Correction proposed,Accepted for output,,,371,,QA script,2026-11-09T10:38:15,3
+3,C-70AB0D537186,Correction proposed,Open,Correction proposed,009999,,,ID confirmed by the branch office,QA script,2026-11-09T10:38:15,2
+4,C-70AB0D537186,Accepted for output,Correction proposed,Accepted for output,009999,009999,,,QA script,2026-11-09T10:38:15,3
+5,C-232120A34D0D,Correction proposed,Open,Correction proposed,1250.00,,,sign typed wrongly,QA script,2026-11-09T10:38:15,2
+6,C-232120A34D0D,Accepted for output,Correction proposed,Accepted for output,1250.00,1250.00,,,QA script,2026-11-09T10:38:15,3
+7,C-448892DDC7D6,Correction proposed,Open,Correction proposed,500,,,restored from September payroll,QA script,2026-11-09T10:38:15,2
+8,C-448892DDC7D6,Accepted for output,Correction proposed,Accepted for output,500,500,,,QA script,2026-11-09T10:38:15,3
+9,C-CB386DD3C4A8,Correction proposed,Open,Correction proposed,15000.13,,,currency has 2 decimals,QA script,2026-11-09T10:38:15,2
+10,C-CB386DD3C4A8,Accepted for output,Correction proposed,Accepted for output,15000.13,15000.13,,,QA script,2026-11-09T10:38:15,3
+11,C-737E70F19FF2,Correction proposed,Open,Correction proposed,17150.13,,,currency has 2 decimals,QA script,2026-11-09T10:38:15,2
+12,C-737E70F19FF2,Accepted for output,Correction proposed,Accepted for output,17150.13,17150.13,,,QA script,2026-11-09T10:38:15,3
+13,C-D609C4F4EAC8,Correction proposed,Open,Correction proposed,11800,,,increase not approved,QA script,2026-11-09T10:38:15,2
+14,C-D609C4F4EAC8,Accepted for output,Correction proposed,Accepted for output,11800,11800,,,QA script,2026-11-09T10:38:15,3
+15,C-C630CA131784,Correction proposed,Open,Correction proposed,12200,,,suspected typo,QA script,2026-11-09T10:38:15,2
+16,C-C630CA131784,Correction rejected,Correction proposed,Correction rejected,12200,12200,,promotion letter found,QA script,2026-11-09T10:38:15,3
+17,C-C630CA131784,Confirmed correct,Correction rejected,Confirmed correct,12200,12200,,promotion approved 2026-09-25,QA script,2026-11-09T10:38:15,4
+18,C-D07C58CD5C5E,Correction proposed,Open,Correction proposed,28687.50,,,gross recomputed from components,QA script,2026-11-09T10:38:15,2
+19,C-D07C58CD5C5E,Accepted for output,Correction proposed,Accepted for output,28687.50,28687.50,,,QA script,2026-11-09T10:38:15,3
+20,C-28862669541C,Correction proposed,Open,Correction proposed,26750.00,,,gross recomputed from components,QA script,2026-11-09T10:38:15,2
+21,C-28862669541C,Accepted for output,Correction proposed,Accepted for output,26750.00,26750.00,,,QA script,2026-11-09T10:38:15,3
+22,C-20227F21E66A,Correction proposed,Open,Correction proposed,Nadia Omar Saleh,,,name from the employee master,QA script,2026-11-09T10:38:15,2
+23,C-20227F21E66A,Accepted for output,Correction proposed,Accepted for output,Nadia Omar Saleh,Nadia Omar Saleh,,,QA script,2026-11-09T10:38:15,3
+24,C-8562A0C2C590,Correction proposed,Open,Correction proposed,,,,terminated 2026-09-15; final settlement paid separately,QA script,2026-11-09T10:38:15,2
+25,C-8562A0C2C590,Accepted for output,Correction proposed,Accepted for output,,,,,QA script,2026-11-09T10:38:15,3
+26,C-FAD118F73561,Correction proposed,Open,Correction proposed,12700.00,,,gross follows corrected components,QA script,2026-11-09T10:38:15,2
+27,C-FAD118F73561,Accepted for output,Correction proposed,Accepted for output,12700.00,12700.00,,,QA script,2026-11-09T10:38:15,3
+28,C-3B1F40ACD248,Correction proposed,Open,Correction proposed,15750.00,,,gross follows corrected components,QA script,2026-11-09T10:38:15,2
+29,C-3B1F40ACD248,Accepted for output,Correction proposed,Accepted for output,15750.00,15750.00,,,QA script,2026-11-09T10:38:15,3
+30,C-AFF89CA58ABF,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+31,C-09A7A60E758A,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+32,C-3CCB0D7569EA,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+33,C-712F5622D129,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+34,C-D81BEC920628,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+35,C-2CC51D57FE19,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+36,C-F9644C6E0ABD,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+37,C-B908913EEF00,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+38,C-2C9BF57EB4DD,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+39,C-0D97B53844A6,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+40,C-2B8E7498C3A2,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+41,C-E7E862A44312,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+42,C-B317E8560F02,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+43,C-7D6C057840D0,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+44,C-16C9A75EA8C8,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+45,C-5673DA0A8965,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+46,C-D46BD0DF324E,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+47,C-1AC5F44CEB02,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+48,C-84ED00068BD7,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+49,C-EE5EC3101903,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+50,C-298906FE727E,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+51,C-0CB908AAA53B,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+52,C-EC86FF09983D,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+53,C-6B410B41A4DB,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+54,C-F18BC92A0C44,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+55,C-DF7C601FEFC4,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+56,C-502FB505B259,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+57,C-52EDBB0159FA,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+58,C-9D85EF7D3140,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+59,C-CD50D953210A,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+60,C-2DFF9B0B41ED,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+61,C-919D4EB20713,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+62,C-A4282591EBB9,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+63,C-A25271777EDC,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+64,C-E2D45FB99E09,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+65,C-630347689A27,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+66,C-09B5F6DAC32B,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+67,C-FB57396FE9B0,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+68,C-72C0CDFD166E,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+69,C-63F1B3973A66,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+70,C-204A6B732235,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+71,C-28809D9C4FC6,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+72,C-CFADD882E1AF,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+73,C-875FD8A2295E,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+74,C-545C1E1D0D81,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+75,C-5B9AFABBF764,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+76,C-3058EF536235,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+77,C-3AC0E77404DF,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+78,C-B954F7CDE433,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+79,C-F5FEEC538BF7,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+80,C-2DFBA55EF77E,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+81,C-BC899545E2C3,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+82,C-699FFC13770D,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+83,C-8E3D245047AB,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+84,C-2F0160FCF6D9,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+85,C-075127DE13B7,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+86,C-D70DD0639DE9,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+87,C-E5603BC7A0F8,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+88,C-F661DCDB6E80,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+89,C-F208D06C6D6C,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+90,C-4DBA77E4ED6A,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+91,C-C233A9D095E1,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+92,C-F407A4126AEA,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+93,C-1B4A36D8A1F1,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+94,C-1898B7E60561,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+95,C-2B80B308B387,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+96,C-826E53A69615,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+97,C-2178E4DCC39B,Confirmed correct,Open,Confirmed correct,,,,checked against the signed payroll register,QA script,2026-11-09T10:38:15,2
+98,C-0C3E997D50B3,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+99,C-9B669B885EDA,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+100,C-4241C4066726,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+101,C-7865D45A70ED,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2
+102,C-08D11E857365,Exception recorded,Open,Open,,,,follow up with the branch next month,QA script,2026-11-09T10:38:15,2

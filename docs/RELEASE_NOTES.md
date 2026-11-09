@@ -1,3 +1,54 @@
+# HRFlow Desktop 1.2.0 — Release Candidate 1 (HRFlow Operations)
+
+**Date:** 2026-11-09 · **Installer:** `HRFlow-Desktop-1.2.0-rc.1-Setup.exe` · **Status:** private release
+candidate for the product owner's review — 1.0.0 remains the stable release; all 1.1.0 release candidates
+are unchanged.
+
+HRFlow now helps finish the month, not only find the problems: a **monthly operation** takes a payroll or
+attendance month from the imported files through review decisions to a **verified closing package** with
+the proposed file in the format another system expects. Details: [`docs/operations/`](operations/).
+
+## New
+
+* **Monthly Operations** — create an operation for a month, import the files once (fingerprinted and
+  re-verified every time they are used), confirm the columns, run the existing checks.
+* **Resolution Center** — every finding becomes a case: propose a corrected amount or time, choose the
+  record to keep for a duplicate, leave a terminated employee's line out, confirm a value as correct,
+  request review, defer, or record an exception for non-critical items — each with a reason and a history.
+  Financial corrections are decided one case at a time.
+* **Proposed output and re-check** — only accepted corrections are applied; record counts are reconciled;
+  the same checks run again on the corrected data, and problems the corrections introduce become cases.
+* **HRFlow Bridge** — save a destination format once (column names and order, date/time/decimal formats,
+  value maps, leading zeros, unique keys) and reuse it next month; amounts are never rounded and a gross
+  amount mapped into a basic-salary column must be confirmed.
+* **Monthly Closing** — a checklist of 10 gates with links to each blocker; the package is prepared only
+  when they pass, verified after writing, and marked outdated if anything changes later.
+* **Attendance & leave closing** on the same framework (proposed punches with recalculated days).
+
+Decisions are recorded locally with an optional name label. A package is a set of proposed files for HR
+review — not an approval and not a payment instruction. Everything stays offline.
+
+## Verification
+
+* 305 automated tests passed (32 new); Ruff and mypy clean. Acceptance scenarios A–H covered.
+* Independent validation on the synthetic 1,000-employee company: payroll closing 26/26, attendance &
+  leave closing 16/16 (expected values from the raw cells, not from HRFlow code).
+* 60 screenshots of the real window (English, Arabic, light theme).
+* 100,000 payroll rows: checks 3 s, ~4,500 cases in 0.2 s, a decision in under 2 ms, closing evaluation
+  6–7 s and package 10 s on two performance cores (26 s / 35 s on two efficiency cores).
+
+## Known limitations
+
+* No authenticated approvals; gates are fixed (not configurable per company).
+* Overnight-shift check-outs on the next calendar day cannot be proposed (the gate refuses such a
+  correction).
+* Employee-data, department and expiry operations and saved recurring operations are not built yet.
+* Not tested on a physical low-end office PC; installer not code-signed.
+
+**SHA-256** `HRFlow-Desktop-1.2.0-rc.1-Setup.exe` (65,267,553 bytes): `BFAE2D5D921C3FE82031330ADA0AF7191628CDA570E94661ED70EB0EF96B04EA`
+
+---
+
 # HRFlow Desktop 1.1.0 — Release Candidate 5 (final release gates)
 
 **Date:** 2026-11-08 · **Installer:** `HRFlow-Desktop-1.1.0-rc.5-Setup.exe` · **Status:** release candidate for a

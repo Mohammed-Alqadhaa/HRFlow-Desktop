@@ -292,7 +292,9 @@ class ClosingStage(QScrollArea):
         self.prepare_btn.setEnabled(False)
         self.status_title.setText(tr("ops.cl.writing"))
         self.ctl.run(
-            lambda _p: generate_package(self.ctl.service, op, self.ctl.datasets, lang, self.ctl.reviewer()),
+            lambda _p: generate_package(
+                self.ctl.service, op, self.ctl.datasets, lang, self.ctl.reviewer(), report=self.report
+            ),
             done,
             on_failed=failed,
         )

@@ -27,11 +27,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", type=int, default=100_000)
+    ap.add_argument("--ecores", action="store_true", help="pin to two efficiency cores (low-end PC proxy)")
     a = ap.parse_args()
     import psutil
 
     proc = psutil.Process()
-    proc.cpu_affinity([0, 1])
+    proc.cpu_affinity([12, 13] if a.ecores else [0, 1])
     import hrflow  # noqa: F401
     from hrflow.importers.loader import ImportRequest
     from hrflow.operations import cases as C
@@ -123,16 +124,17 @@ def main() -> None:
     out["closing_evaluation_s"] = round(time.perf_counter() - t0, 2)
     out["ready"] = rep.ready
     t0 = time.perf_counter()
-    pkg = generate_package(svc, store.operation(op.id), ds)
+    pkg = generate_package(svc, store.operation(op.id), ds, report=rep)  # as the Prepare button does
     out["package_write_verify_s"] = round(time.perf_counter() - t0, 2)
     out["package_status"] = pkg.status
     out["peak_rss_mb_increase"] = round((proc.memory_info().rss - rss0) / 1e6)
     out["database_mb"] = round((tmp / "ops.db").stat().st_size / 1e6, 1)
-    out["machine"] = "i5-14400F, 2 P-cores pinned"
+    out["machine"] = "i5-14400F, " + ("2 E-cores pinned (low-end proxy)" if a.ecores else "2 P-cores pinned")
     print(json.dumps(out, indent=2))
     dest = ROOT / "docs" / "operations" / "results"
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / "bench_operations.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    name = "bench_operations_ecores.json" if a.ecores else "bench_operations.json"
+    (dest / name).write_text(json.dumps(out, indent=2), encoding="utf-8")
     store.close()
 
 

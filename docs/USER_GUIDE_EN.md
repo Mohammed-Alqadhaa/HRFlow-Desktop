@@ -241,7 +241,52 @@ lists your workflows: *Run with new file* asks for this month's file, applies th
 the task in one step. Manage workflows under **Settings ▸ Saved workflows** (rename, delete,
 import/export as JSON).
 
-## 14. Settings
+## 14. Monthly Operations
+
+*Monthly Operations* (sidebar, under the Dashboard) takes one month's payroll or attendance from the
+imported files to a reviewable closing package. The standalone tools stay available for one-off checks.
+
+1. **New operation** — choose the month, *Payroll closing* or *Attendance & leave closing*, the workspace
+   folder for the packages and, optionally, a name and a saved workflow whose column choices and settings
+   are used as a starting point.
+2. **Files** — choose each file on its card. Payroll needs the current payroll, the previous payroll and
+   the employee master; approved overtime is optional. Attendance needs the attendance file; the shift
+   schedule, approved leave and employee master are optional (with a leave file, leave reconciliation runs
+   too). Each card shows the file's fingerprint, rows, columns, a preview and the column mapping
+   (payroll: the *Column check*). HRFlow re-checks the fingerprint every time it uses a file; if the file
+   was edited, the card says so and nothing is used until you choose **Use the new version**.
+3. **Checks** — set the few company settings and press **Run checks**. Every finding becomes a *case*.
+   Running again updates the same cases; a finding that disappears closes its case.
+4. **Resolve** — the Resolution Center lists the cases (filters and categories on the left). Open a case
+   to see the original value and decide:
+   * **Propose correction** (with a reason): a replacement amount (exact, with at most the configured
+     decimals), the record to keep for a duplicate employee, leaving a terminated employee's record out,
+     or a check-out / check-in time; then **Accept for output** or **Reject correction**.
+   * **Confirm correct** (a reason is required for critical cases), **Request review**, **Defer** (with a
+     reason) or, for non-critical cases, **Record exception** (with a reason).
+   Several selected cases can be confirmed, deferred, sent for review or given an exception together;
+   critical cases and all corrections are decided one at a time. Lateness and absences are never
+   "corrected": confirm them with an explanation, ask for review or leave them open. Each decision is
+   recorded on this PC with your name label (top right); it is not an approval and not a payment instruction.
+5. **Output** — shows the proposed output: the source plus **accepted** corrections only, with record
+   counts reconciled. **Re-check output** runs the same checks on it; problems the corrections introduce
+   (for example a gross total that no longer adds up) appear as new cases. Choose a **destination format**:
+   *Keep the source layout* or a Bridge format that renames, orders and formats columns for another
+   system (see *Output formats*). The preview shows exactly the rows the file will contain; export is
+   possible only when validation passes.
+6. **Closing** — the checklist shows each gate with its status and a link to fix it. Critical findings must
+   be resolved (deferring does not count); open non-critical items need a recorded reason. When every gate
+   passes, **Prepare closing package** writes and verifies `HRFlow_Closing_YYYY-MM` in the workspace folder:
+   the proposed file, the changes file, resolved and pending exceptions, the audit log, a PDF summary and
+   a manifest with checksums. If anything changes afterwards (a file, a column, a setting, a decision or the
+   destination format), the operation shows *Reopened* and the package is marked outdated; earlier packages
+   are kept.
+
+You can close HRFlow at any time and reopen the operation later; decisions and history are kept. Deleting
+an operation (trash icon on its card) removes its cases and history from HRFlow but not the packages in
+your folder.
+
+## 15. Settings
 
 Changes are saved immediately.
 
@@ -273,7 +318,7 @@ are open in a task need to be loaded again (or reopened from *Recent work*).
 | Ctrl+, | Settings |
 | Esc | Close the details panel or dialog |
 
-## 15. Limitations
+## 16. Limitations
 
 * Excel identifiers that were stored as **numbers** with a display format (e.g. `00123` shown via a
   custom number format) are read as the number (`123`); store identifiers as text in the source.

@@ -1,14 +1,14 @@
 {
   "manifest_version": 1,
-  "application": "HRFlow Desktop 1.1.0",
+  "application": "HRFlow Desktop 1.2.0",
   "operation": {
-    "id": "op-a62b06d837",
+    "id": "op-9041082493",
     "kind": "payroll",
     "period": "2026-10",
     "period_start": "2026-10-01",
     "period_end": "2026-10-31"
   },
-  "generated_at": "2026-11-09T10:06:12",
+  "generated_at": "2026-11-09T10:38:16",
   "status": "valid",
   "nature": "proposed files prepared for HR review; locally recorded decisions; not an approval or a payment instruction",
   "inputs": [
@@ -67,7 +67,7 @@
   "processing": [
     {
       "run": 1,
-      "finished_at": "2026-11-09T10:06:12",
+      "finished_at": "2026-11-09T10:38:15",
       "findings": 84,
       "counts": {
         "error": 13,
@@ -105,37 +105,37 @@
       "file": "Payroll_Proposed_For_Import.xlsx",
       "kind": "proposed_output",
       "rows": 982,
-      "sha256": "171c4fb14d6d94a239268436ec47ade084a2f4acbe0cdb45d7eedaec507ecf09"
+      "sha256": "e7a2895cd3fc5f9764d69962ffa96955c553b84956963c16465ec51f464b0f45"
     },
     {
       "file": "Payroll_Changes.xlsx",
       "kind": "changes",
       "rows": 13,
-      "sha256": "2434bc7e071627bdea8ae97e760e0fa5c842df10d53db181c5b6c68fed1ea47d"
+      "sha256": "8a5380a4c739b34e1ec51406e7632f1c9f58f4f31a74dfd08767fe2cf8dde9db"
     },
     {
       "file": "Exceptions_Resolved.xlsx",
       "kind": "resolved",
       "rows": 57,
-      "sha256": "4870dd125ef7cda6783a7bf8662bf069ee060bcd99908016c8d9476a914a7094"
+      "sha256": "192a42fbfb746452ad527dd65c873db37b4cab76daa8a231134a272b74d78abf"
     },
     {
       "file": "Exceptions_Pending.xlsx",
       "kind": "pending",
       "rows": 30,
-      "sha256": "2e42a549892f0edbc508ec427b8bf9865be47a4b7c3078f82b669fd3fe6d7c79"
+      "sha256": "a1ea862ac9c9498cac5fd0d372dac0ce6a25bf3a5b27ffa1ed6bf10e04d911b3"
     },
     {
       "file": "Change_Audit_Log.csv",
       "kind": "audit_log",
       "rows": 102,
-      "sha256": "947e86668bb0ec9b0338ee71b4c973ad57e402c72b5115035b3519c6fa516f2a"
+      "sha256": "4aba67f280a18015b224c34d770cf7f67098b1776c6c853818dfc96705c3ce45"
     },
     {
       "file": "Monthly_Closing_Summary.pdf",
       "kind": "summary",
       "rows": null,
-      "sha256": "2baf1e0269ccfd3e2be7d269e8c2eb05fd49765b32e35809fba5bdb9d7331768"
+      "sha256": "3af21392031287fa9d5fb5c13bba0cfb5e342b9520e4714f525a0061abf4b8e8"
     }
   ],
   "validation": {

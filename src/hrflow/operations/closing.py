@@ -69,6 +69,7 @@ class ClosingReport:
     output: ProposedOutput | None = None
     bridge: BridgeResult | None = None
     profile: BridgeProfile | None = None
+    dependency_fp: str = ""  # what the report was computed on (files, mappings, policy, decisions, profile)
 
     @property
     def ready(self) -> bool:
@@ -249,6 +250,7 @@ def evaluate(service: Any, op: Operation, datasets: dict[str, Dataset] | None) -
                 {"profile": profile.name, "blocks": len(br.blocks), "confirm": len(br.confirmations)},
             )
         )
+    report.dependency_fp = service.dependency_fp(op.id)
     return report
 
 
@@ -562,11 +564,16 @@ def generate_package(
     lang: str = "en",
     entered_by: str = "",
     now: dt.datetime | None = None,
+    report: ClosingReport | None = None,
 ) -> Package:
-    """Write, verify and record a closing package. Refuses while any gate fails."""
+    """Write, verify and record a closing package. Refuses while any gate fails.
+
+    A report evaluated just before is reused only if nothing it depends on has changed since.
+    """
     store = service.store
     op = store.operation(op.id)
-    report = evaluate(service, op, datasets)
+    if report is None or not report.dependency_fp or report.dependency_fp != service.dependency_fp(op.id):
+        report = evaluate(service, op, datasets)
     if not report.ready:
         raise PackageError("err.ops_not_ready", count=len(report.blockers))
     assert report.output is not None and report.bridge is not None and report.profile is not None
@@ -886,15 +893,14 @@ def _unauthorised(
     if s.height != out.height or s[ROW_COL].to_list() != out[ROW_COL].to_list():
         return abs(s.height - out.height) or 1
     bad = 0
-    rows = s[ROW_COL].to_list()
+    rows = s[ROW_COL]
     for c in cols:
         if c not in out.columns:
             bad += s.height
             continue
-        a, b = s[c].to_list(), out[c].to_list()
-        for r, x, y in zip(rows, a, b, strict=True):
-            if x != y and (r, c) not in allowed:
-                bad += 1
+        differs = s[c].ne_missing(out[c])  # null-aware: an emptied or filled cell counts as a change
+        if differs.any():
+            bad += sum(1 for r in rows.filter(differs).to_list() if (r, c) not in allowed)
     return bad
 
 

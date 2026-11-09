@@ -1,0 +1,20 @@
+{
+  "rows": 100000,
+  "cores": 2,
+  "import_3_files_s": 3.99,
+  "checks_s": 12.4,
+  "case_creation_s": 0.88,
+  "cases": 4494,
+  "case_resync_s": 0.91,
+  "resolution_list_load_s": 0.26,
+  "resolution_search_s": 0.012,
+  "decision_ms_median": 1.4,
+  "decision_ms_max": 3.5,
+  "closing_evaluation_s": 25.95,
+  "ready": true,
+  "package_write_verify_s": 34.88,
+  "package_status": "valid",
+  "peak_rss_mb_increase": 255,
+  "database_mb": 2.7,
+  "machine": "i5-14400F, 2 E-cores pinned (low-end proxy)"
+}

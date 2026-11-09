@@ -31,15 +31,16 @@ expire. HRFlow turns those checks into a guided, repeatable workflow:
 | Expiration checks | Contracts and documents (Iqama, passport, work permit, licences…) expired or expiring within 30/60/90 or custom days; Hijri (Umm al-Qura) dates when selected explicitly. |
 | Reports | Per-department/branch/manager workbooks with combined and missing-data sheets; sensitive pay/ID columns excluded unless confirmed. |
 | Pre-export review & reports | Counts, unresolved issues, files and rules used; Excel (frozen headers, filters, RTL for Arabic), CSV (formula-injection safe), PDF summary. |
+| **Monthly Operations** | One operation per month: files imported once and fingerprinted, a **Resolution Center** where every finding becomes a case with proposed corrections, reasons and history, proposed outputs from accepted corrections only, **HRFlow Bridge** destination formats, and a verified **closing package** (payroll and attendance & leave). |
 | Saved workflows | Reusable column mappings and options for recurring files; suggested automatically; *Quick run* from Home; never store employee data. |
 
 Interface in **English and Arabic (right-to-left)**, **dark** (default) and **light** Fluent-style
 themes, with a home dashboard of your recent work, a collapsible sidebar, Ctrl+K search, a details
-panel for every issue and a *Reduce motion* setting. See [what's new in 1.1](docs/RELEASE_NOTES.md).
+panel for every issue and a *Reduce motion* setting. See [what's new in 1.2](docs/RELEASE_NOTES.md).
 
 ## Install
 
-Download `HRFlow-Desktop-1.1.0-rc.5-Setup.exe` (release candidate) or `HRFlow-Desktop-1.0.0-Setup.exe` (stable) and run it. It installs for the current user
+Download `HRFlow-Desktop-1.2.0-rc.1-Setup.exe` (release candidate) or `HRFlow-Desktop-1.0.0-Setup.exe` (stable) and run it. It installs for the current user
 (no administrator rights), works offline and does not need Python. Windows 10/11 64-bit.
 Example files are available from the Start menu (*HRFlow Desktop - Example files*).
 
@@ -56,7 +57,7 @@ Example files are available from the Start menu (*HRFlow Desktop - Example files
 
 ## Quality
 
-* 273 automated tests (unit, integration, security, property-based with Hypothesis, GUI with
+* 305 automated tests (unit, integration, security, property-based with Hypothesis, GUI with
   pytest-qt) — all passing; Ruff and mypy clean.
 * 100,000-row files on two low-end-class CPU cores: import 2–8 s, clean 7 s, compare 1 s,
   attendance audit 5.5 s, UI never blocked more than 47 ms ([details](docs/BENCHMARKS.md)).

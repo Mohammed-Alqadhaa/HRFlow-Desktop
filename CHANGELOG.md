@@ -3,6 +3,39 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [1.2.0-rc.1] - 2026-11-09
+
+HRFlow Operations: monthly payroll and attendance closing. See `docs/operations/`.
+
+### Added
+- **Monthly Operations** (sidebar and Dashboard): one operation per month and company — files with
+  fingerprints, column mappings, settings, runs, cases, decisions, outputs and packages, stored locally in
+  SQLite (schema v1, append-only decisions and audit log).
+- **Resolution Center**: every finding becomes a persistent case with a stable ID and a state machine
+  (Open, Under review, Correction proposed, Confirmed correct, Accepted for output, Deferred, Correction
+  rejected, Closed); item-level corrections (amounts, IDs, fields, kept duplicate record, exclusion,
+  punch times), safe batch actions, reasons, reviewer label, full history, stale-click protection.
+- **Proposed outputs** from accepted corrections only, record reconciliation, and an output re-check with
+  the same engine; issues introduced by corrections become cases.
+- **HRFlow Bridge**: versioned destination formats (rename, order, types, date/time/decimal formats,
+  constants, defaults, concatenation, value maps, zero padding, unique keys) with validation that never
+  rounds or drops, money-role confirmation and xlsx/csv export with read-back.
+- **Monthly Closing**: 10 gates from recorded data, verified closing package (proposed file, changes,
+  resolved/pending exceptions, audit log CSV, PDF summary, manifest with checksums), outdated-package
+  detection and reopen, package history.
+- Attendance & leave operations: missing check-in/out corrections (punch log and daily layouts), leave
+  reconciliation in the same operation, `Attendance_Corrections.xlsx`.
+- Self-test step preparing a complete monthly payroll closing package (23 steps).
+- QA: `qa/operations/` independent payroll (26 checks) and attendance (16 checks) validation, 100k-row
+  benchmark, real-window screenshots (English, Arabic, light); 32 new tests (305 in total).
+
+### Fixed
+- Row selection in right-to-left tables (also the *show source row* jump in Arabic) (OPS-D04).
+
+### Changed
+- `payroll_config()` extracted from the payroll runner so outputs are re-checked with the same settings.
+- Version 1.2.0.
+
 ## [1.1.0-rc.5] - 2026-11-08
 
 Final release gates after the independent review of rc.4. See `docs/qa/QA_REPORT.md`.

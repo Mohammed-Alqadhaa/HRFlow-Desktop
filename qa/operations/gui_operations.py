@@ -36,8 +36,13 @@ LANG = G.LANG
 THEME = "light" if "light" in sys.argv[2:] else "dark"
 EVID = ROOT / "docs" / "operations" / "evidence"
 DATA = ROOT / "qa" / "horizon" / "data"
-FACTS: dict = {"lang": LANG, "theme": THEME, "steps": [], "note": "Routine confirmations of the remaining "
-               "cases were recorded with the same decide() call the Resolution Center buttons use."}
+FACTS: dict = {
+    "lang": LANG,
+    "theme": THEME,
+    "steps": [],
+    "note": "Routine confirmations of the remaining "
+    "cases were recorded with the same decide() call the Resolution Center buttons use.",
+}
 WS = Path(tempfile.mkdtemp(prefix="hrflow-ops-gui-ws-"))
 
 
@@ -45,7 +50,7 @@ def shot(widget, name: str) -> None:
     EVID.mkdir(parents=True, exist_ok=True)
     G.hide_toasts(widget)
     G.settle(40)
-    suffix = ("_light" if THEME == "light" else "")
+    suffix = "_light" if THEME == "light" else ""
     fname = (f"arabic_{name}" if LANG == "ar" else name) + suffix + ".png"
     widget.grab().save(str(EVID / fname))
     print("  shot", fname)
@@ -62,7 +67,9 @@ def idle(page) -> None:
 
 def press(widget, action: str) -> None:
     QApplication.processEvents()
-    b = next(b for b in widget.findChildren(QPushButton) if b.property("ops_action") == action and b.isVisible())
+    b = next(
+        b for b in widget.findChildren(QPushButton) if b.property("ops_action") == action and b.isVisible()
+    )
     b.click()
     G.settle(10)
 
@@ -72,7 +79,9 @@ def select(page, case_id: str) -> None:
     QApplication.processEvents()
     res = page.resolve
     res._unpin_and_apply()
-    res.filters.setCurrentRow(len(res.filters) - 1 if hasattr(res.filters, "__len__") else res.filters.count() - 1)
+    res.filters.setCurrentRow(
+        len(res.filters) - 1 if hasattr(res.filters, "__len__") else res.filters.count() - 1
+    )
     res.search.setText(case_id)
     G.settle(10)
 
@@ -100,14 +109,22 @@ def payroll(w) -> None:
     w.navigate("operations")
     G.settle()
     shot(w, "ops_list_empty")
-    form = create(page, "payroll", "October 2026 — Payroll Closing" if LANG == "en" else "أكتوبر 2026 — إقفال الرواتب")
+    form = create(
+        page, "payroll", "October 2026 — Payroll Closing" if LANG == "en" else "أكتوبر 2026 — إقفال الرواتب"
+    )
     shot(w, "ops_create_form")
     form.create_btn.click()
     idle(page)
     ctl = page.ctl
-    import_files(page, {"current": DATA / "05_payroll_2026-10.xlsx", "previous": DATA / "06_payroll_2026-09.xlsx",
-                        "master": DATA / "01_employees_master.xlsx",
-                        "overtime": DATA / "07_overtime_approved_2026-10.xlsx"})
+    import_files(
+        page,
+        {
+            "current": DATA / "05_payroll_2026-10.xlsx",
+            "previous": DATA / "06_payroll_2026-09.xlsx",
+            "master": DATA / "01_employees_master.xlsx",
+            "overtime": DATA / "07_overtime_approved_2026-10.xlsx",
+        },
+    )
     m = ctl.store.mapping(ctl.op.id, "current")
     m["required_columns"] = ["Employee Name"]  # company policy (same as the QA ground truth)
     ctl.store.save_mapping(ctl.op.id, "current", m)
@@ -129,7 +146,9 @@ def payroll(w) -> None:
     select(page, change.id)
     d = page.resolve.details
     d.value.setText("11800.00")
-    d.reason.setText("Increase not approved — September value" if LANG == "en" else "الزيادة غير معتمدة — قيمة سبتمبر")
+    d.reason.setText(
+        "Increase not approved — September value" if LANG == "en" else "الزيادة غير معتمدة — قيمة سبتمبر"
+    )
     shot(w, "ops_resolve_propose")
     press(d, "propose_correction")
     select(page, change.id)
@@ -164,7 +183,9 @@ def payroll(w) -> None:
         if c.resolved or c.state == CaseState.PROPOSED:
             continue
         if c.code == "PAYROLL_MISSING_ID":
-            c = C.decide(ctl.store, c.id, Action.PROPOSE, c.version, "ID from branch office", "QA", value="009999")
+            c = C.decide(
+                ctl.store, c.id, Action.PROPOSE, c.version, "ID from branch office", "QA", value="009999"
+            )
             C.decide(ctl.store, c.id, Action.ACCEPT, c.version, "", "QA")
         elif c.code == "PAYROLL_PRECISION":  # a 2-decimal destination would otherwise have to round it
             from decimal import ROUND_HALF_UP, Decimal
@@ -173,7 +194,9 @@ def payroll(w) -> None:
             c = C.decide(ctl.store, c.id, Action.PROPOSE, c.version, "currency has 2 decimals", "QA", value=v)
             C.decide(ctl.store, c.id, Action.ACCEPT, c.version, "", "QA")
         elif c.code in ("PAYROLL_INVALID_AMOUNT",):
-            c = C.decide(ctl.store, c.id, Action.PROPOSE, c.version, "restored from September", "QA", value="500")
+            c = C.decide(
+                ctl.store, c.id, Action.PROPOSE, c.version, "restored from September", "QA", value="500"
+            )
             C.decide(ctl.store, c.id, Action.ACCEPT, c.version, "", "QA")
         elif c.critical:
             C.decide(ctl.store, c.id, Action.CONFIRM, c.version, "checked against the signed register", "QA")
@@ -187,11 +210,25 @@ def payroll(w) -> None:
         if c.task.endswith(".output") and c.outstanding:
             if c.code == "PAYROLL_TOTAL_MISMATCH":
                 exp = c.params.get("expected")
-                c = C.decide(ctl.store, c.id, Action.PROPOSE, c.version, "gross follows corrected components", "QA",
-                             value=exp)
+                c = C.decide(
+                    ctl.store,
+                    c.id,
+                    Action.PROPOSE,
+                    c.version,
+                    "gross follows corrected components",
+                    "QA",
+                    value=exp,
+                )
                 C.decide(ctl.store, c.id, Action.ACCEPT, c.version, "", "QA")
             else:
-                C.decide(ctl.store, c.id, Action.CONFIRM if c.critical else Action.EXCEPTION, c.version, "reviewed", "QA")
+                C.decide(
+                    ctl.store,
+                    c.id,
+                    Action.CONFIRM if c.critical else Action.EXCEPTION,
+                    c.version,
+                    "reviewed",
+                    "QA",
+                )
     page.show_stage("resolve")
     page.resolve.refresh()
     shot(w, "ops_resolve_center")
@@ -208,7 +245,13 @@ def payroll(w) -> None:
             DestColumn("Period", kind="constant", constant="2026-10"),
         ],
         key_columns=["EmpNo"],
-        source_columns=["Employee ID", "Employee Name", "Gross Pay", "Housing Allowance", "Transport Allowance"],
+        source_columns=[
+            "Employee ID",
+            "Employee Name",
+            "Gross Pay",
+            "Housing Allowance",
+            "Transport Allowance",
+        ],
     )
     ctl.store.save_profile(prof.id, prof.name, prof.to_dict(), "needs_attention")
     ctl.store.set_profile(ctl.op.id, prof.id)
@@ -222,11 +265,20 @@ def payroll(w) -> None:
     out.tabs.set_current("valid", emit=True)
     G.settle()
     shot(w, "ops_bridge_validation_role_mismatch")
-    step("bridge with gross mapped to basic", ok=out.result.ok,
-         confirmations=[i.code for i in out.result.confirmations])
+    step(
+        "bridge with gross mapped to basic",
+        ok=out.result.ok,
+        confirmations=[i.code for i in out.result.confirmations],
+    )
     # fix the mapping: BasicSalary from Basic Salary
     prof.columns[2] = DestColumn("BasicSalary", source="Basic Salary", type="decimal", fmt="2", required=True)
-    prof.source_columns = ["Employee ID", "Employee Name", "Basic Salary", "Housing Allowance", "Transport Allowance"]
+    prof.source_columns = [
+        "Employee ID",
+        "Employee Name",
+        "Basic Salary",
+        "Housing Allowance",
+        "Transport Allowance",
+    ]
     ctl.store.save_profile(prof.id, prof.name, prof.to_dict(), "valid")
     ctl.notify()
     out.refresh()
@@ -235,8 +287,12 @@ def payroll(w) -> None:
     shot(w, "ops_bridge_destination_preview")
     out.tabs.set_current("valid", emit=True)
     G.settle()
-    step("bridge after fixing the mapping", ok=out.result.ok, blocks=len(out.result.blocks),
-         issues=[i.code for i in out.result.issues[:10]])
+    step(
+        "bridge after fixing the mapping",
+        ok=out.result.ok,
+        blocks=len(out.result.blocks),
+        issues=[i.code for i in out.result.issues[:10]],
+    )
     shot(w, "ops_bridge_validation")
     page.show_stage("closing")
     idle(page)
@@ -251,8 +307,12 @@ def payroll(w) -> None:
         G.settle()
         shot(w, "ops_closing_package")
         pk = ctl.store.packages(ctl.op.id)[0]
-        step("package", status=pk.status, files=sorted(p.name for p in Path(pk.folder).iterdir()),
-             verification=pk.verification["steps"])
+        step(
+            "package",
+            status=pk.status,
+            files=sorted(p.name for p in Path(pk.folder).iterdir()),
+            verification=pk.verification["steps"],
+        )
     page.show_stage("overview")
     G.settle()
     shot(w, "ops_overview")
@@ -263,29 +323,54 @@ def payroll(w) -> None:
 
 def attendance(w) -> None:
     page = w.operations
-    form = create(page, "attendance", "October 2026 — Attendance & Leave" if LANG == "en" else "أكتوبر 2026 — الحضور والإجازات")
+    form = create(
+        page,
+        "attendance",
+        "October 2026 — Attendance & Leave" if LANG == "en" else "أكتوبر 2026 — الحضور والإجازات",
+    )
     form.create_btn.click()
     idle(page)
     ctl = page.ctl
     pol = G.POLICY["attendance"]
-    ctl.store.set_options(ctl.op.id, {"working_days": pol["working_days"], "shift_start": "08:00", "shift_end": "17:00",
-                                      "grace_late": 10, "grace_early": 10, "overtime_threshold": 30,
-                                      "holidays": "2026-10-22", "report_missing_days": True})
+    ctl.store.set_options(
+        ctl.op.id,
+        {
+            "working_days": pol["working_days"],
+            "shift_start": "08:00",
+            "shift_end": "17:00",
+            "grace_late": 10,
+            "grace_early": 10,
+            "overtime_threshold": 30,
+            "holidays": "2026-10-22",
+            "report_missing_days": True,
+        },
+    )
     ctl.reload_op()
     page.checks.rebuild()
-    import_files(page, {"attendance": DATA / "02_attendance_punches_2026-10.xlsx", "schedule": DATA / "03_shift_schedule.xlsx",
-                        "leave": DATA / "04_leave_requests_2026-10.xlsx", "master": DATA / "01_employees_master.xlsx"})
+    import_files(
+        page,
+        {
+            "attendance": DATA / "02_attendance_punches_2026-10.xlsx",
+            "schedule": DATA / "03_shift_schedule.xlsx",
+            "leave": DATA / "04_leave_requests_2026-10.xlsx",
+            "master": DATA / "01_employees_master.xlsx",
+        },
+    )
     page.show_stage("checks")
     page.checks.run()
     idle(page)
     shot(w, "ops_attendance_checks")
     cases = ctl.service.cases_for(ctl.reload_op())
-    miss = sorted((c for c in cases if c.code == "MISSING_CHECK_OUT"), key=lambda c: (c.employee_key, c.date))[0]
+    miss = sorted(
+        (c for c in cases if c.code == "MISSING_CHECK_OUT"), key=lambda c: (c.employee_key, c.date)
+    )[0]
     page.show_stage("resolve")
     select(page, miss.id)
     d = page.resolve.details
     d.value.setText("17:00")
-    d.reason.setText("Badge reader fault — supervisor note" if LANG == "en" else "عطل في جهاز البصمة — ملاحظة المشرف")
+    d.reason.setText(
+        "Badge reader fault — supervisor note" if LANG == "en" else "عطل في جهاز البصمة — ملاحظة المشرف"
+    )
     shot(w, "ops_attendance_missing_checkout")
     press(d, "propose_correction")
     select(page, miss.id)
@@ -293,8 +378,12 @@ def attendance(w) -> None:
     page.show_stage("output")
     G.settle()
     out = page.output
-    step("attendance output", added=out.output.added_rows() if out.output else None,
-         reconciled=out.output.reconciled if out.output else None, cases=len(cases))
+    step(
+        "attendance output",
+        added=out.output.added_rows() if out.output else None,
+        reconciled=out.output.reconciled if out.output else None,
+        cases=len(cases),
+    )
     shot(w, "ops_attendance_output")
 
 
@@ -312,7 +401,8 @@ def main() -> None:
     res = ROOT / "docs" / "operations" / "results"
     res.mkdir(parents=True, exist_ok=True)
     (res / f"gui_{LANG}{'_light' if THEME == 'light' else ''}.json").write_text(
-        json.dumps(FACTS, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+        json.dumps(FACTS, indent=2, ensure_ascii=False, default=str), encoding="utf-8"
+    )
     w.close()
 
 
