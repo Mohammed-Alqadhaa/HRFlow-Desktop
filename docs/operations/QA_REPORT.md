@@ -15,7 +15,7 @@ Date: 2026-11-09. Branch `feature/hrflow-operations` from `v1.1.0-rc.5`. All dat
 | Defects found while building and testing | **5** (OPS-D01 … D05: 1 High, 3 Medium, 1 Low) — **all fixed** with regression tests |
 | Real-window screenshots | **60** (English dark, Arabic dark, English light) — `evidence/GALLERY.md` |
 | Performance (100,000 rows) | see below; heavy work on worker threads |
-| Installer | built (`HRFlow-Desktop-1.2.0-rc.1-Setup.exe`, 65,265,012 bytes, SHA-256 `8547E9E8…F109`); frozen application self-test **23/23** (new step: complete monthly payroll closing package). Local install/uninstall **not run** (see Limitations); GitHub Actions results below. |
+| Installer | built (`HRFlow-Desktop-1.2.0-rc.1-Setup.exe`, 65,265,012 bytes, SHA-256 `8547E9E8…F109`); frozen application self-test **23/23** (new step: complete monthly payroll closing package). Local install/uninstall **not run** (see Limitations); clean-runner install, launch 3.5 s / 156 MB, self-test 23/23 and uninstall passed on GitHub Actions. |
 
 ## Defects
 
@@ -112,4 +112,4 @@ files). The pytest-qt window tests drive the same widgets.
 | Run | Commit | Result |
 |---|---|---|
 | [42581161172](https://github.com/Mohammed-Alqadhaa/HRFlow-Desktop/actions/runs/42581161172) (manual, branch) | `3b17230` (before the OPS-D05 fix) | lint, types, 305 tests passed; installer built, installed, launched and self-tested on a clean Windows Server runner — **success** |
-| final run on the release commit | see below | recorded when finished |
+| [42582241969](https://github.com/Mohammed-Alqadhaa/HRFlow-Desktop/actions/runs/42582241969) (manual, branch) | `02d27c2` (release code) | lint, types, **306 tests passed**; installer built, installed without admin (exit 0), launched in 3.5 s (156 MB), self-test **23/23**, uninstalled (exit 0) on a clean Windows Server runner — **success** |
