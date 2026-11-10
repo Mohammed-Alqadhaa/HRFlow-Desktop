@@ -3,6 +3,46 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [Unreleased] - development version 1.3.0.dev0 (branch `feature/hrflow-reconcile`)
+
+HRFlow Reconcile and the Operations Inbox. Not released. See `docs/operations/` (Part 2 of each document),
+`docs/operations/TEST_MATRIX.md`, `docs/operations/EVIDENCE_GALLERY.md` and
+`docs/research/SAUDI_HR_OPERATIONAL_OPPORTUNITIES.md`.
+
+### Added
+- **Data Reconciliation**: compare up to six employee files from different systems. Each source is
+  described by the user (kind of system, company file or external platform, all employees or some, data-as-of
+  date); columns are suggested from English and Arabic headers, checked against the data and confirmed
+  before anything is compared.
+- **Matching by identifiers only** (employee ID, national / residence ID, a source-specific number shared by
+  name). Leading zeros are significant; names never link records; contradicting records are held until a
+  *same person* / *different people* decision is recorded.
+- **Field comparison with provenance**: presence, status, dates, department, job title, nationality,
+  contract dates and pay — pay only between columns given the same meaning. Differences explained by export
+  dates or by a "left" status are separated from real ones.
+- **Cases and decisions** in the shared case engine: both values valid, investigate, propose a correction
+  for a company file or an update for an external platform, accept / reject, register / end a record, keep
+  one of two repeated records, defer; follow-up label and due date; recorded wording equivalences.
+- **Deliverables**: findings workbook, correction proposals, one action list per source, corrected copies
+  of company files (verified cell by cell), unresolved exceptions, decision history, summary PDF, manifest;
+  interim and final packages; optional destination layout from a validated Bridge format.
+- **Operations Inbox**: one queue for the cases of every operation, with search, filters, follow-up, safe
+  batch actions, export and *Open in its operation*.
+- Operations database schema v2 (migrates v1 in place): proposal target, kind of conclusion, follow-up
+  label, due date.
+- QA: `qa/reconcile/` — synthetic 1,000-employee company with an independent ground truth (52 checks),
+  benchmarks to 50,000 employees, real-window screenshots (English, Arabic, light); 48 new tests (354 in
+  total).
+
+### Changed
+- Sidebar: *Operations Inbox* and *Data Reconciliation* above *Monthly Operations*.
+- A finding may describe several rows of one file; the Resolution Center's list model and details panel can
+  be replaced per kind of operation.
+
+### Not included
+- Government Operations Desk, employee lifecycle, audit package builder (not started).
+- No installer was built and no CI run exists for this development version.
+
 ## [1.2.0-rc.1] - 2026-11-09
 
 HRFlow Operations: monthly payroll and attendance closing. See `docs/operations/`.

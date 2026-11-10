@@ -46,6 +46,7 @@ class MatrixModel(QAbstractTableModel):
     def __init__(self) -> None:
         super().__init__()
         self.roles: list[str] = []
+        self.full: list[str] = []
         self.names: list[str] = []
         self.all: list[Entity] = []
         self.rows: list[Entity] = []
@@ -53,6 +54,7 @@ class MatrixModel(QAbstractTableModel):
     def set_result(self, result: ReconResult | None, names: dict[str, str]) -> None:
         self.beginResetModel()
         self.roles = list(result.roles) if result else []
+        self.full = list(result.full_roles) if result else []
         self.names = [names.get(r, r) for r in self.roles]
         self.all = list(result.entities) if result else []
         self.rows = self.all
@@ -60,14 +62,13 @@ class MatrixModel(QAbstractTableModel):
 
     def apply(self, mode: str, text: str) -> None:
         t = text.strip().casefold()
-        n = len(self.roles)
         self.beginResetModel()
         self.rows = [
             e
             for e in self.all
             if (
                 mode == "all"
-                or (mode == "gaps" and len(e.rows) < n and not e.held)
+                or (mode == "gaps" and not e.held and any(r not in e.rows for r in self.full))
                 or (mode == "held" and e.held)
             )
             and (not t or t in e.key.casefold())
@@ -339,11 +340,19 @@ class MatchingStage(QScrollArea):
         self.progress.show()
         self.run_btn.setEnabled(False)
 
-        def done(result: ReconResult) -> None:
+        def job(p: Any) -> tuple[ReconResult, Any]:
+            # matching and recording both run on the worker: creating thousands of cases must not
+            # freeze the window
+            datasets = dict(self.ctl.datasets)
+            result = self.ctl.recon.match(op, datasets, p)
+            _run, sync = self.ctl.recon.record_match(op, datasets, result, started)
+            return result, sync
+
+        def done(outcome: tuple[ReconResult, Any]) -> None:
+            result, sync = outcome
             self.progress.hide()
             self.run_btn.setEnabled(True)
             self.ctl.result = result
-            _run, sync = self.ctl.recon.record_match(op, self.ctl.datasets, result, started)
             toast(
                 self,
                 tr(
@@ -365,7 +374,7 @@ class MatchingStage(QScrollArea):
             if getattr(exc, "key", "") in ("err.recon_unconfirmed", "err.recon_not_loaded"):
                 self.open_stage.emit("sources")
 
-        if not self.ctl.run(lambda p: self.ctl.recon.match(op, self.ctl.datasets, p), done, on_failed=failed):
+        if not self.ctl.run(job, done, on_failed=failed):
             self.progress.hide()
             self.run_btn.setEnabled(True)
             toast(self, tr("ops.busy"), "review")

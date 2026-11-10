@@ -58,3 +58,80 @@ limit · **Not started** = not built in this release.
   folder).
 * Performance measured on one PC (2 performance cores, and 2 efficiency cores as a low-end proxy), not on
   a physical low-end office computer.
+
+---
+
+# Part 2 — HRFlow Reconcile and the Operations Inbox (development, 1.3.0.dev0)
+
+Branch `feature/hrflow-reconcile`, started from `v1.2.0-rc.1` (`feature/hrflow-operations`, 306 tests
+passing). Not released, not pushed at the time of writing.
+
+## Audit of the 1.2 baseline (Phase 0)
+
+| Item | Finding |
+|---|---|
+| Monthly Operations, Resolution Center, Bridge, closing package (payroll and attendance) | **Implemented and verified**: 306 tests passed on this PC before any change; the code matches Part 1 of this document |
+| Employee-data operation, uniform department-name batch, saved recurring operations ("third delivery") | **Documented as not started** in 1.2 and confirmed absent |
+| Open QA defects in 1.2 | None recorded (`QA_REPORT.md` Part 1: OPS-D01…D05 fixed) |
+| Reusable for the new direction | Operation store, case engine, decision history, package verification, Resolution Center widget, Bridge — all reused (see `ARCHITECTURE.md` Part 2) |
+
+## Phases of the mandate
+
+| Phase | Status | Notes |
+|---|---|---|
+| 0 Baseline verification | Done | New branch; baseline suite green |
+| 1 Reconciliation foundation | Done | Operation kind, six source slots, described and confirmed mappings, as-of dates, fingerprints, identifier-only matching, field comparison with provenance |
+| 2 Actionable resolution | Done | Cases in the shared engine, decisions with target and conclusion, per-source action lists, proposals, audit trail, re-run invalidation, identity decisions fed back into matching |
+| 3 Useful outputs | Done | Corrected copies of company files, findings workbook, unresolved workbook, optional validated destination layout (Bridge), manifest, verification |
+| 4 End-to-end practical QA | Done on synthetic data | 1,000-employee company, independent ground truth 52/52, real-window run with screenshots in English, Arabic and light theme, benchmarks to 50,000 employees. **Not done:** real files, installed application, GitHub Actions |
+| Shared Operations Inbox | Done | One queue over every operation's cases |
+| 5 Government Operations Desk | **Not started** | Deliberately: phases 1–4 first |
+| 6 Employee lifecycle | **Not started** | |
+| 7 Audit package builder | **Not started** | |
+| Research document | Done, limited | `docs/research/SAUDI_HR_OPERATIONAL_OPPORTUNITIES.md`; three web searches, no practitioner input, no official Mudad / Muqeem page read |
+
+## Features
+
+| Feature (mandate §5–§6) | Status | Where |
+|---|---|---|
+| Source recognition: name, import date, as-of date, record count, column preview, mapped identifiers, missing fields, data-quality warnings | Done | Sources stage |
+| Generic source types instead of assumed official formats | Done | ten descriptive types; all layouts user-mapped |
+| Configurable identity matching (employee ID, national / residence ID, source-specific number by explicit name) | Done | Matching stage |
+| No merge on names; ambiguous matches detected and held; leading zeros kept | Done | engine |
+| Sensitive identifiers minimised | Done | shortened in cases, screens and reports; names never stored |
+| Field-level reconciliation (status, dates, department, job title, nationality, contract dates, pay by definition, presence) | Done | engine |
+| Different pay definitions not equated | Done | same definition only; one optional user rule |
+| Snapshot dates recognised | Done | hired after an export; termination between exports |
+| Persistent case per discrepancy with values, definitions, source dates and reason for comparison | Done | Review stage |
+| Actions: both valid, investigate, propose internal correction, external update required, defer, reviewed without change | Done | plus register / end record, link / keep apart, keep one record, set identifier |
+| Reasons required for sensitive conclusions | Done | critical confirm, propose, reject, defer, reopen |
+| Deliverables: findings, proposals, per-source action lists, unresolved, decision history, summary, validated package | Done | Deliverables stage |
+| Destination-specific import file only from a supplied and verified schema | Done (optional) | a saved Bridge format; tested with a fictional layout only |
+| Inbox: case ID, operation, employee, source, category, severity, action, status, reason, values, reviewer label, timestamps, deadline, history | Done | history is shown in the operation, not in the inbox panel |
+| Inbox: search, filter, review, decisions, safe batch actions, next steps, export, reopening of stale cases | Done | corrections and acceptances are made in the operation |
+| Navigation: Operations Inbox, Data Reconciliation, Monthly Operations; standalone utilities unchanged | Done | "Employee Operations" is not in the menu because it does not exist yet |
+| Arabic RTL, English, dark, light, Reduce Motion | Done | screenshots in all three; window test in Arabic |
+| Offline, no telemetry, no AI, originals never modified | Done | no network code added; fingerprints re-checked after every package |
+
+## Limitations
+
+* **Synthetic data only.** No real export of any platform or HR system was seen. The three "export" layouts
+  are invented. Real files may have identifier formats, date formats (including Hijri) or structures this
+  version handles poorly.
+* **Not tested as an installed application.** No installer was built from this branch; the frozen self-test
+  has no reconciliation step. The window was driven off-screen, not by hand on a display.
+* **GitHub Actions has not run** on this branch (not pushed).
+* A corrected copy changes cells, removes a repeated record and fills a missing identifier. It does not add
+  an employee who is missing from a file — that is an action-list item.
+* An ambiguous group with two records in one source cannot be linked in HRFlow; fix the source or keep the
+  records apart.
+* A record without identifier is tracked by its row number: if rows shift in a new export, its case is
+  closed and a new one created (its earlier decision is in the closed case's history).
+* Recorded equivalences ("these wordings mean the same") cannot be listed or removed in the window yet.
+* One predefined pay rule; the engine accepts others, the window does not offer them.
+* Names in different scripts are not compared; the name check is a heuristic for a second look.
+* The inbox lists at most 5,000 cases at a time (the count shows the total).
+* The Dashboard does not show reconciliation figures.
+* The operations database is not encrypted (Windows profile protection only) and holds flagged pay values.
+* Performance was measured on one PC; efficiency cores are a proxy, not a low-end office computer.
+* The research behind the next phases is thin (see the research document).

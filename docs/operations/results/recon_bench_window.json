@@ -1,0 +1,34 @@
+{
+ "hrflow_version": "1.2.0",
+ "machine": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+ "cores_used": "0,1",
+ "python": "3.12.10",
+ "note": "Measured on the development PC only; not a physical low-end office computer.",
+ "sizes": [
+  {
+   "employees": 10000,
+   "rows_in_5_files": 42492,
+   "cases": 1792,
+   "generate_files_s": 3.81,
+   "import_and_fingerprint_s": 0.53,
+   "column_checks_and_confirm_s": 0.34,
+   "match_and_compare_s": 1.84,
+   "record_run_and_create_cases_s": 0.32,
+   "unchanged_rerun_s": 2.09,
+   "inbox_query_ms": 22.6,
+   "interim_package_with_verification_s": 1.45,
+   "package_status": "valid",
+   "memory_before_mb": 89.2,
+   "peak_memory_mb": 196.2,
+   "memory_after_5_more_runs_delta_mb": 4.7,
+   "database_mb": 0.98
+  }
+ ],
+ "window": {
+  "employees": 10000,
+  "matching_from_the_window_s": 2.75,
+  "longest_event_loop_pause_while_loading_files_ms": 52,
+  "longest_event_loop_pause_while_matching_ms": 75,
+  "cases": 1792
+ }
+}

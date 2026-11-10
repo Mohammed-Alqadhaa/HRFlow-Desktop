@@ -521,3 +521,41 @@ def test_inbox_lists_cases_of_every_kind_of_operation(tmp_path):
     assert svc.store.operations(kinds=("payroll", "attendance")) == []
     assert [o.id for o in svc.store.operations(kinds=("reconcile",))] == [op.id]
     assert psvc.store.inbox()[1] > 0
+
+
+def test_optional_destination_layout_is_written_only_from_a_validated_bridge_profile(tmp_path):
+    from hrflow.operations.bridge import BridgeProfile, DestColumn
+
+    svc, op, ds = make_recon(tmp_path)
+    run(svc, op, ds)
+    prof = BridgeProfile(
+        name="Generic employee import (example)",
+        destination="Fictional template used for tests",
+        columns=[
+            DestColumn("EmpNo", source="Employee ID", required=True),
+            DestColumn("Basic", source="Basic Salary", type="decimal", fmt="2"),
+        ],
+        key_columns=["EmpNo"],
+        source_columns=["Employee ID", "Basic Salary"],
+    )
+    svc.store.save_profile(prof.id, prof.name, prof.to_dict(), "valid")
+    svc.store.set_profile(op.id, prof.id)
+    op = svc.store.operation(op.id)
+    pkg = generate_package(svc, op, ds)
+    folder = Path(pkg.folder)
+    man = json.loads((folder / "Package_Manifest.json").read_text("utf-8"))
+    assert (
+        pkg.status == "valid"
+        and man["destination"]["written"]
+        and man["destination"]["source"] == "HR master"
+    )
+    rows = sheet_rows(folder / "Destination_Generic employee import (example).xlsx")
+    assert rows[0] == ["EmpNo", "Basic"] and len(rows) == len(MASTER) + 1 and rows[1] == ["000101", 8500]
+    # a layout whose columns no company file has is not written (and nothing is invented)
+    prof.columns[1] = DestColumn("Basic", source="No Such Column", type="decimal", fmt="2")
+    prof.source_columns = ["Employee ID", "No Such Column"]
+    svc.store.save_profile(prof.id, prof.name, prof.to_dict(), "needs_attention")
+    pkg = generate_package(svc, svc.store.operation(op.id), ds)
+    man = json.loads((Path(pkg.folder) / "Package_Manifest.json").read_text("utf-8"))
+    assert pkg.status == "valid" and man["destination"]["written"] is False
+    assert not list(Path(pkg.folder).glob("Destination_*"))

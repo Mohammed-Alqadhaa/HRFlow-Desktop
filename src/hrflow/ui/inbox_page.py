@@ -57,13 +57,14 @@ VIEWS: list[tuple[str, tuple[str, ...] | None]] = [
     ("resolved", (str(CaseState.CONFIRMED), str(CaseState.ACCEPTED))),
     ("all", None),
 ]
-COLS = ("case", "operation", "issue", "employee", "field", "state", "assignee", "due", "updated")
+# what needs doing first; the case number, needed least while scanning, comes last
+COLS = ("issue", "employee", "field", "state", "operation", "assignee", "due", "updated", "case")
 
 
 def where_label(row: dict[str, Any]) -> str:
     col = row["column_name"]
     if row["op_kind"] == "reconcile":
-        return field_label(col)
+        return field_label(col) or row["source_label"] or ""
     return row["day"] or col or ""
 
 
@@ -205,11 +206,11 @@ class InboxPage(QWidget):
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.selectionModel().selectionChanged.connect(lambda *_a: self._selected())
         self.table.doubleClicked.connect(lambda _i: self._open())
-        body.addWidget(self.table, 3)
+        body.addWidget(self.table, 5)
 
         self.side = Card(padding=14, spacing=8)
         self.side.setMinimumWidth(320)
-        self.side.setMaximumWidth(420)
+        self.side.setMaximumWidth(380)
         self.s_title = label("", "subtitle", wrap=True)
         self.s_state = Badge("", "info")
         self.s_text = label("", "body", wrap=True)
@@ -266,7 +267,7 @@ class InboxPage(QWidget):
         )
         self._total = total
         self.model.set_rows(rows)
-        self.table.fit_columns(sample=40)
+        self.table.fit_columns(sample=40, max_w=230)
         critical = sum(1 for r in rows if r["critical"] and r["state"] in OPEN_STATES)
         text = tr("inbox.summary", n=f"{total:,}", critical=critical)
         if total > len(rows):

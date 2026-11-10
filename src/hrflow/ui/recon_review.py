@@ -72,9 +72,21 @@ def value_chip(text: str, tone: str | None) -> QLabel:
 class ReconCaseModel(CaseModel):
     """The shared case list, with reconciliation wording for the field, the values and the proposal."""
 
+    # the difference and its values first: the case number is the least useful column while reviewing
+    COLS = ("issue", "employee", "where", "original", "proposed", "state", "case")
+    HEADERS = (("where", "rec.col.field"), ("original", "rec.col.values"), ("proposed", "rec.col.conclusion"))
+
     def __init__(self, ctl: ReconController) -> None:
         super().__init__()
         self.ctl = ctl
+
+    def headerData(
+        self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole
+    ) -> Any:
+        if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
+            col = self.COLS[section]
+            return tr(dict(self.HEADERS).get(col, f"ops.cm.{col}"))
+        return None
 
     def data(
         self, index: QModelIndex | QPersistentModelIndex, role: int = Qt.ItemDataRole.DisplayRole
@@ -275,8 +287,9 @@ class ReconCaseDetails(QScrollArea):
         rec = ds.df.filter(ds.df[ROW_COL] == row)
         if rec.height == 0:
             return tr("recon.rev.not_loaded")
-        vals = [f"{c}: {rec[c][0]}" for c in ds.columns[:5] if rec[c][0] not in (None, "")]
-        return " · ".join(vals) or "—"
+        vals = [f"{c}: {rec[c][0]}" for c in ds.columns[:4] if rec[c][0] not in (None, "")]
+        text = " · ".join(vals) or "—"
+        return text if len(text) <= 64 else text[:63] + "…"
 
     def _why(self, case: Case) -> str:
         if case.code == "RECON_AMOUNT_RULE_MISMATCH":

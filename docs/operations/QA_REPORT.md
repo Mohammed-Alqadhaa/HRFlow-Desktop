@@ -113,3 +113,101 @@ files). The pytest-qt window tests drive the same widgets.
 |---|---|---|
 | [42581161172](https://github.com/Mohammed-Alqadhaa/HRFlow-Desktop/actions/runs/42581161172) (manual, branch) | `3b17230` (before the OPS-D05 fix) | lint, types, 305 tests passed; installer built, installed, launched and self-tested on a clean Windows Server runner — **success** |
 | [42582241969](https://github.com/Mohammed-Alqadhaa/HRFlow-Desktop/actions/runs/42582241969) (manual, branch) | `02d27c2` (release code) | lint, types, **306 tests passed**; installer built, installed without admin (exit 0), launched in 3.5 s (156 MB), self-test **23/23**, uninstalled (exit 0) on a clean Windows Server runner — **success** |
+
+---
+
+# Part 2 — HRFlow Reconcile and the Operations Inbox (development, 1.3.0.dev0)
+
+Date: 2026-11-11. Branch `feature/hrflow-reconcile` from `v1.2.0-rc.1`. All data synthetic (the fictional
+*Najd Meridian Trading Co.* and small hand-written fixtures). Nothing was sent online.
+
+## Summary
+
+| Item | Result |
+|---|---|
+| Automated tests | **354 passed**, 0 failed (1.2.0-rc.1: 306; **48 new**: 25 engine, 20 service / package / migration, 3 real-window). Ruff and mypy clean. No existing test changed or removed. |
+| Independent validation (1,000 employees, five files) | **52 / 52** checks (`results/reconcile_validation.json`) |
+| Ground-truth accuracy | First export: **181 expected cases, 181 found, 0 missing, 0 unexpected.** With the optional wage rule: 24 / 24. After identity decisions: 185 / 185. After the second export: 142 / 142. |
+| The 20 required scenarios | all covered (`TEST_MATRIX.md`) |
+| Defects found while building and testing | **10** (3 High, 4 Medium, 3 Low) — all fixed |
+| Real-window screenshots | **84** (28 × English dark, Arabic, English light) — `EVIDENCE_GALLERY.md` |
+| Performance | up to 50,000 employees / 212,553 rows; see `ARCHITECTURE.md` Part 2 |
+| Installer, installed application, GitHub Actions | **Not done for this branch** |
+
+## Defects
+
+| ID | Severity | Found by | Defect | Fix | Regression test |
+|---|---|---|---|---|---|
+| REC-D01 | **High** | writing the ground truth | An employee who left between two exports was reported as *missing* from every newer source, because an older export still called them active. | Absence is explained when the newest export that knows a status says the employee left and the source without them is at least as recent as the leaving. | `test_termination_between_two_exports_is_information_and_explains_the_absence` |
+| REC-D03 | **High** | writing the ground truth | *Keep these records apart* split every record of the group into its own employee, including records that agreed with each other, producing false "missing" cases. | The group is divided along the disputed identifier only; records without it stay with the group they share another identifier with. | `test_keeping_records_apart_only_detaches_the_contradicting_record`; validation check "identity decisions applied" |
+| REC-D08 | **High** | benchmark in the real window | Creating the cases after matching ran on the UI thread: the window froze 0.58 s at 10,000 employees (about 3 s at 50,000). The column check, called by several screens, was recomputed each time. | Recording runs on the worker with the matching; the column check is cached until mapping, file or identifiers change. Longest pause now 75 ms at 10,000 employees. | measured (`results/recon_bench_window.json`); no automated test |
+| REC-D02 | Medium | review of the engine rules | A status difference was called "explained by the export dates" whenever the later export said *left*, even with no termination date on record. | A termination date after the older exports is required; otherwise it stays a conflict and the dates are shown with it. | `test_status_conflict_and_status_explained_by_snapshot_dates` |
+| REC-D04 | Medium | screenshot review | *Missing from at least one source* counted every Saudi employee absent from the residents-only list (589 instead of the real gaps). | Counted against sources expected to list everyone; the matrix filter uses the same rule. | `test_a_source_that_lists_only_some_employees_does_not_count_as_a_gap` |
+| REC-D05 | Medium | screenshot review | The column check's warning (net pay used as basic salary) was below the mapping grid, out of view. | Warnings are the first thing in the Columns section. | `test_reconciliation_through_the_window` asserts the warning text is present; position checked in the screenshot |
+| REC-D06 | Medium | screenshot review | Long option labels widened the review panel past its edge; hint and reason text were cut off. | Shorter labels; record summaries elided. | screenshot `review_missing_with_hint` |
+| REC-D07 | Low | screenshot review | "The exports have different dates" was shown on a missing-employee case although a source of the same date listed the employee. | Shown only when no source of that date lists them. | none (wording rule) |
+| REC-D09 | Low | validation (32 of 34 columns suggested) | "Residence ID" and the Arabic contract-status header were not suggested. | Synonyms added; 34 of 34. | validation check "column suggestions" |
+| REC-D10 | Low | screenshot review | Inbox: state and follow-up columns were pushed out of view by the operation name; a missing-employee row had no field. | Column order and widths; the source name is shown. | screenshot `inbox_batch` |
+
+Not counted as defects: several test expectations of mine that were wrong on first writing (for example
+counting a date difference as critical) were corrected to match the documented rules, not the other way
+round.
+
+## Independent validation
+
+`qa/reconcile/generate.py` builds the company and writes the expected cases from its planting plan with
+plain Python — it imports nothing from HRFlow. `qa/reconcile/run_validation.py` then:
+
+1. registers the five files through the service, logs how many columns the suggestion got right (34 / 34),
+   confirms that matching is refused before confirmation, confirms the mappings;
+2. runs the matching and compares the set of cases with the expected set (exact), compares the statistics,
+   counts the rows of every file with openpyxl / csv and checks that every record is linked or reported as
+   having no identifier;
+3. checks twins, duplicates, held identities, the leading-zero hint, and that the registered wage is not
+   compared with pay;
+4. checks the optional wage rule, a wrong identifier column and a wrong pay column in separate runs;
+5. records identity decisions (link, keep apart) and review decisions (internal correction accepted,
+   proposal rejected, external updates, registrations, removal, repeated record, missing identifier,
+   equivalence, confirmations, a follow-up label, batch actions) through `ReconcileService.decide`;
+6. writes an interim package and checks it **without HRFlow code**: corrected master and payroll rebuilt
+   from the raw cells plus the script's own intended changes and compared cell by cell; action lists,
+   proposals, unresolved list, findings, decision history and manifest checksums compared with the store
+   and the plan;
+7. closes and reopens the store; replaces the insurance export with the later one and checks which cases
+   closed, which decision was reopened and which were kept;
+8. concludes everything, writes the final package (English and Arabic), re-hashes the source files, and
+   scans the database for national IDs and names.
+
+In the second export, 23 cases closed because their difference was gone (12 hired after the first
+export, 6 who left after it, 3 now registered, 2 status corrections), one decided case was reopened because
+its value had changed, and the other decisions were kept.
+
+## Real-window coverage
+
+`tests/ui/test_reconcile_ui.py` (pytest-qt, off-screen): create form → three source cards (file dialog
+answered, everything else real) → suggested columns → matching refused → a deliberate wrong column and its
+warning → confirmation → matching → matrix filter → review panel values, consequence text, propose without
+reason refused, propose, accept → external target wording → follow-up → interim package → checklist "Show
+N" → final package → source files unchanged → **new window on the same database**: list, state, decisions,
+files reloaded. Second test: inbox filters, search, safe batch, export, *Open in its operation*. Third
+test: the same flow in Arabic, right-to-left.
+
+`qa/reconcile/gui_reconcile.py` repeats the flow on the 1,000-employee company for the screenshots and
+records 181 cases = 181 expected in each of the three runs.
+
+## Limitations (not verified)
+
+* No real platform export or HR-system file was tested; no HR practitioner has used the feature.
+* No installer was built; nothing was tested as an installed application; the window was not operated by
+  hand on a display (off-screen rendering only).
+* GitHub Actions has not run on this branch.
+* REC-D08 has a measurement, not an automated regression test.
+* Hijri dates were not exercised inside a reconciliation.
+* Performance on a physical low-end office PC was not measured.
+
+## Release readiness
+
+**Not ready for a release candidate.** Ready for: pushing the branch, a CI run, and a hands-on review.
+Before an rc: CI green, a reconciliation step in the frozen self-test and an installer check on a clean
+runner, a hands-on pass in the installed application, and at least one trial with real exports on the PC
+of someone authorised to hold them.

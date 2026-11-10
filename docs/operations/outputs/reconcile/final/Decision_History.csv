@@ -1,0 +1,238 @@
+﻿Decision,Case ID,Action,From,To,Proposed value,Previous proposal,Conclusion,Addressed to,Kept row,Reason,Entered by (label),Recorded at,Case version
+1,C-2E0DAD3994B5,Correction proposed,Open,Correction proposed,,,Same person — link the records,,,ID number renewed in September (copy on file),QA Reviewer,2026-11-11T00:10:01,2
+2,C-2E0DAD3994B5,Accepted for output,Correction proposed,Accepted for output,,,Same person — link the records,,,,QA Lead,2026-11-11T00:10:01,3
+3,C-E9EE50E1E4F6,Correction proposed,Open,Correction proposed,,,Different people — keep apart,,,Different person entered under this employee number,QA Reviewer,2026-11-11T00:10:01,2
+4,C-E9EE50E1E4F6,Accepted for output,Correction proposed,Accepted for output,,,Different people — keep apart,,,,QA Lead,2026-11-11T00:10:01,3
+5,C-71BEF70869A8,Correction proposed,Open,Correction proposed,21500,,Correction in a company file,HR master,,Raise effective 1 October (signed letter),QA Reviewer,2026-11-11T00:10:01,2
+6,C-71BEF70869A8,Accepted for output,Correction proposed,Accepted for output,21500,21500,Correction in a company file,HR master,,,QA Lead,2026-11-11T00:10:01,3
+7,C-4470F5CF1844,Correction proposed,Open,Correction proposed,4500,,Correction in a company file,HR master,,Payroll looks right,QA Reviewer,2026-11-11T00:10:01,2
+8,C-4470F5CF1844,Correction rejected,Correction proposed,Correction rejected,4500,4500,Correction in a company file,HR master,,Master matches the signed contract; payroll to be checked,QA Lead,2026-11-11T00:10:01,3
+9,C-7F25BB2F3E64,Correction proposed,Open,Correction proposed,4500,,Correction in a company file,Payroll workbook,,Housing allowance per contract,QA Reviewer,2026-11-11T00:10:01,2
+10,C-7F25BB2F3E64,Accepted for output,Correction proposed,Accepted for output,4500,4500,Correction in a company file,Payroll workbook,,,QA Lead,2026-11-11T00:10:01,3
+11,C-56924AC5C738,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+12,C-56924AC5C738,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+13,C-F95A25E6E9D1,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+14,C-F95A25E6E9D1,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+15,C-1825628FA798,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+16,C-1825628FA798,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+17,C-3C1D9FB1F551,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+18,C-3C1D9FB1F551,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+19,C-545232BC1A59,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+20,C-545232BC1A59,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+21,C-65E8622792D5,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+22,C-65E8622792D5,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+23,C-B93FA7242539,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+24,C-B93FA7242539,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+25,C-4CC8C26CB42F,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+26,C-4CC8C26CB42F,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+27,C-60FFF2AB0F27,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+28,C-60FFF2AB0F27,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+29,C-08F9C585F3FD,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+30,C-08F9C585F3FD,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+31,C-1F17C5826680,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+32,C-1F17C5826680,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+33,C-3767829BC58C,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+34,C-3767829BC58C,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+35,C-0B09636DFC96,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+36,C-0B09636DFC96,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+37,C-22BDCB5A3324,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+38,C-22BDCB5A3324,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+39,C-11C78597879C,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+40,C-11C78597879C,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+41,C-AC8F83AA519C,Correction proposed,Open,Correction proposed,,,End or remove the record in the other sources,,,Not an employee: remove from the payroll,QA Reviewer,2026-11-11T00:10:01,2
+42,C-AC8F83AA519C,Accepted for output,Correction proposed,Accepted for output,,,End or remove the record in the other sources,,,,QA Lead,2026-11-11T00:10:01,3
+43,C-0519A454CB8E,Correction proposed,Open,Correction proposed,,,Correction in a company file,Payroll workbook,116,Second line entered twice,QA Reviewer,2026-11-11T00:10:01,2
+44,C-0519A454CB8E,Accepted for output,Correction proposed,Accepted for output,,,Correction in a company file,Payroll workbook,116,,QA Lead,2026-11-11T00:10:01,3
+45,C-DD5CBB1E843A,Correction proposed,Open,Correction proposed,000649,,Correction in a company file,Payroll workbook,,Employee number from the master,QA Reviewer,2026-11-11T00:10:01,2
+46,C-DD5CBB1E843A,Accepted for output,Correction proposed,Accepted for output,000649,000649,Correction in a company file,Payroll workbook,,,QA Lead,2026-11-11T00:10:01,3
+47,C-E19A7EF5AE12,Confirmed correct,Open,Confirmed correct,,,Both values valid for different purposes,,,"Platform shows the registration date, not the hire date",QA Reviewer,2026-11-11T00:10:01,2
+48,C-A06B9E0EE102,Confirmed correct,Open,Confirmed correct,,,Both values valid for different purposes,,,"Platform shows the registration date, not the hire date",QA Reviewer,2026-11-11T00:10:01,2
+49,C-34C5E22E3897,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+50,C-3B4792B042FB,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+51,C-7C037D387DC3,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+52,C-A337002BAF8F,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+53,C-1348AB103738,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+54,C-D02F961E0ABF,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+55,C-45199589CA7C,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+56,C-EA9567357FC4,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+57,C-923930F1A826,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+58,C-4F3BB96ABAAF,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+59,C-CE263F579F7C,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+60,C-277ED9D81682,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+61,C-3E04AF06D92A,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+62,C-0A1B3C22024C,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+63,C-C0F878940FBF,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+64,C-DF521B9674CF,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+65,C-556D55FAC054,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+66,C-A73C9FA697CE,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+67,C-A23887153AC6,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+68,C-8E3823AC5644,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+69,C-8A3D6C46D154,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+70,C-323F7C6863A8,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+71,C-9762F77DCA16,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+72,C-422DF60E1235,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+73,C-2E7FA7D700FD,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+74,C-F58492815140,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+75,C-2F002D0C9549,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+76,C-14298B5B6EF9,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+77,C-42D2D48EC8AC,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+78,C-1E166FD16B74,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+79,C-6C0B91E40515,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+80,C-3A7C9BF45471,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+81,C-9FA61B878320,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+82,C-6451FF8D7864,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+83,C-2593EA2360B4,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+84,C-D2FDDC3D7E75,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+85,C-A70423513A19,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+86,C-95005305069F,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+87,C-06A271F467F4,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+88,C-FE4A21AE842B,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+89,C-1DD0C358E4B6,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+90,C-1D6EDCB09EE1,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+91,C-E19A7EF5AE12,Source value changed,Confirmed correct,Under review,,,,,,The reviewed value changed in the new file version; decide again.,HRFlow,2026-11-11T00:10:07,3
+92,C-FE8F4C0981AB,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,2
+93,C-8983A3B69B3A,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,2
+94,C-A9E63460644F,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,2
+95,C-34C5E22E3897,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+96,C-3B4792B042FB,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+97,C-7C037D387DC3,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+98,C-A337002BAF8F,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+99,C-1348AB103738,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+100,C-D02F961E0ABF,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+101,C-EA9567357FC4,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+102,C-1F17C5826680,Closed by HRFlow,Accepted for output,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,4
+103,C-CE263F579F7C,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+104,C-3767829BC58C,Closed by HRFlow,Accepted for output,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,4
+105,C-277ED9D81682,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+106,C-545232BC1A59,Closed by HRFlow,Accepted for output,Closed (no longer found),Active,Active,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,4
+107,C-0A1B3C22024C,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+108,C-65E8622792D5,Closed by HRFlow,Accepted for output,Closed (no longer found),Active,Active,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,4
+109,C-C0F878940FBF,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+110,C-DF521B9674CF,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+111,C-556D55FAC054,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+112,C-A73C9FA697CE,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+113,C-A23887153AC6,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+114,C-8E3823AC5644,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+115,C-8A3D6C46D154,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+116,C-11C78597879C,Closed by HRFlow,Accepted for output,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,4
+117,C-323F7C6863A8,Closed by HRFlow,Confirmed correct,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:07,3
+118,C-34F944E0CD3D,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+119,C-9EF086DF71B8,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+120,C-78114951E5A8,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+121,C-D0EF1FA276A6,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+122,C-ED575E32D818,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+123,C-CA9409C243FA,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+124,C-2BDDE14F63EB,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+125,C-557A03B24C33,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+126,C-5DFED2D34A14,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+127,C-E821F8A38A2B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+128,C-AD1B641C98DB,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+129,C-0232C015B1DF,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+130,C-6E0928D2ED25,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+131,C-62A619499574,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+132,C-78A00C7C7043,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+133,C-644A7A814E05,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+134,C-8640D743DD8E,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+135,C-55ED61BF601E,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+136,C-4C7ABE07160C,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+137,C-C296AADE56D9,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+138,C-D2BBC1B688B6,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+139,C-B7C82941B46A,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+140,C-CFF659D800B2,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+141,C-CD792B53D0B1,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+142,C-144DE540295F,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+143,C-C92F11ED0F2C,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+144,C-F27C9F79453A,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+145,C-4470F5CF1844,Confirmed correct,Correction rejected,Confirmed correct,4500,4500,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,4
+146,C-F95041FD3CB1,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+147,C-D44484F753D7,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+148,C-B16B079F0892,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+149,C-6A55BDE5583B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+150,C-A1C0BFF66807,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+151,C-9F0F29B542B3,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+152,C-3FE74F84FC78,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+153,C-98BA08E11C84,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+154,C-3EA67A79761A,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+155,C-558BFD779F8F,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+156,C-A0C0EFC37271,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+157,C-DBB252802EF1,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+158,C-BE7D5247F5D1,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+159,C-5FD3007CA2BB,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+160,C-52952475C4A7,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+161,C-B4220C085BFB,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+162,C-AEAA40A4456F,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+163,C-B195CD9BC905,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+164,C-26B30FDDF2FC,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+165,C-210CF94C14A5,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+166,C-F82FD9A7F520,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+167,C-03097D95549C,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+168,C-C06BFC5D7EFB,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+169,C-B8162ABA6D59,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+170,C-4BEAF21AADC2,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+171,C-1A5B9B4643DA,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+172,C-AA3D327B726D,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+173,C-626E79C7839D,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+174,C-E19A7EF5AE12,Confirmed correct,Under review,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,4
+175,C-2368190CEFD5,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+176,C-EDA5AF661401,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+177,C-828673A67302,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+178,C-88A6AC75B11A,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+179,C-FF46D100A731,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+180,C-CB80B3944D9F,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+181,C-64030D962922,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+182,C-EB26DEAFAF95,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+183,C-F4E3E39719FD,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+184,C-6B0DC3710D68,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+185,C-3A4AA349E991,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+186,C-88B2F756A84C,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+187,C-1200C24DBC0B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+188,C-03061D905005,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+189,C-623AD93EF741,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+190,C-7168D4C1A16D,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+191,C-BE4202244BF1,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+192,C-4AEBFED500CD,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+193,C-D4801A2D92C7,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+194,C-D16559734DAA,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+195,C-707409F39674,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+196,C-001AD1045434,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+197,C-EE42D1D86D3E,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+198,C-95AD125C0724,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+199,C-0EB42E69D3BD,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+200,C-94F58D137C6B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+201,C-2F5F8E49CE9B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+202,C-040F3BD3038C,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+203,C-469A2CA3DEC4,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+204,C-94AF67384DC6,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+205,C-C0C2C5F0FE6B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+206,C-CAF7E0BF39EC,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+207,C-9BF708B07DD6,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+208,C-91A1793EBB52,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+209,C-DCDBD7D74915,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+210,C-26622E44EF0C,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+211,C-01F822661F0B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+212,C-BE59E0E7B62B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+213,C-E9E5F311C1F6,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+214,C-36C8684C667B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+215,C-350DB9E34FC6,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+216,C-B3803CA19DDC,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+217,C-8877C7757CC3,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+218,C-2097824E5336,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+219,C-1755BD797EED,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+220,C-410330FF6C6B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+221,C-87DA2CF54CA4,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+222,C-8784132B6E75,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+223,C-F27B32BB396F,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+224,C-24A28DB3E450,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+225,C-2BD08C008F49,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+226,C-3878BD09635B,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+227,C-B1679A74E149,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+228,C-A95DFD5A7CC8,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+229,C-1D449F1D95A5,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+230,C-AD4C7A7B2426,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+231,C-9DCA3DE0D768,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+232,C-161114EC2972,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+233,C-422DE77D1328,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+234,C-3134E99AE7E1,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+235,C-D18B57C779D8,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+236,C-B1E3666B278C,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2
+237,C-A56745CA5643,Confirmed correct,Open,Confirmed correct,,,Reviewed — no change,,,Reviewed with the branch HR officer,QA Reviewer,2026-11-11T00:10:08,2

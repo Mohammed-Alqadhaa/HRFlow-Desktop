@@ -53,6 +53,16 @@ _ROLE_OF_AMOUNT = {
 }
 _AMOUNT_OF_ROLE = {v: k for k, v in _ROLE_OF_AMOUNT.items()}
 _NATIONALITY = ["nationality", "citizenship", "الجنسية"]
+_EXTRA: list[tuple[str, str, list[str]]] = [
+    (
+        "ids",
+        ID_NATIONAL,
+        ["residence id", "resident id", "residency number", "id no", "iqama no", "رقم الهوية الوطنية"],
+    ),
+    ("fields", "status", ["contract status", "subscription status", "حالة العقد", "حالة الاشتراك"]),
+    ("fields", "name", ["subscriber name", "اسم المشترك", "اسم العامل"]),
+    ("fields", "hire_date", ["joining date", "تاريخ الالتحاق", "تاريخ التسجيل"]),
+]
 
 
 def _best(columns: list[str], synonyms: list[str], used: set[str]) -> str | None:
@@ -86,6 +96,14 @@ def suggest_spec(role: str, name: str, ds: Dataset, system: str = "other_interna
     for definition, r in _ROLE_OF_AMOUNT.items():
         if m.get(r):
             spec.amounts[definition] = m[r]  # type: ignore[assignment]
+    # headers the general synonym lists do not know (platform exports, Arabic contract lists)
+    for target, key, syns in _EXTRA:
+        mapping = spec.ids if target == "ids" else spec.fields
+        if key not in mapping:
+            c = _best(cols, syns, used)
+            if c:
+                mapping[key] = c
+                used.add(c)
     nat = _best(cols, _NATIONALITY, used)
     if nat:
         spec.fields["nationality"] = nat

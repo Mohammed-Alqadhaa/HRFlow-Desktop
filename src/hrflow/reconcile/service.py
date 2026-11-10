@@ -200,7 +200,25 @@ class ReconcileService(OperationService):
         return sf
 
     def review(self, op: Operation, role: str, ds: Dataset) -> SourceReview:
-        return review_source(self.spec(op.id, role), ds, self.options(op)["match_keys"])
+        """The column check of one source. It reads every mapped column, so the result is kept until
+        the mapping, the file or the allowed identifiers change (the screens ask for it often)."""
+        spec = self.spec(op.id, role)
+        keys = self.options(op)["match_keys"]
+        sf = self.store.active_file(op.id, role)
+        token = (
+            json.dumps(spec.to_mapping(), sort_keys=True, ensure_ascii=False),
+            sf.sha256 if sf is not None else "",
+            ds.height,
+            tuple(ds.columns),
+            tuple(keys),
+        )
+        cache: dict[tuple[str, str], tuple[Any, SourceReview]] = self.__dict__.setdefault("_review_cache", {})
+        hit = cache.get((op.id, role))
+        if hit is not None and hit[0] == token:
+            return hit[1]
+        review = review_source(spec, ds, keys)
+        cache[(op.id, role)] = (token, review)
+        return review
 
     def confirm(self, op: Operation, role: str, ds: Dataset, on: bool, entered_by: str = "") -> bool:
         """Record (or withdraw) that a person checked the columns of a source."""

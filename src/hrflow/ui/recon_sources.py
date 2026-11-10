@@ -72,6 +72,7 @@ class SourceCard(Card):
         for sysid in SYSTEMS:
             self.system.addItem(tr(f"rec.system.{sysid}"), sysid)
         self.system.setToolTip(tr("recon.source.system_tip"))
+        self.system.setMinimumWidth(300)
         self.system.currentIndexChanged.connect(self._system_changed)
         head.addWidget(self.system)
         head.addStretch(1)
@@ -139,6 +140,10 @@ class SourceCard(Card):
         bl = QVBoxLayout(box)
         bl.setContentsMargins(0, 0, 0, 0)
         bl.setSpacing(8)
+        # what the data check found comes first: a wrong column must be seen before it is confirmed
+        self.issues = QVBoxLayout()
+        self.issues.setSpacing(2)
+        bl.addLayout(self.issues)
         grid = QGridLayout()
         grid.setHorizontalSpacing(18)
         grid.setColumnStretch(0, 1)
@@ -176,9 +181,6 @@ class SourceCard(Card):
             mapper.changed.connect(self._edited)
         bl.addLayout(grid)
         bl.addWidget(label(tr("recon.map.amount_note"), "caption", wrap=True))
-        self.issues = QVBoxLayout()
-        self.issues.setSpacing(2)
-        bl.addLayout(self.issues)
         self.confirm = QCheckBox(tr("recon.map.confirm"))
         self.confirm.toggled.connect(self._confirm_toggled)
         bl.addWidget(self.confirm)

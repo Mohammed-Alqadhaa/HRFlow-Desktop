@@ -1,0 +1,443 @@
+{
+  "manifest_version": 1,
+  "application": "HRFlow Desktop 1.3.0.dev0",
+  "operation": {
+    "id": "op-45870a8dfd",
+    "kind": "reconcile",
+    "period": "2026-10",
+    "period_start": "2026-10-01",
+    "period_end": "2026-10-31"
+  },
+  "generated_at": "2026-11-11T00:10:03",
+  "status": "valid",
+  "completeness": "interim",
+  "nature": "reconciliation working papers prepared for HR review from files the company exported itself; locally recorded decisions; not an official record, not an approval and not evidence of compliance; nothing was sent to any external system",
+  "inputs": [
+    {
+      "slot": "s1",
+      "system": "hr_master",
+      "owner": "internal",
+      "coverage": "full",
+      "as_of": "2026-10-31",
+      "file": "01_hr_master.xlsx",
+      "sheet": "Employees",
+      "sha256": "94fb9b1bb7df788bb256047813e5397d2abb246b8243298b133fad5a1abac266",
+      "rows": 1002,
+      "columns": 13,
+      "mapped": {
+        "identifiers": [
+          "employee_id",
+          "national_id"
+        ],
+        "fields": [
+          "department",
+          "hire_date",
+          "job_title",
+          "name",
+          "nationality",
+          "status",
+          "termination_date"
+        ],
+        "amounts": [
+          "basic",
+          "housing",
+          "transport"
+        ]
+      }
+    },
+    {
+      "slot": "s2",
+      "system": "payroll",
+      "owner": "internal",
+      "coverage": "full",
+      "as_of": "2026-10-31",
+      "file": "02_payroll_2026-10.xlsx",
+      "sheet": "Payroll",
+      "sha256": "fda5adf53fc8049ef4758e101e168e39083a123eb2902cf8091917a07388c499",
+      "rows": 964,
+      "columns": 8,
+      "mapped": {
+        "identifiers": [
+          "employee_id"
+        ],
+        "fields": [
+          "department",
+          "name"
+        ],
+        "amounts": [
+          "basic",
+          "gross",
+          "housing",
+          "net",
+          "transport"
+        ]
+      }
+    },
+    {
+      "slot": "s3",
+      "system": "social_insurance",
+      "owner": "external",
+      "coverage": "full",
+      "as_of": "2026-10-20",
+      "file": "03_insurance_export_FICTIONAL_2026-10-20.csv",
+      "sheet": null,
+      "sha256": "78b5acd2000a6605e531fc5166b98ef1e7cdbbf59220f9f6876dff10c4f5c46a",
+      "rows": 959,
+      "columns": 5,
+      "mapped": {
+        "identifiers": [
+          "national_id"
+        ],
+        "fields": [
+          "hire_date",
+          "name",
+          "status"
+        ],
+        "amounts": [
+          "registered_wage"
+        ]
+      }
+    },
+    {
+      "slot": "s4",
+      "system": "labor_platform",
+      "owner": "external",
+      "coverage": "full",
+      "as_of": "2026-10-31",
+      "file": "04_contracts_export_FICTIONAL.xlsx",
+      "sheet": "العقود",
+      "sha256": "1b90725bc8257ac09bea6749183ce2d688c2381571df4de791c46587d85bc324",
+      "rows": 942,
+      "columns": 6,
+      "mapped": {
+        "identifiers": [
+          "employee_id",
+          "national_id"
+        ],
+        "fields": [
+          "contract_end",
+          "contract_start",
+          "name",
+          "status"
+        ],
+        "amounts": []
+      }
+    },
+    {
+      "slot": "s5",
+      "system": "residency",
+      "owner": "external",
+      "coverage": "partial",
+      "as_of": "2026-10-31",
+      "file": "05_residency_export_FICTIONAL.xlsx",
+      "sheet": "Residency",
+      "sha256": "943bd3e0b3bf44d988e70b228cc69a78b2123b04f1c1cb9b7abd9134ef1781a9",
+      "rows": 399,
+      "columns": 4,
+      "mapped": {
+        "identifiers": [
+          "national_id"
+        ],
+        "fields": [
+          "name",
+          "nationality"
+        ],
+        "amounts": []
+      }
+    }
+  ],
+  "mapping_versions": {
+    "s1": 3,
+    "s2": 3,
+    "s3": 3,
+    "s4": 3,
+    "s5": 3
+  },
+  "options": {
+    "version": 2,
+    "match_keys": [
+      "employee_id",
+      "national_id"
+    ],
+    "amount_tolerance": "0",
+    "status_aware": true,
+    "snapshot_aware": true,
+    "name_check": true,
+    "amount_rules": [],
+    "contract_checks": true
+  },
+  "equivalence_groups": {
+    "department": 1
+  },
+  "matching": {
+    "entities": 1013,
+    "in_all": 912,
+    "in_some": 61,
+    "single_source": 40,
+    "identity_conflicts": 3,
+    "duplicate_groups": 6,
+    "no_identifier": 5,
+    "comparisons": 6079,
+    "differences": 117,
+    "explained_inactive": 121,
+    "explained_timing": 18,
+    "suppressed_presence": 0
+  },
+  "cases": {
+    "total": 185,
+    "open": 119,
+    "resolved": 66,
+    "pending_review": 0,
+    "critical_open": 90,
+    "proposed": 0,
+    "accepted": 22,
+    "deferred": 0,
+    "closed": 20
+  },
+  "cases_by_code": {
+    "RECON_UNPARSED_VALUES": {
+      "cases": 1,
+      "open": 1
+    },
+    "RECON_MISSING_IDENTIFIER": {
+      "cases": 5,
+      "open": 4
+    },
+    "RECON_DUPLICATE_ID": {
+      "cases": 6,
+      "open": 5
+    },
+    "RECON_IDENTITY_CONFLICT": {
+      "cases": 3,
+      "open": 1
+    },
+    "RECON_NOT_IN_SOURCE": {
+      "cases": 70,
+      "open": 61
+    },
+    "RECON_CONTRACT_EXPIRED": {
+      "cases": 11,
+      "open": 11
+    },
+    "RECON_STATUS_CONFLICT": {
+      "cases": 11,
+      "open": 4
+    },
+    "RECON_TEXT_MISMATCH": {
+      "cases": 8,
+      "open": 8
+    },
+    "RECON_NOT_IN_SOURCE_TIMING": {
+      "cases": 12,
+      "open": 0
+    },
+    "RECON_DATE_MISMATCH": {
+      "cases": 8,
+      "open": 6
+    },
+    "RECON_NAME_MISMATCH": {
+      "cases": 3,
+      "open": 3
+    },
+    "RECON_STATUS_TIMING": {
+      "cases": 6,
+      "open": 0
+    },
+    "RECON_AMOUNT_MISMATCH": {
+      "cases": 17,
+      "open": 15
+    },
+    "RECON_CONTRACT_FUTURE": {
+      "cases": 4,
+      "open": 0
+    }
+  },
+  "actions_by_source": {
+    "s1": 1,
+    "s2": 4,
+    "s3": 15,
+    "s4": 0,
+    "s5": 0
+  },
+  "corrected_copies": [
+    {
+      "file": "Corrected_1_HR master.xlsx",
+      "slot": "s1",
+      "changed_cells": 1,
+      "records_left_out": 0,
+      "source_records": 1002,
+      "output_records": 1002
+    },
+    {
+      "file": "Corrected_2_Payroll workbook.xlsx",
+      "slot": "s2",
+      "changed_cells": 2,
+      "records_left_out": 1,
+      "source_records": 964,
+      "output_records": 963
+    }
+  ],
+  "destination": null,
+  "outputs": [
+    {
+      "file": "Reconciliation_Findings.xlsx",
+      "kind": "findings",
+      "rows": 1203,
+      "sha256": "89a91eb53836ac5354c54fe56dee8fa9c505baa91f6cced990186d052c5c9887"
+    },
+    {
+      "file": "Correction_Proposals.xlsx",
+      "kind": "proposals",
+      "rows": 23,
+      "sha256": "98313fbd4572a50ff23484e66ebfd084be5de3869a0ca99d0d9092eaf9a1a2b6"
+    },
+    {
+      "file": "Action_List_1_HR master.xlsx",
+      "kind": "action_list",
+      "rows": 1,
+      "sha256": "d868c16752a9ebd60798b1fe808a584b2c6f57515fa21f54f124a7915e39cfee"
+    },
+    {
+      "file": "Action_List_2_Payroll workbook.xlsx",
+      "kind": "action_list",
+      "rows": 4,
+      "sha256": "30557a9f53661d9325cc5803489ba43af6f2c89f43d93a168f39c1768ed9582e"
+    },
+    {
+      "file": "Action_List_3_Insurance export.xlsx",
+      "kind": "action_list",
+      "rows": 15,
+      "sha256": "d94bccb31c1734181622bf403b84908e40a3ebe2efa4bde1592a7c0bb9b6d0c9"
+    },
+    {
+      "file": "Corrected_1_HR master.xlsx",
+      "kind": "corrected_data",
+      "rows": 1002,
+      "sha256": "2d0d2288d8ddb537a26f06f023e2718ee2cca15bf0e99274820514f3104a5edb"
+    },
+    {
+      "file": "Corrected_2_Payroll workbook.xlsx",
+      "kind": "corrected_data",
+      "rows": 963,
+      "sha256": "e3fecd7b131d8ec3c83f63d5e35b71832fc48c849852406ec1494304e5646aa5"
+    },
+    {
+      "file": "Unresolved_Exceptions.xlsx",
+      "kind": "unresolved",
+      "rows": 119,
+      "sha256": "3a18af369bde17de4cc79a886f19b5424b77662bed75ae02160a5b1b570c1c9e"
+    },
+    {
+      "file": "Decision_History.csv",
+      "kind": "decision_history",
+      "rows": 90,
+      "sha256": "8c22ba2698243a19b81606f7ab247c86d428ec8ed050f235fbe82efff66e48d1"
+    },
+    {
+      "file": "Reconciliation_Summary.pdf",
+      "kind": "summary",
+      "rows": null,
+      "sha256": "30734f5192a58209c5d33887a43975f9567fb470db880bf3afd6ea7c1d23e524"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "sources_present",
+      "status": "pass",
+      "count": 5
+    },
+    {
+      "id": "import_integrity",
+      "status": "pass",
+      "count": null
+    },
+    {
+      "id": "mappings_confirmed",
+      "status": "pass",
+      "count": 0
+    },
+    {
+      "id": "matching_current",
+      "status": "pass",
+      "count": null
+    },
+    {
+      "id": "identity_decided",
+      "status": "open",
+      "count": 1
+    },
+    {
+      "id": "critical_reviewed",
+      "status": "open",
+      "count": 89
+    },
+    {
+      "id": "corrections_decided",
+      "status": "pass",
+      "count": 0
+    },
+    {
+      "id": "outstanding_recorded",
+      "status": "open",
+      "count": 29
+    }
+  ],
+  "verification": [
+    {
+      "step": "ver.file_rows",
+      "passed": true
+    },
+    {
+      "step": "ver.file_rows",
+      "passed": true
+    },
+    {
+      "step": "ver.file_rows",
+      "passed": true
+    },
+    {
+      "step": "ver.file_rows",
+      "passed": true
+    },
+    {
+      "step": "ver.file_rows",
+      "passed": true
+    },
+    {
+      "step": "ver.file_rows",
+      "passed": true
+    },
+    {
+      "step": "ver.values",
+      "passed": true
+    },
+    {
+      "step": "ver.authorised",
+      "passed": true
+    },
+    {
+      "step": "ver.values",
+      "passed": true
+    },
+    {
+      "step": "ver.authorised",
+      "passed": true
+    },
+    {
+      "step": "ver.file_rows",
+      "passed": true
+    },
+    {
+      "step": "ver.pdf",
+      "passed": true
+    },
+    {
+      "step": "ver.cases_current",
+      "passed": true
+    },
+    {
+      "step": "ver.sources_untouched",
+      "passed": true
+    }
+  ]
+}

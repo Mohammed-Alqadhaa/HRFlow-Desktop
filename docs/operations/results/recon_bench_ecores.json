@@ -1,0 +1,63 @@
+{
+ "hrflow_version": "1.2.0",
+ "machine": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+ "cores_used": "12,13",
+ "python": "3.12.10",
+ "note": "Measured on the development PC only; not a physical low-end office computer.",
+ "sizes": [
+  {
+   "employees": 1000,
+   "rows_in_5_files": 4266,
+   "cases": 181,
+   "generate_files_s": 1.47,
+   "import_and_fingerprint_s": 0.27,
+   "column_checks_and_confirm_s": 0.21,
+   "match_and_compare_s": 1.01,
+   "record_run_and_create_cases_s": 0.27,
+   "unchanged_rerun_s": 1.48,
+   "inbox_query_ms": 10.6,
+   "interim_package_with_verification_s": 2.1,
+   "package_status": "valid",
+   "memory_before_mb": 81.5,
+   "peak_memory_mb": 110.6,
+   "memory_after_5_more_runs_delta_mb": 6.9,
+   "database_mb": 0.21
+  },
+  {
+   "employees": 10000,
+   "rows_in_5_files": 42492,
+   "cases": 1792,
+   "generate_files_s": 15.81,
+   "import_and_fingerprint_s": 1.8,
+   "column_checks_and_confirm_s": 1.42,
+   "match_and_compare_s": 8.92,
+   "record_run_and_create_cases_s": 2.23,
+   "unchanged_rerun_s": 11.5,
+   "inbox_query_ms": 97.5,
+   "interim_package_with_verification_s": 7.59,
+   "package_status": "valid",
+   "memory_before_mb": 125.8,
+   "peak_memory_mb": 203.2,
+   "memory_after_5_more_runs_delta_mb": 2.3,
+   "database_mb": 0.97
+  },
+  {
+   "employees": 50000,
+   "rows_in_5_files": 212553,
+   "cases": 8952,
+   "generate_files_s": 192.2,
+   "import_and_fingerprint_s": 9.17,
+   "column_checks_and_confirm_s": 6.79,
+   "match_and_compare_s": 44.45,
+   "record_run_and_create_cases_s": 11.2,
+   "unchanged_rerun_s": 57.07,
+   "inbox_query_ms": 328.8,
+   "interim_package_with_verification_s": 37.7,
+   "package_status": "valid",
+   "memory_before_mb": 161.2,
+   "peak_memory_mb": 545.8,
+   "memory_after_5_more_runs_delta_mb": 25.6,
+   "database_mb": 4.49
+  }
+ ]
+}

@@ -384,3 +384,15 @@ def test_keeping_records_apart_only_detaches_the_contradicting_record():
         ("000214~s2", "Payroll"),
     ]
     assert "RECON_AMOUNT_MISMATCH" not in codes(res)  # 8500 = 8500; the 7000 belongs to the other person
+
+
+def test_a_source_that_lists_only_some_employees_does_not_count_as_a_gap():
+    other = ["E5", "", "Other Person", "Active", "2020-01-01", "Ops", "4000", "1000"]
+    res = reconcile([master([M1, other]), gov([G1], coverage="partial")])
+    assert res.stats["in_all"] == 1 and res.stats["single_source"] == 1 and res.stats["in_some"] == 0
+    third = SourceTable(
+        SourceSpec(role="s3", name="Payroll", ids={"employee_id": "Emp No"}),
+        make_ds(["Emp No"], [["000214"], ["E5"]]).df,
+    )
+    res = reconcile([master([M1, other]), gov([G1], coverage="partial"), third])
+    assert res.stats["in_all"] == 2 and res.stats["in_some"] == 0 and res.full_roles == ["s1", "s3"]

@@ -95,6 +95,7 @@ class ReconResult:
     stats: dict[str, int]
     source_stats: dict[str, dict[str, int]]
     roles: list[str]
+    full_roles: list[str] = field(default_factory=list)  # sources expected to list every employee
 
     @property
     def findings(self) -> list[Finding]:
@@ -620,8 +621,8 @@ def reconcile(
         if len(present) == 1:
             stats["single_source"] += 1
             src_stats[present[0]]["only_here"] += len(e.rows[present[0]])
-        elif len(present) == len(roles):
-            stats["in_all"] += 1
+        elif all(m in e.rows for m in full_roles):
+            stats["in_all"] += 1  # in every source that is expected to list everyone
         else:
             stats["in_some"] += 1
         single = {r: pp[0] for r, pp in e.pos.items() if len(pp) == 1}  # duplicated records are not compared
@@ -699,8 +700,9 @@ def reconcile(
                     cands = hint_name.get(m, {}).get(own_name, []) if own_name else []
                     if len(cands) == 1:
                         params.update({"hint": "same_name", "hint_key": cands[0].key})
+                # the dates matter only when no source of the same date as the missing one lists the employee
                 as_ofs = {r: d for r in [*present, m] if (d := by_role[r].as_of) is not None}
-                if len(set(as_ofs.values())) > 1:
+                if ms.as_of is not None and as_ofs and all(as_ofs.get(r) != ms.as_of for r in present):
                     params["as_of_all"] = {r: d.isoformat() for r, d in as_ofs.items()}
                 findings.append(
                     Finding(
@@ -874,7 +876,7 @@ def reconcile(
         findings=findings,
         stats={"input_records": total, "unresolved": len(findings)},
     )
-    return ReconResult(result, entities, stats, src_stats, roles)
+    return ReconResult(result, entities, stats, src_stats, roles, full_roles)
 
 
 def _type_of(key_name: str) -> str:

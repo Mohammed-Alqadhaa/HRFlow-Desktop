@@ -1,0 +1,91 @@
+﻿Decision,Case ID,Action,From,To,Proposed value,Previous proposal,Conclusion,Addressed to,Kept row,Reason,Entered by (label),Recorded at,Case version
+1,C-2E0DAD3994B5,Correction proposed,Open,Correction proposed,,,Same person — link the records,,,ID number renewed in September (copy on file),QA Reviewer,2026-11-11T00:10:01,2
+2,C-2E0DAD3994B5,Accepted for output,Correction proposed,Accepted for output,,,Same person — link the records,,,,QA Lead,2026-11-11T00:10:01,3
+3,C-E9EE50E1E4F6,Correction proposed,Open,Correction proposed,,,Different people — keep apart,,,Different person entered under this employee number,QA Reviewer,2026-11-11T00:10:01,2
+4,C-E9EE50E1E4F6,Accepted for output,Correction proposed,Accepted for output,,,Different people — keep apart,,,,QA Lead,2026-11-11T00:10:01,3
+5,C-71BEF70869A8,Correction proposed,Open,Correction proposed,21500,,Correction in a company file,HR master,,Raise effective 1 October (signed letter),QA Reviewer,2026-11-11T00:10:01,2
+6,C-71BEF70869A8,Accepted for output,Correction proposed,Accepted for output,21500,21500,Correction in a company file,HR master,,,QA Lead,2026-11-11T00:10:01,3
+7,C-4470F5CF1844,Correction proposed,Open,Correction proposed,4500,,Correction in a company file,HR master,,Payroll looks right,QA Reviewer,2026-11-11T00:10:01,2
+8,C-4470F5CF1844,Correction rejected,Correction proposed,Correction rejected,4500,4500,Correction in a company file,HR master,,Master matches the signed contract; payroll to be checked,QA Lead,2026-11-11T00:10:01,3
+9,C-7F25BB2F3E64,Correction proposed,Open,Correction proposed,4500,,Correction in a company file,Payroll workbook,,Housing allowance per contract,QA Reviewer,2026-11-11T00:10:01,2
+10,C-7F25BB2F3E64,Accepted for output,Correction proposed,Accepted for output,4500,4500,Correction in a company file,Payroll workbook,,,QA Lead,2026-11-11T00:10:01,3
+11,C-56924AC5C738,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+12,C-56924AC5C738,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+13,C-F95A25E6E9D1,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+14,C-F95A25E6E9D1,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+15,C-1825628FA798,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+16,C-1825628FA798,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+17,C-3C1D9FB1F551,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+18,C-3C1D9FB1F551,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+19,C-545232BC1A59,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+20,C-545232BC1A59,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+21,C-65E8622792D5,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+22,C-65E8622792D5,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+23,C-B93FA7242539,Correction proposed,Open,Correction proposed,Active,,Update required on an external platform,Insurance export,,Still employed; platform record to be reactivated,QA Reviewer,2026-11-11T00:10:01,2
+24,C-B93FA7242539,Accepted for output,Correction proposed,Accepted for output,Active,Active,Update required on an external platform,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+25,C-4CC8C26CB42F,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+26,C-4CC8C26CB42F,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+27,C-60FFF2AB0F27,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+28,C-60FFF2AB0F27,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+29,C-08F9C585F3FD,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+30,C-08F9C585F3FD,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+31,C-1F17C5826680,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+32,C-1F17C5826680,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+33,C-3767829BC58C,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+34,C-3767829BC58C,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+35,C-0B09636DFC96,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+36,C-0B09636DFC96,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+37,C-22BDCB5A3324,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+38,C-22BDCB5A3324,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+39,C-11C78597879C,Correction proposed,Open,Correction proposed,,,Register the employee in this source,Insurance export,,Never registered,QA Reviewer,2026-11-11T00:10:01,2
+40,C-11C78597879C,Accepted for output,Correction proposed,Accepted for output,,,Register the employee in this source,Insurance export,,,QA Lead,2026-11-11T00:10:01,3
+41,C-AC8F83AA519C,Correction proposed,Open,Correction proposed,,,End or remove the record in the other sources,,,Not an employee: remove from the payroll,QA Reviewer,2026-11-11T00:10:01,2
+42,C-AC8F83AA519C,Accepted for output,Correction proposed,Accepted for output,,,End or remove the record in the other sources,,,,QA Lead,2026-11-11T00:10:01,3
+43,C-0519A454CB8E,Correction proposed,Open,Correction proposed,,,Correction in a company file,Payroll workbook,116,Second line entered twice,QA Reviewer,2026-11-11T00:10:01,2
+44,C-0519A454CB8E,Accepted for output,Correction proposed,Accepted for output,,,Correction in a company file,Payroll workbook,116,,QA Lead,2026-11-11T00:10:01,3
+45,C-DD5CBB1E843A,Correction proposed,Open,Correction proposed,000649,,Correction in a company file,Payroll workbook,,Employee number from the master,QA Reviewer,2026-11-11T00:10:01,2
+46,C-DD5CBB1E843A,Accepted for output,Correction proposed,Accepted for output,000649,000649,Correction in a company file,Payroll workbook,,,QA Lead,2026-11-11T00:10:01,3
+47,C-E19A7EF5AE12,Confirmed correct,Open,Confirmed correct,,,Both values valid for different purposes,,,"Platform shows the registration date, not the hire date",QA Reviewer,2026-11-11T00:10:01,2
+48,C-A06B9E0EE102,Confirmed correct,Open,Confirmed correct,,,Both values valid for different purposes,,,"Platform shows the registration date, not the hire date",QA Reviewer,2026-11-11T00:10:01,2
+49,C-34C5E22E3897,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+50,C-3B4792B042FB,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+51,C-7C037D387DC3,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+52,C-A337002BAF8F,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+53,C-1348AB103738,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+54,C-D02F961E0ABF,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+55,C-45199589CA7C,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+56,C-EA9567357FC4,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+57,C-923930F1A826,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+58,C-4F3BB96ABAAF,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+59,C-CE263F579F7C,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+60,C-277ED9D81682,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+61,C-3E04AF06D92A,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+62,C-0A1B3C22024C,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+63,C-C0F878940FBF,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+64,C-DF521B9674CF,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+65,C-556D55FAC054,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+66,C-A73C9FA697CE,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+67,C-A23887153AC6,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+68,C-8E3823AC5644,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+69,C-8A3D6C46D154,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+70,C-323F7C6863A8,Confirmed correct,Open,Confirmed correct,,,,,,Explained by the export dates,QA Reviewer,2026-11-11T00:10:01,2
+71,C-9762F77DCA16,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+72,C-422DF60E1235,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+73,C-2E7FA7D700FD,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+74,C-F58492815140,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+75,C-2F002D0C9549,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+76,C-14298B5B6EF9,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+77,C-42D2D48EC8AC,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+78,C-1E166FD16B74,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+79,C-6C0B91E40515,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+80,C-3A7C9BF45471,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+81,C-9FA61B878320,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+82,C-6451FF8D7864,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+83,C-2593EA2360B4,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+84,C-D2FDDC3D7E75,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+85,C-A70423513A19,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+86,C-95005305069F,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+87,C-06A271F467F4,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+88,C-FE4A21AE842B,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+89,C-1DD0C358E4B6,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2
+90,C-1D6EDCB09EE1,Closed by HRFlow,Open,Closed (no longer found),,,,,,The finding is no longer present in the checked files.,HRFlow,2026-11-11T00:10:02,2

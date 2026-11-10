@@ -1,0 +1,321 @@
+{
+ "company": "Najd Meridian Trading Co. (SYNTHETIC)",
+ "employees": 1000,
+ "hrflow_version": "1.3.0.dev0",
+ "checks_passed": 52,
+ "checks_total": 52,
+ "expected_cases_first_export": 181,
+ "expected_cases_second_export": 158,
+ "cases_by_code_first_run": {
+  "RECON_AMOUNT_MISMATCH": 17,
+  "RECON_CONTRACT_EXPIRED": 11,
+  "RECON_CONTRACT_FUTURE": 4,
+  "RECON_DATE_MISMATCH": 8,
+  "RECON_DUPLICATE_ID": 6,
+  "RECON_IDENTITY_CONFLICT": 3,
+  "RECON_MISSING_IDENTIFIER": 5,
+  "RECON_NAME_MISMATCH": 3,
+  "RECON_NOT_IN_SOURCE": 66,
+  "RECON_NOT_IN_SOURCE_TIMING": 12,
+  "RECON_STATUS_CONFLICT": 11,
+  "RECON_STATUS_TIMING": 6,
+  "RECON_TEXT_MISMATCH": 28,
+  "RECON_UNPARSED_VALUES": 1
+ },
+ "column_suggestions": {
+  "s1": {
+   "wanted": 12,
+   "suggested_right": 12,
+   "suggested_but_not_wanted": {}
+  },
+  "s2": {
+   "wanted": 8,
+   "suggested_right": 8,
+   "suggested_but_not_wanted": {}
+  },
+  "s3": {
+   "wanted": 5,
+   "suggested_right": 5,
+   "suggested_but_not_wanted": {}
+  },
+  "s4": {
+   "wanted": 6,
+   "suggested_right": 6,
+   "suggested_but_not_wanted": {}
+  },
+  "s5": {
+   "wanted": 3,
+   "suggested_right": 3,
+   "suggested_but_not_wanted": {}
+  }
+ },
+ "timings_seconds": {
+  "import_5_files_s": 0.07,
+  "match_and_record_s": 0.209,
+  "interim_package_s": 2.301,
+  "rerun_after_new_export_s": 0.833,
+  "final_package_s": 1.713
+ },
+ "checks": [
+  {
+   "check": "column suggestions offer the intended columns and nothing misleading",
+   "passed": true,
+   "detail": "34/34"
+  },
+  {
+   "check": "insurance wage is mapped as a registered wage, never as basic salary",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "matching refused before the columns are confirmed",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "all five mappings pass the data check and are confirmed",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Arabic headers imported and mapped (contracts list)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "cases equal the ground truth (first export)",
+   "passed": true,
+   "detail": "expected 181, got 181; missing []; unexpected []"
+  },
+  {
+   "check": "matching statistics equal the ground truth",
+   "passed": true,
+   "detail": "{'entities': 1010, 'identity_conflicts': 3, 'duplicate_groups': 6, 'no_identifier': 5}"
+  },
+  {
+   "check": "every record of every file is accounted for",
+   "passed": true,
+   "detail": "{'s1': 1002, 's2': 964, 's3': 959, 's4': 942, 's5': 399}"
+  },
+  {
+   "check": "employees with identical names stay separate",
+   "passed": true,
+   "detail": "6 pairs"
+  },
+  {
+   "check": "only the planted duplicates have two records in one source",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "ambiguous identities are held, not merged",
+   "passed": true,
+   "detail": "['000067', '000312', '000523']"
+  },
+  {
+   "check": "lost leading zeros are not matched, only hinted",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "a pay difference shows both values with their columns and no verdict",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "different pay definitions are not compared by default",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "re-running creates no duplicate cases",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "optional wage rule flags exactly the planted employees",
+   "passed": true,
+   "detail": "24/24"
+  },
+  {
+   "check": "a wrong identifier column is warned about and flagged instead of flooding",
+   "passed": true,
+   "detail": "suppressed 1011"
+  },
+  {
+   "check": "net pay used as basic salary is warned about",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "an accepted identity decision makes the last run stale",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "identity decisions applied: linked records compared, separated record stands alone",
+   "passed": true,
+   "detail": "expected 185, got 185; missing []; unexpected []"
+  },
+  {
+   "check": "identity decisions survive further runs",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "safe batch: information cases confirmed together",
+   "passed": true,
+   "detail": "22"
+  },
+  {
+   "check": "batch confirm is refused for critical cases",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "one recorded equivalence closes every case of that wording, real differences stay",
+   "passed": true,
+   "detail": "20 closed"
+  },
+  {
+   "check": "unresolved critical cases keep the reconciliation from being final",
+   "passed": true,
+   "detail": "90 open critical"
+  },
+  {
+   "check": "interim package written and verified",
+   "passed": true,
+   "detail": "HRFlow_Reconciliation_2026-10_Interim"
+  },
+  {
+   "check": "operation is not marked as prepared by an interim package",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "corrected master copy = original cells + the one accepted change",
+   "passed": true,
+   "detail": "1002 rows"
+  },
+  {
+   "check": "corrected payroll copy = original cells + three accepted changes",
+   "passed": true,
+   "detail": "963 rows"
+  },
+  {
+   "check": "identifiers keep their leading zeros in the corrected copies",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "insurance action list = accepted status updates + registrations",
+   "passed": true,
+   "detail": "15 items"
+  },
+  {
+   "check": "company-file action lists hold exactly the accepted items",
+   "passed": true,
+   "detail": "payroll 4, master 1"
+  },
+  {
+   "check": "no 'corrected' file is produced for an external source",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "the rejected proposal is listed as rejected and applied nowhere",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "unresolved workbook lists exactly the open cases",
+   "passed": true,
+   "detail": "119"
+  },
+  {
+   "check": "findings workbook lists every current case",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "employee sheet lists every identified employee",
+   "passed": true,
+   "detail": "1014"
+  },
+  {
+   "check": "decision history has one line per recorded decision",
+   "passed": true,
+   "detail": "90"
+  },
+  {
+   "check": "manifest checksums and input fingerprints are correct",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "manifest contains no employee identifiers or names",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "summary PDF written",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "after a restart the reconciliation, cases, decisions and package are unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "a new file version needs a fresh confirmation and makes run and package outdated",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "cases equal the ground truth (second export)",
+   "passed": true,
+   "detail": "expected 142, got 142; missing []; unexpected []"
+  },
+  {
+   "check": "cases whose difference was fixed in the new export are closed with their history",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "a decision is reopened only where the reviewed value changed",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "accepted decisions on unchanged facts are kept",
+   "passed": true,
+   "detail": "5"
+  },
+  {
+   "check": "final package: complete, verified, operation marked prepared",
+   "passed": true,
+   "detail": "14 verification steps"
+  },
+  {
+   "check": "Arabic package written and verified",
+   "passed": true,
+   "detail": "HRFlow_Reconciliation_2026-10 (v3)"
+  },
+  {
+   "check": "the source files are byte-for-byte unchanged",
+   "passed": true,
+   "detail": "6 files"
+  },
+  {
+   "check": "no full national ID and no employee name is stored in the operations database",
+   "passed": true,
+   "detail": "0 IDs, 0 names"
+  },
+  {
+   "check": "a later decision marks the final package as outdated",
+   "passed": true,
+   "detail": ""
+  }
+ ]
+}

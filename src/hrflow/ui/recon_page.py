@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from hrflow.i18n import tr
+from hrflow.i18n import has_key, tr
 from hrflow.operations import cases as C
 from hrflow.operations.model import ClosingState, OperationKind
 from hrflow.operations.store import OperationStore
@@ -220,7 +220,11 @@ class OverviewStage(QScrollArea):
                     tr(
                         "ops.ev.line",
                         when=e["at"].replace("T", " "),
-                        what=tr(f"ops.ev.{e['kind']}"),
+                        what=tr(
+                            f"recon.ev.{e['kind']}"
+                            if has_key(f"recon.ev.{e['kind']}")
+                            else f"ops.ev.{e['kind']}"
+                        ),
                         who=e["entered_by"] or "—",
                     ),
                     "caption",
