@@ -60,6 +60,8 @@ ITEM_HEIGHT = 42
 HUES = {
     "home": "accent",
     "operations": "hue_violet",
+    "inbox": "hue_amber",
+    "reconcile": "hue_teal",
     "inspect": "hue_violet",
     "attendance": "hue_teal",
     "employees": "hue_blue",
@@ -447,6 +449,8 @@ class Sidebar(QWidget):
         self._group_tasks = {g: tasks for g, (_t, _i, tasks) in groups.items()}
         self._overline(hl, tr("nav.main_menu"), first=True)
         self._add(hl, "home", tr("nav.home"), "dashboard")
+        self._add(hl, "inbox", tr("nav.inbox"), "check")
+        self._add(hl, "reconcile", tr("nav.reconcile"), "merge")
         self._add(hl, "operations", tr("nav.operations"), "calendar")
         for cat, keys in CATEGORIES:
             self._overline(hl, tr(cat))

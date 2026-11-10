@@ -40,7 +40,7 @@ from hrflow.operations.model import (
 )
 from hrflow.utils.appdirs import app_data_dir
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 _MIGRATIONS: dict[int, str] = {
     1: """
@@ -198,6 +198,17 @@ CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit_events
 WHEN NOT EXISTS (SELECT 1 FROM purge WHERE operation_id = OLD.operation_id)
 BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 """,
+    # v2 (HRFlow Reconcile, shared Operations Inbox): what a proposal is addressed to, the kind of
+    # conclusion recorded, and an optional follow-up label and date. Existing rows keep NULL.
+    2: """
+ALTER TABLE cases ADD COLUMN target_role TEXT;
+ALTER TABLE cases ADD COLUMN resolution TEXT;
+ALTER TABLE cases ADD COLUMN assignee TEXT;
+ALTER TABLE cases ADD COLUMN due_date TEXT;
+ALTER TABLE decisions ADD COLUMN target_role TEXT;
+ALTER TABLE decisions ADD COLUMN resolution TEXT;
+CREATE INDEX ix_cases_state ON cases(state, operation_id);
+""",
 }
 
 
@@ -347,9 +358,10 @@ class OperationStore:
             raise StoreError("err.ops_not_found")
         return Operation.from_row(r)
 
-    def operations(self) -> list[Operation]:
+    def operations(self, kinds: tuple[str, ...] | None = None) -> list[Operation]:
         rows = self.conn.execute("SELECT * FROM operations ORDER BY period DESC, created_at DESC").fetchall()
-        return [Operation.from_row(r) for r in rows]
+        ops = [Operation.from_row(r) for r in rows]
+        return ops if kinds is None else [o for o in ops if o.kind in kinds]
 
     def touch(self, op_id: str, last_step: str | None = None) -> None:
         with self.tx() as c:
@@ -644,6 +656,65 @@ class OperationStore:
             ).fetchall()
         return [Case.from_row(r) for r in rows]
 
+    def assign(self, case_id: str, assignee: str | None, due_date: str | None, entered_by: str = "") -> Case:
+        """Record who follows a case up and by when (labels only; no decision, no state change)."""
+        case = self.case(case_id)
+        assignee = (assignee or "").strip()[:80] or None
+        due_date = (due_date or "").strip() or None
+        if (case.assignee, case.due_date) == (assignee, due_date):
+            return case
+        with self.tx() as c:
+            c.execute(
+                "UPDATE cases SET assignee = ?, due_date = ?, updated_at = ? WHERE id = ?",
+                (assignee, due_date, now_iso(), case_id),
+            )
+            self.audit(
+                case.operation_id,
+                "case.assigned",
+                "case",
+                case_id,
+                {"assignee": case.assignee, "due": case.due_date},
+                {"assignee": assignee, "due": due_date},
+                entered_by=entered_by,
+            )
+        return self.case(case_id)
+
+    def inbox(
+        self,
+        states: tuple[str, ...] | None = None,
+        operation_id: str | None = None,
+        text: str = "",
+        critical_only: bool = False,
+        limit: int = 5000,
+    ) -> tuple[list[dict[str, Any]], int]:
+        """Cases of every operation for the shared inbox: (rows newest first, total matching)."""
+        where, args = ["1=1"], []
+        if states:
+            where.append("c.state IN ({})".format(",".join("?" * len(states))))
+            args += list(states)
+        if operation_id:
+            where.append("c.operation_id = ?")
+            args.append(operation_id)
+        if critical_only:
+            where.append("c.critical = 1")
+        t = text.strip()
+        if t:
+            like = "%" + t.replace("%", "").replace("_", "") + "%"
+            where.append(
+                "(c.id LIKE ? OR c.employee_key LIKE ? OR c.code LIKE ? OR c.column_name LIKE ?"
+                " OR c.assignee LIKE ? OR o.name LIKE ?)"
+            )
+            args += [like] * 6
+        cond = " AND ".join(where)
+        base = f"FROM cases c JOIN operations o ON o.id = c.operation_id WHERE {cond}"
+        total = self.conn.execute(f"SELECT COUNT(*) {base}", args).fetchone()[0]
+        rows = self.conn.execute(
+            f"SELECT c.*, o.name AS op_name, o.kind AS op_kind, o.period AS op_period {base}"
+            " ORDER BY c.critical DESC, c.updated_at DESC, c.rowid LIMIT ?",
+            [*args, limit],
+        ).fetchall()
+        return [dict(r) for r in rows], int(total)
+
     def decisions(self, case_id: str) -> list[Decision]:
         rows = self.conn.execute(
             "SELECT * FROM decisions WHERE case_id = ? ORDER BY id", (case_id,)
@@ -775,4 +846,6 @@ def _decision(r: Any) -> Decision:
         entered_by=r["entered_by"],
         at=r["at"],
         case_version=r["case_version"],
+        target_role=r["target_role"],
+        resolution=r["resolution"],
     )

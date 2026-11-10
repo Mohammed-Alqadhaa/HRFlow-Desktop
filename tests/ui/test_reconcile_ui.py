@@ -1,0 +1,315 @@
+"""Data Reconciliation and the Operations Inbox through the real application window (pytest-qt, off-screen).
+
+The reconciliation vertical slice: create it, import three files through the source cards, see the
+suggested columns and confirm them, run the matching, review differences in the comparison panel with
+the real buttons, prepare an interim and then a final package, restart, reopen, and find the cases in
+the shared inbox.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import QDate, Qt
+from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QMessageBox, QPushButton
+
+from hrflow.app.history import History
+from hrflow.i18n import set_language, tr
+from hrflow.operations.model import Action, CaseState, ClosingState
+from hrflow.operations.store import OperationStore
+from hrflow.profiles.store import ProfileStore
+from hrflow.ui import motion
+from hrflow.ui.main_window import MainWindow
+from hrflow.ui.theme import apply_theme
+from hrflow.utils.settings import Settings
+from tests.reconcile.helpers import AS_OF, NAME, SYSTEM, write_files
+from tests.reconcile.test_service import EXPECTED
+
+pytestmark = pytest.mark.timeout(240)
+
+
+@pytest.fixture(autouse=True)
+def _env(monkeypatch):
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    motion.set_reduce_motion(True)
+    yield
+    motion.set_reduce_motion(False)
+    set_language("en")
+    app = QApplication.instance()
+    if app is not None:
+        app.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+
+
+def _window(qtbot, tmp_path: Path, store: OperationStore, lang: str = "en") -> MainWindow:
+    set_language(lang)
+    app = QApplication.instance()
+    app.setLayoutDirection(Qt.LayoutDirection.RightToLeft if lang == "ar" else Qt.LayoutDirection.LeftToRight)
+    apply_theme(app, "dark", lang)
+    settings = Settings(language=lang, reviewer_label="QA Reviewer")
+    w = MainWindow(settings, ProfileStore(tmp_path / "profiles"), History(tmp_path / "h.json"))
+    w.operations._store = store
+    qtbot.addWidget(w)
+    w.resize(1440, 900)
+    w.show()
+    return w
+
+
+def _idle(qtbot, page) -> None:
+    qtbot.waitUntil(lambda: not page.busy(), timeout=60000)
+
+
+def _press(widget, action: str) -> None:
+    QApplication.processEvents()
+    b = next(
+        b for b in widget.findChildren(QPushButton) if b.property("ops_action") == action and b.isVisible()
+    )
+    b.click()
+
+
+def _select(page, case_id: str) -> None:
+    QApplication.processEvents()
+    page.review.refresh()
+    page.review.show_only([case_id])
+    assert page.review.details.case is not None and page.review.details.case.id == case_id
+
+
+def _case(ctl, code: str, key: str):
+    return next(c for c in ctl.recon.cases_for(ctl.op) if c.code == code and c.employee_key == key)
+
+
+def _setup(qtbot, tmp_path: Path, monkeypatch, lang: str = "en"):
+    """Create a reconciliation and import the three files with the page's own controls."""
+    files = write_files(tmp_path / "inputs")
+    store = OperationStore(tmp_path / "state" / "ops.db")
+    w = _window(qtbot, tmp_path, store, lang)
+    w.navigate("reconcile")
+    page = w.reconcile
+    assert w.sidebar.buttons["reconcile"].isChecked()
+    page.show_create()
+    form = page.create_host.itemAt(0).widget()
+    form.period.setDate(QDate(2026, 10, 1))
+    form.folder.setText(str(tmp_path / "workspace"))
+    form.name.setText("October 2026 — Employee Records Reconciliation")
+    form.create_btn.click()
+    ctl = page.ctl
+    assert ctl is not None and ctl.op is not None and page.current_stage == "sources"
+    for role in ("s1", "s2", "s3"):
+        if role == "s3":
+            page.sources.add_btn.click()  # a third source slot
+        card = page.sources.cards[role]
+        card.name.setText(NAME[role])
+        card.name.editingFinished.emit()
+        card.system.setCurrentIndex(card.system.findData(SYSTEM[role]))
+        monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, r=role, **k: (str(files[r]), ""))
+        _idle(qtbot, page)
+        page.sources.choose(role)
+        _idle(qtbot, page)
+        card.as_of.set_value(AS_OF[role])
+        QApplication.processEvents()
+    return w, page, ctl, files
+
+
+def test_reconciliation_through_the_window(qtbot, tmp_path: Path, monkeypatch) -> None:
+    w, page, ctl, files = _setup(qtbot, tmp_path, monkeypatch)
+    op_id = ctl.op.id
+    before = {r: p.read_bytes() for r, p in files.items()}
+
+    # sources: described, columns suggested, nothing confirmed yet -> matching is refused
+    s3 = page.sources.cards["s3"]
+    assert s3.isVisible() and s3.owner.currentData() == "external"  # follows the kind of system
+    assert s3.spec().amounts == {"registered_wage": "Contribution Wage"} and s3.spec().as_of == "2026-10-15"
+    assert s3.confirmed.text() == tr("recon.map.st.unconfirmed") and not page.sources.next_btn.isEnabled()
+    page.show_stage("matching")
+    page.matching.run()
+    _idle(qtbot, page)
+    assert page.current_stage == "sources" and ctl.store.last_run(op_id, "reconcile") is None
+
+    # a wrong column choice is shown as a warning before anything is compared
+    s2 = page.sources.cards["s2"]
+    combo = s2.amount_map.widgets["basic"]
+    combo.setCurrentIndex(combo.findData("Net Pay"))
+    net = s2.amount_map.widgets["net"]
+    net.setCurrentIndex(0)
+    QApplication.processEvents()
+    texts = [lab.text() for lab in s2.findChildren(QLabel)]
+    assert any("Net Pay" in t and "looks like" in t for t in texts)
+    combo.setCurrentIndex(combo.findData("Basic"))
+    net.setCurrentIndex(net.findData("Net Pay"))
+    for role in ("s1", "s2", "s3"):
+        page.sources.cards[role].confirm.setChecked(True)
+    QApplication.processEvents()
+    assert page.sources.next_btn.isEnabled() and s2.confirmed.text() == tr("recon.map.st.confirmed")
+
+    # matching
+    page.sources.next_btn.click()
+    assert page.current_stage == "matching"
+    page.matching.run_btn.click()
+    _idle(qtbot, page)
+    assert ctl.result is not None and ctl.result.stats["entities"] == 9
+    got = sorted((c.code, c.employee_key, c.role) for c in ctl.recon.cases_for(ctl.op))
+    assert got == EXPECTED
+    assert page.matching.model.rowCount() == 9
+    page.matching.mode.set_current("gaps", emit=True)
+    assert page.matching.model.rowCount() == 4  # 000105, 000106, 000108, 000109
+
+    # review: the comparison panel shows each source's value and what happens next
+    page.show_stage("review")
+    pay = _case(ctl, "RECON_AMOUNT_MISMATCH", "000102")
+    _select(page, pay.id)
+    d = page.review.details
+    chips = {
+        lab.property("recon_value"): lab.text()
+        for lab in d.findChildren(QLabel)
+        if lab.property("recon_value")
+    }
+    assert chips == {"s1": "12000", "s2": "12500"}
+    d.target.setCurrentIndex(d.target.findData("s1"))
+    assert "corrected copy" in d.next_note.text() and "HR master" in d.next_note.text()
+    d.value.setText("12500")
+    _press(d, "propose_correction")  # no reason yet
+    assert ctl.store.case(pay.id).state == CaseState.OPEN
+    d.reason.setText("Raise approved from 1 October")
+    _press(d, "propose_correction")
+    assert ctl.store.case(pay.id).state == CaseState.PROPOSED
+    _select(page, pay.id)
+    _press(page.review.details, "accept_for_output")
+    accepted = ctl.store.case(pay.id)
+    assert accepted.state == CaseState.ACCEPTED and accepted.target_role == "s1"
+
+    # an external source: the proposal becomes an action item, and the panel says so beforehand
+    status = _case(ctl, "RECON_STATUS_CONFLICT", "000104")
+    _select(page, status.id)
+    d = page.review.details
+    d.target.setCurrentIndex(d.target.findData("s3"))
+    assert "action list" in d.next_note.text() and "sends nothing" in d.next_note.text()
+
+    # follow-up label and date
+    d.assignee.setText("Payroll team")
+    d.due.set_value("2026-11-20")
+    _press(d, "assign")
+    assert ctl.store.case(status.id).assignee == "Payroll team"
+
+    # deliverables: interim while critical cases are open
+    page.show_stage("deliverables")
+    rep = page.deliverables.report
+    assert rep is not None and rep.hard_ok and not rep.complete
+    assert page.deliverables.prepare_btn.text() == tr("recon.del.prepare_interim")
+    page.deliverables.prepare_btn.click()
+    _idle(qtbot, page)
+    _idle(qtbot, page)
+    pkg = ctl.store.packages(op_id)[0]
+    assert pkg.status == "valid" and Path(pkg.folder).name.endswith("_Interim")
+    assert (Path(pkg.folder) / "Corrected_1_HR master.xlsx").is_file()
+
+    # "Show N" pins the open critical cases in the review list
+    crit = rep.check("critical_reviewed")
+    page._show_cases(list(crit.blockers))
+    qtbot.waitUntil(lambda: page.review.model.rowCount() == len(crit.blockers) == 4, timeout=5000)
+    assert page.review.pin_bar.isVisible()
+
+    # conclude everything else with the same calls the buttons make, then the package is final
+    for c in ctl.recon.cases_for(ctl.op):
+        if not c.resolved:
+            ctl.recon.decide(
+                c.id, Action.CONFIRM, c.version, "checked with the branch", "QA", resolution="both_valid"
+            )
+    page.show_stage("deliverables")
+    assert page.deliverables.report.complete
+    assert page.deliverables.prepare_btn.text() == tr("recon.del.prepare")
+    page.deliverables.prepare_btn.click()
+    _idle(qtbot, page)
+    _idle(qtbot, page)
+    final = ctl.store.packages(op_id)[0]
+    man = json.loads((Path(final.folder) / "Package_Manifest.json").read_text("utf-8"))
+    assert man["completeness"] == "final" and all(v["passed"] for v in man["verification"])
+    assert ctl.store.operation(op_id).closing_state == ClosingState.PREPARED
+    assert {r: p.read_bytes() for r, p in files.items()} == before
+    w.close()
+
+    # restart: the reconciliation, its sources, cases, decisions and packages are still there
+    store2 = OperationStore(tmp_path / "state" / "ops.db")
+    w2 = _window(qtbot, tmp_path, store2)
+    w2.navigate("reconcile")
+    page2 = w2.reconcile
+    QApplication.processEvents()
+    assert page2.cards.count() == 1
+    page2.open_operation(op_id)
+    _idle(qtbot, page2)
+    assert page2.w_state.text() == tr("ops.state.package_prepared")
+    assert page2.ctl.store.case(pay.id).state == CaseState.ACCEPTED
+    assert len(page2.ctl.datasets) == 3 and not page2.ctl.load_errors
+    page2.show_stage("review")
+    _select(page2, pay.id)
+    assert len(page2.ctl.store.decisions(pay.id)) == 2
+    w2.close()
+
+
+def test_inbox_lists_reconciliation_cases_and_opens_them_in_place(qtbot, tmp_path: Path, monkeypatch) -> None:
+    w, page, ctl, _files = _setup(qtbot, tmp_path, monkeypatch)
+    for role in ("s1", "s2", "s3"):
+        page.sources.cards[role].confirm.setChecked(True)
+    page.show_stage("matching")
+    page.matching.run_btn.click()
+    _idle(qtbot, page)
+    w.navigate("inbox")
+    inbox = w.inbox
+    QApplication.processEvents()
+    assert inbox.model.rowCount() == len(EXPECTED) and inbox.table.isVisible()
+    inbox.critical.setChecked(True)
+    assert inbox.model.rowCount() == 5
+    inbox.critical.setChecked(False)
+    inbox.search.setText("000109")
+    inbox.reload()
+    assert inbox.model.rowCount() == 2
+    inbox.search.setText("")
+    inbox.reload()
+    # safe batch: non-critical cases get the reason, critical ones are refused
+    inbox.table.selectAll()
+    inbox.batch_reason.setText("reviewed in the weekly meeting")
+    inbox._batch(Action.CONFIRM)
+    states = [c.state for c in ctl.recon.cases_for(ctl.op)]
+    assert states.count(CaseState.CONFIRMED) == 3 and states.count(CaseState.OPEN) == 5
+    assert inbox.model.rowCount() == 5  # "needs a decision" no longer lists the concluded ones
+    # export what is listed
+    out = tmp_path / "actions.xlsx"
+    assert inbox.export_rows(out) == 5 and out.stat().st_size > 0
+    # open a case where it can be worked on
+    target = inbox.model.rows[0]["id"]
+    inbox.table.selectRow(0)
+    inbox.open_btn.click()
+    _idle(qtbot, page)
+    assert w.current == "reconcile" and page.current_stage == "review"
+    qtbot.waitUntil(lambda: page.review.details.case is not None and page.review.details.case.id == target)
+    w.close()
+
+
+def test_arabic_reconciliation_screens_build_right_to_left(qtbot, tmp_path: Path, monkeypatch) -> None:
+    w, page, ctl, _files = _setup(qtbot, tmp_path, monkeypatch, lang="ar")
+    assert w.layoutDirection() == Qt.LayoutDirection.RightToLeft
+    for role in ("s1", "s2", "s3"):
+        page.sources.cards[role].confirm.setChecked(True)
+    page.show_stage("matching")
+    page.matching.run_btn.click()
+    _idle(qtbot, page)
+    page.show_stage("review")
+    case = _case(ctl, "RECON_STATUS_CONFLICT", "000104")
+    _select(page, case.id)  # row selection works right-to-left
+    d = page.review.details
+    d.reason.setText("ترك العمل في 12 أكتوبر")
+    _press(d, "confirm_correct:both_valid")
+    assert ctl.store.case(case.id).resolution == "both_valid"
+    page.show_stage("deliverables")
+    page.deliverables.prepare_btn.click()
+    _idle(qtbot, page)
+    _idle(qtbot, page)
+    pkg = ctl.store.packages(ctl.op.id)[0]
+    assert pkg.status == "valid"
+    for stage in ("overview", "sources", "matching", "review", "deliverables"):
+        page.show_stage(stage)
+        QApplication.processEvents()
+    w.navigate("inbox")
+    QApplication.processEvents()
+    assert w.inbox.model.rowCount() > 0
+    w.close()

@@ -485,13 +485,13 @@ class ResolutionCenter(QWidget):
         self.left = left
         self.split.addWidget(left)
         # centre: cases
-        self.model = CaseModel()
+        self.model = self.make_model()
         self.table = DataTable(self.model)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.selectionModel().selectionChanged.connect(lambda *_a: self._selected())
         self.split.addWidget(self.table)
         # right: details
-        self.details = CaseDetails(ctl)
+        self.details = self.make_details(ctl)
         self.details.decided.connect(self._after_decision)
         self.split.addWidget(self.details)
         self.split.setStretchFactor(0, 0)
@@ -500,6 +500,13 @@ class ResolutionCenter(QWidget):
         self.split.setSizes([200, 560, 500])
         lay.addWidget(self.split, 1)
         self._pinned: list[str] | None = None
+
+    # the list model and the details panel can be replaced by another kind of operation (reconciliation)
+    def make_model(self) -> CaseModel:
+        return CaseModel()
+
+    def make_details(self, ctl: OpsController) -> Any:
+        return CaseDetails(ctl)
 
     # ------------------------------------------------------------------ data
     def refresh(self, select: str | None = None) -> None:

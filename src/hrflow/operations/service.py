@@ -36,7 +36,11 @@ from hrflow.operations.output import ProposedOutput, build_payroll_output, propo
 from hrflow.operations.store import OperationStore
 from hrflow.payroll.precheck import precheck_payroll
 
-TASK_OF = {OperationKind.PAYROLL: "payroll", OperationKind.ATTENDANCE: "attendance"}
+TASK_OF = {
+    OperationKind.PAYROLL: "payroll",
+    OperationKind.ATTENDANCE: "attendance",
+    OperationKind.RECONCILE: "reconcile",  # handled by hrflow.reconcile.service.ReconcileService
+}
 
 # options shown for each operation kind (a short list; everything else keeps the engine default)
 OPTION_IDS = {

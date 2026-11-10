@@ -54,9 +54,11 @@ from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.ui import icons, motion, theme
 from hrflow.ui.components import icon_button
 from hrflow.ui.dashboard import Dashboard
+from hrflow.ui.inbox_page import InboxPage
 from hrflow.ui.nav import Sidebar
 from hrflow.ui.ops_page import OperationsPage
 from hrflow.ui.pages import SettingsPage
+from hrflow.ui.recon_page import ReconcilePage
 from hrflow.ui.task_panel import GroupPage, TaskPanel
 from hrflow.ui.widgets import FILE_FILTER
 from hrflow.utils.settings import Settings
@@ -321,6 +323,12 @@ class MainWindow(QMainWindow):
         self._add_page("home", self.dashboard)
         self.operations = OperationsPage(settings, profiles)
         self._add_page("operations", self.operations)
+        # one local store for every kind of operation: the inbox lists the cases of all of them
+        self.reconcile = ReconcilePage(settings, self.operations.store)
+        self._add_page("reconcile", self.reconcile)
+        self.inbox = InboxPage(settings, self.operations.store)
+        self.inbox.open_case.connect(self.open_case)
+        self._add_page("inbox", self.inbox)
         for key, title, icon_name, tasks in GROUPS:
             page = GroupPage(key, title, icon_name, tasks, settings, profiles, self.history)
             page.panel_created.connect(self._panel_created)
@@ -364,6 +372,16 @@ class MainWindow(QMainWindow):
     def navigate_to(self, key: str) -> None:
         """Compatibility: accepts page keys or legacy ``nav.*`` keys."""
         self.navigate({"nav.settings": "settings", "nav.home": "home"}.get(key, key))
+
+    def open_case(self, op_id: str, kind: str, case_id: str) -> None:
+        """Open a case from the inbox in its own operation, where the files and actions are."""
+        if kind == "reconcile":
+            self.navigate("reconcile")
+            self.reconcile.open_operation(op_id, "review", case_id)
+        else:
+            self.navigate("operations")
+            self.operations.open_operation(op_id, "resolve")
+            self.operations._show_cases([case_id])
 
     def open_task(self, task_id: str) -> TaskPanel:
         group = group_of(task_id)
@@ -467,6 +485,8 @@ class MainWindow(QMainWindow):
         for p in self.profiles.profiles():
             items.append(("workflow", tr("palette.run_workflow", name=p.name), "bookmark", p))
         items.append(("page", tr("nav.home"), "home", "home"))
+        items.append(("page", tr("nav.inbox"), "check", "inbox"))
+        items.append(("page", tr("nav.reconcile"), "merge", "reconcile"))
         items.append(("page", tr("nav.operations"), "calendar", "operations"))
         items.append(("page", tr("nav.settings"), "settings", "settings"))
         return items
@@ -547,7 +567,7 @@ class MainWindow(QMainWindow):
             self.command_palette.move((self.width() - self.command_palette.width()) // 2, 70)
 
     def busy(self) -> bool:
-        if self.operations.busy():
+        if self.operations.busy() or self.reconcile.busy():
             return True
         return any(
             p._worker is not None or any(s.busy() for s in p.slots.values())
@@ -566,5 +586,8 @@ class MainWindow(QMainWindow):
                     s.cancel()
             if self.operations.ctl is not None:
                 self.operations.ctl.cancel()
+            if self.reconcile.ctl is not None:
+                self.reconcile.ctl.cancel()
+        self.reconcile.detach()
         self.operations.close_store()
         event.accept()

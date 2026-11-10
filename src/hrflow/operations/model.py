@@ -16,6 +16,7 @@ def now_iso() -> str:
 class OperationKind(StrEnum):
     PAYROLL = "payroll"
     ATTENDANCE = "attendance"
+    RECONCILE = "reconcile"
 
 
 # Input files per operation kind: role -> (label key, required, engine task slot)
@@ -32,7 +33,20 @@ ROLES: dict[str, list[tuple[str, str, bool]]] = {
         ("leave", "ops.role.leave", False),
         ("master", "ops.role.master", False),
     ],
+    # Reconciliation: up to six employee datasets; what each one is (system, owner, snapshot date) is
+    # declared by the user and stored with its column mapping (see hrflow.reconcile).
+    OperationKind.RECONCILE: [
+        ("s1", "recon.slot.s1", True),
+        ("s2", "recon.slot.s2", True),
+        ("s3", "recon.slot.s3", False),
+        ("s4", "recon.slot.s4", False),
+        ("s5", "recon.slot.s5", False),
+        ("s6", "recon.slot.s6", False),
+    ],
 }
+
+MONTHLY_KINDS = (OperationKind.PAYROLL, OperationKind.ATTENDANCE)
+"""Kinds handled by the Monthly Operations (closing) workspace."""
 
 
 def required_roles(kind: str) -> list[str]:
@@ -134,6 +148,7 @@ class Correction(StrEnum):
     RETAIN = "retain"  # duplicate group: choose the record kept in the proposed output
     EXCLUDE = "exclude"  # leave this record out of the proposed output
     TIME = "time"  # attendance: proposed punch time for one employee and day
+    ACTION = "action"  # reconciliation: a follow-up action for one source (no cell value)
 
 
 @dataclass
@@ -163,6 +178,10 @@ class Case:
     created_at: str = ""
     updated_at: str = ""
     date: str | None = None  # attendance day (ISO)
+    target_role: str | None = None  # reconciliation: the source a proposal is addressed to
+    resolution: str | None = None  # reconciliation: what kind of conclusion the last decision recorded
+    assignee: str | None = None  # label of the person following the case up (not an identity)
+    due_date: str | None = None  # ISO date
 
     @property
     def resolved(self) -> bool:
@@ -204,6 +223,10 @@ class Case:
             created_at=r["created_at"],
             updated_at=r["updated_at"],
             date=r["day"],
+            target_role=r["target_role"],
+            resolution=r["resolution"],
+            assignee=r["assignee"],
+            due_date=r["due_date"],
         )
 
 
@@ -221,6 +244,8 @@ class Decision:
     entered_by: str
     at: str
     case_version: int
+    target_role: str | None = None
+    resolution: str | None = None
 
 
 # --------------------------------------------------------------------------- operations

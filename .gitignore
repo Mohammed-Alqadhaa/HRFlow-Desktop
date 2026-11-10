@@ -39,6 +39,10 @@ tests/_tmp/
 !docs/operations/outputs/**/*.xlsx
 !docs/operations/outputs/**/*.csv
 
+# HRFlow Reconcile: 100 % synthetic company (qa/reconcile/generate.py) and the packages HRFlow produced from it
+!qa/reconcile/data/**/*.xlsx
+!qa/reconcile/data/**/*.csv
+
 # OS / editors
 Thumbs.db
 .DS_Store

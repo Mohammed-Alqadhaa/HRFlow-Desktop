@@ -81,6 +81,35 @@ CASE_RULES: dict[str, tuple[str, Correction]] = {
     "OUT_BEFORE_IN": ("cat.att_punches", Correction.NONE),
     "ATTENDANCE_ON_LEAVE": ("cat.att_leave", Correction.NONE),
     "ABSENCE_COVERED_BY_LEAVE": ("cat.att_leave", Correction.NONE),
+    # reconciliation between employee datasets (hrflow.reconcile)
+    "RECON_NOT_IN_SOURCE": ("cat.rec_presence", Correction.ACTION),
+    "RECON_NOT_IN_SOURCE_TIMING": ("cat.rec_presence", Correction.NONE),
+    "RECON_STATUS_CONFLICT": ("cat.rec_status", Correction.VALUE),
+    "RECON_STATUS_TIMING": ("cat.rec_status", Correction.NONE),
+    "RECON_AMOUNT_MISMATCH": ("cat.rec_pay", Correction.VALUE),
+    "RECON_AMOUNT_RULE_MISMATCH": ("cat.rec_pay", Correction.NONE),
+    "RECON_DATE_MISMATCH": ("cat.rec_dates", Correction.VALUE),
+    "RECON_TEXT_MISMATCH": ("cat.rec_org", Correction.VALUE),
+    "RECON_NAME_MISMATCH": ("cat.rec_identity", Correction.NONE),
+    "RECON_IDENTITY_CONFLICT": ("cat.rec_identity", Correction.ACTION),
+    "RECON_DUPLICATE_ID": ("cat.rec_identity", Correction.RETAIN),
+    "RECON_MISSING_IDENTIFIER": ("cat.rec_identity", Correction.VALUE),
+    "RECON_MAPPING_SUSPECT": ("cat.rec_quality", Correction.NONE),
+    "RECON_UNPARSED_VALUES": ("cat.rec_quality", Correction.NONE),
+    "RECON_CONTRACT_EXPIRED": ("cat.rec_contract", Correction.NONE),
+    "RECON_CONTRACT_FUTURE": ("cat.rec_contract", Correction.NONE),
+}
+
+# Reconciliation findings that need an item-level conclusion whatever their severity.
+RECON_CRITICAL = {
+    "RECON_NOT_IN_SOURCE",
+    "RECON_STATUS_CONFLICT",
+    "RECON_AMOUNT_MISMATCH",
+    "RECON_AMOUNT_RULE_MISMATCH",
+    "RECON_IDENTITY_CONFLICT",
+    "RECON_DUPLICATE_ID",
+    "RECON_MISSING_IDENTIFIER",
+    "RECON_MAPPING_SUSPECT",
 }
 
 # Codes that are corrected on one row of the current payroll (the finding's row and column).
@@ -108,7 +137,7 @@ def rule_of(code: str, severity: str) -> tuple[str, Correction, bool]:
     cat, corr = CASE_RULES.get(code, ("cat.other", Correction.NONE))
     if severity == Severity.INFO and code not in CASE_RULES:
         cat = "cat.info"
-    critical = severity == Severity.ERROR or code in FINANCIAL_CODES
+    critical = severity == Severity.ERROR or code in FINANCIAL_CODES or code in RECON_CRITICAL
     return cat, corr, critical
 
 
@@ -155,6 +184,7 @@ def _drafts(op_id: str, task: str, findings: list[Finding], role_of: dict[str, s
         n = seen[base]
         seen[base] += 1
         cid = _case_id(op_id, task, (*base, n))
+        group_rows = f.params.get("rows")  # one finding about several records of the same file
         out.append(
             _Draft(
                 cid,
@@ -165,7 +195,9 @@ def _drafts(op_id: str, task: str, findings: list[Finding], role_of: dict[str, s
                 f.key,
                 f.row,
                 f.column,
-                [f.row] if f.row is not None else [],
+                [int(r) for r in group_rows]
+                if isinstance(group_rows, list)
+                else ([f.row] if f.row is not None else []),
                 f.value,
                 dict(f.params),
                 day,
@@ -368,10 +400,13 @@ def _insert_decision(
     reason: str,
     entered_by: str,
     version: int,
+    target_role: str | None = None,
+    resolution: str | None = None,
 ) -> None:
     c.execute(
         "INSERT INTO decisions(operation_id, case_id, action, from_state, to_state, proposed_value,"
-        " previous_proposed, retain_row, reason, entered_by, at, case_version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        " previous_proposed, retain_row, reason, entered_by, at, case_version, target_role, resolution)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             op_id,
             case.id,
@@ -385,6 +420,8 @@ def _insert_decision(
             entered_by,
             now_iso(),
             version,
+            target_role,
+            resolution,
         ),
     )
 
@@ -426,8 +463,14 @@ def decide(
     retain_row: int | None = None,
     max_decimals: int = 2,
     existing_ids: set[str] | None = None,
+    target_role: str | None = None,
+    resolution: str | None = None,
 ) -> Case:
-    """Record one decision. Raises :class:`DecisionError` or :class:`StaleVersionError`."""
+    """Record one decision. Raises :class:`DecisionError` or :class:`StaleVersionError`.
+
+    ``target_role`` and ``resolution`` are used by reconciliation cases: the source a proposal is
+    addressed to and the kind of conclusion (for example "both_valid" or "external_update").
+    """
     reason = (reason or "").strip()
     entered_by = (entered_by or "").strip()[:80]
     with store.tx() as c:
@@ -441,10 +484,19 @@ def decide(
         proposed, retain = case.proposed_value, case.retain_row
         exception = case.exception_reason
         note = case.note
+        target, kind = case.target_role, case.resolution
+        if action in (Action.PROPOSE, Action.CONFIRM, Action.REVIEW, Action.DEFER):
+            # a new conclusion replaces the previous one; accept/reject/reopen keep what was proposed
+            target = target_role if action == Action.PROPOSE else None
+            kind = resolution
         if action == Action.PROPOSE:
             if case.correction == Correction.NONE:
                 raise DecisionError("err.ops_no_correction")
-            if case.correction == Correction.RETAIN:
+            if case.correction == Correction.ACTION:
+                if not resolution:
+                    raise DecisionError("err.recon_choose_action")
+                proposed, retain = None, None
+            elif case.correction == Correction.RETAIN:
                 if retain_row is None or retain_row not in case.rows:
                     raise DecisionError("err.ops_choose_record")
                 retain, proposed = retain_row, None
@@ -478,12 +530,26 @@ def decide(
             and retain == case.retain_row
             and exception == case.exception_reason
             and note == case.note
+            and target == case.target_role
+            and kind == case.resolution
         ):
             return case  # nothing would change: record nothing
         c.execute(
             "UPDATE cases SET state = ?, proposed_value = ?, retain_row = ?, exception_reason = ?, note = ?,"
-            " version = version + 1, updated_at = ? WHERE id = ? AND version = ?",
-            (str(new_state), proposed, retain, exception, note, now_iso(), case_id, expected_version),
+            " target_role = ?, resolution = ?, version = version + 1, updated_at = ?"
+            " WHERE id = ? AND version = ?",
+            (
+                str(new_state),
+                proposed,
+                retain,
+                exception,
+                note,
+                target,
+                kind,
+                now_iso(),
+                case_id,
+                expected_version,
+            ),
         )
         _insert_decision(
             c,
@@ -498,6 +564,8 @@ def decide(
             reason,
             entered_by,
             expected_version + 1,
+            target,
+            kind,
         )
     return store.case(case_id)
 

@@ -32,7 +32,14 @@ from PySide6.QtWidgets import (
 from hrflow.app.tasks import TASKS
 from hrflow.i18n import finding_message, tr
 from hrflow.operations import cases as C
-from hrflow.operations.model import ROLES, ClosingState, Operation, OperationKind, required_roles
+from hrflow.operations.model import (
+    MONTHLY_KINDS,
+    ROLES,
+    ClosingState,
+    Operation,
+    OperationKind,
+    required_roles,
+)
 from hrflow.operations.service import OPTION_IDS
 from hrflow.operations.store import OperationStore
 from hrflow.ui import motion
@@ -617,7 +624,7 @@ class OperationsPage(QWidget):
     def reload(self) -> None:
         ctl = self.controller()
         clear_layout(self.cards)
-        ops = ctl.store.operations()
+        ops = ctl.store.operations(MONTHLY_KINDS)
         if not ops:
             empty = Card(padding=24, spacing=8)
             empty.lay.addWidget(label(tr("ops.empty_title"), "title"))
