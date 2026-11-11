@@ -63,9 +63,8 @@ extra (181 cases for the first export, 142 after the second).
 ## Not covered
 
 * Real exports from any government platform or HR system (none were available; all layouts are fictional).
-* The installed (frozen) application: no installer was built from this branch and the frozen self-test has
-  no reconciliation step yet.
+* Reconciliation inside the installed (frozen) application: CI installs, launches and self-tests the
+  application, but the frozen self-test has no reconciliation step yet.
 * A physical display: the window tests and screenshots use Qt's off-screen platform with the Windows fonts.
 * Hijri dates inside a reconciliation (the date-format choice exists and is the engine used elsewhere, but
   no reconciliation test uses it).
-* GitHub Actions for this branch (not pushed at the time of writing).

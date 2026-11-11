@@ -41,7 +41,8 @@ HRFlow Reconcile and the Operations Inbox. Not released. See `docs/operations/` 
 
 ### Not included
 - Government Operations Desk, employee lifecycle, audit package builder (not started).
-- No installer was built and no CI run exists for this development version.
+- No release: CI passed on the branch (354 tests, installer check on a clean runner), but the frozen
+  self-test has no reconciliation step and the installer file name still says 1.2.0.
 
 ## [1.2.0-rc.1] - 2026-11-09
 

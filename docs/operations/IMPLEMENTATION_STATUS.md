@@ -64,7 +64,7 @@ limit · **Not started** = not built in this release.
 # Part 2 — HRFlow Reconcile and the Operations Inbox (development, 1.3.0.dev0)
 
 Branch `feature/hrflow-reconcile`, started from `v1.2.0-rc.1` (`feature/hrflow-operations`, 306 tests
-passing). Not released, not pushed at the time of writing.
+passing). Not released. Pushed to the private repository; CI run 42978944998 passed.
 
 ## Audit of the 1.2 baseline (Phase 0)
 
@@ -83,7 +83,7 @@ passing). Not released, not pushed at the time of writing.
 | 1 Reconciliation foundation | Done | Operation kind, six source slots, described and confirmed mappings, as-of dates, fingerprints, identifier-only matching, field comparison with provenance |
 | 2 Actionable resolution | Done | Cases in the shared engine, decisions with target and conclusion, per-source action lists, proposals, audit trail, re-run invalidation, identity decisions fed back into matching |
 | 3 Useful outputs | Done | Corrected copies of company files, findings workbook, unresolved workbook, optional validated destination layout (Bridge), manifest, verification |
-| 4 End-to-end practical QA | Done on synthetic data | 1,000-employee company, independent ground truth 52/52, real-window run with screenshots in English, Arabic and light theme, benchmarks to 50,000 employees. **Not done:** real files, installed application, GitHub Actions |
+| 4 End-to-end practical QA | Done on synthetic data | 1,000-employee company, independent ground truth 52/52, real-window run with screenshots in English, Arabic and light theme, benchmarks to 50,000 employees; GitHub Actions green incl. installer check. **Not done:** real files, hands-on use of the installed application |
 | Shared Operations Inbox | Done | One queue over every operation's cases |
 | 5 Government Operations Desk | **Not started** | Deliberately: phases 1–4 first |
 | 6 Employee lifecycle | **Not started** | |
@@ -118,9 +118,9 @@ passing). Not released, not pushed at the time of writing.
 * **Synthetic data only.** No real export of any platform or HR system was seen. The three "export" layouts
   are invented. Real files may have identifier formats, date formats (including Hijri) or structures this
   version handles poorly.
-* **Not tested as an installed application.** No installer was built from this branch; the frozen self-test
-  has no reconciliation step. The window was driven off-screen, not by hand on a display.
-* **GitHub Actions has not run** on this branch (not pushed).
+* **Reconciliation not exercised in the installed application.** CI built, installed, launched and
+  self-tested the application, but the frozen self-test has no reconciliation step. The window was driven
+  off-screen, not by hand on a display. The installer file is still named 1.2.0.
 * A corrected copy changes cells, removes a repeated record and fills a missing identifier. It does not add
   an employee who is missing from a file — that is an action-list item.
 * An ambiguous group with two records in one source cannot be linked in HRFlow; fix the source or keep the

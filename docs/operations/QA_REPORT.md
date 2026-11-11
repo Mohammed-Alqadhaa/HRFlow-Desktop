@@ -132,7 +132,8 @@ Date: 2026-11-11. Branch `feature/hrflow-reconcile` from `v1.2.0-rc.1`. All data
 | Defects found while building and testing | **10** (3 High, 4 Medium, 3 Low) — all fixed |
 | Real-window screenshots | **84** (28 × English dark, Arabic, English light) — `EVIDENCE_GALLERY.md` |
 | Performance | up to 50,000 employees / 212,553 rows; see `ARCHITECTURE.md` Part 2 |
-| Installer, installed application, GitHub Actions | **Not done for this branch** |
+| GitHub Actions | **Passed** on a clean Windows runner: 354 tests, installer built, installed, launched, self-test 23/23, uninstalled (run 42978944998) |
+| Hands-on use of the installed application; reconciliation step in the frozen self-test | **Not done** |
 
 ## Defects
 
@@ -198,16 +199,20 @@ records 181 cases = 181 expected in each of the three runs.
 ## Limitations (not verified)
 
 * No real platform export or HR-system file was tested; no HR practitioner has used the feature.
-* No installer was built; nothing was tested as an installed application; the window was not operated by
-  hand on a display (off-screen rendering only).
-* GitHub Actions has not run on this branch.
+* The installed application was launched and self-tested on the CI runner, but the self-test has no
+  reconciliation step, so the reconciliation screens were not exercised in the installed copy; the
+  window was not operated by hand on a display (off-screen rendering only).
 * REC-D08 has a measurement, not an automated regression test.
 * Hijri dates were not exercised inside a reconciliation.
 * Performance on a physical low-end office PC was not measured.
 
 ## Release readiness
 
-**Not ready for a release candidate.** Ready for: pushing the branch, a CI run, and a hands-on review.
-Before an rc: CI green, a reconciliation step in the frozen self-test and an installer check on a clean
-runner, a hands-on pass in the installed application, and at least one trial with real exports on the PC
+**Not ready for a release candidate.** Pushed and green on CI; ready for a hands-on review.
+Before an rc: a reconciliation step in the frozen self-test, the installer file name and version brought
+in line, a hands-on pass in the installed application, and at least one trial with real exports on the PC
 of someone authorised to hold them.
+
+## GitHub Actions
+
+GitHub Actions run 42978944998 (manual, commit `b89c38e`, clean Windows Server runner): lint, format and type checks clean; **354 tests passed**; installer built (`HRFlow-Desktop-1.2.0-Setup.exe` — the installer script still carries the 1.2.0 file name — SHA-256 `4CC4468C…E8AA`); frozen self-test 23/23; silent install, launch in 2.5 s (window title *HRFlow Desktop 1.3.0.dev0*, 158 MB), self-test from the installed copy 23/23, clean uninstall.
