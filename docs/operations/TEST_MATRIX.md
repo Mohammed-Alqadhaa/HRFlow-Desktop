@@ -59,12 +59,13 @@ extra (181 cases for the first export, 142 after the second).
 | `tests/reconcile/test_engine.py` | 25 |
 | `tests/reconcile/test_service.py` | 20 |
 | `tests/ui/test_reconcile_ui.py` | 3 |
+| `tests/security/test_security.py` | 1 (one version for application, installer and exe properties); the existing self-test test now also runs the two reconciliation steps with networking blocked |
 
 ## Not covered
 
 * Real exports from any government platform or HR system (none were available; all layouts are fictional).
-* Reconciliation inside the installed (frozen) application: CI installs, launches and self-tests the
-  application, but the frozen self-test has no reconciliation step yet.
+* Reconciliation inside the installed (frozen) application beyond the self-test's three-file example
+  (25/25 on the CI runner): no larger data set and no hands-on use.
 * A physical display: the window tests and screenshots use Qt's off-screen platform with the Windows fonts.
 * Hijri dates inside a reconciliation (the date-format choice exists and is the engine used elsewhere, but
   no reconciliation test uses it).

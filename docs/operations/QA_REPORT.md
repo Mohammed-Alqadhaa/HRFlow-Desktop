@@ -125,15 +125,16 @@ Date: 2026-11-11. Branch `feature/hrflow-reconcile` from `v1.2.0-rc.1`. All data
 
 | Item | Result |
 |---|---|
-| Automated tests | **354 passed**, 0 failed (1.2.0-rc.1: 306; **48 new**: 25 engine, 20 service / package / migration, 3 real-window). Ruff and mypy clean. No existing test changed or removed. |
+| Automated tests | **355 passed**, 0 failed (1.2.0-rc.1: 306; **49 new**: 25 engine, 20 service / package / migration, 3 real-window, 1 version consistency). Ruff and mypy clean. No existing test changed or removed. |
 | Independent validation (1,000 employees, five files) | **52 / 52** checks (`results/reconcile_validation.json`) |
 | Ground-truth accuracy | First export: **181 expected cases, 181 found, 0 missing, 0 unexpected.** With the optional wage rule: 24 / 24. After identity decisions: 185 / 185. After the second export: 142 / 142. |
 | The 20 required scenarios | all covered (`TEST_MATRIX.md`) |
 | Defects found while building and testing | **10** (3 High, 4 Medium, 3 Low) — all fixed |
 | Real-window screenshots | **84** (28 × English dark, Arabic, English light) — `EVIDENCE_GALLERY.md` |
 | Performance | up to 50,000 employees / 212,553 rows; see `ARCHITECTURE.md` Part 2 |
-| GitHub Actions | **Passed** on a clean Windows runner: 354 tests, installer built, installed, launched, self-test 23/23, uninstalled (run 42978944998) |
-| Hands-on use of the installed application; reconciliation step in the frozen self-test | **Not done** |
+| GitHub Actions | **Passed** on a clean Windows runner: 355 tests, installer built, installed, launched, self-test 25/25 from the installed copy, uninstalled (run 42987020707) |
+| Reconciliation in the frozen application | Self-test has 25 steps, two of them reconciliation: a three-source reconciliation that must find exactly the planted differences and write a verified final package; the same reconciliation and the inbox opened in the real window off-screen |
+| Hands-on use of the installed application | **Not done** |
 
 ## Defects
 
@@ -199,9 +200,8 @@ records 181 cases = 181 expected in each of the three runs.
 ## Limitations (not verified)
 
 * No real platform export or HR-system file was tested; no HR practitioner has used the feature.
-* The installed application was launched and self-tested on the CI runner, but the self-test has no
-  reconciliation step, so the reconciliation screens were not exercised in the installed copy; the
-  window was not operated by hand on a display (off-screen rendering only).
+* In the installed application the reconciliation screens were exercised by the self-test only
+  (off-screen, a three-file example): nobody has operated the installed window by hand on a display.
 * REC-D08 has a measurement, not an automated regression test.
 * Hijri dates were not exercised inside a reconciliation.
 * Performance on a physical low-end office PC was not measured.
@@ -209,10 +209,11 @@ records 181 cases = 181 expected in each of the three runs.
 ## Release readiness
 
 **Not ready for a release candidate.** Pushed and green on CI; ready for a hands-on review.
-Before an rc: a reconciliation step in the frozen self-test, the installer file name and version brought
-in line, a hands-on pass in the installed application, and at least one trial with real exports on the PC
-of someone authorised to hold them.
+Before an rc: a hands-on pass in the installed application, and at least one trial with real exports on
+the PC of someone authorised to hold them.
 
 ## GitHub Actions
 
 GitHub Actions run 42978944998 (manual, commit `b89c38e`, clean Windows Server runner): lint, format and type checks clean; **354 tests passed**; installer built (`HRFlow-Desktop-1.2.0-Setup.exe` — the installer script still carries the 1.2.0 file name — SHA-256 `4CC4468C…E8AA`); frozen self-test 23/23; silent install, launch in 2.5 s (window title *HRFlow Desktop 1.3.0.dev0*, 158 MB), self-test from the installed copy 23/23, clean uninstall.
+
+GitHub Actions run 42987020707 (manual, commit `b0e091f`, after the self-test and installer-version change): lint, format and type checks clean; **355 tests passed**; installer built as `HRFlow-Desktop-1.3.0.dev0-Setup.exe` (SHA-256 `232A6F9C…0BC2`); frozen self-test 25/25; silent install, launch in 3.6 s (window title *HRFlow Desktop 1.3.0.dev0*), self-test from the installed copy 25/25, clean uninstall.

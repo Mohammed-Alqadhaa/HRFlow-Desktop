@@ -31,18 +31,21 @@ HRFlow Reconcile and the Operations Inbox. Not released. See `docs/operations/` 
 - Operations database schema v2 (migrates v1 in place): proposal target, kind of conclusion, follow-up
   label, due date.
 - QA: `qa/reconcile/` — synthetic 1,000-employee company with an independent ground truth (52 checks),
-  benchmarks to 50,000 employees, real-window screenshots (English, Arabic, light); 48 new tests (354 in
+  benchmarks to 50,000 employees, real-window screenshots (English, Arabic, light); 49 new tests (355 in
   total).
+- Self-test: two reconciliation steps (25 in total) — package from three fictional files, and the
+  reconciliation and inbox opened in the real window off-screen.
 
 ### Changed
 - Sidebar: *Operations Inbox* and *Data Reconciliation* above *Monthly Operations*.
 - A finding may describe several rows of one file; the Resolution Center's list model and details panel can
   be replaced per kind of operation.
+- The installer name and its Windows entry follow the application version, read at build time.
 
 ### Not included
 - Government Operations Desk, employee lifecycle, audit package builder (not started).
-- No release: CI passed on the branch (354 tests, installer check on a clean runner), but the frozen
-  self-test has no reconciliation step and the installer file name still says 1.2.0.
+- No release: CI passed on the branch (355 tests, installer check on a clean runner with the self-test at
+  25/25), but nobody has used the installed application by hand and no real export was tried.
 
 ## [1.2.0-rc.1] - 2026-11-09
 

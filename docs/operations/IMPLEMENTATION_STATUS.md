@@ -64,7 +64,7 @@ limit · **Not started** = not built in this release.
 # Part 2 — HRFlow Reconcile and the Operations Inbox (development, 1.3.0.dev0)
 
 Branch `feature/hrflow-reconcile`, started from `v1.2.0-rc.1` (`feature/hrflow-operations`, 306 tests
-passing). Not released. Pushed to the private repository; CI run 42978944998 passed.
+passing). Not released. Pushed to the private repository; CI runs 42978944998 and 42987020707 passed.
 
 ## Audit of the 1.2 baseline (Phase 0)
 
@@ -118,9 +118,9 @@ passing). Not released. Pushed to the private repository; CI run 42978944998 pas
 * **Synthetic data only.** No real export of any platform or HR system was seen. The three "export" layouts
   are invented. Real files may have identifier formats, date formats (including Hijri) or structures this
   version handles poorly.
-* **Reconciliation not exercised in the installed application.** CI built, installed, launched and
-  self-tested the application, but the frozen self-test has no reconciliation step. The window was driven
-  off-screen, not by hand on a display. The installer file is still named 1.2.0.
+* **No hands-on use of the installed application.** CI builds, installs, launches and self-tests it, and
+  the self-test includes a small reconciliation and opens it in the real window, but always off-screen;
+  nobody has operated the installed window by hand on a display.
 * A corrected copy changes cells, removes a repeated record and fills a missing identifier. It does not add
   an employee who is missing from a file — that is an action-list item.
 * An ambiguous group with two records in one source cannot be linked in HRFlow; fix the source or keep the
