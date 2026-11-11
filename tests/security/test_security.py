@@ -177,3 +177,25 @@ def test_no_network_libraries_in_source():
         text = py.read_text(encoding="utf-8")
         for f in forbidden:
             assert f not in text, f"{f} in {py}"
+
+
+def test_one_version_for_application_installer_and_file_properties():
+    """The installer name, its Windows entry and the exe properties follow ``hrflow.__version__``."""
+    import re
+
+    root = Path(hrflow.__file__).resolve().parents[2]
+    version = hrflow.__version__
+    release = tuple(int(x) for x in re.match(r"(\d+)\.(\d+)\.(\d+)", version).groups())
+    assert f'version = "{version}"' in (root / "pyproject.toml").read_text(encoding="utf-8")
+    iss = (root / "packaging" / "hrflow.iss").read_text(encoding="utf-8")
+    assert f'#define AppVersion "{version}"' in iss and "#ifndef AppVersion" in iss
+    numeric = ".".join(str(x) for x in release)
+    assert (
+        f'#define AppNumericVersion "{numeric}"' in iss and "VersionInfoVersion={#AppNumericVersion}" in iss
+    )
+    info = (root / "packaging" / "version_info.txt").read_text(encoding="utf-8")
+    assert f"filevers=({release[0]}, {release[1]}, {release[2]}, 0)" in info
+    assert info.count(f"'{version}'") == 2
+    build = (root / "scripts" / "build_windows.ps1").read_text(encoding="utf-8")
+    assert "/DAppVersion=$version" in build and "/DAppNumericVersion=$numeric" in build
+    assert "__init__.py" in build

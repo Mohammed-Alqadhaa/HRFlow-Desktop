@@ -22,7 +22,12 @@ Write-Host "== Inno Setup"
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
           "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw "Inno Setup 6 (ISCC.exe) not found" }
-& $iscc /Q packaging\hrflow.iss
+# one version everywhere: the installer name and its entry in Windows follow the application version
+$m = Select-String -Path "src\hrflow\__init__.py" -Pattern '^__version__ = "(.+)"'
+if (-not $m) { throw "application version not found" }
+$version = $m.Matches[0].Groups[1].Value
+$numeric = [regex]::Match($version, '^\d+\.\d+\.\d+').Value
+& $iscc /Q "/DAppVersion=$version" "/DAppNumericVersion=$numeric" packaging\hrflow.iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
 
 $installer = Get-ChildItem dist\installer\*.exe | Sort-Object LastWriteTime | Select-Object -Last 1

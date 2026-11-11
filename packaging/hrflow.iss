@@ -3,7 +3,16 @@
 ; Build: ISCC packaging\hrflow.iss   (after PyInstaller has produced dist\HRFlow)
 
 #define AppName "HRFlow Desktop"
-#define AppVersion "1.2.0"
+; The build script passes the application version (/DAppVersion=...) read from src\hrflow\__init__.py;
+; the value below is used only when the script is compiled by hand and is kept equal by a test.
+#ifndef AppVersion
+  #define AppVersion "1.3.0.dev0"
+#endif
+; Windows file properties accept numbers only (1.3.0), so a development or release-candidate
+; suffix lives in AppVersion and in the file name, not here.
+#ifndef AppNumericVersion
+  #define AppNumericVersion "1.3.0"
+#endif
 #define AppExe "HRFlow.exe"
 #define Root ".."
 
@@ -31,7 +40,7 @@ SolidCompression=yes
 WizardStyle=modern
 LicenseFile={#Root}\LICENSE
 CloseApplications=yes
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#AppNumericVersion}
 VersionInfoProductName={#AppName}
 
 [Languages]

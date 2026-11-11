@@ -1,7 +1,8 @@
 """Offline self-test used to verify an installed copy (``HRFlow.exe --self-test <dir>``).
 
-It generates synthetic files, imports them, runs several tasks, exports Excel/CSV/PDF,
-re-reads the exports, checks settings persistence and that no network access happens.
+It generates synthetic files, imports them, runs several tasks, prepares a monthly closing package and
+a reconciliation package, opens both in the real window off-screen, exports Excel/CSV/PDF, re-reads the
+exports, checks settings persistence and that no network access happens.
 Results are written to ``<dir>/selftest.json``.
 """
 
@@ -182,6 +183,219 @@ def _operation_package(out: Path) -> dict[str, Any]:
         store.close()
 
 
+def _reconciliation_package(out: Path) -> dict[str, Any]:
+    """A complete reconciliation of three fictional files: describe and confirm the sources, match,
+    check that exactly the three planted differences are found, decide them, write the final package."""
+    from hrflow.demo import synthetic as S
+    from hrflow.importers.loader import ImportRequest
+    from hrflow.operations.model import Action
+    from hrflow.operations.service import import_file
+    from hrflow.operations.store import OperationStore
+    from hrflow.reconcile.package import generate_package
+    from hrflow.reconcile.service import ReconcileService
+
+    base = out / "reconciliation"
+    base.mkdir(parents=True, exist_ok=True)
+    master = [
+        ["000101", "1000000101", "Lina Haddad", "Finance", "Active", "2021-03-01", "8500", "2125"],
+        ["000102", "1000000102", "Omar Saleh", "Sales", "Active", "2019-06-15", "12000", "3000"],
+        ["000103", "2000000103", "Sara Nasser", "IT", "Active", "2022-01-10", "9000", "2250"],
+        ["000104", "1000000104", "Yousef Amin", "Operations", "Active", "2018-09-01", "7000", "1750"],
+    ]
+    payroll = [
+        ["000101", "Lina Haddad", "Finance", "8500", "2125"],
+        ["000102", "Omar Saleh", "Sales", "12500", "3000"],  # basic salary differs
+        ["000103", "Sara Nasser", "IT", "9000", "2250"],  # 000104 is not paid
+    ]
+    insurance = [
+        ["1000000101", "Lina Haddad", "Active", "2021-03-01", "10625"],
+        ["1000000102", "Omar Saleh", "Active", "2019-06-15", "15000"],
+        ["2000000103", "Sara Nasser", "Excluded", "2022-01-10", "11250"],  # status conflict
+        ["1000000104", "Yousef Amin", "Active", "2018-09-01", "8750"],
+    ]
+    m_head = ["Employee ID", "National ID", "Employee Name", "Department", "Status", "Hire Date"]
+    sources = {
+        "s1": (
+            "HR master",
+            "hr_master",
+            S.write_xlsx(
+                base / "employees.xlsx",
+                {"Employees": S.Table([*m_head, "Basic Salary", "Housing Allowance"], master)},
+            ),
+        ),
+        "s2": (
+            "Payroll workbook",
+            "payroll",
+            S.write_xlsx(
+                base / "payroll.xlsx",
+                {"Payroll": S.Table(["Emp No", "Name", "Dept", "Basic", "Housing"], payroll)},
+            ),
+        ),
+        "s3": (
+            "Insurance export",
+            "social_insurance",
+            S.write_xlsx(
+                base / "insurance_FICTIONAL.xlsx",
+                {
+                    "Export": S.Table(
+                        [
+                            "ID Number",
+                            "Subscriber Name",
+                            "Subscription Status",
+                            "Joining Date",
+                            "Contribution Wage",
+                        ],
+                        insurance,
+                    )
+                },
+            ),
+        ),
+    }
+    store = OperationStore(base / "state" / "ops.db")  # never the user's own operations database
+    try:
+        svc = ReconcileService(store)
+        op = svc.create_reconciliation("2026-10", str(base / "workspace"), "Self-test reconciliation")
+        ds = {}
+        for role, (name, system, path) in sources.items():
+            req = ImportRequest(str(path))
+            d, size, digest = import_file(req)
+            svc.register_source(op, role, req, d, size, digest, "self-test", system=system, name=name)
+            spec = svc.spec(op.id, role)
+            spec.as_of = "2026-10-31"
+            svc.save_spec(op.id, spec, "self-test")
+            svc.confirm(op, role, d, True, "self-test")
+            ds[role] = d
+        if svc.spec(op.id, "s3").amounts != {"registered_wage": "Contribution Wage"}:
+            raise AssertionError("the platform wage was not kept apart from basic salary")
+        op = store.operation(op.id)
+        result = svc.match(op, ds)
+        svc.record_match(op, ds, result, svc.stamp())
+        cases = {(c.code, c.employee_key, c.role): c for c in svc.cases_for(op)}
+        expected = {
+            ("RECON_AMOUNT_MISMATCH", "000102", ""),
+            ("RECON_STATUS_CONFLICT", "000103", ""),
+            ("RECON_NOT_IN_SOURCE", "000104", "s2"),
+        }
+        if set(cases) != expected:
+            raise AssertionError(f"unexpected cases: {sorted(set(cases) ^ expected)}")
+        proposals: dict[tuple[str, str, str], dict[str, Any]] = {
+            ("RECON_AMOUNT_MISMATCH", "000102", ""): {"value": "12500", "target_role": "s1"},
+            ("RECON_STATUS_CONFLICT", "000103", ""): {"value": "Active", "target_role": "s3"},
+            ("RECON_NOT_IN_SOURCE", "000104", "s2"): {"resolution": "add_to_source"},
+        }
+        for key, kw in proposals.items():
+            c = svc.decide(cases[key].id, Action.PROPOSE, cases[key].version, "self-test", "self-test", **kw)
+            svc.decide(c.id, Action.ACCEPT, c.version, "", "self-test")
+        if not svc.evaluate(op, ds).complete:
+            raise AssertionError("reconciliation checklist not complete")
+        pkg = generate_package(svc, op, ds, "en", "self-test", result=result)
+        files = sorted(f.name for f in Path(pkg.folder).iterdir())
+        needed = (
+            "Corrected_1_HR master.xlsx",
+            "Action_List_2_Payroll workbook.xlsx",
+            "Action_List_3_Insurance export.xlsx",
+        )
+        if (
+            pkg.status != "valid"
+            or not pkg.verification.get("complete")
+            or any(n not in files for n in needed)
+        ):
+            raise AssertionError("reconciliation package verification failed")
+        return {
+            "cases": len(cases),
+            "package_files": len(files),
+            "verification_steps": len(pkg.verification["steps"]),
+        }
+    finally:
+        store.close()
+
+
+def _reconciliation_window(out: Path) -> dict[str, Any]:
+    """Open the reconciliation written by the previous step in the real main window (off-screen):
+    list, workspace, review panel, deliverables and the shared inbox."""
+    import os
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
+    from PySide6.QtCore import QCoreApplication, QElapsedTimer
+    from PySide6.QtWidgets import QApplication
+
+    from hrflow.app.history import History
+    from hrflow.operations.store import OperationStore
+    from hrflow.profiles.store import ProfileStore
+    from hrflow.ui import motion
+    from hrflow.ui.main_window import MainWindow
+    from hrflow.ui.theme import apply_theme
+    from hrflow.utils.settings import Settings
+
+    existing = QApplication.instance()
+    app = (
+        existing if isinstance(existing, QApplication) else QApplication(["HRFlow", "-platform", "offscreen"])
+    )
+    motion.set_reduce_motion(True)
+    apply_theme(app, "dark", "en")
+
+    def wait(cond, ms: int = 120000) -> None:
+        timer = QElapsedTimer()
+        timer.start()
+        while not cond():
+            QCoreApplication.processEvents()
+            if timer.elapsed() > ms:
+                raise TimeoutError("reconciliation window timed out")
+
+    home = out / "window_reconciliation"
+    store = OperationStore(out / "reconciliation" / "state" / "ops.db")
+    w = MainWindow(
+        Settings(reduce_motion=True, theme="dark"),
+        ProfileStore(home / "profiles"),
+        History(home / "history.json"),
+    )
+    w.operations._store = store  # the self-test database, never the user's own
+    w.resize(1400, 860)
+    w.show()
+    try:
+        w.navigate("reconcile")
+        page = w.reconcile
+        wait(lambda: page.cards.count() == 1)
+        op = store.operations(("reconcile",))[0]
+        page.open_operation(op.id, "review")
+        wait(lambda: not page.busy())
+        for _ in range(20):
+            app.processEvents()
+        ctl = page.ctl
+        if ctl is None or len(ctl.datasets) != 3 or ctl.load_errors:
+            raise AssertionError("registered source files were not reloaded")
+        review = page.review
+        review.filters.setCurrentRow(review.filters.count() - 1)  # all cases
+        listed = review.model.rowCount()
+        case = next(c for c in ctl.recon.cases_for(op) if c.code == "RECON_AMOUNT_MISMATCH")
+        review.show_only([case.id])
+        if listed != 3 or review.details.case is None or review.details.case.id != case.id:
+            raise AssertionError("review list or comparison panel not shown")
+        page.show_stage("deliverables")
+        report = page.deliverables.report
+        if report is None or not report.complete or not store.packages(op.id):
+            raise AssertionError("deliverables stage does not show the final package")
+        grab = out / "window_reconciliation.png"
+        w.grab().save(str(grab))
+        w.navigate("inbox")
+        w.inbox.view.setCurrentIndex(w.inbox.view.findData("all"))
+        for _ in range(20):
+            app.processEvents()
+        inbox_rows = w.inbox.model.rowCount()
+        if inbox_rows != 3:
+            raise AssertionError("inbox does not list the reconciliation cases")
+        return {
+            "state": str(store.operation(op.id).closing_state),
+            "cases_listed": listed,
+            "inbox_rows": inbox_rows,
+            "screenshot": grab.name,
+        }
+    finally:
+        w.close()
+        app.processEvents()
+
+
 def run_self_test(output_dir: str) -> int:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -293,6 +507,14 @@ def run_self_test(output_dir: str) -> int:
 
         step("malformed CSV refused", malformed_csv)
         step("monthly operation: payroll closing package", lambda: _operation_package(out))
+        recon = step(
+            "reconciliation: three sources, decisions, verified package", lambda: _reconciliation_package(out)
+        )
+        if recon:
+            step(
+                "reconciliation and inbox in the application window (offscreen)",
+                lambda: _reconciliation_window(out),
+            )
         if files:
             step("application window workflow (offscreen)", lambda: _window_workflow(out, files))
         exports = out / "exports"
