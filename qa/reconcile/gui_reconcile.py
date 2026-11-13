@@ -85,6 +85,7 @@ def press(widget, action: str) -> None:
 def select(page, case_id: str) -> None:
     QApplication.processEvents()
     res = page.review
+    res.set_mode("list")
     res._unpin_and_apply()
     res.filters.setCurrentRow(res.filters.count() - 1)
     res.search.setText(case_id)
@@ -179,8 +180,26 @@ def reconcile(w) -> None:
 
     page.show_stage("review")
     G.settle()
-    shot(w, "review_list")
+    shot(w, "review_focus_queue")
     pay = case(ctl, "RECON_AMOUNT_MISMATCH", PLAN["C2a"][0], column="amount:basic")
+    page.review.show_only([pay.id])
+    fd = page.review.details
+    fd.cards["right:s2"].radio.setChecked(True)
+    fd.reason.setText("الزيادة سارية من 1 أكتوبر (خطاب موقع)" if AR else "Raise effective 1 October (signed letter)")
+    G.settle()
+    shot(w, "review_focus_pay")
+    for code, key, role, name in (
+        ("RECON_NOT_IN_SOURCE", PLAN["D1"][0], "s2", "review_focus_missing"),
+        ("RECON_IDENTITY_CONFLICT", PLAN["D5a"][1], None, "review_focus_identity"),
+        ("RECON_STATUS_CONFLICT", PLAN["B3"][0], None, "review_focus_status_three_files"),
+        ("RECON_DUPLICATE_ID", PLAN["D2a"][1], "s2", "review_focus_duplicate"),
+    ):
+        page.review.show_only([case(ctl, code, key, role).id])
+        G.settle()
+        shot(w, name)
+    page.review.set_mode("list")
+    G.settle()
+    shot(w, "review_list")
     select(page, pay.id)
     d = page.review.details
     d.target.setCurrentIndex(d.target.findData("s1"))

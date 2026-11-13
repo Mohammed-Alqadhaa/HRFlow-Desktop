@@ -46,8 +46,8 @@ from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.ops_page import STATE_TONE, OperationCard, default_workspace
 from hrflow.ui.recon_common import ReconController
 from hrflow.ui.recon_deliver import DeliverablesStage
+from hrflow.ui.recon_focus import ReviewStage
 from hrflow.ui.recon_match import MatchingStage
-from hrflow.ui.recon_review import ReviewStage
 from hrflow.ui.recon_sources import SourcesStage
 from hrflow.utils.settings import Settings
 

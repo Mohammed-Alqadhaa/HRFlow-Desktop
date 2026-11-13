@@ -70,7 +70,7 @@ def _press(widget, action: str) -> None:
 
 def _select(page, case_id: str) -> None:
     QApplication.processEvents()
-    page.review.refresh()
+    page.review.set_mode("list")  # the table view; the one-at-a-time view has its own test below
     page.review.show_only([case_id])
     assert page.review.details.case is not None and page.review.details.case.id == case_id
 
@@ -312,4 +312,100 @@ def test_arabic_reconciliation_screens_build_right_to_left(qtbot, tmp_path: Path
     w.navigate("inbox")
     QApplication.processEvents()
     assert w.inbox.model.rowCount() > 0
+    w.close()
+
+
+def _choose(details, key: str) -> None:
+    QApplication.processEvents()
+    details.cards[key].radio.setChecked(True)
+
+
+def test_review_one_case_at_a_time(qtbot, tmp_path: Path, monkeypatch) -> None:
+    """The default Review view: queue, large values, an answer in words, one button, next case."""
+    w, page, ctl, _files = _setup(qtbot, tmp_path, monkeypatch)
+    for role in ("s1", "s2", "s3"):
+        page.sources.cards[role].confirm.setChecked(True)
+    page.show_stage("matching")
+    page.matching.run_btn.click()
+    _idle(qtbot, page)
+    page.show_stage("review")
+    focus = page.review.focus
+    assert page.review.current_mode() == "focus" and focus.isVisible()
+    assert focus.queue.count() == len(EXPECTED)  # everything needs a decision at first
+    focus.filter.set_current("critical", emit=True)
+    assert focus.queue.count() == 5
+    focus.filter.set_current("open", emit=True)
+
+    # open the pay difference: each file's value is shown large, with its column and row
+    pay = _case(ctl, "RECON_AMOUNT_MISMATCH", "000102")
+    page.review.show_only([pay.id])
+    d = page.review.details
+    assert page.review.current_mode() == "focus" and d.case.id == pay.id
+    values = {
+        lab.property("focus_value_text"): lab.text()
+        for lab in d.findChildren(QLabel)
+        if lab.property("focus_value_text")
+    }
+    assert values == {"s1": "12000", "s2": "12500"}
+    assert set(d.cards) == {"right:s1", "right:s2", "both", "ask"}
+    assert "Payroll workbook is right — 12500" in d.cards["right:s2"].radio.text()
+
+    # nothing chosen: nothing is recorded
+    focus.save_btn.click()
+    assert ctl.store.case(pay.id).state == CaseState.OPEN
+    # the consequence appears under the chosen answer, before anything is saved
+    _choose(d, "right:s2")
+    assert d.cards["right:s2"].caption.isVisible() and "corrected copy" in d.cards["right:s2"].caption.text()
+    assert not d.cards["both"].caption.isVisible()
+    focus.save_btn.click()  # a reason is required for a pay change
+    assert ctl.store.case(pay.id).state == CaseState.OPEN
+    d.reason.setText("Raise approved from 1 October")
+    focus.save_btn.click()
+    saved = ctl.store.case(pay.id)
+    assert saved.state == CaseState.PROPOSED and saved.target_role == "s1" and saved.proposed_value == "12500"
+
+    # the proposal stays in the queue, first, waiting for acceptance
+    QApplication.processEvents()
+    d = page.review.details
+    assert d.case.id == pay.id and set(d.cards) == {"accept", "reject", "ask"}
+    _choose(d, "accept")
+    focus.save_btn.click()
+    assert ctl.store.case(pay.id).state == CaseState.ACCEPTED
+    QApplication.processEvents()
+    assert page.review.details.case.id != pay.id  # moved on to the next case
+    assert focus.queue.count() == len(EXPECTED) - 1
+
+    # a missing employee: the answer is a sentence, the action list gets the item
+    missing = _case(ctl, "RECON_NOT_IN_SOURCE", "000105")
+    page.review.show_only([missing.id])
+    d = page.review.details
+    assert set(d.cards) == {"add", "remove", "expected", "ask"}
+    _choose(d, "add")
+    d.reason.setText("Never registered")
+    focus.save_btn.click()
+    after = ctl.store.case(missing.id)
+    assert (
+        after.state == CaseState.PROPOSED
+        and after.resolution == "add_to_source"
+        and after.target_role == "s3"
+    )
+
+    # skip moves on without recording; "both are right" concludes a case
+    before = page.review.details.case.id
+    focus.skip_btn.click()
+    assert page.review.details.case.id != before
+    status = _case(ctl, "RECON_STATUS_CONFLICT", "000104")
+    page.review.show_only([status.id])
+    d = page.review.details
+    _choose(d, "both")
+    d.reason.setText("Left on 12 October; master not yet updated")
+    focus.save_btn.click()
+    done = ctl.store.case(status.id)
+    assert done.state == CaseState.CONFIRMED and done.resolution == "both_valid"
+
+    # the table view is one click away and shows the same cases
+    page.review.mode.set_current("list", emit=True)
+    assert page.review.current_mode() == "list" and page.review.model.rowCount() > 0
+    page.review.mode.set_current("focus", emit=True)
+    assert page.review.current_mode() == "focus"
     w.close()

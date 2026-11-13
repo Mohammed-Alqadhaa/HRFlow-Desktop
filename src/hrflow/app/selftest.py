@@ -366,6 +366,7 @@ def _reconciliation_window(out: Path) -> dict[str, Any]:
         if ctl is None or len(ctl.datasets) != 3 or ctl.load_errors:
             raise AssertionError("registered source files were not reloaded")
         review = page.review
+        review.set_mode("list")
         review.filters.setCurrentRow(review.filters.count() - 1)  # all cases
         listed = review.model.rowCount()
         case = next(c for c in ctl.recon.cases_for(op) if c.code == "RECON_AMOUNT_MISMATCH")

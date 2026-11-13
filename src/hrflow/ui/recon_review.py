@@ -549,7 +549,7 @@ class ReconCaseDetails(QScrollArea):
         self.decided.emit(self.case.id)
 
 
-class ReviewStage(ResolutionCenter):
+class ListReview(ResolutionCenter):
     """The shared Resolution Center with the reconciliation list wording and comparison panel."""
 
     def make_model(self) -> CaseModel:
