@@ -32,7 +32,7 @@ from hrflow.operations.model import Action, CaseState
 from hrflow.operations.store import OperationStore
 from hrflow.reconcile.package import field_label
 from hrflow.ui import icons, motion, theme
-from hrflow.ui.components import Badge, Card, button, label, page_header, toast
+from hrflow.ui.components import Badge, Card, Segmented, button, label, page_header, toast
 from hrflow.ui.ops_resolve import STATE_TONE
 from hrflow.ui.tables import DataTable
 from hrflow.ui.widgets import OptDate, compact_combo
@@ -58,6 +58,7 @@ VIEWS: list[tuple[str, tuple[str, ...] | None]] = [
     ("all", None),
 ]
 # what needs doing first; the case number, needed least while scanning, comes last
+TABS = ("needs_action", "proposed", "under_review", "resolved", "all")
 COLS = ("issue", "employee", "field", "state", "operation", "assignee", "due", "updated", "case")
 
 
@@ -155,7 +156,17 @@ class InboxPage(QWidget):
         for key, _states in VIEWS:
             self.view.addItem(tr(f"inbox.view.{key}"), key)
         self.view.currentIndexChanged.connect(lambda _i: self.reload())
-        bar.addWidget(self.view)
+        self.view.hide()  # kept as the model of the tabs below
+        self.tabs = Segmented()
+        for key in TABS:
+            self.tabs.add(key, tr(f"inbox.view.{key}"))
+        self.tabs.changed.connect(lambda key: self.view.setCurrentIndex(self.view.findData(key)))
+        for b in self.tabs.buttons.values():
+            b.setStyleSheet("font-size: 10.5pt; min-height: 34px;")
+        tab_row = QHBoxLayout()
+        tab_row.addWidget(self.tabs)
+        tab_row.addStretch(1)
+        lay.addLayout(tab_row)
         self.operation = compact_combo()
         self.operation.setMinimumWidth(220)
         self.operation.currentIndexChanged.connect(lambda _i: self.reload())
@@ -203,6 +214,8 @@ class InboxPage(QWidget):
         body.setSpacing(12)
         self.model = InboxModel()
         self.table = DataTable(self.model)
+        self.table.verticalHeader().setDefaultSectionSize(44)
+        self.table.setStyleSheet("font-size: 10.5pt;")
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.selectionModel().selectionChanged.connect(lambda *_a: self._selected())
         self.table.doubleClicked.connect(lambda _i: self._open())
@@ -260,7 +273,15 @@ class InboxPage(QWidget):
             self.operation.addItem(op.name, op.id)
         self.operation.setCurrentIndex(max(self.operation.findData(current_op), 0))
         self.operation.blockSignals(False)
-        states = dict(VIEWS).get(self.view.currentData() or "needs_action")
+        current = self.view.currentData() or "needs_action"
+        states = dict(VIEWS).get(current)
+        if current in self.tabs.buttons:
+            self.tabs.set_current(current)
+        for key, b in self.tabs.buttons.items():
+            n = store.inbox(dict(VIEWS).get(key), limit=1)[1]
+            b.setText(f"{tr(f'inbox.view.{key}')} {n:,}")
+            b.setMinimumWidth(0)
+            b.setMinimumWidth(b.sizeHint().width() + 14)
         selected = self._selected_ids()
         rows, total = store.inbox(
             states, self.operation.currentData(), self.search.text(), self.critical.isChecked(), self.LIMIT

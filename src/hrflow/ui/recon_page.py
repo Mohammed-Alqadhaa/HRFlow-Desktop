@@ -29,7 +29,7 @@ from hrflow.i18n import has_key, tr
 from hrflow.operations import cases as C
 from hrflow.operations.model import ClosingState, OperationKind
 from hrflow.operations.store import OperationStore
-from hrflow.ui import motion
+from hrflow.ui import icons, motion
 from hrflow.ui.components import (
     Badge,
     Card,
@@ -462,6 +462,39 @@ class ReconcilePage(QWidget):
         )
         self.w_state.setText(tr(f"ops.state.{op.closing_state}"))
         self.w_state.set_tone(STATE_TONE[op.closing_state])
+        self._trail()
+
+    def _trail(self) -> None:
+        """Where am I: each step shows whether it is done; Review says how many are left."""
+        ctl = self.ctl
+        if ctl is None or ctl.op is None:
+            return
+        op, svc = ctl.op, ctl.recon
+        files = ctl.store.active_files(op.id)
+        run = ctl.store.last_run(op.id, svc.task(op))
+        k = svc.case_counts(op)
+        done = {
+            "sources": len(files) >= 2 and bool(ctl.datasets) and not svc.unconfirmed(op, ctl.datasets),
+            "matching": run is not None and svc.run_is_current(op, run),
+            "review": run is not None and k.open == 0,
+            "deliverables": op.closing_state == ClosingState.PREPARED,
+        }
+        for key, b in self.stage_tabs.buttons.items():
+            text = tr(f"recon.stage.{key}")
+            if key == "review" and run is not None and k.open:
+                text = tr("recon.trail.review", n=f"{k.open:,}")
+            ok = bool(done.get(key))
+            if bool(b.property("stage_done")) != ok:
+                # a drawn tick, not a character: it looks the same in every font and language
+                b.setProperty("stage_done", ok)
+                b.setIcon(
+                    icons.icon("success", "success", 16) if ok else icons.icon(STAGE_ICONS[key], "text", 16)
+                )
+                b.setAccessibleDescription(tr("recon.trail.done") if ok else "")
+            if b.text() != text:
+                b.setText(text)
+                b.setMinimumWidth(0)
+                b.setMinimumWidth(b.sizeHint().width() + 14)
 
     def _save_reviewer(self) -> None:
         from hrflow.utils.settings import save_settings

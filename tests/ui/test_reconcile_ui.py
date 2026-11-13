@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QDate, Qt
-from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QMessageBox, QPushButton
+from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QMessageBox, QPushButton, QWidget
 
 from hrflow.app.history import History
 from hrflow.i18n import set_language, tr
@@ -408,4 +408,75 @@ def test_review_one_case_at_a_time(qtbot, tmp_path: Path, monkeypatch) -> None:
     assert page.review.current_mode() == "list" and page.review.model.rowCount() > 0
     page.review.mode.set_current("focus", emit=True)
     assert page.review.current_mode() == "focus"
+    w.close()
+
+
+def test_simplified_navigation_trail_and_start_screen(qtbot, tmp_path: Path, monkeypatch) -> None:
+    """Work first in the sidebar, tools folded; the trail, file summary, inbox tabs and Continue card."""
+    w, page, ctl, _files = _setup(qtbot, tmp_path, monkeypatch)
+    side = w.sidebar
+    assert side.buttons["reconcile"].text() == "Compare files" and side.buttons["home"].text() == "Today"
+    assert not side.tools_open and not side.buttons["payroll"].isVisible()
+    side.tools_btn.click()
+    assert side.tools_open and side.buttons["payroll"].isVisible()
+    side.tools_btn.click()
+    w.navigate("payroll")  # reaching a tool another way opens the group
+    assert side.tools_open and side.buttons["payroll"].isChecked()
+    w.navigate("reconcile")
+
+    # how the columns were read: meaning, column, first values — national IDs masked
+    card = page.sources.cards["s1"]
+    samples = {
+        lab.property("recon_sample"): lab.text()
+        for lab in card.findChildren(QLabel)
+        if lab.property("recon_sample")
+    }
+    assert samples["Employee ID"].startswith("000101")
+    assert samples["National ID"] and all(
+        part.count("•") or "*" in part for part in samples["National ID"].split(" · ")
+    )
+    raw = str(ctl.datasets["s1"].df["National ID"][0])
+    assert raw not in samples["National ID"]
+
+    for role in ("s1", "s2", "s3"):
+        page.sources.cards[role].confirm.setChecked(True)
+    page.show_stage("matching")
+    page.matching.run_btn.click()
+    _idle(qtbot, page)
+    page.show_stage("review")
+    tabs = page.stage_tabs.buttons
+    assert tabs["sources"].property("stage_done") and tabs["matching"].property("stage_done")
+    assert tabs["review"].text() == tr("recon.trail.review", n=len(EXPECTED))
+    assert not tabs["deliverables"].property("stage_done") and not tabs["review"].property("stage_done")
+
+    # finish: what is in order is one line; what needs someone is spelled out
+    page.show_stage("deliverables")
+    QApplication.processEvents()
+    ids = {x.property("check_id") for x in page.deliverables.findChildren(QWidget) if x.property("check_id")}
+    assert "in_order" in ids and "critical_reviewed" in ids and "sources_present" not in ids
+
+    # inbox: tabs with counts, badge on the sidebar
+    w.navigate("inbox")
+    QApplication.processEvents()
+    inbox = w.inbox
+    assert inbox.tabs.buttons["needs_action"].text() == f"{tr('inbox.view.needs_action')} {len(EXPECTED)}"
+    assert side.buttons["inbox"].status is not None and side.buttons["inbox"].status.count == 5
+    inbox.tabs.buttons["resolved"].click()
+    assert inbox.model.rowCount() == 0
+    inbox.tabs.buttons["all"].click()
+    assert inbox.model.rowCount() == len(EXPECTED)
+
+    # start screen: continue where you stopped
+    w.navigate("home")
+    QApplication.processEvents()
+    dash = w.dashboard
+    assert dash.continue_card is not None
+    texts = [lab.text() for lab in dash.continue_card.findChildren(QLabel)]
+    assert ctl.op.name in texts and tr("dash.continue_open", n=len(EXPECTED), critical=5) in texts
+    go = next(
+        b for b in dash.continue_card.findChildren(QPushButton) if b.property("dash_action") == "continue"
+    )
+    go.click()
+    _idle(qtbot, page)
+    assert w.current == "reconcile" and page.current_stage == "review"
     w.close()

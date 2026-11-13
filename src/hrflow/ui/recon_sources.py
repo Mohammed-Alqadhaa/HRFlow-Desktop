@@ -31,7 +31,17 @@ from hrflow.i18n import tr
 from hrflow.importers.loader import ImportRequest, file_sheets
 from hrflow.operations.model import ROLES, OperationKind
 from hrflow.operations.service import FileState, import_file
-from hrflow.reconcile.schema import AMOUNTS, COVERAGE, FIELDS, ID_TYPES, OWNERS, SYSTEMS, SourceSpec
+from hrflow.reconcile.schema import (
+    AMOUNTS,
+    COVERAGE,
+    FIELDS,
+    ID_TYPES,
+    OWNERS,
+    SENSITIVE_IDS,
+    SYSTEMS,
+    SourceSpec,
+    mask_id,
+)
 from hrflow.ui import motion
 from hrflow.ui.components import Badge, Card, Expander, button, elide, label, toast
 from hrflow.ui.models import FrameModel
@@ -184,7 +194,14 @@ class SourceCard(Card):
         self.confirm = QCheckBox(tr("recon.map.confirm"))
         self.confirm.toggled.connect(self._confirm_toggled)
         bl.addWidget(self.confirm)
-        self.map_exp = Expander(tr("ops.files.columns"), box, expanded=False)
+        self.read_title = label(tr("recon.map.read_as"), "subtitle")
+        self.lay.addWidget(self.read_title)
+        self.summary = QGridLayout()
+        self.summary.setHorizontalSpacing(18)
+        self.summary.setVerticalSpacing(4)
+        self.summary.setColumnStretch(3, 1)  # values stay beside their column in both directions
+        self.lay.addLayout(self.summary)
+        self.map_exp = Expander(tr("recon.map.change"), box, expanded=False)
         self.lay.addWidget(self.map_exp)
 
     # ------------------------------------------------------------------ state -> widgets
@@ -242,6 +259,31 @@ class SourceCard(Card):
             self.confirmed.setVisible(ds is not None)
         finally:
             self._loading = False
+
+    def set_summary(self, spec: SourceSpec, ds: Dataset | None) -> None:
+        """Meaning · column in the file · first values: what will be compared, in plain sight."""
+        clear_layout(self.summary)
+        self.read_title.setVisible(ds is not None)
+        if ds is None:
+            return
+        rows = (
+            [(tr(f"rec.id.{k}"), c, k in SENSITIVE_IDS) for k, c in spec.ids.items()]
+            + [(tr(f"rec.field.{k}"), c, False) for k, c in spec.fields.items()]
+            + [(tr(f"rec.amount.{k}"), c, False) for k, c in spec.amounts.items()]
+        )
+        for j, key in enumerate(("meaning", "file_column", "first_values")):
+            self.summary.addWidget(label(tr(f"recon.map.col.{key}"), "th"), 0, j)
+        for i, (meaning, column, sensitive) in enumerate(rows, start=1):
+            vals: list[str] = []
+            if column in ds.columns:
+                for v in ds.df[column].head(40).to_list():
+                    if v not in (None, "") and len(vals) < 3:
+                        vals.append(mask_id(str(v)) if sensitive else str(v))
+            self.summary.addWidget(label(meaning, "body"), i, 0)
+            self.summary.addWidget(label(column, "body"), i, 1)
+            sample = label(" · ".join(vals) or "—", "caption")
+            sample.setProperty("recon_sample", column)
+            self.summary.addWidget(sample, i, 2)
 
     def set_review(self, review: Any, confirmed: bool) -> None:
         self._loading = True
@@ -382,7 +424,9 @@ class SourcesStage(QScrollArea):
         for i, (role, card) in enumerate(self.cards.items()):
             card.setVisible(i < self.shown)
             ds = self.ctl.datasets.get(role)
-            card.set_state(states[role], ds, self.ctl.load_errors.get(role), self.ctl.recon.spec(op.id, role))
+            spec = self.ctl.recon.spec(op.id, role)
+            card.set_state(states[role], ds, self.ctl.load_errors.get(role), spec)
+            card.set_summary(spec, ds)
             if ds is not None:
                 self._review(role)
         self.add_btn.setVisible(self.shown < len(SLOTS))
@@ -415,6 +459,7 @@ class SourcesStage(QScrollArea):
             old = self.ctl.recon.spec(op.id, role)
             spec.ids, spec.fields, spec.amounts = old.ids, old.fields, old.amounts
         if self.ctl.recon.save_spec(op.id, spec, self.ctl.reviewer()):
+            card.set_summary(spec, self.ctl.datasets.get(role))
             self._review(role)
             self.ctl.notify()
             self.refresh_next()

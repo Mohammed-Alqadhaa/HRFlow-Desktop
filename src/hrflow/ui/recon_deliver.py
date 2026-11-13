@@ -13,7 +13,7 @@ from hrflow.i18n import language, tr
 from hrflow.operations import cases as C
 from hrflow.operations.model import Action, CaseState
 from hrflow.reconcile.package import generate_package, stale_packages
-from hrflow.reconcile.service import EXCEPTION, FAIL, OPEN, PASS, PENDING, ReconReport
+from hrflow.reconcile.service import EXCEPTION, FAIL, HARD_CHECKS, OPEN, PASS, PENDING, ReconReport
 from hrflow.ui import motion
 from hrflow.ui.components import Badge, Card, Expander, button, icon_label, label, toast
 from hrflow.ui.ops_closing import _open_folder
@@ -63,9 +63,15 @@ class DeliverablesStage(QScrollArea):
         host = QWidget()
         host.setObjectName("Transparent")
         self.setWidget(host)
-        lay = QVBoxLayout(host)
-        lay.setContentsMargins(0, 0, 6, 0)
+        cols = QHBoxLayout(host)
+        cols.setContentsMargins(0, 0, 6, 0)
+        cols.setSpacing(14)
+        lay = QVBoxLayout()
         lay.setSpacing(12)
+        side = QVBoxLayout()
+        side.setSpacing(12)
+        cols.addLayout(lay, 3)
+        cols.addLayout(side, 2)
 
         self.head = Card(padding=16, spacing=6)
         hrow = QHBoxLayout()
@@ -114,7 +120,8 @@ class DeliverablesStage(QScrollArea):
         self.what.lay.addWidget(label(tr("recon.del.contents"), "subtitle"))
         for k in FILES:
             self.what.lay.addWidget(label("•  " + tr(f"recon.del.file.{k}"), "caption", wrap=True))
-        lay.addWidget(self.what)
+        side.addWidget(self.what)
+        side.addStretch(1)
 
         self.pkg_card = Card(padding=14, spacing=6)
         self.pkg_card.lay.addWidget(label(tr("ops.cl.packages"), "subtitle"))
@@ -164,7 +171,25 @@ class DeliverablesStage(QScrollArea):
         op = self.ctl.op
         if rep is None or op is None:
             return
-        for chk in rep.checks:
+        shown = list(rep.checks)
+        if rep.hard_ok:
+            # what is in order takes one line; only what still needs someone is spelled out
+            shown = [c for c in rep.checks if c.id not in HARD_CHECKS]
+            ok = QHBoxLayout()
+            ok.setSpacing(10)
+            ok.addWidget(icon_label("success", "success", 18))
+            okc = QVBoxLayout()
+            okc.setSpacing(0)
+            okc.addWidget(label(tr("recon.del.in_order"), "body"))
+            okc.addWidget(
+                label(tr("recon.del.in_order_sub", n=len(self.ctl.store.active_files(op.id))), "caption")
+            )
+            ok.addLayout(okc, 1)
+            okw = QWidget()
+            okw.setLayout(ok)
+            okw.setProperty("check_id", "in_order")
+            self.rows.addWidget(okw)
+        for chk in shown:
             row = QHBoxLayout()
             row.setSpacing(10)
             icon, tone = ICON[chk.status]

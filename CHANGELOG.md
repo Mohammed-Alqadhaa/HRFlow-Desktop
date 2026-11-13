@@ -9,6 +9,20 @@ HRFlow Reconcile and the Operations Inbox. Not released. See `docs/operations/` 
 `docs/operations/TEST_MATRIX.md`, `docs/operations/EVIDENCE_GALLERY.md` and
 `docs/research/SAUDI_HR_OPERATIONAL_OPPORTUNITIES.md`.
 
+### Changed (simpler screens, from the reviewed design canvas)
+- **Navigation**: work comes first — Today, Inbox, Compare files, Monthly closing. The single-file tools are
+  folded behind "All tools" and open when asked for. The Inbox item shows how many critical cases wait.
+  ("Data Reconciliation" is now called "Compare files", "Operations Inbox" is "Inbox", "Monthly Operations"
+  is "Monthly closing", the start screen is "Today". Nothing was removed.)
+- **Today**: a Continue card names the operation in progress, how many decisions are left, and opens it.
+- **Compare files**: the steps (Files, Match, Review, Finish) show a tick when done and Review says how many
+  are left to decide. Review opens one case at a time (the table is still there as "List").
+- **Files**: each file shows how its columns are read (meaning, column, first values; national IDs masked);
+  the mapping controls are under "Change a column".
+- **Inbox**: tabs with counts instead of a drop-down; taller rows.
+- **Finish**: what is in order is one line; only what still needs someone is listed; the package contents
+  sit beside the checklist.
+
 ### Added
 - **Data Reconciliation**: compare up to six employee files from different systems. Each source is
   described by the user (kind of system, company file or external platform, all employees or some, data-as-of

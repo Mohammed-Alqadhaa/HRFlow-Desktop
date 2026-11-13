@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 from functools import partial
+from typing import Any
 
 from PySide6.QtCore import QLocale, Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QMouseEvent
@@ -180,9 +181,13 @@ class Dashboard(QWidget):
     quick_run = Signal(object)
     manage_workflows = Signal()
     open_operations = Signal()
+    continue_work = Signal(str, str, bool)
+    open_inbox = Signal()
 
     def __init__(self, history: History, profiles: ProfileStore) -> None:
         super().__init__()
+        self.work_provider: Any = None
+        self.continue_card: QWidget | None = None
         self.history = history
         self.profiles = profiles
         outer = QVBoxLayout(self)
@@ -192,6 +197,52 @@ class Dashboard(QWidget):
         self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         outer.addWidget(self.scroll_area)
         self.refresh()
+
+    def _continue_card(self) -> QWidget | None:
+        """Pick up where you stopped: the operation in progress and what waits in the inbox."""
+        work = self.work_provider() if callable(self.work_provider) else None
+        if not work:
+            return None
+        card = QFrame()
+        card.setProperty("surface", "card")
+        card.setProperty("continue_card", True)
+        row = QHBoxLayout(card)
+        row.setContentsMargins(20, 16, 20, 16)
+        row.setSpacing(16)
+        col = QVBoxLayout()
+        col.setSpacing(2)
+        if work.get("op_id"):
+            over = label(tr("dash.continue"), "overline")
+            title = label(work["name"], "title")
+            title.setStyleSheet("font-size: 14pt; font-weight: 600;")
+            if work["open"]:
+                text = tr("dash.continue_open", n=work["open"], critical=work["open_critical"])
+            else:
+                text = tr("dash.continue_none", files=work["files"])
+            body = label(text, "muted", wrap=True)
+            body.setStyleSheet("font-size: 10.5pt;")
+            for w in (over, title, body):
+                col.addWidget(w)
+        if work.get("waiting"):
+            link = button(
+                tr("dash.waiting", n=work["waiting"], critical=work["critical"]),
+                "link",
+                on_click=self.open_inbox.emit,
+            )
+            link.setProperty("dash_action", "inbox")
+            col.addWidget(link, 0, Qt.AlignmentFlag.AlignLeft)
+        row.addLayout(col, 1)
+        if work.get("op_id"):
+            go = button(
+                tr("dash.continue_review" if work["open"] else "dash.continue_open_it"),
+                "primary",
+                "chevron_right",
+                on_click=lambda: self.continue_work.emit(work["op_id"], work["kind"], bool(work["open"])),
+            )
+            go.setProperty("dash_action", "continue")
+            go.setStyleSheet("font-size: 11pt; min-height: 44px; padding: 0 20px;")
+            row.addWidget(go, 0, Qt.AlignmentFlag.AlignVCenter)
+        return card
 
     # ------------------------------------------------------------------ build
     def refresh(self) -> None:
@@ -215,6 +266,10 @@ class Dashboard(QWidget):
         header = self._header(records, profiles)
         lay.addWidget(header)
         lay.addSpacing(6)
+        self.continue_card = self._continue_card()
+        if self.continue_card is not None:
+            lay.addWidget(self.continue_card)
+            lay.addSpacing(6)
         lay.addWidget(self._kpi_row(records))
         row = QHBoxLayout()
         row.setSpacing(4)

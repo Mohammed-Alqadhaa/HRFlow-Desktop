@@ -452,11 +452,19 @@ class Sidebar(QWidget):
         self._add(hl, "inbox", tr("nav.inbox"), "check")
         self._add(hl, "reconcile", tr("nav.reconcile"), "merge")
         self._add(hl, "operations", tr("nav.operations"), "calendar")
-        for cat, keys in CATEGORIES:
-            self._overline(hl, tr(cat))
-            for k in keys:
-                title, icon_name, _tasks = groups[k]
-                self._add(hl, k, tr(title), icon_name)
+        # single-file tools are one click away, not in the way: folded until asked for
+        self._overline(hl, tr("nav.tools"))
+        self.tools_btn = NavItem("tools", tr("nav.all_tools"), "more")
+        self.tools_btn.setCheckable(False)
+        self.tools_btn.clicked.connect(lambda _c=False: self.set_tools_open(not self.tools_open))
+        hl.addWidget(self.tools_btn)
+        self.tool_keys = [k for _cat, keys in CATEGORIES for k in keys]
+        for k in self.tool_keys:
+            title, icon_name, _tasks = groups[k]
+            self._add(hl, k, tr(title), icon_name)
+        self.tools_open: bool = True
+        self.inbox_count = 0
+        self.set_tools_open(False)
         hl.addStretch(1)
         self._add(hl, "settings", tr("nav.settings"), "settings")
 
@@ -503,9 +511,29 @@ class Sidebar(QWidget):
         records = self.history.load() if self.history is not None else []
         for key, b in self.buttons.items():
             tasks = self._group_tasks.get(key)
+            if key == "inbox":
+                continue  # set from the operations store, see set_inbox_count
             b.set_status(group_status(records, tasks) if tasks else None)
 
+    def set_tools_open(self, on: bool) -> None:
+        if on == self.tools_open:
+            return
+        self.tools_open = on
+        for k in self.tool_keys:
+            self.buttons[k].setVisible(on)
+        self.tools_btn.setToolTip(tr("nav.all_tools"))
+        QTimer.singleShot(0, lambda: self._place_indicator(animate=False))
+
+    def set_inbox_count(self, n: int) -> None:
+        """Critical cases waiting for a decision, shown on the Inbox item."""
+        self.inbox_count = n
+        b = self.buttons.get("inbox")
+        if b is not None:
+            b.set_status(NavStatus(tr("navb.waiting", n=n), "error", n) if n else None)
+
     def select(self, key: str) -> None:
+        if key in self.tool_keys:
+            self.set_tools_open(True)
         for k, b in self.buttons.items():
             b.setChecked(k == key)
         first = not self.selected
@@ -532,7 +560,7 @@ class Sidebar(QWidget):
             self.toggle_collapsed()
 
     def _apply_collapsed(self) -> None:
-        for b in self.buttons.values():
+        for b in (*self.buttons.values(), self.tools_btn):
             b.set_collapsed(self.collapsed)
         for w in (self.brand, self.toggle, self.offline, self.offline_sub, *self.headers):
             w.setVisible(not self.collapsed)

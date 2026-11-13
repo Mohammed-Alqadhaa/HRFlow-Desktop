@@ -54,7 +54,7 @@ from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.ui import icons, motion, theme
 from hrflow.ui.components import icon_button
 from hrflow.ui.dashboard import Dashboard
-from hrflow.ui.inbox_page import InboxPage
+from hrflow.ui.inbox_page import OPEN_STATES, InboxPage
 from hrflow.ui.nav import Sidebar
 from hrflow.ui.ops_page import OperationsPage
 from hrflow.ui.pages import SettingsPage
@@ -342,7 +342,10 @@ class MainWindow(QMainWindow):
         self.command_palette = CommandPalette(self)
         self.command_palette.chosen.connect(self._palette_chosen)
         self.current = ""
-        self._dashboard_stale = False
+        self.dashboard.work_provider = self._work_summary
+        self.dashboard.continue_work.connect(self._continue_work)
+        self.dashboard.open_inbox.connect(lambda: self.navigate("inbox"))
+        self._dashboard_stale = self._store_available()
         self.navigate("home")
         self._shortcuts()
 
@@ -357,10 +360,13 @@ class MainWindow(QMainWindow):
         self.sidebar.select(key)
         if key == self.current:
             return
-        self.current = key
+        previous, self.current = self.current, key
         page = self.pages[key]
         if isinstance(page, GroupPage):
             page.show_task(page.active_task)
+        if previous in ("operations", "reconcile", "inbox") and key == "home":
+            self._dashboard_stale = True  # work may have moved on
+        self._update_inbox_count()
         if key == "home" and self._dashboard_stale:
             self._dashboard_stale = False
             self.dashboard.refresh()
@@ -368,6 +374,56 @@ class MainWindow(QMainWindow):
         motion.slide_fade_in(page, 0, 10, motion.SLOW)
         if key == "settings":
             self.settings_page.profiles_page.reload()
+
+    # ------------------------------------------------------------------ work summary
+    def _store_available(self) -> bool:
+        """True when operations data exists (the database is not created just to look)."""
+        from hrflow.operations.store import default_db_path
+
+        return self.operations._store is not None or default_db_path().exists()
+
+    def _update_inbox_count(self) -> None:
+        if not self._store_available():
+            return
+        try:
+            n = self.operations.store().inbox(states=OPEN_STATES, critical_only=True, limit=1)[1]
+        except Exception:  # a closed or unreadable store must never block navigation
+            return
+        self.sidebar.set_inbox_count(n)
+
+    def _work_summary(self) -> dict[str, Any] | None:
+        """The operation to continue and what waits in the inbox (None before any operation exists)."""
+        if not self._store_available():
+            return None
+        try:
+            store = self.operations.store()
+            ops = [o for o in store.operations() if str(o.closing_state) != "package_prepared"]
+            waiting = store.inbox(states=OPEN_STATES, limit=1)[1]
+            critical = store.inbox(states=OPEN_STATES, critical_only=True, limit=1)[1]
+            if not ops:
+                return {"waiting": waiting, "critical": critical} if waiting else None
+            op = max(ops, key=lambda o: o.updated_at)
+            cases = [c for c in store.cases(op.id) if c.outstanding]
+            return {
+                "op_id": op.id,
+                "kind": str(op.kind),
+                "name": op.name,
+                "open": len(cases),
+                "open_critical": sum(1 for c in cases if c.critical),
+                "files": len(store.active_files(op.id)),
+                "waiting": waiting,
+                "critical": critical,
+            }
+        except Exception:
+            return None
+
+    def _continue_work(self, op_id: str, kind: str, has_open: bool) -> None:
+        if kind == "reconcile":
+            self.navigate("reconcile")
+            self.reconcile.open_operation(op_id, "review" if has_open else "overview")
+        else:
+            self.navigate("operations")
+            self.operations.open_operation(op_id, "resolve" if has_open else "overview")
 
     def navigate_to(self, key: str) -> None:
         """Compatibility: accepts page keys or legacy ``nav.*`` keys."""

@@ -279,6 +279,13 @@ def reconcile(w) -> None:
     page.review._unpin_and_apply()
 
     # the inbox: the same cases, across operations
+    w.navigate("home")
+    G.settle()
+    shot(w, "home_continue")
+    w.sidebar.set_tools_open(True)
+    G.settle()
+    shot(w, "home_all_tools_open")
+    w.sidebar.set_tools_open(False)
     w.navigate("inbox")
     G.settle()
     shot(w, "inbox")

@@ -3,10 +3,10 @@
 # fmt: off
 UI_OPS: dict[str, tuple[str, str]] = {
     # navigation / page
-    "nav.operations": ("Monthly Operations", "العمليات الشهرية"),
-    "dash.operations": ("Monthly Operations", "العمليات الشهرية"),
+    "nav.operations": ("Monthly closing", "الإقفال الشهري"),
+    "dash.operations": ("Monthly closing", "الإقفال الشهري"),
     "dash.operations_tip": ("Prepare, resolve and close a month's payroll or attendance in one place", "إعداد ومعالجة وإقفال رواتب أو حضور الشهر في مكان واحد"),
-    "ops.title": ("Monthly Operations", "العمليات الشهرية"),
+    "ops.title": ("Monthly closing", "الإقفال الشهري"),
     "ops.subtitle": ("Import, check, resolve, convert and close one month — with a verified package at the end", "استيراد وفحص ومعالجة وتحويل وإقفال شهر واحد — مع حزمة موثقة في النهاية"),
     "ops.new": ("New operation", "عملية جديدة"),
     "ops.back": ("Back to operations", "العودة إلى العمليات"),
