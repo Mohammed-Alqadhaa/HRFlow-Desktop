@@ -225,17 +225,20 @@ class SourceCard(Card):
                 self.info.setText(tr("ops.files.none"))
             else:
                 sheet = f" [{sf.sheet}]" if sf.sheet else ""
+                # the name and size of the file; its fingerprint, time and path are on the tooltip
                 self.info.setText(
-                    tr(
-                        "ops.files.info",
-                        file=sf.file_name + sheet,
-                        rows=f"{sf.rows:,}",
-                        cols=len(sf.columns),
-                        sha=sf.sha256[:12],
-                        when=sf.registered_at.replace("T", " "),
-                    )
+                    tr("recon.source.info_short", file=sf.file_name + sheet, rows=f"{sf.rows:,}")
                 )
-                self.info.setToolTip(sf.path)
+                full = tr(
+                    "ops.files.info",
+                    file=sf.file_name + sheet,
+                    rows=f"{sf.rows:,}",
+                    cols=len(sf.columns),
+                    sha=sf.sha256[:12],
+                    when=sf.registered_at.replace("T", " "),
+                )
+                self.info.setProperty("tip_fixed", True)
+                self.info.setToolTip(full + chr(10) + sf.path)
             self.choose_btn.setText(tr("ops.files.replace") if sf else tr("ops.files.choose"))
             self.accept_btn.setVisible(state.status == "changed")
             self.remove_btn.setVisible(sf is not None)
@@ -397,7 +400,6 @@ class SourcesStage(QScrollArea):
             return
         files = self.ctl.store.active_files(op.id)
         self.shown = max(2, max((SLOTS.index(r) + 1 for r in files), default=0))
-        self.lay.addWidget(label(tr("recon.source.intro"), "muted", wrap=True))
         for role in SLOTS:
             card = SourceCard(self.ctl, role)
             card.choose.connect(self.choose)

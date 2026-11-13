@@ -23,7 +23,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 THEME = "light" if "light" in sys.argv[2:] else "dark"
 SIZE = os.environ.get("HRFLOW_QA_SIZE", "")
-EVID = ROOT / "docs" / "operations" / "evidence"
+EVID = Path(os.environ.get("HRFLOW_QA_EVID") or ROOT / "docs" / "operations" / "evidence")
 
 
 def shot(w, name: str) -> None:

@@ -11,7 +11,7 @@ from hrflow.profiles.store import ProfileStore
 from hrflow.ui import motion, theme
 from hrflow.ui.charts import BarChart, Donut, Segment, StackBar
 from hrflow.ui.components import ElideLabel
-from hrflow.ui.dashboard import Dashboard, KpiCard, _runs_by_day, greeting, n_errors
+from hrflow.ui.dashboard import Dashboard, KpiCard, _runs_by_day, friendly_date, greeting, n_errors
 from hrflow.ui.main_window import MainWindow
 from hrflow.utils.settings import Settings
 from hrflow.utils.text import rtl_paragraph
@@ -54,8 +54,9 @@ def dashboard(qtbot, tmp_path, records):
 
 def test_first_run_dashboard_has_no_figures(qtbot, tmp_path):
     d = dashboard(qtbot, tmp_path, [])
-    assert d.title_label.text() == tr("dash.page_title")
-    assert d.subtitle.text() == tr("dash.page_sub_empty")
+    # Today opens with the date and a greeting; the figures of file checks are folded away and hidden
+    assert d.title_label.text() == greeting() and d.subtitle.text() == friendly_date()
+    assert d.history_box.isHidden() and not d.history_box.is_expanded()
     # same simple layout, but only zeros and "no runs yet" - never sample figures
     assert [k.value.text() for k in d.metric_tiles] == ["0", "0", "—", "0"]
     assert d.kpis["open"].scope.text() == tr("dash.no_runs")

@@ -148,15 +148,15 @@ class Surface(QFrame):
         h = self.hover.value
         rect = self.card_rect().translated(0, -1.5 * h)
         top, bottom = theme.qcolor("card"), theme.qcolor("card2")
-        stroke = theme.qcolor("stroke")
+        stroke = QColor(top)
         if self.tone:
             tint = theme.qcolor(self.tone)
             top = mix(top, tint, 0.10 if theme.current() == "dark" else 0.05)
-            stroke = mix(stroke, tint, 0.35)
+            stroke = QColor(top)
         if h:
             top = mix(top, theme.qcolor("card_hover"), h)
             stroke = mix(stroke, theme.qcolor("accent"), 0.55 * h)
-        draw_surface(p, rect, self.radius, top, bottom, stroke, self.shadow + 0.5 * h)
+        draw_surface(p, rect, self.radius, top, bottom, stroke, 0.0)
         if self.hasFocus() and self.clickable and self._kb_focus:
             p.setPen(QPen(theme.qcolor("focus"), 2))
             p.setBrush(Qt.BrushStyle.NoBrush)

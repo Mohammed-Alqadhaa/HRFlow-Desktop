@@ -1,9 +1,9 @@
 """Review, one case at a time (the default view of the Review stage).
 
-A short queue on the side, the values of each source large in the middle, the answer picked as a
-sentence with its consequence underneath, a reason, and one primary button that saves and moves to
-the next case. Filters, follow-up and history open on request. The table view stays available as
-"List" for scanning and batch work; both views record decisions through ``ReconcileService.decide``.
+The employee, the issue in one line, the key values, and the answers. Nothing is chosen in advance and
+the save button stays off until the reviewer picks an answer; its consequence appears under the choice.
+Where each value comes from, the note, follow-up, history and the queue of cases open only on request.
+The table view stays available as "List"; both views record decisions through ``ReconcileService.decide``.
 """
 
 from __future__ import annotations
@@ -28,20 +28,20 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from hrflow.i18n import tr
+from hrflow.i18n import is_rtl, tr
 from hrflow.operations import cases as C
 from hrflow.operations.model import Action, Case, CaseState, Correction
 from hrflow.operations.store import StaleVersionError
 from hrflow.reconcile.package import action_label, case_values, conclusion_label, field_label, values_text
 from hrflow.reconcile.service import field_kind
 from hrflow.ui import motion, theme
-from hrflow.ui.components import Badge, Card, Expander, Segmented, button, label, toast
+from hrflow.ui.components import Card, Expander, Segmented, StatusChip, button, label, toast
 from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.ops_resolve import STATE_TONE
 from hrflow.ui.recon_common import VALUE_TONES, ReconController
 from hrflow.ui.recon_review import EQUIVALENCE_CODES, MISMATCH_CODES, ListReview, ReconCaseDetails
 
-BODY_PT = 11  # the smallest size for anything that must be read
+BODY_PT = 12  # the smallest size for anything that must be read
 VALUE_CODES = MISMATCH_CODES - {"RECON_AMOUNT_RULE_MISMATCH", "RECON_STATUS_TIMING"}
 
 
@@ -62,14 +62,14 @@ class ChoiceCard(QFrame):
         self.setProperty("focus_choice", key)
         lay = QVBoxLayout(self)
         self._lay = lay
-        lay.setContentsMargins(14, 8, 14, 8)
-        lay.setSpacing(2)
+        lay.setContentsMargins(18, 10, 18, 10)
+        lay.setSpacing(4)
         self.radio = QRadioButton(text)
-        self.radio.setStyleSheet(f"font-size: {BODY_PT}pt; min-height: 30px;")
+        self.radio.setStyleSheet(f"font-size: {BODY_PT + 0.5}pt; min-height: 34px;")
         self.radio.setCursor(Qt.CursorShape.PointingHandCursor)
         group.addButton(self.radio)
         lay.addWidget(self.radio)
-        self.caption = sized(label(caption, "caption", wrap=True), 10)
+        self.caption = sized(label(caption, "muted", wrap=True), 11)
         self.caption.setVisible(False)
         lay.addWidget(self.caption)
         self.extra: QLineEdit | None = None
@@ -94,23 +94,25 @@ class ChoiceCard(QFrame):
         if self.extra is not None:
             self.extra.setVisible(on)
         border = theme.color("accent") if on else theme.color("stroke")
-        bg = theme.color("accent_tint") if on else theme.color("card")
+        bg = theme.color("accent_tint") if on else "transparent"
         self.setStyleSheet(
-            f"ChoiceCard {{ border: 1px solid {border}; border-radius: 11px; background: {bg}; }}"
+            f"ChoiceCard {{ border: 1px solid {border}; border-radius: 14px; background: {bg}; }}"
         )
 
 
 class FocusCase(ReconCaseDetails):
     """The case in the middle of the screen: values, the question, the reason."""
 
+    chosen_changed = Signal()
+    reason_box: Expander | None = None
     options: list[dict[str, Any]] = []  # noqa: RUF012 - replaced per case
     cards: dict[str, ChoiceCard] = {}  # noqa: RUF012
 
     def __init__(self, ctl: ReconController) -> None:
         super().__init__(ctl)
         self.group: QButtonGroup | None = None
-        self.lay.setContentsMargins(28, 18, 28, 8)
-        self.lay.setSpacing(12)
+        self.lay.setContentsMargins(4, 8, 4, 8)
+        self.lay.setSpacing(18)
 
     def show_empty(self) -> None:
         clear_layout(self.lay)
@@ -120,6 +122,7 @@ class FocusCase(ReconCaseDetails):
         done = sized(label(tr("focus.all_done"), "title", wrap=True), 16, True)
         done.setAlignment(Qt.AlignmentFlag.AlignCenter)
         hint = sized(label(tr("focus.all_done_text"), "muted", wrap=True), BODY_PT)
+        self.reason_box = None
         hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lay.addStretch(1)
         self.lay.addWidget(done)
@@ -132,20 +135,25 @@ class FocusCase(ReconCaseDetails):
         self.case = case
         self.value, self.target, self.choice = None, None, None
         specs = self.ctl.specs()
+        self.reason_box = None
         top = QHBoxLayout()
-        top.setSpacing(8)
-        top.addWidget(Badge(tr(f"focus.state.{case.state}"), STATE_TONE.get(case.state, "info")))
+        top.setSpacing(12)
         who = case.employee_key or (tr("ops.res.row", row=case.row) if case.row is not None else "")
-        where = tr(case.category) + (f" · {tr('focus.employee', ref=who)}" if who else "")
-        top.addWidget(sized(label(where, "muted"), 10))
+        name = tr("focus.employee", ref=who) if who else tr(case.category)
+        top.addWidget(sized(label(name, "display"), 20, True))
+        if case.critical and case.outstanding:
+            top.addWidget(StatusChip(tr("case.chip.critical"), "error"), 0, Qt.AlignmentFlag.AlignVCenter)
+        self.state_chip = StatusChip(tr(f"focus.state.{case.state}"), STATE_TONE.get(case.state, "info"))
+        top.addWidget(self.state_chip, 0, Qt.AlignmentFlag.AlignVCenter)
         top.addStretch(1)
         self.lay.addLayout(top)
-        self.lay.addWidget(sized(label(self._headline(case), wrap=True), 19, True))
+        self.lay.addWidget(sized(label(self._headline(case), wrap=True), 15))
         if case.code not in VALUE_CODES and case.code != "RECON_NOT_IN_SOURCE":
             # these headlines already say it; the others need the full explanation
             self.lay.addWidget(sized(label(self._message(case), "muted", wrap=True), BODY_PT))
 
         lines = self._lines(case, specs)
+        sources: list[str] = []  # where each value comes from: shown on request, not beside the value
         if lines:
             grid = QGridLayout()
             grid.setSpacing(12)
@@ -153,22 +161,16 @@ class FocusCase(ReconCaseDetails):
             cols = 2 if len(lines) != 3 else 3
             for i, (role, column, row, value, group) in enumerate(lines):
                 spec = specs.get(role)
-                card = Card(padding=16, spacing=2)
+                card = Card(padding=20, spacing=4)
                 card.setProperty("focus_value", role)
-                head = QHBoxLayout()
-                head.addWidget(sized(label(spec.name if spec else role, wrap=True), 11.5, True), 1)
-                if spec is not None:
-                    facts = tr(f"rec.owner.{spec.owner}")
-                    if spec.as_of:
-                        facts += " · " + tr("focus.data_of", date=spec.as_of)
-                    head.addWidget(sized(label(facts, "caption"), 9.5))
-                card.lay.addLayout(head)
+                source_name = spec.name if spec else role
+                card.lay.addWidget(sized(label(source_name, "muted", wrap=True), BODY_PT))
                 tone = None
                 if group is not None:
                     tone = tones.setdefault(group, VALUE_TONES[len(tones) % len(VALUE_TONES)])
                 big = sized(
                     label(value if value != "" else "—", wrap=True),
-                    22 if len(value) <= 14 else 13,
+                    23 if len(value) <= 14 else 14,
                     True,
                     tone,
                 )
@@ -176,12 +178,16 @@ class FocusCase(ReconCaseDetails):
                 big.setProperty("focus_value_text", role)
                 card.lay.addWidget(big)
                 place = []
+                if spec is not None:
+                    place.append(tr(f"rec.owner.{spec.owner}"))
+                    if spec.as_of:
+                        place.append(tr("focus.data_of", date=spec.as_of))
                 if column:
                     place.append(tr("focus.column", column=column))
                 if row not in (None, ""):
                     place.append(tr("recon.match.row", row=row))
                 if place:
-                    card.lay.addWidget(sized(label(" · ".join(place), "caption", wrap=True), 10))
+                    sources.append(f"{source_name}: " + " · ".join(place))
                 grid.addWidget(card, i // cols, i % cols)
             self.lay.addLayout(grid)
         notes = [self._why(case)]
@@ -190,31 +196,33 @@ class FocusCase(ReconCaseDetails):
             notes.append(tr("recon.rev.snapshots_differ"))
         if case.params.get("hint"):
             notes.append(tr(f"recon.rev.hint.{case.params['hint']}", ref=case.params.get("hint_key", "")))
-        for text in (n for n in notes if n):
-            self.lay.addWidget(sized(label(text, "caption", wrap=True), 10))
 
         self._question(case, specs)
+
+        # everything that supports the decision but is not the decision: one fold
+        more = QWidget()
+        ml = QVBoxLayout(more)
+        ml.setContentsMargins(4, 4, 4, 4)
+        ml.setSpacing(10)
+        for text in (*sources, *(n for n in notes if n)):
+            lab = sized(label(text, "muted", wrap=True), BODY_PT)
+            lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            lab.setProperty("focus_detail", True)
+            ml.addWidget(lab)
         if case.state != CaseState.CLOSED:
-            follow = QWidget()
-            fl = QVBoxLayout(follow)
-            fl.setContentsMargins(0, 0, 0, 0)
-            outer, self.lay = self.lay, fl  # the shared builders add to self.lay
+            ml.addWidget(sized(label(tr("focus.follow_up"), "section"), BODY_PT, True))
+            outer, self.lay = self.lay, ml  # the shared builders add to self.lay
             try:
                 self._follow_up(case)
             finally:
                 self.lay = outer
-            summary = " · ".join(x for x in (case.assignee, case.due_date) if x)
-            self.lay.addWidget(Expander(tr("focus.follow_up"), follow, expanded=False, summary=summary))
-        hist = QWidget()
-        hl = QVBoxLayout(hist)
-        hl.setContentsMargins(0, 0, 0, 0)
-        outer, self.lay = self.lay, hl
+        outer, self.lay = self.lay, ml
         try:
             self._history(case, specs)
         finally:
             self.lay = outer
-        n = len(self.ctl.store.decisions(case.id))
-        self.lay.addWidget(Expander(tr("ops.res.history", n=n), hist, expanded=False))
+        self.details_box = Expander(tr("focus.details"), more, expanded=False)
+        self.lay.addWidget(self.details_box)
         self.lay.addStretch(1)
         motion.fade_in(self.host, motion.FAST)
 
@@ -250,7 +258,7 @@ class FocusCase(ReconCaseDetails):
         elif case.resolved:
             done = conclusion_label(case) or tr(f"state.{case.state}")
             self.lay.addWidget(sized(label(tr("focus.decided", what=done), wrap=True), BODY_PT, True))
-        self.lay.addWidget(sized(label(self._ask(case)), 13, True))
+        self.lay.addWidget(sized(label(self._ask(case), "section"), 12.5, True))
         wide = [o for o in self.options if o.get("wide")]
         narrow = [o for o in self.options if not o.get("wide")]
         for o in wide:
@@ -262,19 +270,18 @@ class FocusCase(ReconCaseDetails):
             for i, o in enumerate(narrow):
                 grid.addWidget(self._card(o), i // cols, i % cols)
             self.lay.addLayout(grid)
-        current = self._current_key(case)
-        if current in self.cards:
-            self.cards[current].radio.setChecked(True)
+        # nothing is chosen in advance: the reviewer decides, the software does not
         self.reason = QLineEdit()
         self.reason.setPlaceholderText(tr("focus.reason_placeholder"))
-        self.reason.setMinimumHeight(42)
+        self.reason.setMinimumHeight(46)
         self.reason.setStyleSheet(f"font-size: {BODY_PT}pt;")
-        self.lay.addWidget(sized(label(tr("focus.reason")), BODY_PT, True))
-        self.lay.addWidget(self.reason)
+        self.reason_box = Expander(tr("focus.reason"), self.reason, expanded=False)
+        self.lay.addWidget(self.reason_box)
 
     def _card(self, o: dict[str, Any]) -> ChoiceCard:
         assert self.group is not None
         card = ChoiceCard(o["key"], o["label"], o.get("caption", ""), self.group)
+        card.radio.toggled.connect(lambda on: self.chosen_changed.emit() if on else None)
         if o.get("ask_value"):
             o["field"] = card.add_value_field(o.get("value") or "", tr(f"recon.rev.value.{o['ask_value']}"))
         self.cards[o["key"]] = card
@@ -292,11 +299,6 @@ class FocusCase(ReconCaseDetails):
         if case.code == "RECON_DUPLICATE_ID":
             return tr("ops.res.keep_which")
         return tr("focus.ask.what")
-
-    def _current_key(self, case: Case) -> str:
-        if case.state == CaseState.UNDER_REVIEW:
-            return "ask"
-        return ""
 
     def _options(self, case: Case, specs: dict[str, Any]) -> list[dict[str, Any]]:
         if case.state == CaseState.CLOSED:
@@ -504,6 +506,8 @@ class FocusCase(ReconCaseDetails):
         except C.DecisionError as exc:
             toast(self, exc.user_message(), "error")
             if exc.key == "err.ops_reason_required" and self.options:
+                if self.reason_box is not None:
+                    self.reason_box.set_expanded(True)
                 self.reason.setFocus()
             return False
         except Exception as exc:  # pragma: no cover - shown to the user, never hidden
@@ -529,17 +533,32 @@ class FocusReview(QWidget):
         super().__init__()
         self.ctl = ctl
         self.cases: list[Case] = []
-        row = QHBoxLayout(self)
+        col = QVBoxLayout(self)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(8)
+        top = QHBoxLayout()
+        top.setSpacing(12)
+        # the queue is a drawer: one employee and one decision stay in view
+        self.queue_btn = button(tr("focus.queue_btn"), "subtle", "menu", on_click=self.toggle_queue)
+        self.queue_btn.setCheckable(True)
+        top.addWidget(self.queue_btn)
+        top.addStretch(1)
+        self.position = sized(label("", "muted"), BODY_PT)
+        top.addWidget(self.position)
+        col.addLayout(top)
+        row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(0)
+        col.addLayout(row, 1)
 
         rail = QWidget()
-        rail.setFixedWidth(300)
+        self.rail = rail
+        rail.setFixedWidth(320)
         rl = QVBoxLayout(rail)
-        rl.setContentsMargins(0, 4, 12, 0)
+        rl.setContentsMargins(0, 4, 16, 0)
         rl.setSpacing(8)
         head = QHBoxLayout()
-        self.rail_title = sized(label(tr("focus.queue"), "subtitle"), 12, True)
+        self.rail_title = sized(label(tr("focus.queue"), "subtitle"), 12.5, True)
         head.addWidget(self.rail_title, 1)
         self.rail_count = sized(label("", "muted"), BODY_PT)
         head.addWidget(self.rail_count)
@@ -556,15 +575,15 @@ class FocusReview(QWidget):
         self.queue.setWordWrap(True)
         self.queue.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.queue.setStyleSheet(
-            f"QListWidget {{ font-size: 10.5pt; }} QListWidget::item {{ padding: 8px 10px; border-radius: 10px; }}"
-            f" QListWidget::item:selected {{ background: {theme.color('nav_selected')}; color: {theme.color('text')};"
-            f" border: 1px solid {theme.color('accent')}; }}"
+            f"QListWidget {{ font-size: 11pt; }} QListWidget::item {{ padding: 8px 10px; border-radius: 10px; }}"
+            f" QListWidget::item:selected {{ background: {theme.color('nav_selected')}; color: {theme.color('text')}; }}"
         )
         self.queue.currentRowChanged.connect(self._picked)
         rl.addWidget(self.queue, 1)
-        self.progress = sized(label("", "caption", wrap=True), 10)
+        self.progress = sized(label("", "muted", wrap=True), 11)
         rl.addWidget(self.progress)
         row.addWidget(rail)
+        rail.setVisible(False)
 
         main = QVBoxLayout()
         main.setContentsMargins(0, 0, 0, 0)
@@ -572,32 +591,45 @@ class FocusReview(QWidget):
         self.details = FocusCase(ctl)
         self.details.decided.connect(self._after)
         self.details.open_stage.connect(self.open_stage)
+        self.details.chosen_changed.connect(lambda: self._bar(self.details.case))
+        self.details.setMaximumWidth(980)
         frame = QFrame()
-        frame.setProperty("surface", "card")
+        frame.setProperty("surface", "flat")
         fl = QVBoxLayout(frame)
         fl.setContentsMargins(0, 0, 0, 0)
         fl.setSpacing(0)
-        fl.addWidget(self.details, 1)
-        bar = QHBoxLayout()
-        bar.setContentsMargins(24, 12, 24, 14)
-        bar.setSpacing(10)
+        centre = QHBoxLayout()
+        centre.addStretch(1)
+        centre.addWidget(self.details, 100)
+        centre.addStretch(1)
+        fl.addLayout(centre, 1)
+        foot = QFrame()
+        foot.setProperty("surface", "actionbar")
+        bar = QHBoxLayout(foot)
+        bar.setContentsMargins(8, 14, 8, 6)
+        bar.setSpacing(12)
         self.skip_btn = button(tr("focus.skip"), "ghost", on_click=self.skip)
         self.more_btn = button(tr("focus.more"), "ghost", "chevron_down", on_click=self._more)
-        self.note = sized(label("", "caption", wrap=True), 9.5)
-        self.note.setAlignment(Qt.AlignmentFlag.AlignTrailing | Qt.AlignmentFlag.AlignVCenter)
-        self.save_btn = button(tr("focus.save_next"), "primary", on_click=self.save)
+        self.note = sized(label("", "caption", wrap=True), 10)
+        self.note.hide()  # who the decision is recorded under: on the save button's tooltip
+        self.save_btn = button(tr("focus.save_next"), "primary", "arrow_right", on_click=self.save)
+        self.save_btn.setLayoutDirection(
+            Qt.LayoutDirection.LeftToRight if is_rtl() else Qt.LayoutDirection.RightToLeft
+        )
         self.save_btn.setProperty("focus_action", "save")
-        for b in (self.skip_btn, self.more_btn, self.save_btn):
-            b.setMinimumHeight(44)
-            b.setStyleSheet(f"font-size: {BODY_PT}pt; min-height: 44px; padding: 0 18px;")
-        bar.addWidget(self.skip_btn)
         bar.addWidget(self.more_btn)
-        bar.addWidget(self.note, 1)
+        bar.addStretch(1)
+        bar.addWidget(self.skip_btn)
         bar.addWidget(self.save_btn)
-        fl.addLayout(bar)
+        fl.addWidget(foot)
         main.addWidget(frame, 1)
         row.addLayout(main, 1)
         self._mode = "open"
+
+    def toggle_queue(self) -> None:
+        on = not self.rail.isVisibleTo(self)
+        self.rail.setVisible(on)
+        self.queue_btn.setChecked(on)
 
     # ------------------------------------------------------------------ queue
     def refresh(self, select: str | None = None) -> None:
@@ -678,15 +710,20 @@ class FocusReview(QWidget):
         shown = self.details.case
         if shown is None or shown.id != case.id or shown.version != case.version:
             self.details.show_case(case)
+        self.position.setText(tr("focus.position", i=f"{row + 1:,}", n=f"{self.queue.count():,}"))
         self._bar(case)
 
     def _bar(self, case: Case | None) -> None:
-        active = case is not None and bool(self.details.options)
+        # off until the reviewer has chosen: a decision is never recorded by default
+        active = case is not None and bool(self.details.options) and self.details.chosen() is not None
         self.save_btn.setEnabled(active)
+        if case is None:
+            self.position.setText("")
         self.skip_btn.setEnabled(self.queue.count() > 1)
         self.more_btn.setEnabled(case is not None and case.state != CaseState.CLOSED)
         who = self.ctl.reviewer() or tr("ops.res.no_label")
         self.note.setText(tr("focus.note", who=who) if case is not None else "")
+        self.save_btn.setToolTip(self.note.text())
 
     # ------------------------------------------------------------------ actions
     def save(self) -> None:

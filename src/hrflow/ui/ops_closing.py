@@ -188,6 +188,8 @@ class ClosingStage(QScrollArea):
         n = len(rep.blockers)
         self.status_title.setText(tr("ops.cl.ready") if ready else tr("ops.cl.blocked", n=n))
         self.status_sub.setText(tr("ops.cl.ready_sub") if ready else tr("ops.cl.blocked_sub"))
+        self.status_sub.setVisible(False)  # the list below says it; kept for screen readers
+        self.status_title.setAccessibleDescription(self.status_sub.text())
         self.prepare_btn.setEnabled(ready)
         # non-critical outstanding cases without a recorded reason
         op = self.ctl.op

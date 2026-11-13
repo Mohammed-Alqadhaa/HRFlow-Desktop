@@ -179,9 +179,17 @@ _P = {
         '<path d="M12 3.5 5 6v5.5c0 4.3 3 7.8 7 9 4-1.2 7-4.7 7-9V6z"/>',
         '<path d="m9 12 2.2 2.2L15.5 10"/>',
     ],
+    "inbox": ['<path d="M4 13 6.5 5h11L20 13v6.5H4Z"/>', '<path d="M4 13h5a3 3 0 0 0 6 0h5"/>'],
+    "arrow_right": ['<path d="M5 12h14"/>', '<path d="m13 6 6 6-6 6"/>'],
+    "arrow_left": ['<path d="M19 12H5"/>', '<path d="m11 6-6 6 6 6"/>'],
 }
 
-MIRRORED = {"chevron_right": "chevron_left", "chevron_left": "chevron_right"}
+MIRRORED = {
+    "chevron_right": "chevron_left",
+    "chevron_left": "chevron_right",
+    "arrow_right": "arrow_left",
+    "arrow_left": "arrow_right",
+}
 
 
 def svg(name: str, stroke: str) -> bytes:

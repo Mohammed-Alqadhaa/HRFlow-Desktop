@@ -1,9 +1,9 @@
-"""Home dashboard: a calm, single-glance overview.
+"""Today: where to pick up, what is waiting, and how to start something new.
 
-Layout (top to bottom): page title with the main action, four key figures, an activity chart
-next to a findings donut, and a table of recent runs. Every figure comes from the user's own
-local run history (``History``) and states its scope; nothing is invented. With no history the
-same layout shows zeros and plain "no runs yet" messages instead of sample data.
+One calm column (design reset, concept A): the date and a greeting, the operation in progress with one
+Continue button, the first few cases waiting for a decision, and plain rows to start new work. The
+figures and charts of single-file checks are still here, folded under "Your file checks". Every figure
+comes from the user's own local history and store; nothing is invented.
 """
 
 from __future__ import annotations
@@ -34,11 +34,20 @@ from hrflow.i18n import is_rtl, tr
 from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.ui import motion
 from hrflow.ui.charts import BarChart, Donut, Segment
-from hrflow.ui.components import button, elide, icon_label, label
-from hrflow.ui.paint import SHADOW_MARGIN, IconChip, Surface
+from hrflow.ui.components import (
+    Expander,
+    HairRow,
+    StatusChip,
+    button,
+    elide,
+    hair_list,
+    icon_label,
+    label,
+)
+from hrflow.ui.paint import IconChip, Surface
 from hrflow.utils.text import isolate
 
-MAX_WIDTH = 1480
+MAX_WIDTH = 960
 CARD_SHADOW = 0.25
 OPEN_COL = 84  # width of the table's "Open" column
 
@@ -183,6 +192,8 @@ class Dashboard(QWidget):
     open_operations = Signal()
     continue_work = Signal(str, str, bool)
     open_inbox = Signal()
+    open_case = Signal(str, str, str)
+    open_reconcile = Signal()
 
     def __init__(self, history: History, profiles: ProfileStore) -> None:
         super().__init__()
@@ -199,50 +210,102 @@ class Dashboard(QWidget):
         self.refresh()
 
     def _continue_card(self) -> QWidget | None:
-        """Pick up where you stopped: the operation in progress and what waits in the inbox."""
+        """Pick up where you stopped: the operation in progress and one Continue button."""
         work = self.work_provider() if callable(self.work_provider) else None
-        if not work:
+        self.work = work
+        if not work or not work.get("op_id"):
             return None
         card = QFrame()
         card.setProperty("surface", "card")
         card.setProperty("continue_card", True)
         row = QHBoxLayout(card)
-        row.setContentsMargins(20, 16, 20, 16)
-        row.setSpacing(16)
+        row.setContentsMargins(28, 24, 28, 24)
+        row.setSpacing(24)
         col = QVBoxLayout()
-        col.setSpacing(2)
-        if work.get("op_id"):
-            over = label(tr("dash.continue"), "overline")
-            title = label(work["name"], "title")
-            title.setStyleSheet("font-size: 14pt; font-weight: 600;")
-            if work["open"]:
-                text = tr("dash.continue_open", n=work["open"], critical=work["open_critical"])
-            else:
-                text = tr("dash.continue_none", files=work["files"])
-            body = label(text, "muted", wrap=True)
-            body.setStyleSheet("font-size: 10.5pt;")
-            for w in (over, title, body):
-                col.addWidget(w)
-        if work.get("waiting"):
-            link = button(
-                tr("dash.waiting", n=work["waiting"], critical=work["critical"]),
-                "link",
-                on_click=self.open_inbox.emit,
-            )
-            link.setProperty("dash_action", "inbox")
-            col.addWidget(link, 0, Qt.AlignmentFlag.AlignLeft)
+        col.setSpacing(4)
+        over = leading(label(tr("ops.kind." + work["kind"]), "caption"))
+        title = leading(label(work["name"], "title", wrap=True))
+        col.addWidget(over)
+        col.addWidget(title)
+        if work["open"]:
+            body = leading(label(tr("dash.left", n=f"{work['open']:,}"), "muted"))
+            col.addWidget(body)
         row.addLayout(col, 1)
-        if work.get("op_id"):
-            go = button(
-                tr("dash.continue_review" if work["open"] else "dash.continue_open_it"),
-                "primary",
-                "chevron_right",
-                on_click=lambda: self.continue_work.emit(work["op_id"], work["kind"], bool(work["open"])),
-            )
-            go.setProperty("dash_action", "continue")
-            go.setStyleSheet("font-size: 11pt; min-height: 44px; padding: 0 20px;")
-            row.addWidget(go, 0, Qt.AlignmentFlag.AlignVCenter)
+        go = button(
+            tr("dash.continue_review" if work["open"] else "dash.continue_open_it"),
+            "primary",
+            "arrow_right",
+            on_click=lambda: self.continue_work.emit(work["op_id"], work["kind"], bool(work["open"])),
+        )
+        go.setProperty("dash_action", "continue")
+        # the arrow follows the words, as in a sentence
+        go.setLayoutDirection(Qt.LayoutDirection.LeftToRight if is_rtl() else Qt.LayoutDirection.RightToLeft)
+        row.addWidget(go, 0, Qt.AlignmentFlag.AlignVCenter)
         return card
+
+    def _section(self, title: str, action: QWidget | None = None) -> QHBoxLayout:
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        row.addWidget(leading(label(title, "section")), 1)
+        if action is not None:
+            row.addWidget(action)
+        return row
+
+    def _waiting_section(self) -> QWidget | None:
+        """The first cases waiting for a decision; the Inbox has the rest."""
+        from hrflow.ui.inbox_page import case_chip, case_sentence, case_who
+
+        work = self.work
+        if not work or not work.get("waiting"):
+            return None
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(12)
+        link = button(tr("dash.see_all", n=f"{work['waiting']:,}"), "link", on_click=self.open_inbox.emit)
+        link.setProperty("dash_action", "inbox")
+        lay.addLayout(self._section(tr("dash.waiting_head"), link))
+        rows: list[QWidget] = []
+        self.waiting_rows: list[HairRow] = []
+        for r in work.get("top") or []:
+            row = HairRow(clickable=True)
+            text, tone = case_chip(r)
+            row.lay.addWidget(StatusChip(text, tone), 0, Qt.AlignmentFlag.AlignVCenter)
+            row.add_text(case_who(r) or tr(f"code.{r['code']}"), tr(f"code.{r['code']}"))
+            row.setToolTip(f"{case_sentence(r)}\n{r['op_name']}")
+            row.add_chevron()
+            row.setAccessibleName(f"{text}: {case_who(r)}")
+            row.clicked.connect(partial(self.open_case.emit, r["operation_id"], r["op_kind"], r["id"]))
+            rows.append(row)
+            self.waiting_rows.append(row)
+        if rows:
+            lay.addWidget(hair_list(rows))
+        return w
+
+    def _start_row(self, icon_name: str, title: str, sub: str, signal: Any) -> HairRow:
+        row = HairRow(clickable=True, min_height=58)
+        row.lay.addWidget(icon_label(icon_name, "text2", 22), 0, Qt.AlignmentFlag.AlignVCenter)
+        row.add_text(title, sub)
+        row.add_chevron()
+        row.setAccessibleName(title)
+        row.clicked.connect(signal.emit)
+        return row
+
+    def _start_section(self) -> QWidget:
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(12)
+        lay.addLayout(self._section(tr("dash.start_head")))
+        # labels, not explanations: the longer description is on the tooltip
+        self.compare_btn = self._start_row("compare", tr("dash.start.compare"), "", self.open_reconcile)
+        self.compare_btn.setToolTip(tr("dash.start.compare_sub"))
+        self.inspect_btn = self._start_row("inspect", tr("dash.start.check"), "", self.inspect_file)
+        self.inspect_btn.setToolTip(tr("dash.start.check_sub"))
+        self.ops_btn = self._start_row("calendar", tr("dash.start.closing"), "", self.open_operations)
+        self.ops_btn.setToolTip(tr("dash.start.closing_sub"))
+        lay.addWidget(hair_list([self.compare_btn, self.inspect_btn, self.ops_btn]))
+        return w
 
     # ------------------------------------------------------------------ build
     def refresh(self) -> None:
@@ -250,81 +313,91 @@ class Dashboard(QWidget):
         profiles = self.profiles.profiles()
         self.records = records
         body = QWidget()
+        body.setObjectName("Transparent")
         center = QHBoxLayout(body)
-        center.setContentsMargins(20, 18, 20, 24)
+        center.setContentsMargins(48, 44, 48, 28)
+        center.addStretch(1)
         inner = QWidget()
         inner.setMaximumWidth(MAX_WIDTH)
-        center.addWidget(inner)
+        inner.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        center.addWidget(inner, 100)
+        center.addStretch(1)
         lay = QVBoxLayout(inner)
         lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(6)
+        lay.setSpacing(26)
         self.attention_rows: list[QPushButton] = []
         self.recent_rows: list[QPushButton] = []
         self.metric_tiles: list[KpiCard] = []
         self.kpis: dict[str, KpiCard] = {}
+        self.waiting_rows = []
 
-        header = self._header(records, profiles)
-        lay.addWidget(header)
-        lay.addSpacing(6)
         self.continue_card = self._continue_card()
+        header = self._header(records)
+        lay.addWidget(header)
+        sections: list[QWidget] = [header]
         if self.continue_card is not None:
             lay.addWidget(self.continue_card)
-            lay.addSpacing(6)
-        lay.addWidget(self._kpi_row(records))
+            sections.append(self.continue_card)
+        waiting = self._waiting_section()
+        if waiting is not None:
+            lay.addWidget(waiting)
+            sections.append(waiting)
+        start = self._start_section()
+        lay.addWidget(start)
+        sections.append(start)
+
+        # single-file checks: figures, chart and the list of runs, folded unless that is all there is
+        hist = QWidget()
+        hl = QVBoxLayout(hist)
+        hl.setContentsMargins(0, 8, 0, 0)
+        hl.setSpacing(10)
+        if profiles:
+            hl.addWidget(self._quick_run(profiles), 0, Qt.AlignmentFlag.AlignLeft)
+        hl.addWidget(self._kpi_row(records))
         row = QHBoxLayout()
         row.setSpacing(4)
         activity = self._activity_card()
         findings = self._findings_card(records)
         row.addWidget(activity, 5)
         row.addWidget(findings, 3)
-        lay.addLayout(row)
+        hl.addLayout(row)
         table = self._runs_card(records)
-        lay.addWidget(table)
+        hl.addWidget(table)
+        # no standing statistics: the figures open only when asked for
+        self.history_box = Expander(tr("dash.history_head"), hist, expanded=False)
+        self.history_box.setVisible(bool(records) or bool(profiles))
+        lay.addWidget(self.history_box)
         lay.addStretch(1)
         old = self.scroll_area.takeWidget()
         self.scroll_area.setWidget(body)
         if old is not None:
             old.deleteLater()
-        self._sections = [header, *self.metric_tiles, activity, findings, table]
+        self._sections = sections
         motion.stagger_in(self._sections, step=35, dy=12)
 
     # header ------------------------------------------------------------------
-    def _header(self, records: list[RunRecord], profiles: list[Profile]) -> QWidget:
+    def _header(self, records: list[RunRecord]) -> QWidget:
         w = QWidget()
-        row = QHBoxLayout(w)
-        m = SHADOW_MARGIN  # line up with the painted cards, which reserve room for their shadow
-        row.setContentsMargins(m, 0, m, 0)
-        row.setSpacing(10)
-        col = QVBoxLayout()
-        col.setSpacing(2)
-        self.title_label = leading(label(tr("dash.page_title"), "display"))
-        col.addWidget(self.title_label)
-        sub = tr("dash.page_sub") if records else tr("dash.page_sub_empty")
-        self.subtitle = leading(label(sub, "muted"))
+        col = QVBoxLayout(w)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(4)
+        self.subtitle = leading(label(friendly_date(), "muted"))
         col.addWidget(self.subtitle)
-        row.addLayout(col, 1)
-        if profiles:
-            qr = button(tr("dash.quick_run"), "ghost", "play", tr("dash.quick_run_tip"))
-            menu = QMenu(qr)
-            for p in profiles[:8]:
-                menu.addAction(f"{p.name}  ·  {tr('task.' + p.task)}", partial(self.quick_run.emit, p))
-            menu.addSeparator()
-            menu.addAction(tr("dash.manage"), self.manage_workflows.emit)
-            qr.setMenu(menu)
-            qr.setStyleSheet(f"padding-{'left' if is_rtl() else 'right'}: 30px;")
-            self.quick_run_btn = qr
-            row.addWidget(qr, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.ops_btn = button(
-            tr("dash.operations"), "ghost", "calendar", tr("dash.operations_tip"), self.open_operations.emit
-        )
-        self.ops_btn.setMinimumHeight(36)
-        row.addWidget(self.ops_btn, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.inspect_btn = button(
-            tr("dash.inspect_title"), "primary", "upload", tr("shortcut.open"), self.inspect_file.emit
-        )
-        self.inspect_btn.setMinimumHeight(36)
-        row.addWidget(self.inspect_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.title_label = leading(label(greeting(), "hero", wrap=True))
+        col.addWidget(self.title_label)
         return w
+
+    def _quick_run(self, profiles: list[Profile]) -> QPushButton:
+        qr = button(tr("dash.quick_run"), "ghost", "play", tr("dash.quick_run_tip"))
+        menu = QMenu(qr)
+        for p in profiles[:8]:
+            menu.addAction(f"{p.name}  ·  {tr('task.' + p.task)}", partial(self.quick_run.emit, p))
+        menu.addSeparator()
+        menu.addAction(tr("dash.manage"), self.manage_workflows.emit)
+        qr.setMenu(menu)
+        qr.setStyleSheet(f"padding-{'left' if is_rtl() else 'right'}: 34px;")
+        self.quick_run_btn = qr
+        return qr
 
     # key figures ------------------------------------------------------------
     def _kpi_row(self, records: list[RunRecord]) -> QWidget:

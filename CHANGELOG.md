@@ -5,6 +5,22 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased] - development version 1.3.0.dev0 (branch `feature/hrflow-reconcile`)
 
+### Changed (design reset, concept A — in progress)
+
+- New look across the app: near-black or warm-white ground, one violet accent, larger text (12.5 pt body),
+  stronger secondary text and control borders, flat cards, no gradients or shadows, 48 px buttons.
+- Sidebar: plain line icons and labels, a quiet filled row for the current page, one count on Inbox (everything
+  waiting, the same number Today shows). The top bar is gone; search stays on Ctrl+K.
+- Today: the date, a greeting, the work in progress with one Continue button, the first three cases waiting,
+  and three plain rows to start new work. Figures and charts of file checks are folded under "Earlier file checks".
+- Review (one at a time): the employee, the issue in one line, the key values and the answers. No answer is
+  chosen in advance and "Save and go to next" stays off until one is picked. Where each value comes from, the
+  note, follow-up and history are under "Details" / "Add a note"; the queue of cases opens from "All cases".
+- Inbox: search and filters open on request; the list shows issue, employee, field and operation, the rest is in
+  the side panel. Files step: the intro paragraph is gone; file fingerprint, time and path moved to a tooltip.
+- Not yet redesigned: the Files/Match/Finish steps' layout, Monthly closing layout, single-file tools, Settings.
+  IBM Plex Sans (Arabic) is used when its font files are present in `resources/fonts`; they are not bundled yet.
+
 HRFlow Reconcile and the Operations Inbox. Not released. See `docs/operations/` (Part 2 of each document),
 `docs/operations/TEST_MATRIX.md`, `docs/operations/EVIDENCE_GALLERY.md` and
 `docs/research/SAUDI_HR_OPERATIONAL_OPPORTUNITIES.md`.

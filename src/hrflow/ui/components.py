@@ -262,7 +262,7 @@ class Badge(QLabel):
             else theme.color("info_tint")
         )
         self.setStyleSheet(
-            f"background: {bg}; color: {fg}; border-radius: 9px; padding: 1px 8px; font-size: 9pt; font-weight: 600;"
+            f"background: {bg}; color: {fg}; border-radius: 8px; padding: 4px 10px; font-size: 10pt; font-weight: 500;"
         )
 
 
@@ -657,6 +657,238 @@ class MetricTile(Card):
             self.clicked.emit()
             return
         super().keyPressEvent(e)
+
+
+# ---------------------------------------------------------------------------- design reset (concept A)
+PAGE_WIDTH = 960  # one calm column of content
+
+
+def page_column(
+    max_width: int = PAGE_WIDTH, top: int = 44, side: int = 48, spacing: int = 26
+) -> tuple[QScrollArea, QVBoxLayout]:
+    """A scrolling page whose content sits in one centred column. Returns (scroll area, column layout)."""
+    area = QScrollArea()
+    area.setWidgetResizable(True)
+    area.setFrameShape(QFrame.Shape.NoFrame)
+    area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    body = QWidget()
+    body.setObjectName("Transparent")
+    outer = QHBoxLayout(body)
+    outer.setContentsMargins(side, top, side, 28)
+    outer.addStretch(1)
+    inner = QWidget()
+    inner.setObjectName("Transparent")
+    inner.setMaximumWidth(max_width)
+    inner.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+    outer.addWidget(inner, 100)
+    outer.addStretch(1)
+    col = QVBoxLayout(inner)
+    col.setContentsMargins(0, 0, 0, 0)
+    col.setSpacing(spacing)
+    area.setWidget(body)
+    return area, col
+
+
+def start_aligned(lab: QLabel) -> QLabel:
+    """Pin a label to the reading-start edge even when its text is digits or Latin."""
+    side = Qt.AlignmentFlag.AlignRight if is_rtl() else Qt.AlignmentFlag.AlignLeft
+    lab.setAlignment(Qt.AlignmentFlag.AlignAbsolute | side | Qt.AlignmentFlag.AlignVCenter)
+    return lab
+
+
+CHIP_ICON = {"error": "review", "review": "info", "success": "check", "info": "info", "accent": "info"}
+
+
+class StatusChip(QFrame):
+    """A state said twice: an icon and a word on a quiet tint. Never colour alone."""
+
+    def __init__(self, text: str, tone: str = "info", icon_name: str | None = None) -> None:
+        super().__init__()
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(10, 4, 10, 4)
+        lay.setSpacing(6)
+        self.icon = QLabel()
+        self.icon.setFixedSize(16, 16)
+        self.text = QLabel(text)
+        lay.addWidget(self.icon)
+        lay.addWidget(self.text)
+        self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        self._icon_name = icon_name
+        self.set_tone(tone)
+
+    def setText(self, text: str) -> None:
+        self.text.setText(text)
+
+    def set_tone(self, tone: str) -> None:
+        known = tone in theme.TOKENS["dark"] and f"{tone}_tint" in theme.TOKENS["dark"]
+        fg = theme.color(tone) if known else theme.color("text2")
+        bg = theme.color(f"{tone}_tint") if known else theme.color("nav_selected")
+        self.setStyleSheet(
+            f"StatusChip {{ background: {bg}; border-radius: 8px; }}"
+            f" QLabel {{ color: {fg}; font-size: 10pt; font-weight: 500; background: transparent; }}"
+        )
+        name = self._icon_name or CHIP_ICON.get(tone, "info")
+        self.icon.setPixmap(icons.pixmap(name, fg, 16))
+
+
+class HairRow(QFrame):
+    """A list row separated from its neighbours by a hairline, not a box. Optionally the whole row is a button."""
+
+    clicked = Signal()
+
+    def __init__(self, clickable: bool = False, min_height: int = 68) -> None:
+        super().__init__()
+        self.setProperty("surface", "hairrow")
+        self._clickable = clickable
+        if clickable:
+            self.setProperty("clickable", True)
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.setMinimumHeight(min_height)
+        self.lay = QHBoxLayout(self)
+        self.lay.setContentsMargins(4, 10, 4, 10)
+        self.lay.setSpacing(16)
+
+    def add_text(self, title: str, sub: str = "") -> tuple[QLabel, QLabel | None]:
+        col = QVBoxLayout()
+        col.setSpacing(0)
+        t = start_aligned(label(title, "rowtitle"))
+        col.addWidget(t)
+        s_lab = None
+        if sub:
+            s_lab = start_aligned(label(sub, "caption", wrap=True))
+            col.addWidget(s_lab)
+        self.lay.addLayout(col, 1)
+        return t, s_lab
+
+    def add_chevron(self) -> None:
+        self.lay.addWidget(icon_label("chevron_right", "text2", 20))
+
+    def click(self) -> None:
+        self.clicked.emit()
+
+    def mouseReleaseEvent(self, e) -> None:
+        if (
+            self._clickable
+            and e.button() == Qt.MouseButton.LeftButton
+            and self.rect().contains(e.position().toPoint())
+        ):
+            self.clicked.emit()
+        super().mouseReleaseEvent(e)
+
+    def keyPressEvent(self, e) -> None:
+        if self._clickable and e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self.clicked.emit()
+            return
+        super().keyPressEvent(e)
+
+
+def hair_list(rows: list[QWidget]) -> QWidget:
+    """Stack rows with a closing hairline under the last one."""
+    w = QWidget()
+    w.setObjectName("Transparent")
+    lay = QVBoxLayout(w)
+    lay.setContentsMargins(0, 0, 0, 0)
+    lay.setSpacing(0)
+    for r in rows:
+        lay.addWidget(r)
+    lay.addWidget(divider())
+    return w
+
+
+class ActionBar(QFrame):
+    """The bottom bar that never moves: a hint at the start, the one primary button at the far end."""
+
+    def __init__(self, hint: str = "") -> None:
+        super().__init__()
+        self.setProperty("surface", "actionbar")
+        self.lay = QHBoxLayout(self)
+        self.lay.setContentsMargins(48, 14, 48, 14)
+        self.lay.setSpacing(12)
+        self.hint = start_aligned(label(hint, "muted", wrap=True))
+        self.lay.addWidget(self.hint, 1)
+
+    def set_hint(self, text: str) -> None:
+        self.hint.setText(text)
+
+    def add(self, w: QWidget) -> QWidget:
+        self.lay.addWidget(w, 0, Qt.AlignmentFlag.AlignVCenter)
+        return w
+
+
+class StepTrail(QWidget):
+    """Numbered steps in a row. Done steps show a tick, the current one is filled; each has its word."""
+
+    def __init__(self, steps: list[str]) -> None:
+        super().__init__()
+        self.steps = list(steps)
+        self.done = 0
+        self.active = 0
+        self.notes: dict[int, str] = {}
+        self.setMinimumHeight(30)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+    def set_state(self, done: int, active: int, notes: dict[int, str] | None = None) -> None:
+        self.done, self.active, self.notes = done, active, dict(notes or {})
+        self.setAccessibleDescription(
+            ", ".join(
+                f"{t}: {tr('recon.trail.done') if i < done else ''}".rstrip(": ")
+                for i, t in enumerate(self.steps)
+            )
+        )
+        self.update()
+
+    def text_of(self, i: int) -> str:
+        note = self.notes.get(i)
+        return f"{self.steps[i]} · {note}" if note else self.steps[i]
+
+    def paintEvent(self, e: QPaintEvent) -> None:
+        from PySide6.QtCore import QRectF
+        from PySide6.QtGui import QFont, QPen
+
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rtl = is_rtl()
+        d = 26
+        x = float(self.width()) if rtl else 0.0
+        cy = self.height() / 2
+        base = QFont(self.font())
+        base.setPointSizeF(10.5)
+        for i in range(len(self.steps)):
+            is_done, is_now = i < self.done, i == self.active and i >= self.done
+            f = QFont(base)
+            f.setWeight(QFont.Weight.DemiBold if is_now else QFont.Weight.Normal)
+            text = self.text_of(i)
+            p.setFont(f)
+            tw = p.fontMetrics().horizontalAdvance(text)
+            circle = QRectF(x - d if rtl else x, cy - d / 2, d, d)
+            if is_done:
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(theme.qcolor("success_tint"))
+                p.drawEllipse(circle)
+                p.drawPixmap(circle.adjusted(5, 5, -5, -5).toRect(), icons.pixmap("check", "success", 16))
+            elif is_now:
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(theme.qcolor("accent"))
+                p.drawEllipse(circle)
+                p.setPen(theme.qcolor("accent_text"))
+                p.drawText(circle, Qt.AlignmentFlag.AlignCenter, str(i + 1))
+            else:
+                p.setPen(QPen(theme.qcolor("stroke_strong"), 1.5))
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                p.drawEllipse(circle.adjusted(1, 1, -1, -1))
+                p.setPen(theme.qcolor("text2"))
+                p.drawText(circle, Qt.AlignmentFlag.AlignCenter, str(i + 1))
+            p.setPen(theme.qcolor("text" if is_now else "text2"))
+            tx = circle.left() - 8 - tw if rtl else circle.right() + 8
+            p.drawText(
+                QRectF(tx, 0, tw + 2, self.height()),
+                Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                text,
+            )
+            step_w = d + 8 + tw + 22
+            x = x - step_w if rtl else x + step_w
+        p.end()
 
 
 class Toast(QFrame):

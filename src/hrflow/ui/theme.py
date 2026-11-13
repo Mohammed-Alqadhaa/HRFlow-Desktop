@@ -12,13 +12,15 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 # Spacing scale (px), radii and fixed sizes.
 SPACE = {1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32}
-RADIUS = {"sm": 7, "md": 10, "lg": 14, "xl": 18}
-SIDEBAR_EXPANDED = 252
+RADIUS = {"sm": 8, "md": 12, "lg": 16, "xl": 18}
+SIDEBAR_EXPANDED = 244
 SIDEBAR_COLLAPSED = 64
+BASE_PT = 12.5  # body text, about 17 px at 100% scaling
 INSPECTOR_WIDTH = 320
 CONFIG_WIDTH = 330
 
-# "Night Violet": near-black surfaces, one violet accent, quiet hairline borders.
+# "Calm" (design reset, concept A): near-black or warm-white ground, one violet accent, hairlines
+# instead of boxes, no gradients. Status colours are always paired with an icon and a word.
 TOKENS: dict[str, dict[str, str]] = {
     "dark": {
         "hue_violet": "#A08CFF",
@@ -28,55 +30,55 @@ TOKENS: dict[str, dict[str, str]] = {
         "hue_green": "#4FDB92",
         "hue_pink": "#F577B9",
         "hue_orange": "#FF9D61",
-        "base": "#0B0B10",
-        "sidebar": "#0B0B10",
-        "layer": "#0D0D13",
-        "card": "#16161E",
-        "card2": "#121219",
-        "card_hover": "#1B1B25",
-        "card_pressed": "#121219",
-        "input": "#121219",
-        "stroke": "#24242F",
-        "stroke_strong": "#34343F",
+        "base": "#0F0F12",
+        "sidebar": "#0F0F12",
+        "layer": "#0F0F12",
+        "card": "#17171C",
+        "card2": "#17171C",
+        "card_hover": "#1D1D24",
+        "card_pressed": "#17171C",
+        "input": "#17171C",
+        "stroke": "#3D3D49",
+        "stroke_strong": "#585866",
         "highlight": "#FFFFFF",
-        "row_stroke": "#1E1E28",
-        "row_hover": "#191922",
-        "row_alt": "#16161E",
-        "text": "#F3F3F7",
-        "text2": "#A4A4B5",
-        "text3": "#6E6E80",
-        "accent": "#7B5CFA",
-        "accent_hover": "#9077FF",
-        "accent_pressed": "#6545E6",
-        "accent_text": "#FFFFFF",
-        "accent_tint": "#221A42",
-        "accent_fg": "#B6A5FF",
-        "teal": "#38C9DB",
-        "violet": "#A58CFF",
-        "subtle_hover": "#1A1A23",
-        "nav_selected": "#1C1C26",
-        "sel": "#2A2152",
-        "focus": "#9077FF",
-        "disabled_bg": "#16161E",
-        "disabled_text": "#55556A",
-        "error": "#FF6B7A",
-        "error_tint": "#341A23",
-        "review": "#F5C451",
-        "review_tint": "#2F2610",
-        "amber": "#F5C451",
+        "row_stroke": "#33333E",
+        "row_hover": "#17171C",
+        "row_alt": "#17171C",
+        "text": "#F3F3F6",
+        "text2": "#C2C2CE",
+        "text3": "#A6A6B4",
+        "accent": "#A094FF",
+        "accent_hover": "#B3A9FF",
+        "accent_pressed": "#8E81F5",
+        "accent_text": "#14111F",
+        "accent_tint": "#232136",
+        "accent_fg": "#A094FF",
+        "teal": "#A094FF",
+        "violet": "#A094FF",
+        "subtle_hover": "#1A1A20",
+        "nav_selected": "#202027",
+        "sel": "#2A2744",
+        "focus": "#A094FF",
+        "disabled_bg": "#202027",
+        "disabled_text": "#A6A6B4",
+        "error": "#FF9288",
+        "error_tint": "#2C1F21",
+        "review": "#F1BB60",
+        "review_tint": "#2A2419",
+        "amber": "#F1BB60",
         "warning": "#8FA8FF",
         "warning_tint": "#1A1F3A",
         "info": "#9A9AAE",
         "info_tint": "#18181F",
-        "success": "#4CD98C",
-        "success_tint": "#102A1D",
-        "tooltip": "#1E1E28",
-        "scroll": "#2A2A36",
-        "scroll_hover": "#3B3B49",
-        "hero_a": "#1A1530",
-        "hero_b": "#171528",
-        "hero_c": "#141424",
-        "hero_stroke": "#2A2442",
+        "success": "#66D3A6",
+        "success_tint": "#19261F",
+        "tooltip": "#202027",
+        "scroll": "#2C2C35",
+        "scroll_hover": "#3A3A45",
+        "hero_a": "#17171C",
+        "hero_b": "#17171C",
+        "hero_c": "#17171C",
+        "hero_stroke": "#17171C",
         "glow_a": "#7B5CFA",
         "glow_b": "#A58CFF",
         "shadow": "#000000",
@@ -89,55 +91,55 @@ TOKENS: dict[str, dict[str, str]] = {
         "hue_green": "#13905A",
         "hue_pink": "#D33B88",
         "hue_orange": "#DD651C",
-        "base": "#F5F5F9",
-        "sidebar": "#FFFFFF",
-        "layer": "#F5F5F9",
+        "base": "#FAFAF7",
+        "sidebar": "#FAFAF7",
+        "layer": "#FAFAF7",
         "card": "#FFFFFF",
         "card2": "#FFFFFF",
-        "card_hover": "#FBFAFF",
-        "card_pressed": "#F1F1F6",
+        "card_hover": "#F6F6F1",
+        "card_pressed": "#F0F0EA",
         "input": "#FFFFFF",
-        "stroke": "#E6E6EE",
-        "stroke_strong": "#D3D3DE",
+        "stroke": "#C9C9BF",
+        "stroke_strong": "#A9A99E",
         "highlight": "#FFFFFF",
-        "row_stroke": "#EFEFF4",
-        "row_hover": "#F7F5FF",
+        "row_stroke": "#DADAD1",
+        "row_hover": "#F6F6F1",
         "row_alt": "#FFFFFF",
-        "text": "#16161F",
-        "text2": "#5C5C6F",
-        "text3": "#8B8B9D",
-        "accent": "#6D4AFF",
-        "accent_hover": "#7E61FF",
-        "accent_pressed": "#5A38EA",
+        "text": "#17171C",
+        "text2": "#42424D",
+        "text3": "#55555F",
+        "accent": "#5B45E0",
+        "accent_hover": "#6A55EA",
+        "accent_pressed": "#4C38C9",
         "accent_text": "#FFFFFF",
-        "accent_tint": "#F0ECFF",
-        "accent_fg": "#5A38EA",
-        "teal": "#0E9CB0",
-        "violet": "#8B6CFF",
-        "subtle_hover": "#F1F1F7",
-        "nav_selected": "#F2EFFF",
-        "sel": "#EAE4FF",
-        "focus": "#6D4AFF",
-        "disabled_bg": "#F1F1F5",
-        "disabled_text": "#A6A6B6",
-        "error": "#D9384F",
-        "error_tint": "#FDECEF",
-        "review": "#B07800",
-        "review_tint": "#FDF4E0",
-        "amber": "#F0B429",
+        "accent_tint": "#EFEDFB",
+        "accent_fg": "#5B45E0",
+        "teal": "#5B45E0",
+        "violet": "#5B45E0",
+        "subtle_hover": "#F3F3EE",
+        "nav_selected": "#F0F0EA",
+        "sel": "#E7E3FA",
+        "focus": "#5B45E0",
+        "disabled_bg": "#F0F0EA",
+        "disabled_text": "#55555F",
+        "error": "#B3261E",
+        "error_tint": "#FBEDEC",
+        "review": "#8A5A00",
+        "review_tint": "#F6F0E3",
+        "amber": "#8A5A00",
         "warning": "#4762D8",
         "warning_tint": "#ECEFFD",
         "info": "#5E5E72",
         "info_tint": "#F2F2F6",
-        "success": "#14905A",
-        "success_tint": "#E5F6EC",
+        "success": "#17794E",
+        "success_tint": "#E9F3EE",
         "tooltip": "#FFFFFF",
-        "scroll": "#CFCFDA",
-        "scroll_hover": "#ADADBE",
-        "hero_a": "#F1EDFF",
-        "hero_b": "#F3F0FF",
-        "hero_c": "#F0F0FA",
-        "hero_stroke": "#E2DCFA",
+        "scroll": "#CFCFC4",
+        "scroll_hover": "#B4B4A8",
+        "hero_a": "#FFFFFF",
+        "hero_b": "#FFFFFF",
+        "hero_c": "#FFFFFF",
+        "hero_stroke": "#FFFFFF",
         "glow_a": "#8B6CFF",
         "glow_b": "#B9A6FF",
         "shadow": "#1E1640",
@@ -168,8 +170,29 @@ def severity_color(sev: str) -> str:
     return TOKENS[_current].get(SEVERITY_TOKEN.get(sev, sev), TOKENS[_current]["text"])
 
 
+_fonts_loaded = False
+
+
+def load_bundled_fonts() -> None:
+    """Register the fonts shipped with the app (resources/fonts). Nothing is downloaded at run time."""
+    global _fonts_loaded
+    if _fonts_loaded:
+        return
+    _fonts_loaded = True
+    from hrflow.ui.main_window import resource_dir
+
+    folder = resource_dir() / "fonts"
+    if folder.is_dir():
+        for f in sorted(folder.glob("*.ttf")):
+            QFontDatabase.addApplicationFont(str(f))
+
+
 def ui_font_family(lang: str) -> str:
+    load_bundled_fonts()
     families = set(QFontDatabase.families())
+    want = "IBM Plex Sans Arabic" if lang == "ar" else "IBM Plex Sans"
+    if want in families:
+        return want
     # Segoe UI Variable has no Arabic glyphs; Segoe UI renders Arabic cleanly on Windows.
     if lang != "ar" and "Segoe UI Variable Text" in families:
         return "Segoe UI Variable Text"
@@ -199,11 +222,6 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     chevron = _resource("chevron-down-dark.svg" if theme == "dark" else "chevron-down-light.svg")
     lead = "right" if rtl else "left"
     trail = "left" if rtl else "right"
-    grad = (
-        f"qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {t['accent_hover']}, stop:1 {t['accent_pressed']})"
-    )
-    grad_hover = f"qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {t['accent_hover']}, stop:1 {t['accent']})"
-    bar = f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {t['accent']}, stop:1 {t['teal']})"
     return f"""
     QMainWindow, QWidget#AppRoot {{ background: {t["base"]}; }}
     QWidget#Sidebar {{ background: {t["sidebar"]}; }}
@@ -215,18 +233,22 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QScrollArea > QWidget > QWidget {{ background: transparent; }}
 
     QLabel {{ background: transparent; }}
-    QLabel[role="hero"] {{ font-size: 21pt; font-weight: 600; }}
-    QLabel[role="display"] {{ font-size: 18pt; font-weight: 600; }}
-    QLabel[role="title"] {{ font-size: 12.5pt; font-weight: 600; }}
-    QLabel[role="subtitle"] {{ font-size: 10.5pt; font-weight: 600; }}
+    QLabel[role="hero"] {{ font-size: 25pt; font-weight: 600; }}
+    QLabel[role="display"] {{ font-size: 20pt; font-weight: 600; }}
+    QLabel[role="title"] {{ font-size: 15pt; font-weight: 600; }}
+    QLabel[role="lead"] {{ font-size: 13.5pt; color: {t["text2"]}; }}
+    QLabel[role="say"] {{ font-size: 15.5pt; }}
+    QLabel[role="rowtitle"] {{ font-size: 12.5pt; font-weight: 500; }}
+    QLabel[role="subtitle"] {{ font-size: 12pt; font-weight: 600; }}
+    QLabel[role="section"] {{ font-size: 11pt; font-weight: 600; color: {t["text2"]}; }}
     QLabel[role="body"] {{ color: {t["text"]}; }}
-    QLabel[role="caption"] {{ color: {t["text2"]}; font-size: 9pt; }}
-    QLabel[role="overline"] {{ color: {t["text3"]}; font-size: 8pt; font-weight: 600; }}
+    QLabel[role="caption"] {{ color: {t["text2"]}; font-size: 11pt; }}
+    QLabel[role="overline"] {{ color: {t["text2"]}; font-size: 11pt; font-weight: 500; }}
     QLabel[role="muted"] {{ color: {t["text2"]}; }}
     QLabel[role="metric"] {{ font-size: 22pt; font-weight: 600; }}
     QLabel[role="stat"] {{ font-size: 20pt; font-weight: 600; }}
-    QLabel[role="th"] {{ color: {t["text3"]}; font-size: 9pt; }}
-    QLabel[role="brand"] {{ font-size: 12pt; font-weight: 700; }}
+    QLabel[role="th"] {{ color: {t["text2"]}; font-size: 10.5pt; }}
+    QLabel[role="brand"] {{ font-size: 14pt; font-weight: 600; }}
     QLabel[tone="error"] {{ color: {t["error"]}; }}
     QLabel[tone="review"] {{ color: {t["review"]}; }}
     QLabel[tone="warning"] {{ color: {t["warning"]}; }}
@@ -235,15 +257,23 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QLabel[tone="teal"] {{ color: {t["teal"]}; }}
     QLabel[tone="amber"] {{ color: {t["amber"]}; }}
 
-    QFrame[surface="card"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 14px; }}
+    QFrame[surface="card"] {{ background: {t["card"]}; border: 1px solid {t["card"]}; border-radius: 16px; }}
     QFrame[surface="card"][clickable="true"]:hover {{ background: {t["card_hover"]};
         border-color: {t["stroke_strong"]}; }}
     QFrame[surface="flat"] {{ background: transparent; border: none; }}
-    QFrame[surface="inspector"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 14px; }}
-    QFrame[surface="setup"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 14px; }}
+    QFrame[surface="inspector"] {{ background: {t["card"]}; border: 1px solid {t["card"]}; border-radius: 16px; }}
+    QFrame[surface="setup"] {{ background: {t["card"]}; border: 1px solid {t["card"]}; border-radius: 16px; }}
     QFrame[surface="config"] {{ background: transparent; border: none;
         border-{trail}: 1px solid {t["stroke"]}; }}
-    QFrame[surface="banner"] {{ border-radius: 12px; border: 1px solid {t["stroke"]}; background: {t["card"]}; }}
+    QFrame[surface="banner"] {{ border-radius: 14px; border: 1px solid {t["card"]}; background: {t["card"]}; }}
+    QFrame[surface="hairrow"] {{ background: transparent; border: none; border-top: 1px solid {t["stroke"]}; }}
+    QFrame[surface="hairrow"][clickable="true"]:hover {{ background: {t["card"]}; }}
+    QFrame[surface="actionbar"] {{ background: {t["base"]}; border: none; border-top: 1px solid {t["stroke"]}; }}
+    QFrame[surface="choice"] {{ background: transparent; border: 1px solid {t["stroke"]}; border-radius: 14px; }}
+    QFrame[surface="choice"]:hover {{ border-color: {t["stroke_strong"]}; }}
+    QFrame[surface="choice"][on="true"] {{ background: {t["accent_tint"]}; border-color: {t["accent"]}; }}
+    QFrame[surface="valuecell"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 16px; }}
+    QFrame[surface="note"] {{ background: {t["accent_tint"]}; border: none; border-radius: 14px; }}
     QFrame[surface="banner"][tone="error"] {{ background: {wash["error"]}; border-color: {soft["error"]}; }}
     QFrame[surface="banner"][tone="review"] {{ background: {wash["review"]}; border-color: {soft["review"]}; }}
     QFrame[surface="banner"][tone="success"] {{ background: {wash["success"]}; border-color: {soft["success"]}; }}
@@ -256,47 +286,49 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QFrame#Toast {{ background: {t["card"]}; border: 1px solid {t["stroke_strong"]}; border-radius: 14px; }}
     QFrame#Palette {{ background: {t["card"]}; border: 1px solid {t["stroke_strong"]}; border-radius: 16px; }}
 
-    QPushButton {{ background: {t["card"]}; color: {t["text"]}; border: 1px solid {t["stroke_strong"]};
-        border-radius: 9px; padding: 7px 14px; min-height: 20px; }}
+    QPushButton {{ background: transparent; color: {t["text"]}; border: 1px solid {t["stroke"]};
+        border-radius: 12px; padding: 11px 20px; min-height: 22px; font-weight: 500; }}
     QPushButton:hover {{ background: {t["card_hover"]}; border-color: {t["accent"]}; }}
     QPushButton:pressed {{ background: {t["card_pressed"]}; color: {t["text2"]}; }}
     QPushButton:disabled {{ background: {t["disabled_bg"]}; color: {t["disabled_text"]};
-        border-color: {t["stroke"]}; }}
+        border-color: {t["disabled_bg"]}; }}
     QPushButton:focus {{ outline: none; }}
     QPushButton::menu-indicator {{ subcontrol-origin: padding; subcontrol-position: center {trail};
         image: url({chevron}); width: 11px; height: 11px; }}
-    QPushButton[variant="primary"] {{ background: {grad}; color: {t["accent_text"]};
-        border: 1px solid {t["accent_pressed"]}; font-weight: 600; padding: 7px 16px; }}
-    QPushButton[variant="primary"]:hover {{ background: {grad_hover}; border-color: {t["accent_hover"]}; }}
+    QPushButton[variant="primary"] {{ background: {t["accent"]}; color: {t["accent_text"]};
+        border: 1px solid {t["accent"]}; font-weight: 600; padding: 11px 22px; }}
+    QPushButton[variant="primary"]:hover {{ background: {t["accent_hover"]}; border-color: {t["accent_hover"]}; }}
     QPushButton[variant="primary"]:pressed {{ background: {t["accent_pressed"]}; color: {t["accent_text"]}; }}
     QPushButton[variant="primary"]:disabled {{ background: {t["disabled_bg"]}; color: {t["disabled_text"]};
-        border-color: {t["stroke"]}; }}
-    QPushButton[variant="ghost"] {{ background: transparent; border: 1px solid {t["stroke_strong"]}; }}
+        border-color: {t["disabled_bg"]}; }}
+    QPushButton[variant="ghost"] {{ background: transparent; border: 1px solid {t["stroke"]}; }}
     QPushButton[variant="ghost"]:hover {{ background: {t["subtle_hover"]}; border-color: {t["accent"]}; }}
-    QPushButton[variant="subtle"] {{ background: transparent; border: 1px solid transparent; }}
-    QPushButton[variant="subtle"]:hover {{ background: {t["subtle_hover"]}; border-color: transparent; }}
+    QPushButton[variant="subtle"] {{ background: transparent; border: 1px solid transparent; color: {t["text2"]};
+        padding: 9px 12px; }}
+    QPushButton[variant="subtle"]:hover {{ background: {t["subtle_hover"]}; border-color: transparent;
+        color: {t["text"]}; }}
     QPushButton[variant="subtle"]:pressed {{ background: {t["card_pressed"]}; }}
     QPushButton[variant="subtle"]:checked {{ background: {t["nav_selected"]}; }}
     QPushButton[variant="link"] {{ background: transparent; border: none; color: {t["accent_fg"]};
-        padding: 2px 4px; }}
+        padding: 2px 4px; font-weight: 500; }}
     QPushButton[variant="link"]:hover {{ text-decoration: underline; }}
     QPushButton[variant="danger"] {{ color: {t["error"]}; }}
     QPushButton[variant="nav"] {{ background: transparent; border: none; border-radius: 10px;
-        padding: 8px 12px; text-align: {lead}; color: {t["text2"]}; }}
+        padding: 10px 12px; text-align: {lead}; color: {t["text2"]}; font-weight: 400; }}
     QPushButton[variant="nav"]:hover {{ color: {t["text"]}; }}
-    QPushButton[variant="nav"]:checked {{ color: {t["text"]}; font-weight: 600; }}
-    QPushButton[variant="chip"] {{ background: transparent; border: 1px solid {t["stroke"]}; border-radius: 14px;
-        padding: 4px 12px; min-height: 18px; color: {t["text2"]}; }}
+    QPushButton[variant="nav"]:checked {{ color: {t["text"]}; font-weight: 500; background: {t["nav_selected"]}; }}
+    QPushButton[variant="chip"] {{ background: transparent; border: 1px solid {t["stroke"]}; border-radius: 10px;
+        padding: 8px 14px; min-height: 20px; color: {t["text2"]}; }}
     QPushButton[variant="chip"]:hover {{ background: {t["subtle_hover"]}; color: {t["text"]};
         border-color: {t["stroke_strong"]}; }}
     QPushButton[variant="chip"]:checked {{ background: {t["accent_tint"]}; border-color: {t["accent"]};
         color: {t["accent_fg"]}; font-weight: 600; }}
-    QPushButton[variant="segment"] {{ background: transparent; border: 1px solid transparent; border-radius: 8px;
-        padding: 5px 14px; color: {t["text2"]}; }}
+    QPushButton[variant="segment"] {{ background: transparent; border: 1px solid transparent; border-radius: 9px;
+        padding: 9px 16px; color: {t["text2"]}; }}
     QPushButton[variant="segment"]:hover {{ color: {t["text"]}; background: {t["subtle_hover"]}; }}
-    QPushButton[variant="segment"]:checked {{ background: {t["card_hover"]}; color: {t["text"]}; font-weight: 600;
-        border: 1px solid {t["stroke_strong"]}; }}
-    QFrame[surface="segmented"] {{ background: {t["card2"]}; border: 1px solid {t["stroke"]}; border-radius: 11px; }}
+    QPushButton[variant="segment"]:checked {{ background: {t["nav_selected"]}; color: {t["text"]}; font-weight: 500;
+        border: 1px solid {t["nav_selected"]}; }}
+    QFrame[surface="segmented"] {{ background: {t["card"]}; border: 1px solid {t["card"]}; border-radius: 13px; }}
     QPushButton[variant="tile"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 12px;
         min-height: 40px; padding: 8px 10px; text-align: {lead}; }}
     QPushButton[variant="tile"]:hover {{ background: {t["card_hover"]}; border-color: {t["stroke_strong"]}; }}
@@ -304,7 +336,7 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
 
     QLineEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QDateEdit, QComboBox {{
         background: {t["input"]}; color: {t["text"]}; border: 1px solid {t["stroke"]};
-        border-radius: 9px; padding: 6px 9px;
+        border-radius: 12px; padding: 10px 12px;
         selection-background-color: {t["accent"]}; selection-color: {t["accent_text"]}; }}
     QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDateEdit:hover, QPlainTextEdit:hover {{
         border-color: {t["stroke_strong"]}; }}
@@ -325,19 +357,20 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QSpinBox::up-button, QSpinBox::down-button {{ width: 0; border: none; }}
 
     QCheckBox {{ spacing: 8px; background: transparent; }}
-    QCheckBox::indicator, QListView::indicator {{ width: 16px; height: 16px; border-radius: 5px;
+    QCheckBox::indicator, QListView::indicator {{ width: 18px; height: 18px; border-radius: 5px;
         border: 1px solid {t["text3"]}; background: {t["input"]}; }}
     QCheckBox::indicator:hover {{ border-color: {t["accent"]}; }}
     QCheckBox::indicator:checked, QListView::indicator:checked {{ background: {t["accent"]};
         border-color: {t["accent"]}; image: url({check}); }}
     QCheckBox:focus {{ outline: none; }}
-    QRadioButton::indicator {{ width: 14px; height: 14px; border-radius: 8px; border: 1px solid {t["text3"]};
+    QRadioButton {{ spacing: 12px; background: transparent; }}
+    QRadioButton::indicator {{ width: 16px; height: 16px; border-radius: 9px; border: 1px solid {t["text3"]};
         background: {t["input"]}; }}
     QRadioButton::indicator:checked {{ background: {t["accent"]}; border: 4px solid {t["input"]}; }}
 
     QListWidget {{ background: {t["input"]}; border: 1px solid {t["stroke"]}; border-radius: 10px; padding: 3px;
         outline: none; }}
-    QListWidget::item {{ padding: 5px 8px; border-radius: 7px; }}
+    QListWidget::item {{ padding: 9px 10px; border-radius: 8px; }}
     QListWidget::item:hover {{ background: {t["row_hover"]}; }}
     QListWidget::item:selected {{ background: {t["sel"]}; color: {t["text"]}; }}
     QListWidget[surface="plain"] {{ background: transparent; border: none; }}
@@ -350,15 +383,15 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QTableView::item:selected {{ background: {t["sel"]}; color: {t["text"]}; }}
     QTableView QTableCornerButton::section {{ background: {t["card"]}; border: none; }}
     QHeaderView {{ background: {t["card"]}; }}
-    QHeaderView::section {{ background: {t["card"]}; color: {t["text3"]}; font-weight: 600; font-size: 8.5pt;
+    QHeaderView::section {{ background: {t["card"]}; color: {t["text2"]}; font-weight: 500; font-size: 10.5pt;
         border: none; border-bottom: 1px solid {t["stroke"]}; padding: 9px 10px; }}
     QHeaderView::section:hover {{ color: {t["text"]}; background: {t["card_hover"]}; }}
-    QFrame[surface="table"] {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 14px; }}
+    QFrame[surface="table"] {{ background: {t["card"]}; border: 1px solid {t["card"]}; border-radius: 16px; }}
     QFrame[surface="table"][active="true"] {{ border: 1px solid {t["accent"]}; }}
 
     QProgressBar {{ background: {t["stroke"]}; border: none; border-radius: 3px; max-height: 6px;
         min-height: 6px; text-align: center; color: transparent; }}
-    QProgressBar::chunk {{ background: {bar}; border-radius: 3px; }}
+    QProgressBar::chunk {{ background: {t["accent"]}; border-radius: 3px; }}
     QProgressBar[state="done"]::chunk {{ background: {t["success"]}; }}
 
     QScrollBar:vertical {{ background: transparent; width: 9px; margin: 3px 2px; }}
@@ -372,7 +405,7 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QSplitter::handle:hover {{ background: {t["stroke_strong"]}; }}
 
     QMenu {{ background: {t["card"]}; border: 1px solid {t["stroke_strong"]}; border-radius: 12px; padding: 5px; }}
-    QMenu::item {{ padding: 7px 28px 7px 12px; border-radius: 7px; }}
+    QMenu::item {{ padding: 10px 28px 10px 12px; border-radius: 8px; }}
     QMenu::item:selected {{ background: {t["subtle_hover"]}; }}
     QMenu::separator {{ height: 1px; background: {t["stroke"]}; margin: 4px 6px; }}
     QToolTip {{ background: {t["tooltip"]}; color: {t["text"]}; border: 1px solid {t["stroke_strong"]};
@@ -403,7 +436,8 @@ def apply_theme(app: QApplication, theme: str, lang: str = "en") -> None:
     ):
         pal.setColor(role, QColor(t[key]))
     app.setPalette(pal)
-    font = QFont(ui_font_family(lang), 10)
+    font = QFont(ui_font_family(lang))
+    font.setPointSizeF(BASE_PT)
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     app.setFont(font)
     app.setStyleSheet(stylesheet(_current, rtl=lang == "ar"))

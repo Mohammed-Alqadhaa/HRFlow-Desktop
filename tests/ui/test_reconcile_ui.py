@@ -350,13 +350,17 @@ def test_review_one_case_at_a_time(qtbot, tmp_path: Path, monkeypatch) -> None:
     assert set(d.cards) == {"right:s1", "right:s2", "both", "ask"}
     assert "Payroll workbook is right — 12500" in d.cards["right:s2"].radio.text()
 
-    # nothing chosen: nothing is recorded
+    # no answer is chosen in advance, the save button is off until one is, and the queue stays out of the way
+    assert not any(c.radio.isChecked() for c in d.cards.values())
+    assert not focus.save_btn.isEnabled() and not focus.rail.isVisible()
+    assert not d.details_box.is_expanded() and not d.reason_box.is_expanded()
     focus.save_btn.click()
     assert ctl.store.case(pay.id).state == CaseState.OPEN
     # the consequence appears under the chosen answer, before anything is saved
     _choose(d, "right:s2")
     assert d.cards["right:s2"].caption.isVisible() and "corrected copy" in d.cards["right:s2"].caption.text()
     assert not d.cards["both"].caption.isVisible()
+    assert focus.save_btn.isEnabled()
     focus.save_btn.click()  # a reason is required for a pay change
     assert ctl.store.case(pay.id).state == CaseState.OPEN
     d.reason.setText("Raise approved from 1 October")
@@ -368,6 +372,8 @@ def test_review_one_case_at_a_time(qtbot, tmp_path: Path, monkeypatch) -> None:
     QApplication.processEvents()
     d = page.review.details
     assert d.case.id == pay.id and set(d.cards) == {"accept", "reject", "ask"}
+    # opening another state of the case does not choose for the reviewer either
+    assert not any(c.radio.isChecked() for c in d.cards.values()) and not focus.save_btn.isEnabled()
     _choose(d, "accept")
     focus.save_btn.click()
     assert ctl.store.case(pay.id).state == CaseState.ACCEPTED
@@ -460,7 +466,9 @@ def test_simplified_navigation_trail_and_start_screen(qtbot, tmp_path: Path, mon
     QApplication.processEvents()
     inbox = w.inbox
     assert inbox.tabs.buttons["needs_action"].text() == f"{tr('inbox.view.needs_action')} {len(EXPECTED)}"
-    assert side.buttons["inbox"].status is not None and side.buttons["inbox"].status.count == 5
+    # the sidebar shows the same number as the tab and Today: everything waiting, not only the critical ones
+    assert side.buttons["inbox"].status is not None and side.buttons["inbox"].status.count == len(EXPECTED)
+    assert inbox.filters_box.isHidden() and inbox.table.isColumnHidden(inbox.model.columnCount() - 1)
     inbox.tabs.buttons["resolved"].click()
     assert inbox.model.rowCount() == 0
     inbox.tabs.buttons["all"].click()
@@ -472,7 +480,9 @@ def test_simplified_navigation_trail_and_start_screen(qtbot, tmp_path: Path, mon
     dash = w.dashboard
     assert dash.continue_card is not None
     texts = [lab.text() for lab in dash.continue_card.findChildren(QLabel)]
-    assert ctl.op.name in texts and tr("dash.continue_open", n=len(EXPECTED), critical=5) in texts
+    # the card names the work and how much is left, nothing more
+    assert ctl.op.name in texts and tr("dash.left", n=len(EXPECTED)) in texts
+    assert len(dash.waiting_rows) == 3  # the first cases waiting; the Inbox has the rest
     go = next(
         b for b in dash.continue_card.findChildren(QPushButton) if b.property("dash_action") == "continue"
     )

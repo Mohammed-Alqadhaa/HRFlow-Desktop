@@ -35,7 +35,7 @@ from hrflow.operations.model import Action, CaseState  # noqa: E402
 LANG = G.LANG
 THEME = "light" if "light" in sys.argv[2:] else "dark"
 SIZE = os.environ.get("HRFLOW_QA_SIZE", "")  # e.g. 1280x720: a small laptop, or 1080p at 150% scaling
-EVID = ROOT / "docs" / "operations" / "evidence"
+EVID = Path(os.environ.get("HRFLOW_QA_EVID") or ROOT / "docs" / "operations" / "evidence")
 DATA = ROOT / "qa" / "horizon" / "data"
 FACTS: dict = {
     "lang": LANG,

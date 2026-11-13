@@ -32,7 +32,7 @@ from hrflow.operations.model import Action, CaseState
 from hrflow.operations.store import OperationStore
 from hrflow.reconcile.package import field_label
 from hrflow.ui import icons, motion, theme
-from hrflow.ui.components import Badge, Card, Segmented, button, label, page_header, toast
+from hrflow.ui.components import Badge, Card, Expander, Segmented, button, label, page_header, toast
 from hrflow.ui.ops_resolve import STATE_TONE
 from hrflow.ui.tables import DataTable
 from hrflow.ui.widgets import OptDate, compact_combo
@@ -67,6 +67,36 @@ def where_label(row: dict[str, Any]) -> str:
     if row["op_kind"] == "reconcile":
         return field_label(col) or row["source_label"] or ""
     return row["day"] or col or ""
+
+
+def case_who(row: Any) -> str:
+    """Who the case is about: the employee reference, or the row when there is none."""
+    if row["employee_key"]:
+        return tr("case.employee", ref=row["employee_key"])
+    return tr("ops.res.row", row=row["row"]) if row["row"] is not None else ""
+
+
+def case_sentence(row: Any) -> str:
+    """The finding as a sentence, from the recorded facts of the case."""
+    import json
+
+    params = json.loads(row["params_json"] or "{}")
+    params.setdefault("field_label", where_label(row))
+    params.setdefault("source", row["source_label"])
+    params.setdefault("present_names", "")
+    try:
+        return finding_message(row["code"], params)
+    except (KeyError, IndexError, ValueError):
+        return tr(f"code.{row['code']}")
+
+
+def case_chip(row: Any) -> tuple[str, str]:
+    """(word, tone) for a waiting case: critical ones are named as such, the rest are to review."""
+    if row["critical"] and row["state"] in OPEN_STATES:
+        return tr("case.chip.critical"), "error"
+    if row["state"] in OPEN_STATES:
+        return tr("case.chip.review"), "review"
+    return tr(f"state.{row['state']}"), "success"
 
 
 class InboxModel(QAbstractTableModel):
@@ -143,15 +173,19 @@ class InboxPage(QWidget):
         self.settings = settings
         self._store_provider = store_provider
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(26, 18, 26, 18)
-        lay.setSpacing(12)
-        head, _t, _s = page_header(tr("inbox.title"), tr("inbox.subtitle"))
-        self.export_btn = button(tr("inbox.export"), "ghost", "export", on_click=self.export)
+        lay.setContentsMargins(48, 36, 48, 20)
+        lay.setSpacing(16)
+        head, _t, _s = page_header(tr("inbox.title"), "")
+        _s.hide()  # the title says it; no description under it
+        self.export_btn = button(tr("inbox.export"), "subtle", "export", on_click=self.export)
         head.addWidget(self.export_btn, 0, Qt.AlignmentFlag.AlignVCenter)
         lay.addLayout(head)
 
-        bar = QHBoxLayout()
-        bar.setSpacing(8)
+        # search and filters open on request; the tabs are enough to start
+        self.filters_box = QWidget()
+        bar = QHBoxLayout(self.filters_box)
+        bar.setContentsMargins(0, 0, 0, 0)
+        bar.setSpacing(10)
         self.view = compact_combo()
         for key, _states in VIEWS:
             self.view.addItem(tr(f"inbox.view.{key}"), key)
@@ -162,10 +196,13 @@ class InboxPage(QWidget):
             self.tabs.add(key, tr(f"inbox.view.{key}"))
         self.tabs.changed.connect(lambda key: self.view.setCurrentIndex(self.view.findData(key)))
         for b in self.tabs.buttons.values():
-            b.setStyleSheet("font-size: 10.5pt; min-height: 34px;")
+            b.setStyleSheet("min-height: 26px;")
         tab_row = QHBoxLayout()
         tab_row.addWidget(self.tabs)
         tab_row.addStretch(1)
+        self.filter_btn = button(tr("inbox.filter"), "subtle", "search", on_click=self.toggle_filters)
+        self.filter_btn.setCheckable(True)
+        tab_row.addWidget(self.filter_btn)
         lay.addLayout(tab_row)
         self.operation = compact_combo()
         self.operation.setMinimumWidth(220)
@@ -186,7 +223,8 @@ class InboxPage(QWidget):
         bar.addWidget(self.search, 1)
         self.summary = label("", "caption")
         bar.addWidget(self.summary)
-        lay.addLayout(bar)
+        lay.addWidget(self.filters_box)
+        self.filters_box.hide()
 
         self.batch = QFrame()
         self.batch.setProperty("surface", "banner")
@@ -214,11 +252,13 @@ class InboxPage(QWidget):
         body.setSpacing(12)
         self.model = InboxModel()
         self.table = DataTable(self.model)
-        self.table.verticalHeader().setDefaultSectionSize(44)
-        self.table.setStyleSheet("font-size: 10.5pt;")
+        self.table.verticalHeader().setDefaultSectionSize(52)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.selectionModel().selectionChanged.connect(lambda *_a: self._selected())
         self.table.doubleClicked.connect(lambda _i: self._open())
+        # the list answers "what and who"; state, follow-up and dates are in the panel beside it
+        for col in ("state", "assignee", "due", "updated", "case"):
+            self.table.setColumnHidden(COLS.index(col), True)
         body.addWidget(self.table, 5)
 
         self.side = Card(padding=14, spacing=8)
@@ -234,17 +274,22 @@ class InboxPage(QWidget):
         self.side.lay.addWidget(self.s_facts)
         self.open_btn = button(tr("inbox.open"), "primary", "chevron_right", on_click=self._open)
         self.side.lay.addWidget(self.open_btn, 0, Qt.AlignmentFlag.AlignLeft)
-        self.side.lay.addWidget(label(tr("recon.rev.follow_up"), "overline"))
+        self.open_btn.setToolTip(tr("inbox.local_note"))
+        follow = QWidget()
+        fl = QVBoxLayout(follow)
+        fl.setContentsMargins(0, 4, 0, 0)
+        fl.setSpacing(8)
         self.assignee = QLineEdit()
         self.assignee.setPlaceholderText(tr("recon.rev.assignee_placeholder"))
-        self.side.lay.addWidget(self.assignee)
+        fl.addWidget(self.assignee)
         drow = QHBoxLayout()
         self.due = OptDate()
         drow.addWidget(self.due, 1)
         self.assign_btn = button(tr("recon.rev.save_follow_up"), "ghost", on_click=self._assign)
         drow.addWidget(self.assign_btn)
-        self.side.lay.addLayout(drow)
-        self.side.lay.addWidget(label(tr("inbox.local_note"), "caption", wrap=True))
+        fl.addLayout(drow)
+        self.follow_box = Expander(tr("focus.follow_up"), follow, expanded=False)
+        self.side.lay.addWidget(self.follow_box)
         self.side.lay.addStretch(1)
         body.addWidget(self.side, 2)
         lay.addLayout(body, 1)
@@ -257,6 +302,13 @@ class InboxPage(QWidget):
 
     def store(self) -> OperationStore:
         return self._store_provider()
+
+    def toggle_filters(self) -> None:
+        on = not self.filters_box.isVisibleTo(self)
+        self.filters_box.setVisible(on)
+        self.filter_btn.setChecked(on)
+        if on:
+            self.search.setFocus()
 
     def showEvent(self, e: Any) -> None:
         super().showEvent(e)

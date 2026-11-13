@@ -306,6 +306,8 @@ class MainWindow(QMainWindow):
         self.topbar.settings.connect(lambda: self.open_settings())
         self.topbar.theme_chosen.connect(self.set_theme)
         cl.addWidget(self.topbar)
+        # the design has no top bar: search stays on Ctrl+K, theme and language live in Settings
+        self.topbar.hide()
         self.stack = QStackedWidget()
         cl.addWidget(self.stack)
         h.addWidget(self.content, 1)
@@ -345,6 +347,8 @@ class MainWindow(QMainWindow):
         self.dashboard.work_provider = self._work_summary
         self.dashboard.continue_work.connect(self._continue_work)
         self.dashboard.open_inbox.connect(lambda: self.navigate("inbox"))
+        self.dashboard.open_case.connect(self.open_case)
+        self.dashboard.open_reconcile.connect(lambda: self.navigate("reconcile"))
         self._dashboard_stale = self._store_available()
         self.navigate("home")
         self._shortcuts()
@@ -388,7 +392,7 @@ class MainWindow(QMainWindow):
         if not self._store_available():
             return
         try:
-            n = self.operations.store().inbox(states=OPEN_STATES, critical_only=True, limit=1)[1]
+            n = self.operations.store().inbox(states=OPEN_STATES, limit=1)[1]  # the same number Today shows
         except Exception:  # a closed or unreadable store must never block navigation
             return
         self.sidebar.set_inbox_count(n)
@@ -402,8 +406,9 @@ class MainWindow(QMainWindow):
             ops = [o for o in store.operations() if str(o.closing_state) != "package_prepared"]
             waiting = store.inbox(states=OPEN_STATES, limit=1)[1]
             critical = store.inbox(states=OPEN_STATES, critical_only=True, limit=1)[1]
+            top = store.inbox(states=OPEN_STATES, limit=3)[0] if waiting else []
             if not ops:
-                return {"waiting": waiting, "critical": critical} if waiting else None
+                return {"waiting": waiting, "critical": critical, "top": top} if waiting else None
             op = max(ops, key=lambda o: o.updated_at)
             cases = [c for c in store.cases(op.id) if c.outstanding]
             return {
@@ -415,6 +420,7 @@ class MainWindow(QMainWindow):
                 "files": len(store.active_files(op.id)),
                 "waiting": waiting,
                 "critical": critical,
+                "top": top,
             }
         except Exception:
             return None
