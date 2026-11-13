@@ -527,6 +527,7 @@ class ResolutionCenter(QWidget):
             it = QListWidgetItem(f"{tr(f'ops.flt.{key}')}  {n:,}")
             it.setData(Qt.ItemDataRole.UserRole, key)
             self.filters.addItem(it)
+            it.setHidden(n == 0 and key not in (FILTERS[0][0], "all", current_filter))
         keys = [k for k, _p in FILTERS]
         self.filters.setCurrentRow(keys.index(current_filter) if current_filter in keys else 0)
         self.filters.blockSignals(False)
@@ -543,6 +544,7 @@ class ResolutionCenter(QWidget):
             it = QListWidgetItem(f"{tr(cat)}  {counts.get(cat, 0):,}")
             it.setData(Qt.ItemDataRole.UserRole, cat)
             self.cats.addItem(it)
+            it.setHidden(counts.get(cat, 0) == 0 and cat != current_cat)
         idx = next(
             (
                 i

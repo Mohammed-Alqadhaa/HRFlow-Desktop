@@ -192,6 +192,9 @@ class TaskPanel(QWidget):
         self.needs = label("", "caption", wrap=True)
         self.needs.setProperty("tone", "review")
         status.addWidget(self.needs, 1)
+        self.hint = label("", "body", wrap=True)  # the next step, in a sentence
+        self.hint.setVisible(False)
+        status.addWidget(self.hint, 1)
         self.progress = QProgressBar()
         self.progress.setRange(0, 100)
         self.progress.setVisible(False)
@@ -1282,6 +1285,14 @@ class TaskPanel(QWidget):
         self.needs.setVisible(bool(missing) and required_loaded)
         if missing and required_loaded:
             self.needs.setText(tr("task.needs", items=", ".join(missing)))
+        hint = ""
+        if required_loaded and not missing and not running:
+            if self.result is None:
+                hint = tr("task.hint.run", run=tr("task.run"))
+            elif not self._exported:
+                hint = tr("task.hint.export", export=tr("export.button_short"))
+        self.hint.setText(hint)
+        self.hint.setVisible(bool(hint))
         done = -1
         if required_loaded:
             done = 0

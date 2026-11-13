@@ -380,6 +380,8 @@ class MainWindow(QMainWindow):
         """True when operations data exists (the database is not created just to look)."""
         from hrflow.operations.store import default_db_path
 
+        if self.operations.busy() or self.reconcile.busy():
+            return False  # a background job is using the database; looked at again on the next visit
         return self.operations._store is not None or default_db_path().exists()
 
     def _update_inbox_count(self) -> None:

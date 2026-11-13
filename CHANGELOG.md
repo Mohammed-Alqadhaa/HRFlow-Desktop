@@ -23,6 +23,15 @@ HRFlow Reconcile and the Operations Inbox. Not released. See `docs/operations/` 
 - **Finish**: what is in order is one line; only what still needs someone is listed; the package contents
   sit beside the checklist.
 
+- **Monthly closing**: one set of step buttons with ticks (the second row of steps is gone); Review says how
+  many are left; on Finish, what still needs someone is listed first and passed checks fold into one line;
+  filters with nothing in them are not listed. ("Resolve" is now "Review", "Closing" is "Finish".)
+- **Single-file tools**: "Add a file" / "Choose file…" instead of "Drop" / "Browse"; a sentence under the
+  files says what to do next (press Run, then Export).
+- **Inbox**: the empty message sits in the middle of the page.
+- Screens were captured and checked at 1280 × 720 (a small laptop, or 1920 × 1080 at 150% scaling).
+  `docs/operations/evidence/gallery.html` shows the real screens with before/after pairs.
+
 ### Added
 - **Data Reconciliation**: compare up to six employee files from different systems. Each source is
   described by the user (kind of system, company file or external platform, all employees or some, data-as-of

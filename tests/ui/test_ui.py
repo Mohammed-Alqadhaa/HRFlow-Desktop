@@ -129,6 +129,7 @@ def test_import_preview_and_mapping(qtbot, tmp_path, examples):
     assert "Hire Date" in mapping["date_columns"]
     assert not p.mapping_boxes["data"].isHidden()
     assert p.stepper.done == 1  # import and configure complete
+    assert not p.hint.isHidden() and tr("task.run") in p.hint.text()  # the next step, in a sentence
 
 
 def test_run_filters_inspector_and_export(qtbot, tmp_path, examples, monkeypatch, history):
@@ -136,6 +137,7 @@ def test_run_filters_inspector_and_export(qtbot, tmp_path, examples, monkeypatch
     load_file(qtbot, p, "data", examples / "employees_master.xlsx")
     run(qtbot, p)
     assert p.view == "issues" and p.export_btn.isEnabled()
+    assert not p.hint.isHidden() and tr("export.button_short") in p.hint.text()
     total = p.findings_model.rowCount()
     assert total == len(p.result.findings) and not p.chips.isHidden()
     p.chips.select("sev:error")

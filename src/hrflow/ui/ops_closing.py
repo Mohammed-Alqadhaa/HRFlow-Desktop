@@ -138,7 +138,13 @@ class ClosingStage(QScrollArea):
         clear_layout(self.rows)
         if rep is None:
             return
-        for chk in rep.checks:
+        passed_box = QWidget()
+        passed_lay = QVBoxLayout(passed_box)
+        passed_lay.setContentsMargins(0, 0, 0, 0)
+        passed_lay.setSpacing(4)
+        n_passed = sum(1 for c in rep.checks if c.status == PASS)
+        # what still needs someone comes first; what is in order folds into one line
+        for chk in sorted(rep.checks, key=lambda c: c.status == PASS):
             row = QHBoxLayout()
             row.setSpacing(10)
             icon, tone = ICON[chk.status]
@@ -170,7 +176,14 @@ class ClosingStage(QScrollArea):
             w.setLayout(row)
             w.setProperty("check_id", chk.id)
             w.setProperty("check_status", chk.status)
-            self.rows.addWidget(w)
+            if chk.status == PASS and n_passed < len(rep.checks):
+                passed_lay.addWidget(w)
+            else:
+                self.rows.addWidget(w)
+        if passed_lay.count():
+            self.passed = Expander(tr("ops.cl.passed", n=n_passed), passed_box, expanded=False)
+            self.passed.setProperty("check_id", "passed")
+            self.rows.addWidget(self.passed)
         ready = rep.ready
         n = len(rep.blockers)
         self.status_title.setText(tr("ops.cl.ready") if ready else tr("ops.cl.blocked", n=n))

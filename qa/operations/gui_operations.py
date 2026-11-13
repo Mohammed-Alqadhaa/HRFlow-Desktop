@@ -34,6 +34,7 @@ from hrflow.operations.model import Action, CaseState  # noqa: E402
 
 LANG = G.LANG
 THEME = "light" if "light" in sys.argv[2:] else "dark"
+SIZE = os.environ.get("HRFLOW_QA_SIZE", "")  # e.g. 1280x720: a small laptop, or 1080p at 150% scaling
 EVID = ROOT / "docs" / "operations" / "evidence"
 DATA = ROOT / "qa" / "horizon" / "data"
 FACTS: dict = {
@@ -50,7 +51,7 @@ def shot(widget, name: str) -> None:
     EVID.mkdir(parents=True, exist_ok=True)
     G.hide_toasts(widget)
     G.settle(40)
-    suffix = "_light" if THEME == "light" else ""
+    suffix = ("_light" if THEME == "light" else "") + (f"_{SIZE}" if SIZE else "")
     fname = (f"arabic_{name}" if LANG == "ar" else name) + suffix + ".png"
     widget.grab().save(str(EVID / fname))
     print("  shot", fname)
@@ -390,7 +391,7 @@ def attendance(w) -> None:
 def main() -> None:
     _app = QApplication.instance() or QApplication(sys.argv[:1])
     QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes)  # type: ignore[method-assign]
-    w = G.window(theme=THEME)
+    w = G.window(theme=THEME, size=tuple(int(x) for x in SIZE.split("x")) if SIZE else (1500, 920))
     w.operations.settings.reviewer_label = "QA Reviewer" if LANG == "en" else "مراجع الجودة"
     w.operations.w_reviewer.setText(w.operations.settings.reviewer_label)
     if THEME == "light":

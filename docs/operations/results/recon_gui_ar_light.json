@@ -1,0 +1,200 @@
+{
+ "lang": "ar",
+ "theme": "light",
+ "steps": [
+  {
+   "step": "sources imported",
+   "sources": 5,
+   "suggested": {
+    "s1": {
+     "ids": {
+      "employee_id": "Employee ID",
+      "national_id": "National ID"
+     },
+     "fields": {
+      "department": "Department",
+      "hire_date": "Hire Date",
+      "job_title": "Job Title",
+      "name": "Employee Name",
+      "nationality": "Nationality",
+      "status": "Status",
+      "termination_date": "Termination Date"
+     },
+     "amounts": {
+      "basic": "Basic Salary",
+      "housing": "Housing Allowance",
+      "transport": "Transport Allowance"
+     }
+    },
+    "s2": {
+     "ids": {
+      "employee_id": "Emp No"
+     },
+     "fields": {
+      "department": "Dept",
+      "name": "Name"
+     },
+     "amounts": {
+      "basic": "Basic",
+      "gross": "Gross",
+      "housing": "Housing",
+      "net": "Net Pay",
+      "transport": "Transport"
+     }
+    },
+    "s3": {
+     "ids": {
+      "national_id": "ID Number"
+     },
+     "fields": {
+      "hire_date": "Joining Date",
+      "name": "Subscriber Name",
+      "status": "Subscription Status"
+     },
+     "amounts": {
+      "registered_wage": "Contribution Wage"
+     }
+    },
+    "s4": {
+     "ids": {
+      "employee_id": "رقم الموظف",
+      "national_id": "رقم الهوية"
+     },
+     "fields": {
+      "contract_end": "تاريخ نهاية العقد",
+      "contract_start": "تاريخ بداية العقد",
+      "name": "اسم الموظف",
+      "status": "حالة العقد"
+     },
+     "amounts": {}
+    },
+    "s5": {
+     "ids": {
+      "national_id": "Residence ID"
+     },
+     "fields": {
+      "name": "Name",
+      "nationality": "Nationality"
+     },
+     "amounts": {}
+    }
+   }
+  },
+  {
+   "step": "columns confirmed",
+   "unconfirmed": []
+  },
+  {
+   "step": "matching",
+   "cases": 181,
+   "expected": 181,
+   "stats": {
+    "entities": 1010,
+    "in_all": 911,
+    "in_some": 60,
+    "single_source": 39,
+    "identity_conflicts": 3,
+    "duplicate_groups": 6,
+    "no_identifier": 5,
+    "comparisons": 6066,
+    "differences": 133,
+    "explained_inactive": 121,
+    "explained_timing": 18,
+    "suppressed_presence": 0
+   }
+  },
+  {
+   "step": "review decisions through the panel",
+   "accepted": 3,
+   "equivalence": "Human Resources = HR"
+  },
+  {
+   "step": "second run",
+   "closed_by_equivalence": 20,
+   "linked": 1
+  },
+  {
+   "step": "interim package",
+   "status": "valid",
+   "files": [
+    "Action_List_1_ملف الموظفين الأساسي.xlsx",
+    "Action_List_3_تصدير التأمينات.xlsx",
+    "Corrected_1_ملف الموظفين الأساسي.xlsx",
+    "Correction_Proposals.xlsx",
+    "Decision_History.csv",
+    "Package_Manifest.json",
+    "Reconciliation_Findings.xlsx",
+    "Reconciliation_Summary.pdf",
+    "Unresolved_Exceptions.xlsx"
+   ]
+  },
+  {
+   "step": "final package",
+   "status": "valid",
+   "complete": true,
+   "steps": [
+    [
+     "ver.file_rows",
+     true,
+     "Reconciliation_Findings.xlsx: 1198/1198"
+    ],
+    [
+     "ver.file_rows",
+     true,
+     "Correction_Proposals.xlsx: 3/3"
+    ],
+    [
+     "ver.file_rows",
+     true,
+     "Action_List_1_ملف الموظفين الأساسي.xlsx: 1/1"
+    ],
+    [
+     "ver.file_rows",
+     true,
+     "Action_List_3_تصدير التأمينات.xlsx: 1/1"
+    ],
+    [
+     "ver.file_rows",
+     true,
+     "Unresolved_Exceptions.xlsx: 0/0"
+    ],
+    [
+     "ver.values",
+     true,
+     "Corrected_1_ملف الموظفين الأساسي.xlsx: 1002/1002"
+    ],
+    [
+     "ver.authorised",
+     true,
+     "Corrected_1_ملف الموظفين الأساسي.xlsx: 0"
+    ],
+    [
+     "ver.file_rows",
+     true,
+     "Decision_History.csv: 184/184"
+    ],
+    [
+     "ver.pdf",
+     true,
+     "2"
+    ],
+    [
+     "ver.cases_current",
+     true,
+     "161/161"
+    ],
+    [
+     "ver.sources_untouched",
+     true,
+     "5"
+    ],
+    [
+     "ver.manifest",
+     true,
+     ""
+    ]
+   ]
+  }
+ ],
+ "note": "Routine conclusions of the remaining cases were recorded with the same decide() call the review buttons use."
+}

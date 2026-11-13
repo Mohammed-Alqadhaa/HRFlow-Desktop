@@ -42,13 +42,12 @@ from hrflow.operations.model import (
 )
 from hrflow.operations.service import OPTION_IDS
 from hrflow.operations.store import OperationStore
-from hrflow.ui import motion
+from hrflow.ui import icons, motion
 from hrflow.ui.components import (
     Badge,
     Card,
     MetricTile,
     Segmented,
-    Stepper,
     button,
     icon_button,
     label,
@@ -72,6 +71,31 @@ STATE_TONE = {
     ClosingState.REOPENED: "review",
 }
 STAGES = ("overview", "files", "checks", "resolve", "output", "closing")
+
+
+def stages_done(ctl: OpsController) -> int:
+    """How many of Files, Checks, Review, Output, Finish are complete (from recorded data only)."""
+    op = ctl.op
+    if op is None:
+        return 0
+    svc, store = ctl.service, ctl.store
+    files = store.active_files(op.id)
+    run = store.last_run(op.id, svc.task(op))
+    k = svc.case_counts(op)
+    if op.closing_state == ClosingState.PREPARED:
+        return 5
+    done = 0
+    if all(r in files for r in required_roles(op.kind)):
+        done = 1
+    if done == 1 and run is not None and svc.run_is_current(op, run):
+        done = 2
+    if done == 2 and k.critical_open == 0 and k.proposed == 0:
+        done = 3
+    if done == 3 and op.closing_state == ClosingState.READY:
+        done = 4
+    return done
+
+
 STAGE_ICONS = {
     "overview": "dashboard",
     "files": "upload",
@@ -232,8 +256,7 @@ class OverviewStage(QScrollArea):
         self.lay = QVBoxLayout(host)
         self.lay.setContentsMargins(0, 0, 6, 0)
         self.lay.setSpacing(14)
-        self.stepper = Stepper([tr(f"ops.stage.{s}") for s in STAGES[1:]])
-        self.lay.addWidget(self.stepper)
+        # progress is shown once, on the step buttons above (see OperationsPage._trail)
         self.grid = QGridLayout()
         self.grid.setSpacing(12)
         self.lay.addLayout(self.grid)
@@ -300,19 +323,7 @@ class OverviewStage(QScrollArea):
             self.grid.addWidget(t, i // cols, i % cols)
             widgets.append(t)
         motion.stagger_in(widgets, 35)
-        # progress through the stages, from recorded data only
-        done = 0
-        if all(r in files for r in needed):
-            done = 1
-        if done == 1 and current_run:
-            done = 2
-        if done == 2 and k.critical_open == 0 and k.proposed == 0:
-            done = 3
-        if done == 3 and op.closing_state in (ClosingState.READY, ClosingState.PREPARED):
-            done = 4
-        if op.closing_state == ClosingState.PREPARED:
-            done = 5
-        self.stepper.set_state(done, min(done, 4))
+        done = stages_done(self.ctl)
         # next step
         if done == 0:
             missing = [r for r in needed if r not in files]
@@ -590,6 +601,7 @@ class OperationsPage(QWidget):
             )
             self.ctl.changed.connect(self._changed)
             self.ctl.busy_changed.connect(lambda b: self.busy_label.setText(tr("ops.working") if b else ""))
+            self.ctl.busy_changed.connect(lambda b: None if b else self._trail())
             self.ctl.error.connect(lambda e: toast(self, error_text(e), "error"))
             self._build_stages()
         return self.ctl
@@ -747,6 +759,31 @@ class OperationsPage(QWidget):
         )
         self.w_state.setText(tr(f"ops.state.{op.closing_state}"))
         self.w_state.set_tone(STATE_TONE[op.closing_state])
+        self._trail()
+
+    def _trail(self) -> None:
+        """Where am I: each step shows a tick when done; Review says how many are left."""
+        ctl = self.ctl
+        if ctl is None or ctl.op is None or ctl.busy:
+            return  # a background job is using the database; refreshed when it ends
+        done = stages_done(ctl)
+        k = ctl.service.case_counts(ctl.op)
+        for i, key in enumerate(STAGES[1:]):
+            b = self.stage_tabs.buttons[key]
+            ok = i < done
+            if bool(b.property("stage_done")) != ok:
+                b.setProperty("stage_done", ok)
+                b.setIcon(
+                    icons.icon("success", "success", 16) if ok else icons.icon(STAGE_ICONS[key], "text", 16)
+                )
+                b.setAccessibleDescription(tr("recon.trail.done") if ok else "")
+            text = tr(f"ops.stage.{key}")
+            if key == "resolve" and done == 2 and k.open:
+                text = tr("recon.trail.review", n=f"{k.open:,}")
+            if b.text() != text:
+                b.setText(text)
+                b.setMinimumWidth(0)
+                b.setMinimumWidth(b.sizeHint().width() + 14)
 
     def _save_reviewer(self) -> None:
         from hrflow.utils.settings import save_settings

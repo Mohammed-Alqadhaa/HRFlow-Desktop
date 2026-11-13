@@ -32,6 +32,7 @@ from hrflow.operations.model import Action, CaseState  # noqa: E402
 
 LANG = G.LANG
 THEME = "light" if "light" in sys.argv[2:] else "dark"
+SIZE = os.environ.get("HRFLOW_QA_SIZE", "")  # e.g. 1280x720: a small laptop, or 1080p at 150% scaling
 EVID = ROOT / "docs" / "operations" / "evidence"
 DATA = ROOT / "qa" / "reconcile" / "data"
 TRUTH = json.loads((ROOT / "qa" / "reconcile" / "expected" / "ground_truth.json").read_text("utf-8"))
@@ -58,7 +59,7 @@ def shot(widget, name: str) -> None:
     EVID.mkdir(parents=True, exist_ok=True)
     G.hide_toasts(widget)
     G.settle(40)
-    suffix = "_light" if THEME == "light" else ""
+    suffix = ("_light" if THEME == "light" else "") + (f"_{SIZE}" if SIZE else "")
     fname = (f"arabic_recon_{name}" if AR else f"recon_{name}") + suffix + ".png"
     widget.grab().save(str(EVID / fname))
     print("  shot", fname)
@@ -343,7 +344,7 @@ def reconcile(w) -> None:
 def main() -> None:
     _app = QApplication.instance() or QApplication(sys.argv[:1])
     QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes)  # type: ignore[method-assign]
-    w = G.window(theme=THEME)
+    w = G.window(theme=THEME, size=tuple(int(x) for x in SIZE.split("x")) if SIZE else (1500, 920))
     w.settings.reviewer_label = "مراجع الجودة" if AR else "QA Reviewer"
     w.reconcile.w_reviewer.setText(w.settings.reviewer_label)
     reconcile(w)

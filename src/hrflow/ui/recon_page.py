@@ -321,6 +321,7 @@ class ReconcilePage(QWidget):
             )
             self.ctl.changed.connect(self._changed)
             self.ctl.busy_changed.connect(lambda b: self.busy_label.setText(tr("ops.working") if b else ""))
+            self.ctl.busy_changed.connect(lambda b: None if b else self._trail())
             self.ctl.error.connect(lambda e: toast(self, error_text(e), "error"))
             self.overview = OverviewStage(self.ctl)
             self.sources = SourcesStage(self.ctl)
@@ -467,8 +468,8 @@ class ReconcilePage(QWidget):
     def _trail(self) -> None:
         """Where am I: each step shows whether it is done; Review says how many are left."""
         ctl = self.ctl
-        if ctl is None or ctl.op is None:
-            return
+        if ctl is None or ctl.op is None or ctl.busy:
+            return  # a background job is using the database; refreshed when it ends
         op, svc = ctl.op, ctl.recon
         files = ctl.store.active_files(op.id)
         run = ctl.store.last_run(op.id, svc.task(op))

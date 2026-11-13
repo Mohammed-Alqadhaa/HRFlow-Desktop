@@ -15,7 +15,7 @@ from PySide6.QtCore import QDate
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QPushButton
 
 from hrflow.app.history import History
-from hrflow.i18n import set_language
+from hrflow.i18n import set_language, tr
 from hrflow.operations.model import CaseState, ClosingState
 from hrflow.operations.store import OperationStore
 from hrflow.profiles.store import ProfileStore
@@ -107,6 +107,11 @@ def test_payroll_closing_through_the_window(qtbot, tmp_path: Path, monkeypatch) 
     page.checks.run()
     _idle(qtbot, page)
     cases = ctl.service.cases_for(ctl.reload_op())
+    # the step buttons say where you are: done steps are ticked, Review says how many are left
+    tabs = page.stage_tabs.buttons
+    assert tabs["files"].property("stage_done") and tabs["checks"].property("stage_done")
+    assert not tabs["resolve"].property("stage_done") and not tabs["closing"].property("stage_done")
+    assert tabs["resolve"].text() == tr("recon.trail.review", n=len([c for c in cases if c.outstanding]))
     by = {(c.code, c.employee_key): c for c in cases}
     change = by[("PAYROLL_UNEXPECTED_CHANGE", "E002")]
     dup = by[("PAYROLL_DUPLICATE", "E003")]
@@ -233,7 +238,7 @@ def test_operations_page_in_arabic(qtbot, tmp_path: Path) -> None:
     for s in ("overview", "files", "checks", "resolve", "output", "closing"):
         page.show_stage(s)
         _idle(qtbot, page)
-    assert page.stage_tabs.buttons["resolve"].text() == "المعالجة"
+    assert page.stage_tabs.buttons["resolve"].text() == "المراجعة"
     w.close()
     store.close()
 
@@ -320,6 +325,12 @@ def test_ops_d03_closing_blockers_stay_listed_until_show_all(qtbot, tmp_path: Pa
     assert [c.id for c in res.model.rows] == crit
     res.pin_clear.click()
     assert len(res.model.rows) > len(crit) and not res.pin_bar.isVisible()
+    # finish: what still needs someone is listed first; passed checks fold into one line
+    page.show_stage("closing")
+    _idle(qtbot, page)
+    rows = [page.closing.rows.itemAt(i).widget() for i in range(page.closing.rows.count())]
+    assert rows[0].property("check_status") not in (None, "pass")
+    assert rows[-1].property("check_id") == "passed" and not rows[-1].is_expanded()
     w.close()
     store.close()
 

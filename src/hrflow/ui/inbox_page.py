@@ -251,7 +251,7 @@ class InboxPage(QWidget):
 
         self.empty = label("", "muted", wrap=True)
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        lay.addWidget(self.empty)
+        lay.addWidget(self.empty, 1)
         self._total = 0
         self._show_side(None)
 
