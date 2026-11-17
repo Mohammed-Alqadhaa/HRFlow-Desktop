@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sqlite3
 from decimal import Decimal
 from pathlib import Path
@@ -158,7 +159,8 @@ def test_scenario_a_salary_correction_end_to_end(tmp_path: Path) -> None:
         "excluded_records": 1,
         "changed_cells": 3,
     }
-    text = json.dumps(manifest)
+    # fingerprints, ids and times are random or time-dependent and may contain any digits: leave them out
+    text = re.sub(r"\d{4}-\d\d-\d\dT[\d:.+-]+|[0-9a-f]{8,}", "", json.dumps(manifest))
     for private in ("Omar Saleh", "6600", "7500", "Lina"):  # no employee data in the manifest
         assert private not in text
     for o in manifest["outputs"]:
