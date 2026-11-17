@@ -185,6 +185,15 @@ def reconcile(w) -> None:
     pay = case(ctl, "RECON_AMOUNT_MISMATCH", PLAN["C2a"][0], column="amount:basic")
     page.review.show_only([pay.id])
     fd = page.review.details
+    G.settle()
+    shot(w, "review_focus_start")  # as it opens: nothing chosen, Save off, Details closed
+    fd.details_box.set_expanded(True)
+    G.settle(400)
+    fd.verticalScrollBar().setValue(fd.verticalScrollBar().maximum())
+    G.settle()
+    shot(w, "review_focus_details")
+    fd.details_box.set_expanded(False)
+    fd.verticalScrollBar().setValue(0)
     fd.cards["right:s2"].radio.setChecked(True)
     fd.reason.setText("الزيادة سارية من 1 أكتوبر (خطاب موقع)" if AR else "Raise effective 1 October (signed letter)")
     G.settle()

@@ -136,24 +136,26 @@ class FocusCase(ReconCaseDetails):
         self.value, self.target, self.choice = None, None, None
         specs = self.ctl.specs()
         self.reason_box = None
+        rows = self._rows_of(case)
+        who = case.employee_key or (tr("ops.res.row", row=case.row) if case.row is not None else "")
+        person = self._person(rows, specs)
         top = QHBoxLayout()
         top.setSpacing(12)
-        who = case.employee_key or (tr("ops.res.row", row=case.row) if case.row is not None else "")
-        name = tr("focus.employee", ref=who) if who else tr(case.category)
-        top.addWidget(sized(label(name, "display"), 20, True))
-        if case.critical and case.outstanding:
-            top.addWidget(StatusChip(tr("case.chip.critical"), "error"), 0, Qt.AlignmentFlag.AlignVCenter)
-        self.state_chip = StatusChip(tr(f"focus.state.{case.state}"), STATE_TONE.get(case.state, "info"))
-        top.addWidget(self.state_chip, 0, Qt.AlignmentFlag.AlignVCenter)
+        title = person or (tr("focus.employee", ref=who) if who else tr(case.category))
+        self.title = sized(label(title, "display"), 20, True)
+        top.addWidget(self.title)
+        if case.state != CaseState.OPEN:
+            # only a state other than "needs a decision" is worth saying here
+            self.state_chip = StatusChip(tr(f"focus.state.{case.state}"), STATE_TONE.get(case.state, "info"))
+            top.addWidget(self.state_chip, 0, Qt.AlignmentFlag.AlignVCenter)
         top.addStretch(1)
         self.lay.addLayout(top)
-        self.lay.addWidget(sized(label(self._headline(case), wrap=True), 15))
-        if case.code not in VALUE_CODES and case.code != "RECON_NOT_IN_SOURCE":
-            # these headlines already say it; the others need the full explanation
-            self.lay.addWidget(sized(label(self._message(case), "muted", wrap=True), BODY_PT))
+        if person and case.employee_key:
+            self.lay.addWidget(sized(label(tr("focus.emp_no", ref=case.employee_key), "muted"), BODY_PT))
+        self.lay.addWidget(sized(label(self._headline(case), wrap=True), 15.5))
 
         lines = self._lines(case, specs)
-        sources: list[str] = []  # where each value comes from: shown on request, not beside the value
+        sources: list[str] = []  # where each value comes from: in Details, not beside the value
         if lines:
             grid = QGridLayout()
             grid.setSpacing(12)
@@ -190,27 +192,54 @@ class FocusCase(ReconCaseDetails):
                     sources.append(f"{source_name}: " + " · ".join(place))
                 grid.addWidget(card, i // cols, i % cols)
             self.lay.addLayout(grid)
-        notes = [self._why(case)]
-        as_of = case.params.get("as_of") or case.params.get("as_of_all")
-        if isinstance(as_of, dict) and len(set(as_of.values())) > 1:
-            notes.append(tr("recon.rev.snapshots_differ"))
-        if case.params.get("hint"):
-            notes.append(tr(f"recon.rev.hint.{case.params['hint']}", ref=case.params.get("hint_key", "")))
 
         self._question(case, specs)
 
-        # everything that supports the decision but is not the decision: one fold
+        # ---------------------------------------------------------- Details: everything else, closed by default
         more = QWidget()
         ml = QVBoxLayout(more)
         ml.setContentsMargins(4, 4, 4, 4)
-        ml.setSpacing(10)
-        for text in (*sources, *(n for n in notes if n)):
-            lab = sized(label(text, "muted", wrap=True), BODY_PT)
+        ml.setSpacing(12)
+
+        def section(text: str) -> None:
+            ml.addWidget(sized(label(text, "section"), BODY_PT, True))
+
+        def line(text: str) -> None:
+            lab = sized(label(text, "body", wrap=True), BODY_PT)
             lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             lab.setProperty("focus_detail", True)
             ml.addWidget(lab)
-        if case.state != CaseState.CLOSED:
-            ml.addWidget(sized(label(tr("focus.follow_up"), "section"), BODY_PT, True))
+
+        seen = (
+            [self._message(case)]
+            if case.code not in VALUE_CODES and case.code != "RECON_NOT_IN_SOURCE"
+            else []
+        )
+        seen.append(self._why(case))
+        as_of = case.params.get("as_of") or case.params.get("as_of_all")
+        if isinstance(as_of, dict) and len(set(as_of.values())) > 1:
+            seen.append(tr("recon.rev.snapshots_differ"))
+        if case.params.get("hint"):
+            seen.append(tr(f"recon.rev.hint.{case.params['hint']}", ref=case.params.get("hint_key", "")))
+        if case.critical:
+            seen.append(tr("focus.is_critical"))
+        seen = [t for t in seen if t]
+        if seen:
+            section(tr("focus.sec.seen"))
+            for t in seen:
+                line(t)
+        if sources:
+            section(tr("focus.sec.sources"))
+            for t in sources:
+                line(t)
+        table = self._record_table(rows, specs)
+        if table is not None:
+            section(tr("focus.sec.record"))
+            ml.addWidget(table)
+        if self.options:
+            section(tr("focus.reason"))
+            ml.addWidget(self.reason)
+        if case.state != CaseState.CLOSED:  # the follow-up row carries its own label
             outer, self.lay = self.lay, ml  # the shared builders add to self.lay
             try:
                 self._follow_up(case)
@@ -222,9 +251,90 @@ class FocusCase(ReconCaseDetails):
         finally:
             self.lay = outer
         self.details_box = Expander(tr("focus.details"), more, expanded=False)
+        self.details_box.setProperty("focus_details", True)
+        self.reason_box = self.details_box  # the note lives in Details
         self.lay.addWidget(self.details_box)
         self.lay.addStretch(1)
         motion.fade_in(self.host, motion.FAST)
+
+    # ------------------------------------------------------------------ the employee's own rows
+    def _rows_of(self, case: Case) -> dict[str, int]:
+        """The row of this employee in each source, as recorded by the comparison."""
+        out: dict[str, int] = {}
+        raw = case.params.get("at")
+        at: dict[str, Any] = raw if isinstance(raw, dict) else {}
+        for role, r in at.items():
+            if isinstance(r, list):
+                r = r[0] if r else None
+            try:
+                out[role] = int(r)
+            except (TypeError, ValueError):
+                continue
+        if case.role and case.row is not None and case.role not in out:
+            out[case.role] = case.row
+        return out
+
+    def _cell(self, role: str, row: int, column: str) -> str:
+        try:
+            v = self.ctl.recon.live_value(self.ctl.datasets, role, row, column)
+        except Exception:  # a file that is not loaded is simply not shown
+            return ""
+        return "" if v in (None, "") else str(v)
+
+    def _person(self, rows: dict[str, int], specs: dict[str, Any]) -> str:
+        """The employee's name as written in the first loaded file that has one (shown, never stored or matched on)."""
+        for role, row in rows.items():
+            spec = specs.get(role)
+            col = spec.fields.get("name") if spec is not None else None
+            if col:
+                name = self._cell(role, row, col)
+                if name:
+                    return name
+        return ""
+
+    def _record_table(self, rows: dict[str, int], specs: dict[str, Any]) -> QWidget | None:
+        """Every pay amount and field of this employee, one column per file (identity numbers left out)."""
+        roles = [r for r in rows if r in specs]
+        if not roles:
+            return None
+        keys: list[tuple[str, str]] = []  # (label, kind:key)
+        for role in roles:
+            spec = specs[role]
+            for k in spec.amounts:
+                if (tr(f"rec.amount.{k}"), f"amount:{k}") not in keys:
+                    keys.append((tr(f"rec.amount.{k}"), f"amount:{k}"))
+            for k in spec.fields:
+                if k != "name" and (tr(f"rec.field.{k}"), f"field:{k}") not in keys:
+                    keys.append((tr(f"rec.field.{k}"), f"field:{k}"))
+        body: list[tuple[str, list[str]]] = []
+        for text, key in keys:
+            kind, k = key.split(":", 1)
+            vals = []
+            for role in roles:
+                spec = specs[role]
+                col = (spec.amounts if kind == "amount" else spec.fields).get(k)
+                vals.append(self._cell(role, rows[role], col) if col else "")
+            if any(vals):
+                body.append((text, vals))
+        if not body:
+            return None
+        w = QWidget()
+        grid = QGridLayout(w)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(24)
+        grid.setVerticalSpacing(8)
+        grid.addWidget(sized(label(tr("focus.col.item"), "muted"), BODY_PT - 0.5), 0, 0)
+        for j, role in enumerate(roles, start=1):
+            grid.addWidget(sized(label(specs[role].name, "muted", wrap=True), BODY_PT - 0.5), 0, j)
+        for i, (text, vals) in enumerate(body[:16], start=1):
+            grid.addWidget(sized(label(text), BODY_PT), i, 0)
+            for j, v in enumerate(vals, start=1):
+                cell = sized(label(v or "—"), BODY_PT)
+                cell.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+                grid.addWidget(cell, i, j)
+        grid.setColumnStretch(len(roles) + 1, 1)
+        w.setProperty("focus_record", True)
+        return w
 
     def _headline(self, case: Case) -> str:
         if case.code == "RECON_AMOUNT_MISMATCH":
@@ -275,8 +385,6 @@ class FocusCase(ReconCaseDetails):
         self.reason.setPlaceholderText(tr("focus.reason_placeholder"))
         self.reason.setMinimumHeight(46)
         self.reason.setStyleSheet(f"font-size: {BODY_PT}pt;")
-        self.reason_box = Expander(tr("focus.reason"), self.reason, expanded=False)
-        self.lay.addWidget(self.reason_box)
 
     def _card(self, o: dict[str, Any]) -> ChoiceCard:
         assert self.group is not None
@@ -346,7 +454,7 @@ class FocusCase(ReconCaseDetails):
                     out.append(
                         {
                             "key": f"right:{right}",
-                            "label": tr("focus.opt.right", source=name(right), value=values[right]),
+                            "label": tr("focus.opt.fix", source=name(other)),
                             "caption": tr(f"recon.rev.next.{specs[other].owner}", source=name(other)),
                             "action": Action.PROPOSE,
                             "kw": {"target_role": other, "value": str(values[right])},
@@ -538,6 +646,7 @@ class FocusReview(QWidget):
         col.setSpacing(8)
         top = QHBoxLayout()
         top.setSpacing(12)
+        self._top = top
         # the queue is a drawer: one employee and one decision stay in view
         self.queue_btn = button(tr("focus.queue_btn"), "subtle", "menu", on_click=self.toggle_queue)
         self.queue_btn.setCheckable(True)
@@ -617,10 +726,11 @@ class FocusReview(QWidget):
             Qt.LayoutDirection.LeftToRight if is_rtl() else Qt.LayoutDirection.RightToLeft
         )
         self.save_btn.setProperty("focus_action", "save")
-        bar.addWidget(self.more_btn)
         bar.addStretch(1)
         bar.addWidget(self.skip_btn)
         bar.addWidget(self.save_btn)
+        self.more_btn.setProperty("variant", "subtle")
+        self._top.insertWidget(1, self.more_btn)
         fl.addWidget(foot)
         main.addWidget(frame, 1)
         row.addLayout(main, 1)

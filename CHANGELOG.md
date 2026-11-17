@@ -16,6 +16,10 @@ All notable changes are documented here. The format follows
 - Review (one at a time): the employee, the issue in one line, the key values and the answers. No answer is
   chosen in advance and "Save and go to next" stays off until one is picked. Where each value comes from, the
   note, follow-up and history are under "Details" / "Add a note"; the queue of cases opens from "All cases".
+- Review now matches the approved Arabic board: the employee's name (read from the loaded file, never stored)
+  and number, one summary line, the key values, short answers ("Correct {file}", "Keep it open"), Skip and
+  Save. One "Details" fold, closed by default, holds what HRFlow noticed, sources and rows, every value of the
+  employee in each file, the note, follow-up and history. "More" and "Employee list" sit above the case.
 - Inbox: search and filters open on request; the list shows issue, employee, field and operation, the rest is in
   the side panel. Files step: the intro paragraph is gone; file fingerprint, time and path moved to a tooltip.
 - Not yet redesigned: the Files/Match/Finish steps' layout, Monthly closing layout, single-file tools, Settings.

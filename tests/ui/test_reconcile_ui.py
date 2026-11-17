@@ -348,12 +348,22 @@ def test_review_one_case_at_a_time(qtbot, tmp_path: Path, monkeypatch) -> None:
     }
     assert values == {"s1": "12000", "s2": "12500"}
     assert set(d.cards) == {"right:s1", "right:s2", "both", "ask"}
-    assert "Payroll workbook is right — 12500" in d.cards["right:s2"].radio.text()
+    # short answers that say what gets corrected: payroll right means the master file is corrected
+    assert d.cards["right:s2"].radio.text() == tr("focus.opt.fix", source=ctl.role_label("s1"))
+    assert d.cards["ask"].radio.text() == tr("focus.opt.ask")
 
     # no answer is chosen in advance, the save button is off until one is, and the queue stays out of the way
     assert not any(c.radio.isChecked() for c in d.cards.values())
     assert not focus.save_btn.isEnabled() and not focus.rail.isVisible()
-    assert not d.details_box.is_expanded() and not d.reason_box.is_expanded()
+    # one Details fold, closed: sources, the note, follow-up and history are inside it
+    QApplication.processEvents()  # Qt shows newly built widgets on the next event loop pass
+    assert not d.details_box.is_expanded() and not d.reason.isVisibleTo(d)
+    assert all(not lab.isVisibleTo(d) for lab in d.findChildren(QLabel) if lab.property("focus_detail"))
+    d.details_box.set_expanded(True)
+    assert d.reason.isVisibleTo(d)
+    d.details_box.set_expanded(False)
+    qtbot.waitUntil(lambda: not d.reason.isVisibleTo(d), timeout=3000)
+    assert focus.queue_btn.text() == tr("focus.queue_btn")
     focus.save_btn.click()
     assert ctl.store.case(pay.id).state == CaseState.OPEN
     # the consequence appears under the chosen answer, before anything is saved
