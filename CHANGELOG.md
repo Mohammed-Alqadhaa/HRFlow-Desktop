@@ -19,7 +19,8 @@ All notable changes are documented here. The format follows
 - Inbox: search and filters open on request; the list shows issue, employee, field and operation, the rest is in
   the side panel. Files step: the intro paragraph is gone; file fingerprint, time and path moved to a tooltip.
 - Not yet redesigned: the Files/Match/Finish steps' layout, Monthly closing layout, single-file tools, Settings.
-  IBM Plex Sans (Arabic) is used when its font files are present in `resources/fonts`; they are not bundled yet.
+- IBM Plex Sans and IBM Plex Sans Arabic (SIL Open Font License, licence text included) are bundled in
+  `resources/fonts` and loaded at start; nothing is downloaded at run time.
 
 HRFlow Reconcile and the Operations Inbox. Not released. See `docs/operations/` (Part 2 of each document),
 `docs/operations/TEST_MATRIX.md`, `docs/operations/EVIDENCE_GALLERY.md` and

@@ -42,7 +42,7 @@ hrflow = "hrflow.app.main:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-hrflow = ["resources/*"]
+hrflow = ["resources/*", "resources/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
