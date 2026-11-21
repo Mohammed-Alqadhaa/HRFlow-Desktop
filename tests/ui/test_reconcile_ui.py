@@ -92,6 +92,7 @@ def _setup(qtbot, tmp_path: Path, monkeypatch, lang: str = "en"):
     form.period.setDate(QDate(2026, 10, 1))
     form.folder.setText(str(tmp_path / "workspace"))
     form.name.setText("October 2026 — Employee Records Reconciliation")
+    form.saudi.setChecked(False)  # the cases expected below are those without the wage rule
     form.create_btn.click()
     ctl = page.ctl
     assert ctl is not None and ctl.op is not None and page.current_stage == "sources"

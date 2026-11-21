@@ -133,6 +133,23 @@ def error_text(exc: BaseException) -> str:
     return tr("err.unexpected", kind=type(exc).__name__)
 
 
+def empty_card(title: str, text: str, action: str, on_action: Any) -> Any:
+    """An empty list: title, one sentence and the one action, kept at the top (review finding UX-36)."""
+    from PySide6.QtCore import Qt
+
+    from hrflow.ui.components import Card, button, label
+
+    card = Card(padding=28, spacing=10)
+    card.setProperty("empty_card", True)
+    card.lay.addWidget(label(title, "title"))
+    card.lay.addWidget(label(text, "muted", wrap=True))
+    card.lay.addSpacing(6)
+    card.action = button(action, "primary", "plus", on_click=on_action)  # type: ignore[attr-defined]
+    card.lay.addWidget(card.action, 0, Qt.AlignmentFlag.AlignLeading)  # type: ignore[attr-defined]
+    card.lay.addStretch(1)
+    return card
+
+
 def clear_layout(lay: Any) -> None:
     while lay.count():
         item = lay.takeAt(0)

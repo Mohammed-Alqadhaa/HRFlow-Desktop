@@ -22,7 +22,7 @@ from hrflow.i18n import tr
 from hrflow.reconcile.engine import Entity, ReconResult
 from hrflow.reconcile.schema import ID_TYPES
 from hrflow.ui import motion, theme
-from hrflow.ui.components import Card, MetricTile, Segmented, button, label, toast
+from hrflow.ui.components import Card, Expander, MetricTile, Segmented, button, label, toast
 from hrflow.ui.guards import RingCheckBox
 from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.recon_common import ReconController
@@ -132,9 +132,17 @@ class MatchingStage(QScrollArea):
         lay.setContentsMargins(0, 0, 6, 0)
         lay.setSpacing(12)
 
-        self.rules = Card(padding=14, spacing=8)
-        self.rules.lay.addWidget(label(tr("recon.match.rules"), "subtitle"))
-        self.rules.lay.addWidget(label(tr("recon.match.rules_note"), "caption", wrap=True))
+        self.rules = Card(padding=18, spacing=10)
+        self.rules.lay.addWidget(label(tr("recon.match.rules_title"), "subtitle"))
+        # the one choice most people need, first; the technical options are folded (review finding UX-18)
+        self.wage_rule = RingCheckBox(tr("recon.opt.wage_rule_recommended"))
+        self.wage_rule.setToolTip(tr("recon.opt.wage_rule_tip"))
+        self.rules.lay.addWidget(self.wage_rule)
+        adv = QWidget()
+        al = QVBoxLayout(adv)
+        al.setContentsMargins(0, 4, 0, 0)
+        al.setSpacing(8)
+        al.addWidget(label(tr("recon.match.rules_note"), "caption", wrap=True))
         keys = QHBoxLayout()
         keys.setSpacing(14)
         keys.addWidget(label(tr("recon.match.link_by"), "muted"))
@@ -144,7 +152,7 @@ class MatchingStage(QScrollArea):
             self.keys[t] = cb
             keys.addWidget(cb)
         keys.addStretch(1)
-        self.rules.lay.addLayout(keys)
+        al.addLayout(keys)
         grid = QGridLayout()
         grid.setHorizontalSpacing(18)
         grid.setVerticalSpacing(6)
@@ -154,9 +162,6 @@ class MatchingStage(QScrollArea):
             cb.setToolTip(tr(f"recon.opt.{k}_tip"))
             self.toggles[k] = cb
             grid.addWidget(cb, i // 2, i % 2)
-        self.wage_rule = RingCheckBox(tr("recon.opt.wage_rule"))
-        self.wage_rule.setToolTip(tr("recon.opt.wage_rule_tip"))
-        grid.addWidget(self.wage_rule, 2, 0, 1, 2)
         tol = QHBoxLayout()
         tol.addWidget(label(tr("recon.opt.tolerance"), "muted"))
         self.tolerance = QLineEdit()
@@ -164,7 +169,9 @@ class MatchingStage(QScrollArea):
         tol.addWidget(self.tolerance)
         tol.addStretch(1)
         grid.addLayout(tol, 3, 0, 1, 2)
-        self.rules.lay.addLayout(grid)
+        al.addLayout(grid)
+        self.advanced = Expander(tr("recon.match.advanced"), adv, expanded=False)
+        self.rules.lay.addWidget(self.advanced)
         row = QHBoxLayout()
         self.stale = label("", "caption", tone="review", wrap=True)
         row.addWidget(self.stale, 1)
@@ -262,9 +269,10 @@ class MatchingStage(QScrollArea):
         else:
             widgets: list[QWidget] = []
             for i, (key, icon, tone) in enumerate(TILES):
-                t = MetricTile(
-                    f"{run.counts.get(key, 0):,}", tr(f"rec.stat.{key}"), icon, tone, clickable=False
-                )
+                n = run.counts.get(key, 0)
+                if n == 0:  # nothing to see: no alarm colour for a zero (review finding UX-44)
+                    icon, tone = "success", "text3"
+                t = MetricTile(f"{n:,}", tr(f"rec.stat.{key}"), icon, tone, clickable=False)
                 t.setProperty("recon_tile", key)
                 self.tiles.addWidget(t, i // 4, i % 4)
                 widgets.append(t)
@@ -306,7 +314,7 @@ class MatchingStage(QScrollArea):
                 )
                 for j, text in enumerate(cells):
                     grid.addWidget(label(text, "body"), i, j)
-            grid.setColumnStretch(0, 1)
+            grid.setColumnStretch(len(heads), 1)  # numbers stay next to their source (UX-10)
             self.src_card.lay.addLayout(grid)
         self.model.set_result(res, {r: s.name for r, s in specs.items()})
         self.table.setVisible(res is not None)

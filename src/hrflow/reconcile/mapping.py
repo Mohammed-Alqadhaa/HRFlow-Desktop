@@ -79,6 +79,29 @@ def _best(columns: list[str], synonyms: list[str], used: set[str]) -> str | None
     return col
 
 
+_SYSTEM_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("social_insurance", ("registeredwage", "wagesubjecttocontribution", "contributorywage", "gosi",
+                          "subscriptionstatus", "الاجرالخاضع", "الاجرالمسجل", "حالهالاشتراك", "رقمالمشترك")),
+    ("residency", ("iqama", "iqamaexpiry", "residencyexpiry", "رقمالاقامه", "انتهاءالاقامه")),
+    ("labor_platform", ("workpermit", "workpermitexpiry", "رخصهالعمل")),
+    ("attendance", ("checkin", "checkout", "punch", "clockin", "الحضور", "بصمه")),
+    ("payroll", ("netpay", "grosspay", "netsalary", "grosssalary", "deductions", "صافيالراتب", "اجماليالراتب")),
+    ("contracts", ("contractstart", "contractend", "contracttype", "بدايهالعقد", "نهايهالعقد")),
+    ("hr_master", ("hiredate", "joiningdate", "department", "jobtitle", "تاريخالتعيين", "الاداره")),
+)  # fmt: skip
+
+
+def guess_system(columns: list[str]) -> str | None:
+    """The kind of file its headers suggest (first match in the order above), or None."""
+    from hrflow.utils.text import normalize_header
+
+    keys = {normalize_header(c) for c in columns}
+    for system, hints in _SYSTEM_HINTS:
+        if any(any(h in k for k in keys) for h in hints):
+            return system
+    return None
+
+
 def suggest_spec(role: str, name: str, ds: Dataset, system: str = "other_internal") -> SourceSpec:
     """A starting mapping from the column headers (deterministic synonym matching)."""
     cols = ds.columns

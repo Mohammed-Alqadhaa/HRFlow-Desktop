@@ -333,7 +333,7 @@ class MainWindow(QMainWindow):
         self.dashboard.open_record.connect(self.open_record)
         self.dashboard.quick_run.connect(self.quick_run)
         self.dashboard.manage_workflows.connect(lambda: self.open_settings("workflows"))
-        self.dashboard.open_operations.connect(lambda: self.navigate("operations"))
+        self.dashboard.open_operations.connect(lambda: self._start_new("operations"))
         self._add_page("home", self.dashboard)
         self.operations = OperationsPage(settings, profiles)
         self._add_page("operations", self.operations)
@@ -360,7 +360,7 @@ class MainWindow(QMainWindow):
         self.dashboard.continue_work.connect(self._continue_work)
         self.dashboard.open_inbox.connect(lambda: self.navigate("inbox"))
         self.dashboard.open_case.connect(self.open_case)
-        self.dashboard.open_reconcile.connect(lambda: self.navigate("reconcile"))
+        self.dashboard.open_reconcile.connect(lambda: self._start_new("reconcile"))
         self._dashboard_stale = self._store_available()
         self.navigate("home")
         self._shortcuts()
@@ -436,6 +436,14 @@ class MainWindow(QMainWindow):
             }
         except Exception:
             return None
+
+    def _start_new(self, key: str) -> None:
+        """ "Start something new" on Today opens the new form directly, not the list first (UX: one click)."""
+        self.navigate(key)
+        page = self.reconcile if key == "reconcile" else self.operations
+        if hasattr(page, "show_list"):
+            page.show_list()
+        page.show_create()
 
     def _continue_work(self, op_id: str, kind: str, has_open: bool) -> None:
         if kind == "reconcile":

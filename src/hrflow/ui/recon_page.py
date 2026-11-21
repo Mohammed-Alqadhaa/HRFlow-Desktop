@@ -41,7 +41,8 @@ from hrflow.ui.components import (
     toast,
 )
 from hrflow.ui.datefields import MonthField
-from hrflow.ui.ops_common import clear_layout, error_text
+from hrflow.ui.guards import RingCheckBox
+from hrflow.ui.ops_common import clear_layout, empty_card, error_text
 from hrflow.ui.ops_page import STATE_TONE, OperationCard, default_workspace
 from hrflow.ui.recon_common import ReconController
 from hrflow.ui.recon_deliver import DeliverablesStage
@@ -81,9 +82,13 @@ class CreateForm(Card):
         frow.addWidget(button(tr("ops.new.browse"), "ghost", "folder", on_click=self._browse))
         self.name = QLineEdit()
         self.name.setPlaceholderText(tr("recon.new.name_placeholder"))
+        self.saudi = RingCheckBox(tr("recon.new.saudi"))
+        self.saudi.setToolTip(tr("recon.opt.wage_rule_tip"))
+        self.saudi.setChecked(True)  # the usual Saudi setting; it can be changed under Matching
         form.addRow(label(tr("ops.new.period"), "muted"), self.period)
         form.addRow(label(tr("ops.new.folder"), "muted"), frow)
         form.addRow(label(tr("ops.new.name"), "muted"), self.name)
+        form.addRow(label("", "muted"), self.saudi)
         self.lay.addLayout(form)
         row = QHBoxLayout()
         row.addStretch(1)
@@ -104,8 +109,15 @@ class CreateForm(Card):
             return
         d = self.period.date()
         try:
+            from hrflow.ui.recon_match import WAGE_RULE
+
+            options = {"amount_rules": [dict(WAGE_RULE)]} if self.saudi.isChecked() else None
             op = self.ctl.recon.create_reconciliation(
-                f"{d.year():04d}-{d.month():02d}", folder, self.name.text().strip(), None, self.ctl.reviewer()
+                f"{d.year():04d}-{d.month():02d}",
+                folder,
+                self.name.text().strip(),
+                options,
+                self.ctl.reviewer(),
             )
         except Exception as exc:
             toast(self, error_text(exc), "error")
@@ -347,17 +359,17 @@ class ReconcilePage(QWidget):
         ctl = self.controller()
         clear_layout(self.cards)
         ops = ctl.store.operations((OperationKind.RECONCILE,))
+        self._empty = None
         if not ops:
-            empty = Card(padding=24, spacing=8)
-            empty.lay.addWidget(label(tr("recon.empty_title"), "title"))
-            empty.lay.addWidget(label(tr("recon.empty_text"), "muted", wrap=True))
-            empty.lay.addWidget(
-                button(tr("recon.new"), "primary", "plus", on_click=self.show_create),
-                0,
-                Qt.AlignmentFlag.AlignLeft,
+            # one way in: the header button is hidden while the list is empty
+            self.new_btn.hide()
+            self._empty = empty_card(
+                tr("recon.empty_title"), tr("recon.empty_text"), tr("recon.new"), self.show_create
             )
-            self.cards.addWidget(empty, 0, 0, 1, 2)
+            self.cards.addWidget(self._empty, 0, 0, 1, 2)
+            self.cards.setRowStretch(1, 1)
             return
+        self.new_btn.show()
         widgets: list[QWidget] = []
         for i, op in enumerate(ops):
             files = ctl.store.active_files(op.id)
@@ -369,13 +381,21 @@ class ReconcilePage(QWidget):
         self.cards.setRowStretch(len(ops) // 2 + 1, 1)
         motion.stagger_in(widgets, 35)
 
+    def _cancel_create(self) -> None:
+        clear_layout(self.create_host)
+        self.reload()
+
     def show_create(self) -> None:
         ctl = self.controller()
         if self.create_host.count():
             return
+        empty = getattr(self, "_empty", None)
+        if empty is not None:
+            empty.hide()  # the form takes its place; no second "new" button under it
+        self.new_btn.hide()
         form = CreateForm(ctl)
         form.created.connect(self._created)
-        form.cancelled.connect(lambda: clear_layout(self.create_host))
+        form.cancelled.connect(self._cancel_create)
         self.create_host.addWidget(form)
         motion.slide_fade_in(form, 0, 10, motion.NORMAL)
 

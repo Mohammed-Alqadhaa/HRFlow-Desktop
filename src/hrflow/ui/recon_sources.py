@@ -29,6 +29,7 @@ from hrflow.i18n import is_rtl, tr
 from hrflow.importers.loader import ImportRequest, file_sheets
 from hrflow.operations.model import ROLES, OperationKind
 from hrflow.operations.service import FileState, import_file
+from hrflow.reconcile.mapping import guess_system
 from hrflow.reconcile.schema import (
     AMOUNTS,
     COVERAGE,
@@ -47,6 +48,7 @@ from hrflow.ui.models import FrameModel
 from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.recon_common import ReconController
 from hrflow.ui.tables import DataTable
+from hrflow.ui.theme import set_props
 from hrflow.ui.widgets import FILE_FILTER, EncodingDialog, OptDate, RoleMapper, SheetPickDialog, compact_combo
 from hrflow.utils.text import isolate
 
@@ -82,6 +84,7 @@ class SourceCard(Card):
         self.ctl = ctl
         self.role = role
         self._loading = False
+        self.system_chosen = False
         self.setProperty("recon_role", role)
         n = SLOTS.index(role) + 1
         head = QHBoxLayout()
@@ -99,9 +102,11 @@ class SourceCard(Card):
         self.system.setMinimumWidth(300)
         self.system.currentIndexChanged.connect(self._system_changed)
         head.addWidget(self.system)
-        head.addStretch(1)
         self.status = Badge("", "info")
         head.addWidget(self.status)
+        self.confirmed = Badge("", "info")
+        head.addWidget(self.confirmed)
+        head.addStretch(1)
         self.lay.addLayout(head)
 
         facts = QHBoxLayout()
@@ -131,7 +136,9 @@ class SourceCard(Card):
             facts.addWidget(w)
             facts.addSpacing(6)
         facts.addStretch(1)
-        self.lay.addLayout(facts)
+        facts_box = QWidget()
+        facts_box.setLayout(facts)
+        self.facts_exp = Expander(tr("recon.source.details"), facts_box, expanded=False)
         self.owner.currentIndexChanged.connect(lambda _i: self._edited())
         self.coverage.currentIndexChanged.connect(lambda _i: self._edited())
         self.as_of.enabled.toggled.connect(lambda _on: self._edited())
@@ -156,9 +163,8 @@ class SourceCard(Card):
         for b in (self.choose_btn, self.accept_btn, self.remove_btn):
             row.addWidget(b)
         row.addStretch(1)
-        self.confirmed = Badge("", "info")
-        row.addWidget(self.confirmed)
         self.lay.addLayout(row)
+        self.lay.addWidget(self.facts_exp)
         # a confirmed mapping that changed is said out loud, with a way back (review finding D-01)
         self.change_notice = Banner(
             "review", "", action=tr("recon.map.undo"), on_action=lambda: self.undo.emit(role), closable=True
@@ -180,7 +186,6 @@ class SourceCard(Card):
         # what the data check found comes first: a wrong column must be seen before it is confirmed
         self.issues = QVBoxLayout()
         self.issues.setSpacing(2)
-        bl.addLayout(self.issues)
         grid = QGridLayout()
         grid.setHorizontalSpacing(18)
         grid.setColumnStretch(0, 1)
@@ -220,14 +225,15 @@ class SourceCard(Card):
         bl.addWidget(label(tr("recon.map.amount_note"), "caption", wrap=True))
         self.confirm = RingCheckBox(tr("recon.map.confirm"))
         self.confirm.toggled.connect(self._confirm_toggled)
-        bl.addWidget(self.confirm)
         self.read_title = label(tr("recon.map.read_as"), "subtitle")
         self.lay.addWidget(self.read_title)
+        self.lay.addLayout(self.issues)
         self.summary = QGridLayout()
         self.summary.setHorizontalSpacing(18)
         self.summary.setVerticalSpacing(4)
         self.summary.setColumnStretch(3, 1)  # values stay beside their column in both directions
         self.lay.addLayout(self.summary)
+        self.lay.addWidget(self.confirm)
         self.map_exp = Expander(tr("recon.map.change"), box, expanded=False)
         self.lay.addWidget(self.map_exp)
 
@@ -267,6 +273,8 @@ class SourceCard(Card):
                 self.info.setProperty("tip_fixed", True)
                 self.info.setToolTip(full + chr(10) + sf.path)
             self.choose_btn.setText(tr("ops.files.replace") if sf else tr("ops.files.choose"))
+            set_props(self.choose_btn, variant="ghost" if sf else "primary")
+            self.confirm.setVisible(ds is not None)
             self.accept_btn.setVisible(state.status == "changed")
             self.remove_btn.setVisible(sf is not None)
             text = ""
@@ -376,6 +384,7 @@ class SourceCard(Card):
     def _system_changed(self) -> None:
         if self._loading:
             return
+        self.system_chosen = True
         self._loading = True
         self.owner.setCurrentIndex(max(self.owner.findData(SYSTEMS[self.system.currentData()]), 0))
         self._loading = False
@@ -595,8 +604,11 @@ class SourcesStage(QScrollArea):
 
         def done(result: Any) -> None:
             ds, size, sha = result
+            system = described.system
+            if not card.system_chosen:  # the user did not choose: suggest from the headers
+                system = guess_system(ds.columns) or system
             self.ctl.recon.register_source(
-                op, role, req, ds, size, sha, self.ctl.reviewer(), described.system, described.name
+                op, role, req, ds, size, sha, self.ctl.reviewer(), system, described.name
             )
             self.ctl.datasets[role] = ds
             self.ctl.load_errors.pop(role, None)
@@ -604,7 +616,6 @@ class SourcesStage(QScrollArea):
             toast(self, tr("ops.files.imported", file=ds.label, rows=f"{ds.height:,}"), "success")
             self.ctl.notify()
             self.refresh()
-            card.map_exp.set_expanded(True)
 
         def failed(exc: BaseException) -> None:
             if isinstance(exc, EncodingConfirmationRequired):

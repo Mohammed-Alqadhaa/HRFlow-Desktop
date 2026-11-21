@@ -54,7 +54,7 @@ from hrflow.ui.components import (
 from hrflow.ui.datefields import MonthField
 from hrflow.ui.guards import SafeComboBox
 from hrflow.ui.ops_closing import ClosingStage
-from hrflow.ui.ops_common import OpsController, clear_layout, error_text
+from hrflow.ui.ops_common import OpsController, clear_layout, empty_card, error_text
 from hrflow.ui.ops_files import FilesStage
 from hrflow.ui.ops_output import OutputStage
 from hrflow.ui.ops_resolve import ResolutionCenter
@@ -634,17 +634,17 @@ class OperationsPage(QWidget):
         ctl = self.controller()
         clear_layout(self.cards)
         ops = ctl.store.operations(MONTHLY_KINDS)
+        self._empty = None
         if not ops:
-            empty = Card(padding=24, spacing=8)
-            empty.lay.addWidget(label(tr("ops.empty_title"), "title"))
-            empty.lay.addWidget(label(tr("ops.empty_text"), "muted", wrap=True))
-            empty.lay.addWidget(
-                button(tr("ops.new"), "primary", "plus", on_click=self.show_create),
-                0,
-                Qt.AlignmentFlag.AlignLeft,
+            # one way in: the header button is hidden while the list is empty
+            self.new_btn.hide()
+            self._empty = empty_card(
+                tr("ops.empty_title"), tr("ops.empty_text"), tr("ops.new"), self.show_create
             )
-            self.cards.addWidget(empty, 0, 0, 1, 2)
+            self.cards.addWidget(self._empty, 0, 0, 1, 2)
+            self.cards.setRowStretch(1, 1)
             return
+        self.new_btn.show()
         widgets: list[QWidget] = []
         for i, op in enumerate(ops):
             files = ctl.store.active_files(op.id)
@@ -658,13 +658,21 @@ class OperationsPage(QWidget):
         self.cards.setRowStretch(len(ops) // 2 + 1, 1)
         motion.stagger_in(widgets, 35)
 
+    def _cancel_create(self) -> None:
+        clear_layout(self.create_host)
+        self.reload()
+
     def show_create(self) -> None:
         ctl = self.controller()
         if self.create_host.count():
             return
+        empty = getattr(self, "_empty", None)
+        if empty is not None:
+            empty.hide()  # the form takes its place; no second "new" button under it
+        self.new_btn.hide()
         form = CreateForm(ctl, self.profiles.profiles() if self.profiles is not None else [])
         form.created.connect(self._created)
-        form.cancelled.connect(lambda: clear_layout(self.create_host))
+        form.cancelled.connect(self._cancel_create)
         self.create_host.addWidget(form)
         motion.slide_fade_in(form, 0, 10, motion.NORMAL)
 

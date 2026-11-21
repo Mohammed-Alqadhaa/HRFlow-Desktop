@@ -71,4 +71,16 @@ UI_UX: dict[str, tuple[str, str]] = {
     "rec.system_short.wage_protection": ("Wage protection", "حماية الأجور"),
     "rec.system_short.residency": ("Residency", "الإقامات"),
     "rec.field.name_short": ("Name", "الاسم"),
+    # WP3: Compare files setup
+    "recon.new.saudi": (
+        "Use the usual Saudi setting: social-insurance registered wage = basic + housing",
+        "تطبيق الإعداد السعودي المعتاد: الأجر المسجل في التأمينات = الأساسي + السكن",
+    ),
+    "recon.match.rules_title": ("Comparison rules", "قواعد المقارنة"),
+    "recon.opt.wage_rule_recommended": (
+        "Registered wage in social insurance = basic + housing (recommended in Saudi Arabia)",
+        "الأجر المسجل في التأمينات = الأساسي + السكن (موصى به في السعودية)",
+    ),
+    "recon.match.advanced": ("Advanced options", "خيارات متقدمة"),
+    "recon.source.details": ("Who holds it, who is in it, export date", "من يحتفظ به، ومن فيه، وتاريخ التصدير"),
 }
