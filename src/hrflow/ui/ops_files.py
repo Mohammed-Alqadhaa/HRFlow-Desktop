@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
 from hrflow.app.tasks import TASKS
 from hrflow.core.errors import EncodingConfirmationRequired
@@ -13,12 +13,13 @@ from hrflow.i18n import tr
 from hrflow.importers.loader import ImportRequest, file_sheets
 from hrflow.operations.model import ROLES
 from hrflow.operations.service import FileState, import_file
-from hrflow.ui import motion
+from hrflow.ui import dialogs, motion
 from hrflow.ui.components import Badge, Card, Expander, button, elide, label, toast
 from hrflow.ui.models import FrameModel
 from hrflow.ui.ops_common import OpsController, error_text
 from hrflow.ui.tables import DataTable
 from hrflow.ui.widgets import FILE_FILTER, EncodingDialog, MappingReviewCard, RoleMapper, SheetPickDialog
+from hrflow.utils.text import isolate
 
 STATUS_TONE = {"ok": "success", "changed": "error", "missing": "error", "none": "text3"}
 
@@ -98,17 +99,19 @@ class FileCard(Card):
             self.info.setText(tr("ops.files.none"))
         else:
             sheet = f" [{sf.sheet}]" if sf.sheet else ""
+            # name and size in view; the fingerprint, time and path are on the tooltip
             self.info.setText(
-                tr(
-                    "ops.files.info",
-                    file=sf.file_name + sheet,
-                    rows=f"{sf.rows:,}",
-                    cols=len(sf.columns),
-                    sha=sf.sha256[:12],
-                    when=sf.registered_at.replace("T", " "),
-                )
+                tr("files.info_short", file=isolate(sf.file_name + sheet), rows=sf.rows, cols=len(sf.columns))
             )
-            self.info.setToolTip(sf.path)
+            full = tr(
+                "ops.files.info",
+                file=isolate(sf.file_name + sheet),
+                rows=f"{sf.rows:,}",
+                cols=len(sf.columns),
+                sha=sf.sha256[:12],
+                when=sf.registered_at.replace("T", " "),
+            )
+            self.info.setToolTip(full + chr(10) + sf.path)
         self.choose_btn.setText(tr("ops.files.replace") if sf else tr("ops.files.choose"))
         self.accept_btn.setVisible(state.status == "changed")
         self.remove_btn.setVisible(sf is not None)
@@ -242,7 +245,7 @@ class FilesStage(QScrollArea):
         if self.ctl.busy:
             toast(self, tr("ops.busy"), "review")
             return
-        path, _ = QFileDialog.getOpenFileName(self, self.ctl.role_label(role), "", FILE_FILTER)
+        path = dialogs.open_file(self, self.ctl.role_label(role), "", FILE_FILTER)
         if not path:
             return
         try:

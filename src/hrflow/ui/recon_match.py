@@ -23,6 +23,7 @@ from hrflow.reconcile.engine import Entity, ReconResult
 from hrflow.reconcile.schema import ID_TYPES
 from hrflow.ui import motion, theme
 from hrflow.ui.components import Card, MetricTile, Segmented, button, label, toast
+from hrflow.ui.guards import RingCheckBox
 from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.recon_common import ReconController
 from hrflow.ui.tables import DataTable
@@ -139,7 +140,7 @@ class MatchingStage(QScrollArea):
         keys.addWidget(label(tr("recon.match.link_by"), "muted"))
         self.keys: dict[str, QCheckBox] = {}
         for t in ID_TYPES:
-            cb = QCheckBox(tr(f"rec.id.{t}"))
+            cb = RingCheckBox(tr(f"rec.id.{t}"))
             self.keys[t] = cb
             keys.addWidget(cb)
         keys.addStretch(1)
@@ -149,11 +150,11 @@ class MatchingStage(QScrollArea):
         grid.setVerticalSpacing(6)
         self.toggles: dict[str, QCheckBox] = {}
         for i, k in enumerate(TOGGLES):
-            cb = QCheckBox(tr(f"recon.opt.{k}"))
+            cb = RingCheckBox(tr(f"recon.opt.{k}"))
             cb.setToolTip(tr(f"recon.opt.{k}_tip"))
             self.toggles[k] = cb
             grid.addWidget(cb, i // 2, i % 2)
-        self.wage_rule = QCheckBox(tr("recon.opt.wage_rule"))
+        self.wage_rule = RingCheckBox(tr("recon.opt.wage_rule"))
         self.wage_rule.setToolTip(tr("recon.opt.wage_rule_tip"))
         grid.addWidget(self.wage_rule, 2, 0, 1, 2)
         tol = QHBoxLayout()

@@ -7,9 +7,6 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QCheckBox,
-    QComboBox,
-    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QInputDialog,
@@ -18,7 +15,6 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QScrollArea,
-    QSpinBox,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -29,8 +25,9 @@ from hrflow.app.history import History
 from hrflow.app.tasks import TASK_ICONS, TASKS
 from hrflow.i18n import tr
 from hrflow.profiles.store import ProfileStore
-from hrflow.ui import icons
+from hrflow.ui import dialogs, icons
 from hrflow.ui.components import Card, EmptyState, Segmented, button, label, page_header, section_head, toast
+from hrflow.ui.guards import RingCheckBox, SafeComboBox, SafeSpinBox
 from hrflow.ui.paint import IconChip
 from hrflow.ui.widgets import show_error
 from hrflow.utils.appdirs import app_data_dir, log_dir
@@ -175,7 +172,7 @@ class ProfilesPage(QWidget):
             self.changed.emit()
 
     def import_(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, tr("profiles.import"), "", "HRFlow workflow (*.json)")
+        path = dialogs.open_file(self, tr("profiles.import"), "", "HRFlow workflow (*.json)")
         if path:
             try:
                 self.store.import_from(Path(path))
@@ -189,9 +186,7 @@ class ProfilesPage(QWidget):
         if not pid:
             return
         p = self.store.get(pid)
-        path, _ = QFileDialog.getSaveFileName(
-            self, tr("profiles.export"), f"{p.name}.json", "HRFlow workflow (*.json)"
-        )
+        path = dialogs.save_file(self, tr("profiles.export"), f"{p.name}.json", "HRFlow workflow (*.json)")
         if path:
             try:
                 self.store.export_to(pid, Path(path))
@@ -246,17 +241,17 @@ class SettingsPage(QWidget):
         card = Card(padding=18, spacing=12)
         card.lay.addLayout(section_head(tr("settings.appearance"), "", "edit", "violet"))
         f = _form()
-        self.lang = QComboBox()
+        self.lang = SafeComboBox()
         self.lang.addItem("English", "en")
         self.lang.addItem("العربية", "ar")
         self.lang.setCurrentIndex(max(self.lang.findData(settings.language), 0))
         f.addRow(label(tr("settings.language"), "muted"), self.lang)
-        self.theme = QComboBox()
+        self.theme = SafeComboBox()
         self.theme.addItem(tr("settings.dark"), "dark")
         self.theme.addItem(tr("settings.light"), "light")
         self.theme.setCurrentIndex(max(self.theme.findData(settings.theme), 0))
         f.addRow(label(tr("settings.theme"), "muted"), self.theme)
-        self.motion = QCheckBox(tr("settings.reduce_motion"))
+        self.motion = RingCheckBox(tr("settings.reduce_motion"))
         self.motion.setChecked(settings.reduce_motion)
         f.addRow(label(tr("settings.motion"), "muted"), self.motion)
         card.lay.addLayout(f)
@@ -266,13 +261,13 @@ class SettingsPage(QWidget):
         card = Card(padding=18, spacing=12)
         card.lay.addLayout(section_head(tr("settings.reports_files"), "", "export", "accent"))
         f = _form()
-        self.report_lang = QComboBox()
+        self.report_lang = SafeComboBox()
         self.report_lang.addItem(tr("settings.same_as_ui"), "auto")
         self.report_lang.addItem("English", "en")
         self.report_lang.addItem("العربية", "ar")
         self.report_lang.setCurrentIndex(max(self.report_lang.findData(settings.report_language), 0))
         f.addRow(label(tr("settings.report_language"), "muted"), self.report_lang)
-        self.numbers = QCheckBox(tr("export.numbers"))
+        self.numbers = RingCheckBox(tr("export.numbers"))
         self.numbers.setChecked(settings.write_numbers_as_numbers)
         f.addRow(label(tr("settings.excel_values"), "muted"), self.numbers)
         out_row = QHBoxLayout()
@@ -282,7 +277,7 @@ class SettingsPage(QWidget):
         out_row.addWidget(self.out_dir, 1)
         out_row.addWidget(button(tr("settings.browse"), None, "folder", on_click=self._browse))
         f.addRow(label(tr("settings.output_dir"), "muted"), out_row)
-        self.max_mb = QSpinBox()
+        self.max_mb = SafeSpinBox()
         self.max_mb.setRange(1, 4096)
         self.max_mb.setSuffix(" MB")
         self.max_mb.setValue(settings.max_file_mb)
@@ -293,7 +288,7 @@ class SettingsPage(QWidget):
         # Privacy
         card = Card(padding=18, spacing=12)
         card.lay.addLayout(section_head(tr("settings.privacy"), "", "shield", "success"))
-        self.keep_history = QCheckBox(tr("settings.keep_history"))
+        self.keep_history = RingCheckBox(tr("settings.keep_history"))
         self.keep_history.setChecked(settings.keep_history)
         row = QHBoxLayout()
         row.addWidget(self.keep_history, 1)
@@ -329,7 +324,7 @@ class SettingsPage(QWidget):
             self.profiles_page.reload()
 
     def _browse(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, tr("settings.output_dir"), self.out_dir.text())
+        d = dialogs.folder(self, tr("settings.output_dir"), self.out_dir.text())
         if d:
             self.out_dir.setText(d)
             self._save()

@@ -16,8 +16,6 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelInd
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QCheckBox,
-    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLineEdit,
@@ -31,8 +29,9 @@ from hrflow.operations.closing import _xlsx
 from hrflow.operations.model import Action, CaseState
 from hrflow.operations.store import OperationStore
 from hrflow.reconcile.package import field_label
-from hrflow.ui import icons, motion, theme
+from hrflow.ui import dialogs, icons, motion, theme
 from hrflow.ui.components import Badge, Card, Expander, Segmented, button, label, page_header, toast
+from hrflow.ui.guards import RingCheckBox
 from hrflow.ui.ops_resolve import STATE_TONE
 from hrflow.ui.tables import DataTable
 from hrflow.ui.widgets import OptDate, compact_combo
@@ -208,7 +207,7 @@ class InboxPage(QWidget):
         self.operation.setMinimumWidth(220)
         self.operation.currentIndexChanged.connect(lambda _i: self.reload())
         bar.addWidget(self.operation)
-        self.critical = QCheckBox(tr("inbox.critical_only"))
+        self.critical = RingCheckBox(tr("inbox.critical_only"))
         self.critical.toggled.connect(lambda _on: self.reload())
         bar.addWidget(self.critical)
         self.search = QLineEdit()
@@ -478,7 +477,7 @@ class InboxPage(QWidget):
 
     def export(self) -> None:
         default = str(Path(self.settings.default_output_dir or Path.home()) / "HRFlow_Action_List.xlsx")
-        path, _ = QFileDialog.getSaveFileName(self, tr("inbox.export"), default, "Excel (*.xlsx)")
+        path = dialogs.save_file(self, tr("inbox.export"), default, "Excel (*.xlsx)")
         if not path:
             return
         try:

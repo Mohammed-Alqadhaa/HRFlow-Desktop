@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
-    QRadioButton,
     QScrollArea,
     QSplitter,
     QVBoxLayout,
@@ -34,10 +33,19 @@ from hrflow.operations import cases as C
 from hrflow.operations.model import Action, Case, CaseState, Correction, allowed
 from hrflow.operations.store import StaleVersionError
 from hrflow.ui import icons, motion, theme
-from hrflow.ui.components import Badge, Card, button, divider, label, toast
+from hrflow.ui.components import Badge, Card, FieldMessage, button, divider, label, toast
+from hrflow.ui.guards import RingRadio
 from hrflow.ui.ops_common import OpsController, clear_layout, error_text
 from hrflow.ui.tables import DataTable
 
+VALUE_ERRORS = {
+    "err.ops_value_required",
+    "err.ops_bad_amount",
+    "err.ops_amount_decimals",
+    "err.ops_id_exists",
+    "err.ops_same_value",
+    "err.ops_bad_time",
+}
 STATE_TONE = {
     CaseState.OPEN: "error",
     CaseState.UNDER_REVIEW: "review",
@@ -252,13 +260,15 @@ class CaseDetails(QScrollArea):
             self.value.textChanged.connect(self._preview_impact)
             box.lay.addWidget(label(tr("ops.res.new_value"), "caption"))
             box.lay.addWidget(self.value)
+            self.value_msg = FieldMessage()
+            box.lay.addWidget(self.value_msg)
             self.impact = label("", "caption", wrap=True)
             box.lay.addWidget(self.impact)
         if can_propose and case.correction == Correction.RETAIN:
             box.lay.addWidget(label(tr("ops.res.keep_which"), "caption"))
             self.retain_group = QButtonGroup(box)
             for r in case.rows:
-                rb = QRadioButton(self._row_summary(case, r))
+                rb = RingRadio(self._row_summary(case, r))
                 rb.setProperty("row", r)
                 rb.setChecked(case.retain_row == r)
                 self.retain_group.addButton(rb)
@@ -267,6 +277,8 @@ class CaseDetails(QScrollArea):
         self.reason = QLineEdit()
         self.reason.setPlaceholderText(tr("ops.res.reason_placeholder"))
         box.lay.addWidget(self.reason)
+        self.reason_msg = FieldMessage()
+        box.lay.addWidget(self.reason_msg)
         buttons: list[Any] = []
 
         def add(action: Action, key: str, variant: str = "ghost") -> None:
@@ -396,9 +408,13 @@ class CaseDetails(QScrollArea):
             self.decided.emit(case.id)
             return
         except C.DecisionError as exc:
-            toast(self, exc.user_message(), "error")
-            if action in (Action.PROPOSE, Action.DEFER, Action.EXCEPTION, Action.CONFIRM, Action.REJECT):
-                self.reason.setFocus()
+            # beside the field it is about, until the user changes that field (review finding UX-04)
+            if exc.key == "err.ops_reason_required":
+                self.reason_msg.show_for(self.reason, exc.user_message())
+            elif exc.key in VALUE_ERRORS and self.value is not None:
+                self.value_msg.show_for(self.value, exc.user_message())
+            else:
+                toast(self, exc.user_message(), "error")
             return
         except Exception as exc:  # pragma: no cover - shown to the user, never hidden
             toast(self, error_text(exc), "error")

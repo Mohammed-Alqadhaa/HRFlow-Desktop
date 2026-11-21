@@ -6,8 +6,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QUrl, Signal
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLineEdit, QScrollArea, QVBoxLayout, QWidget
 
 from hrflow.i18n import language, tr
@@ -26,6 +25,7 @@ from hrflow.operations.closing import (
 from hrflow.operations.model import Action, CaseState
 from hrflow.ui import motion
 from hrflow.ui.components import Badge, Card, Expander, button, icon_label, label, toast
+from hrflow.ui.files_panel import FileList, show_in_folder
 from hrflow.ui.ops_common import OpsController, clear_layout, error_text
 
 ICON = {
@@ -289,13 +289,8 @@ class ClosingStage(QScrollArea):
         def done(pkg: Any) -> None:
             self.ctl.notify()
             if pkg.status == "valid":
-                toast(
-                    self,
-                    tr("ops.cl.prepared", folder=Path(pkg.folder).name),
-                    "success",
-                    tr("ops.cl.open_folder"),
-                    partial(_open_folder, pkg.folder),
-                )
+                # the files are listed on this page: nothing opens elsewhere (D-03)
+                toast(self, tr("ops.cl.prepared", folder=Path(pkg.folder).name), "success")
             else:
                 toast(self, tr("ops.cl.invalid", folder=Path(pkg.folder).name), "error")
             self.evaluate()
@@ -336,14 +331,8 @@ class ClosingStage(QScrollArea):
                 row.addWidget(Badge(tr("ops.cl.pkg_stale"), "review"))
             row.addStretch(1)
             exists = Path(p.folder).is_dir()
-            ob = button(
-                tr("ops.cl.open_folder"),
-                "link",
-                on_click=partial(_open_folder, p.folder),
-            )
-            ob.setEnabled(exists)
-            row.addWidget(ob)
             box.addLayout(row)
+            box.addWidget(FileList(p.folder, [a["file_name"] for a in self.ctl.store.artifacts(p.id)]))
             steps = p.verification.get("steps", [])
             detail = QWidget()
             dl = QVBoxLayout(detail)
@@ -368,4 +357,4 @@ class ClosingStage(QScrollArea):
 
 
 def _open_folder(folder: str) -> None:
-    QDesktopServices.openUrl(QUrl.fromLocalFile(folder))
+    show_in_folder(folder)

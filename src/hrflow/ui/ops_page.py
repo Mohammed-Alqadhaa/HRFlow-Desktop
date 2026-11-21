@@ -13,9 +13,6 @@ from typing import Any
 
 from PySide6.QtCore import QDate, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QComboBox,
-    QDateEdit,
-    QFileDialog,
     QFormLayout,
     QFrame,
     QGridLayout,
@@ -42,7 +39,7 @@ from hrflow.operations.model import (
 )
 from hrflow.operations.service import OPTION_IDS
 from hrflow.operations.store import OperationStore
-from hrflow.ui import icons, motion
+from hrflow.ui import dialogs, icons, motion
 from hrflow.ui.components import (
     Badge,
     Card,
@@ -54,6 +51,8 @@ from hrflow.ui.components import (
     page_header,
     toast,
 )
+from hrflow.ui.datefields import MonthField
+from hrflow.ui.guards import SafeComboBox
 from hrflow.ui.ops_closing import ClosingStage
 from hrflow.ui.ops_common import OpsController, clear_layout, error_text
 from hrflow.ui.ops_files import FilesStage
@@ -164,9 +163,7 @@ class CreateForm(Card):
         form = QFormLayout()
         form.setHorizontalSpacing(14)
         form.setVerticalSpacing(10)
-        self.period = QDateEdit()
-        self.period.setDisplayFormat("MMMM yyyy")
-        self.period.setCalendarPopup(False)
+        self.period = MonthField()  # the month by its name, in the interface language (D-20)
         today = QDate.currentDate()
         self.period.setDate(QDate(today.year(), today.month(), 1).addMonths(-1))
         self.kind = Segmented()
@@ -179,7 +176,7 @@ class CreateForm(Card):
         frow.addWidget(browse)
         self.name = QLineEdit()
         self.name.setPlaceholderText(tr("ops.new.name_placeholder"))
-        self.workflow = QComboBox()
+        self.workflow = SafeComboBox()
         self.workflow.addItem(tr("ops.new.no_workflow"), None)
         self._workflows = workflows
         self.kind.changed.connect(lambda _k: self._fill_workflows())
@@ -207,7 +204,7 @@ class CreateForm(Card):
                 self.workflow.addItem(p.name, p.id)
 
     def _browse(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, tr("ops.new.folder"), self.folder.text())
+        d = dialogs.folder(self, tr("ops.new.folder"), self.folder.text())
         if d:
             self.folder.setText(d)
 

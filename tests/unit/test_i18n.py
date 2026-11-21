@@ -46,7 +46,7 @@ def test_placeholders_match_between_languages():
     bad = [
         k
         for k, (en, ar) in {**UI, **FINDINGS}.items()
-        if set(re.findall(r"\{(\w+)\}", en)) != set(re.findall(r"\{(\w+)\}", ar))
+        if set(re.findall(r"\{(\w+)(?::\w+)?\}", en)) != set(re.findall(r"\{(\w+)(?::\w+)?\}", ar))
     ]
     assert bad == []
 
@@ -55,7 +55,10 @@ def test_arabic_texts_are_arabic():
     not_arabic = [
         k
         for k, (_en, ar) in {**UI, **FINDINGS}.items()
-        if ar and not re.search("[؀-ۿ]", ar) and not k.startswith(("app.error_title",))
+        if ar
+        and not re.search("[؀-ۿ]", ar)
+        and re.search("[A-Za-z]", re.sub(r"\{[^}]*\}", "", ar))  # pure "{a} · {b}" layouts need no words
+        and not k.startswith(("app.error_title",))
     ]
     assert not_arabic == []
 

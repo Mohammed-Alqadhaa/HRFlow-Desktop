@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QDate, Qt
+from PySide6.QtCore import QDate, QRect, Qt
 from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QMessageBox, QPushButton, QWidget
 
 from hrflow.app.history import History
@@ -355,14 +355,12 @@ def test_review_one_case_at_a_time(qtbot, tmp_path: Path, monkeypatch) -> None:
     # no answer is chosen in advance, the save button is off until one is, and the queue stays out of the way
     assert not any(c.radio.isChecked() for c in d.cards.values())
     assert not focus.save_btn.isEnabled() and not focus.rail.isVisible()
-    # one Details fold, closed: sources, the note, follow-up and history are inside it
+    # one Details fold, closed: sources, follow-up and history are inside it
     QApplication.processEvents()  # Qt shows newly built widgets on the next event loop pass
-    assert not d.details_box.is_expanded() and not d.reason.isVisibleTo(d)
+    assert not d.details_box.is_expanded()
     assert all(not lab.isVisibleTo(d) for lab in d.findChildren(QLabel) if lab.property("focus_detail"))
-    d.details_box.set_expanded(True)
-    assert d.reason.isVisibleTo(d)
-    d.details_box.set_expanded(False)
-    qtbot.waitUntil(lambda: not d.reason.isVisibleTo(d), timeout=3000)
+    # the reason is not hidden in Details: it appears under the answers once one is chosen (UX-05)
+    assert not d.reason.isVisibleTo(d)
     assert focus.queue_btn.text() == tr("focus.queue_btn")
     focus.save_btn.click()
     assert ctl.store.case(pay.id).state == CaseState.OPEN
@@ -370,10 +368,23 @@ def test_review_one_case_at_a_time(qtbot, tmp_path: Path, monkeypatch) -> None:
     _choose(d, "right:s2")
     assert d.cards["right:s2"].caption.isVisible() and "corrected copy" in d.cards["right:s2"].caption.text()
     assert not d.cards["both"].caption.isVisible()
+    assert d.reason.isVisibleTo(d) and not d.details_box.is_expanded()
+    assert d.reason_label.text() == tr("focus.reason_required")  # said before saving, not after
     assert focus.save_btn.isEnabled()
     focus.save_btn.click()  # a reason is required for a pay change
     assert ctl.store.case(pay.id).state == CaseState.OPEN
+    # the message stays under the reason field, outlines it, and does not cover the buttons (UX-04)
+    QApplication.processEvents()
+    assert d.reason_msg.isVisible() and d.reason_msg.text.text() == tr("err.ops_reason_required")
+    assert d.reason.property("error") is True
+    qtbot.wait(50)  # the page scrolls to the field once laid out
+    top_left = d.reason.mapTo(d.viewport(), d.reason.rect().topLeft())
+    assert d.viewport().rect().intersects(QRect(top_left, d.reason.size()))  # the field is on screen
+    qtbot.wait(3500)  # the old toast was gone after about two seconds
+    assert d.reason_msg.isVisible()
     d.reason.setText("Raise approved from 1 October")
+    d.reason.textEdited.emit(d.reason.text())
+    assert not d.reason_msg.isVisible() and d.reason.property("error") is False
     focus.save_btn.click()
     saved = ctl.store.case(pay.id)
     assert saved.state == CaseState.PROPOSED and saved.target_role == "s1" and saved.proposed_value == "12500"

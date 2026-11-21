@@ -10,10 +10,7 @@ from PySide6.QtCore import QSize, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QButtonGroup,
-    QCheckBox,
-    QComboBox,
     QDialog,
-    QFileDialog,
     QFormLayout,
     QGridLayout,
     QHBoxLayout,
@@ -31,8 +28,9 @@ from hrflow.i18n import language, tr, value_text
 from hrflow.reports.exporter import export_result
 from hrflow.reports.localize import localize_value, table_title
 from hrflow.reports.review import build_review
-from hrflow.ui import icons
+from hrflow.ui import dialogs, icons
 from hrflow.ui.components import Banner, Card, Expander, MetricTile, button, label, toast
+from hrflow.ui.guards import RingCheckBox, SafeComboBox
 from hrflow.ui.widgets import show_error
 from hrflow.ui.workers import Worker, start
 from hrflow.utils.paths import suggest_output_name, unique_path
@@ -169,21 +167,21 @@ class PreExportDialog(QDialog):
         self.options_card.lay.addWidget(self.tables)
         self.csv_label = label(tr("export.csv_table"), "caption")
         self.options_card.lay.addWidget(self.csv_label)
-        self.csv_table = QComboBox()
+        self.csv_table = SafeComboBox()
         for o in result.outputs:
             self.csv_table.addItem(table_title(o.key), o.key)
         self.csv_table.addItem(tr("sheet.findings"), "findings")
         self.options_card.lay.addWidget(self.csv_table)
         opts = QHBoxLayout()
         opts.addWidget(label(tr("export.language"), "caption"))
-        self.lang = QComboBox()
+        self.lang = SafeComboBox()
         self.lang.addItem("English", "en")
         self.lang.addItem("العربية", "ar")
         rep_lang = settings.report_language if settings.report_language != "auto" else language()
         self.lang.setCurrentIndex(max(self.lang.findData(rep_lang), 0))
         opts.addWidget(self.lang)
         opts.addStretch(1)
-        self.numbers = QCheckBox(tr("export.numbers"))
+        self.numbers = RingCheckBox(tr("export.numbers"))
         self.numbers.setChecked(settings.write_numbers_as_numbers)
         opts.addWidget(self.numbers)
         self.options_card.lay.addLayout(opts)
@@ -249,7 +247,7 @@ def run_export(
         folder = str(Path.home() / "Documents")
     suggested = unique_path(Path(folder) / suggest_output_name(src, tr("task." + result.task, "en"), ext))
     filt = {".xlsx": "Excel (*.xlsx)", ".csv": "CSV (*.csv)", ".pdf": "PDF (*.pdf)"}[ext]
-    path, _ = QFileDialog.getSaveFileName(parent, tr("export.save_as"), str(suggested), filt)
+    path = dialogs.save_file(parent, tr("export.save_as"), str(suggested), filt)
     if not path:
         return
     if not path.lower().endswith(ext):

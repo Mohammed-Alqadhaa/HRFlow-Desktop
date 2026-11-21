@@ -8,7 +8,7 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "IMPORT_NO_DATA": ("The sheet contains no data.", "لا تحتوي الورقة على أي بيانات."),
     "IMPORT_ROWS_ABOVE_HEADER": ("{count} title row(s) above the header (row {header_row}) were not treated as data.", "تم تجاهل {count} صف عنوان فوق صف الرؤوس (الصف {header_row}) ولم تُعامل كبيانات."),
     "IMPORT_TRAILING_EMPTY": ("{count} empty row(s) at the end of the sheet were ignored.", "تم تجاهل {count} صفًا فارغًا في نهاية الورقة."),
-    "IMPORT_DATA_BEYOND_HEADER": ("{count} column(s) contain data but have no header; they were given generic names.", "يوجد {count} عمود يحتوي بيانات دون عنوان؛ تم إعطاؤه اسمًا عامًا."),
+    "IMPORT_DATA_BEYOND_HEADER": ("{count} column(s) contain data but have no header; they were given generic names.", "أعمدة فيها بيانات دون عنوان: {count:column}؛ أُعطيت أسماء عامة."),
     "IMPORT_MACROS_IGNORED": ("The workbook contains macros. They were not run; only cell values were read.", "يحتوي المصنف على وحدات ماكرو. لم يتم تشغيلها؛ تمت قراءة قيم الخلايا فقط."),
     "IMPORT_EXTERNAL_LINKS_IGNORED": ("The workbook links to other files. Links were not followed; stored values were read.", "يحتوي المصنف على روابط لملفات أخرى. لم يتم فتح الروابط؛ تمت قراءة القيم المحفوظة."),
     "CSV_MULTILINE_VALUE": ("{count} record(s) contain multi-line text inside quotes (first at row {first_row}). The file structure was checked and every record lines up with the header.", "يوجد {count} سجل يحتوي على نص متعدد الأسطر داخل علامات الاقتباس (أولها في الصف {first_row}). تم فحص بنية الملف وكل السجلات متوافقة مع العنوان."),
@@ -48,7 +48,7 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "OUTLIER": ("\"{column}\" is far outside the typical range of this column ({low} to {high}).", "القيمة في \"{column}\" بعيدة جدًا عن النطاق المعتاد لهذا العمود ({low} إلى {high})."),
     # cleaning
     "CONFLICTING_RECORD": ("The same ID (\"{id_column}\") appears with different values in \"{column}\".", "نفس الرقم (\"{id_column}\") يظهر بقيم مختلفة في \"{column}\"."),
-    "SAME_NAME_DIFFERENT_ID": ("This name appears under {count} different employee IDs ({ids}). Usually different people - check for a duplicated identity.", "هذا الاسم يظهر بـ {count} أرقام موظفين مختلفة ({ids}). غالبًا أشخاص مختلفون - تحقق من عدم تكرار الهوية."),
+    "SAME_NAME_DIFFERENT_ID": ("This name appears under {count} different employee IDs ({ids}). Usually different people - check for a duplicated identity.", "هذا الاسم يظهر تحت أرقام موظفين مختلفة ({ids}): {count:number}. غالبًا أشخاص مختلفون - تحقق من عدم تكرار الهوية."),
     "DEPARTMENT_VARIANT": ("\"{value}\" ({count} rows) looks like a spelling variant of \"{suggested}\". Not changed - add a mapping if they are the same.", "\"{value}\" ({count} صف) يبدو تهجئة مختلفة لـ \"{suggested}\". لم يتم التغيير - أضف ربطًا إذا كانا نفس الإدارة."),
     # comparison
     "MISSING_KEY": ("The matching key ({columns}) is empty, so the record cannot be compared.", "مفتاح المطابقة ({columns}) فارغ، لذلك لا يمكن مقارنة السجل."),

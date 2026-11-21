@@ -15,7 +15,6 @@ from typing import Any
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
-    QComboBox,
     QFrame,
     QHBoxLayout,
     QInputDialog,
@@ -56,6 +55,7 @@ from hrflow.ui.components import (
     toast,
 )
 from hrflow.ui.export_dialog import run_export
+from hrflow.ui.guards import SafeComboBox
 from hrflow.ui.inspector import Inspector
 from hrflow.ui.merge_panel import MergePanel
 from hrflow.ui.models import ROW_HEADER, FindingsModel, FrameModel
@@ -306,11 +306,11 @@ class TaskPanel(QWidget):
         self.views.add("changes", tr("view.changes"), "edit")
         self.views.changed.connect(self.set_view)
         bar.addWidget(self.views)
-        self.source_combo = QComboBox()
+        self.source_combo = SafeComboBox()
         self.source_combo.setVisible(False)
         self.source_combo.currentIndexChanged.connect(self._source_changed)
         bar.addWidget(self.source_combo)
-        self.output_combo = QComboBox()
+        self.output_combo = SafeComboBox()
         self.output_combo.setVisible(False)
         self.output_combo.currentIndexChanged.connect(self._output_changed)
         bar.addWidget(self.output_combo)

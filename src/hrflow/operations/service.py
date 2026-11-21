@@ -125,8 +125,9 @@ class OperationService:
         end = dt.date(y, m, calendar.monthrange(y, m)[1])
         if not name:
             from hrflow.i18n import tr
+            from hrflow.i18n.dates import month_year
 
-            name = tr("ops.default_name", period=start.strftime("%B %Y"), kind=tr(f"ops.kind.{kind}"))
+            name = tr("ops.default_name", period=month_year(start), kind=tr(f"ops.kind.{kind}"))
         Path(workspace).mkdir(parents=True, exist_ok=True)
         return self.store.create_operation(
             name, kind, period, start.isoformat(), end.isoformat(), str(workspace), options or {}, entered_by

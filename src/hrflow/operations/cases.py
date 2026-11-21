@@ -452,6 +452,15 @@ def validate_value(
     return v
 
 
+def reason_needed(action: Action, case: Case) -> bool:
+    """Whether a decision must carry a reason (the screens say so before the user saves)."""
+    return (
+        action in (Action.PROPOSE, Action.DEFER, Action.EXCEPTION, Action.REJECT, Action.REOPEN)
+        or (action == Action.CONFIRM and case.critical)
+        or action == Action.NOTE
+    )
+
+
 def decide(
     store: OperationStore,
     case_id: str,
@@ -506,12 +515,7 @@ def decide(
                 proposed = validate_value(case, value or "", max_decimals, existing_ids)
                 if case.original_value is not None and proposed == (case.original_value or "").strip():
                     raise DecisionError("err.ops_same_value")
-        needs_reason = (
-            action in (Action.PROPOSE, Action.DEFER, Action.EXCEPTION, Action.REJECT, Action.REOPEN)
-            or (action == Action.CONFIRM and case.critical)
-            or action == Action.NOTE
-        )
-        if needs_reason and not reason:
+        if reason_needed(action, case) and not reason:
             raise DecisionError("err.ops_reason_required")
         if action == Action.EXCEPTION:
             if case.critical:

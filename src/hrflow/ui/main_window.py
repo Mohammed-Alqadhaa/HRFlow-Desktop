@@ -31,7 +31,6 @@ from PySide6.QtGui import (
     QShortcut,
 )
 from PySide6.QtWidgets import (
-    QFileDialog,
     QFrame,
     QGraphicsDropShadowEffect,
     QHBoxLayout,
@@ -51,9 +50,10 @@ from hrflow.app.history import History, RunRecord
 from hrflow.app.tasks import GROUPS, TASK_ICONS, TASKS, group_of
 from hrflow.i18n import is_rtl, tr
 from hrflow.profiles.store import Profile, ProfileStore
-from hrflow.ui import icons, motion, theme
+from hrflow.ui import dialogs, icons, motion, theme
 from hrflow.ui.components import icon_button
 from hrflow.ui.dashboard import Dashboard
+from hrflow.ui.guards import RingButton
 from hrflow.ui.inbox_page import OPEN_STATES, InboxPage
 from hrflow.ui.nav import Sidebar
 from hrflow.ui.ops_page import OperationsPage
@@ -160,7 +160,7 @@ class TopBar(QWidget):
         sl.setSpacing(2)
         self.theme_btns: dict[str, QPushButton] = {}
         for name, icon_name, tip in (("light", "sun", "top.theme_light"), ("dark", "moon", "top.theme_dark")):
-            b = QPushButton()
+            b = RingButton()
             b.setProperty("variant", "segment")
             b.setCheckable(True)
             b.setChecked(theme.current() == name)
@@ -268,6 +268,18 @@ class CommandPalette(QFrame):
                 self.hide()
                 return True
         return super().eventFilter(obj, e)
+
+
+def carry_window(old: QWidget, new: QWidget) -> None:
+    """Give a rebuilt window the size, place and state of the one it replaces (review finding D-43).
+
+    Copying ``geometry()`` of a maximized window made the maximized size the window's normal size, so
+    after a language or theme switch the window could no longer be made smaller by its edges.
+    ``saveGeometry`` keeps the normal size and the maximized state apart.
+    """
+    new.restoreGeometry(old.saveGeometry())
+    if old.isMaximized() and not new.isMaximized():
+        new.setWindowState(new.windowState() | Qt.WindowState.WindowMaximized)
 
 
 class MainWindow(QMainWindow):
@@ -483,7 +495,7 @@ class MainWindow(QMainWindow):
     def inspect_file(self, path: str | None = None) -> None:
         panel = self.open_task("inspect")
         if path is None:
-            path, _ = QFileDialog.getOpenFileName(self, tr("dash.inspect_title"), "", FILE_FILTER)
+            path = dialogs.open_file(self, tr("dash.inspect_title"), "", FILE_FILTER)
         if path:
             panel.start_with({"data": [{"path": path}]})
 
@@ -499,13 +511,9 @@ class MainWindow(QMainWindow):
             if files is not None:
                 paths = files.get(slot.id, [])
             elif slot.multiple:
-                paths, _ = QFileDialog.getOpenFileNames(
-                    self, f"{profile.name} — {tr(slot.label)}", "", FILE_FILTER
-                )
+                paths = dialogs.open_files(self, f"{profile.name} — {tr(slot.label)}", "", FILE_FILTER)
             else:
-                p, _ = QFileDialog.getOpenFileName(
-                    self, f"{profile.name} — {tr(slot.label)}", "", FILE_FILTER
-                )
+                p = dialogs.open_file(self, f"{profile.name} — {tr(slot.label)}", "", FILE_FILTER)
                 paths = [p] if p else []
             if not paths:
                 if slot.required:

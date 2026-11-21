@@ -15,7 +15,6 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QFileDialog,
     QFormLayout,
     QFrame,
     QHBoxLayout,
@@ -45,8 +44,9 @@ from hrflow.operations.bridge import (
 )
 from hrflow.operations.closing import active_profile, output_role
 from hrflow.operations.output import ProposedOutput
-from hrflow.ui import motion
+from hrflow.ui import dialogs, motion
 from hrflow.ui.components import Badge, Card, Segmented, Stepper, button, label, toast
+from hrflow.ui.guards import RingCheckBox, SafeComboBox
 from hrflow.ui.models import FrameModel
 from hrflow.ui.ops_common import OpsController, clear_layout, error_text
 from hrflow.ui.tables import DataTable
@@ -81,7 +81,7 @@ class BridgeEditor(Card):
         self.name = QLineEdit()
         self.dest = QLineEdit()
         self.dest.setPlaceholderText(tr("ops.br.dest_placeholder"))
-        self.fmt = QComboBox()
+        self.fmt = SafeComboBox()
         self.fmt.addItem("Excel (.xlsx)", "xlsx")
         self.fmt.addItem("CSV (.csv)", "csv")
         self.keys = QLineEdit()
@@ -132,7 +132,7 @@ class BridgeEditor(Card):
         r = self.table.rowCount()
         self.table.insertRow(r)
         self.table.setItem(r, 0, QTableWidgetItem(col.name))
-        src = QComboBox()
+        src = SafeComboBox()
         for s in self.sources:
             src.addItem(s, ("column", s))
         for kind, key in SPECIAL.items():
@@ -146,12 +146,12 @@ class BridgeEditor(Card):
         else:
             src.setCurrentIndex(max(src.findData((col.kind, "")), 0))
         self.table.setCellWidget(r, 1, src)
-        typ = QComboBox()
+        typ = SafeComboBox()
         for t in TYPES:
             typ.addItem(tr(f"ops.br.t.{t}"), t)
         typ.setCurrentIndex(max(typ.findData(col.type), 0))
         self.table.setCellWidget(r, 2, typ)
-        fmt = QComboBox()
+        fmt = SafeComboBox()
         fmt.setEditable(False)
 
         def fill_formats(
@@ -167,7 +167,7 @@ class BridgeEditor(Card):
         fill_formats()
         typ.currentIndexChanged.connect(fill_formats)
         self.table.setCellWidget(r, 3, fmt)
-        req = QCheckBox()
+        req = RingCheckBox()
         req.setChecked(col.required)
         self.table.setCellWidget(r, 4, req)
         self.table.setItem(r, 5, QTableWidgetItem(col.default or ""))
@@ -297,7 +297,7 @@ class OutputStage(QScrollArea):
         dest = Card(padding=14, spacing=8)
         drow = QHBoxLayout()
         drow.addWidget(label(tr("ops.br.profile"), "subtitle"))
-        self.profile_combo = QComboBox()
+        self.profile_combo = SafeComboBox()
         self.profile_combo.setMinimumWidth(260)
         self.profile_combo.currentIndexChanged.connect(self._profile_chosen)
         drow.addWidget(self.profile_combo, 1)
@@ -458,7 +458,7 @@ class OutputStage(QScrollArea):
             it = QListWidgetItem(f"{prefix}  {i.column + ' · ' if i.column else ''}{text} {where}".strip())
             self.issues.addItem(it)
         for i in res.confirmations:
-            cb = QCheckBox(tr("ops.br.confirm_role", column=i.column or ""))
+            cb = RingCheckBox(tr("ops.br.confirm_role", column=i.column or ""))
             cb.toggled.connect(partial(self._role_toggled, i.column))
             self.confirms.addWidget(cb)
         if res.ok:
@@ -615,7 +615,7 @@ class OutputStage(QScrollArea):
             )
             + f".{ext}"
         )
-        path, _ = QFileDialog.getSaveFileName(
+        path = dialogs.save_file(
             self, tr("ops.br.export"), str(__import__("pathlib").Path(op.workspace) / name), f"*.{ext}"
         )
         if not path:

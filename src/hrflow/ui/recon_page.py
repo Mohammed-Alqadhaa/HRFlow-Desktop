@@ -11,8 +11,6 @@ from typing import Any
 
 from PySide6.QtCore import QDate, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QDateEdit,
-    QFileDialog,
     QFormLayout,
     QFrame,
     QGridLayout,
@@ -29,7 +27,7 @@ from hrflow.i18n import has_key, tr
 from hrflow.operations import cases as C
 from hrflow.operations.model import ClosingState, OperationKind
 from hrflow.operations.store import OperationStore
-from hrflow.ui import icons, motion
+from hrflow.ui import dialogs, icons, motion
 from hrflow.ui.components import (
     Badge,
     Card,
@@ -42,6 +40,7 @@ from hrflow.ui.components import (
     page_header,
     toast,
 )
+from hrflow.ui.datefields import MonthField
 from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.ops_page import STATE_TONE, OperationCard, default_workspace
 from hrflow.ui.recon_common import ReconController
@@ -73,8 +72,7 @@ class CreateForm(Card):
         form = QFormLayout()
         form.setHorizontalSpacing(14)
         form.setVerticalSpacing(10)
-        self.period = QDateEdit()
-        self.period.setDisplayFormat("MMMM yyyy")
+        self.period = MonthField()  # the month by its name, in the interface language (D-20)
         today = QDate.currentDate()
         self.period.setDate(QDate(today.year(), today.month(), 1).addMonths(-1))
         self.folder = QLineEdit(default_workspace())
@@ -95,7 +93,7 @@ class CreateForm(Card):
         self.lay.addLayout(row)
 
     def _browse(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, tr("ops.new.folder"), self.folder.text())
+        d = dialogs.folder(self, tr("ops.new.folder"), self.folder.text())
         if d:
             self.folder.setText(d)
 

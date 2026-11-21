@@ -1,0 +1,18 @@
+{
+ "lang": "ar",
+ "theme": "dark",
+ "shots": [
+  "phase0_ar_create_form_month.png",
+  "phase0_ar_calendar.png",
+  "phase0_ar_mapping_changed_notice.png",
+  "phase0_ar_review_reason_required.png",
+  "phase0_ar_review_after_keep_open.png",
+  "phase0_ar_encoding_dialog_buttons.png"
+ ],
+ "month_text": "أكتوبر",
+ "typed_date": "2026-10-31",
+ "notice": "تغيّر «تاريخ انتهاء الخدمة»، فأُلغي تأكيد الأعمدة. راجِع الأعمدة وأكّدها من جديد.",
+ "undo_restored": true,
+ "reason_message_visible": true,
+ "moved_on": true
+}

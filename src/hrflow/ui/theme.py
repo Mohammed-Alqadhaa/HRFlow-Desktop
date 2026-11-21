@@ -293,6 +293,7 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QPushButton:disabled {{ background: {t["disabled_bg"]}; color: {t["disabled_text"]};
         border-color: {t["disabled_bg"]}; }}
     QPushButton:focus {{ outline: none; }}
+    QPushButton[kbfocus="true"], QToolButton[kbfocus="true"] {{ border: 2px solid {t["focus"]}; }}
     QPushButton::menu-indicator {{ subcontrol-origin: padding; subcontrol-position: center {trail};
         image: url({chevron}); width: 11px; height: 11px; }}
     QPushButton[variant="primary"] {{ background: {t["accent"]}; color: {t["accent_text"]};
@@ -341,7 +342,10 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDateEdit:hover, QPlainTextEdit:hover {{
         border-color: {t["stroke_strong"]}; }}
     QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDateEdit:focus, QPlainTextEdit:focus {{
-        border: 1px solid {t["focus"]}; background: {t["card"]}; }}
+        border: 2px solid {t["focus"]}; padding: 9px 11px; background: {t["card"]}; }}
+    QLineEdit[error="true"], QPlainTextEdit[error="true"], QComboBox[error="true"] {{
+        border: 2px solid {t["error"]}; padding: 9px 11px; }}
+    QFrame[surface="fieldmsg"] {{ background: transparent; border: none; }}
     QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDateEdit:disabled {{
         color: {t["disabled_text"]}; background: {t["disabled_bg"]}; }}
     QComboBox[variant="pill"] {{ background: {t["card2"]}; border: 1px solid {t["stroke_strong"]};
@@ -363,6 +367,8 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     QCheckBox::indicator:checked, QListView::indicator:checked {{ background: {t["accent"]};
         border-color: {t["accent"]}; image: url({check}); }}
     QCheckBox:focus {{ outline: none; }}
+    QCheckBox[kbfocus="true"], QRadioButton[kbfocus="true"] {{ border: 2px solid {t["focus"]};
+        border-radius: 8px; padding: 2px 6px; }}
     QRadioButton {{ spacing: 12px; background: transparent; }}
     QRadioButton::indicator {{ width: 16px; height: 16px; border-radius: 9px; border: 1px solid {t["text3"]};
         background: {t["input"]}; }}
@@ -441,6 +447,9 @@ def apply_theme(app: QApplication, theme: str, lang: str = "en") -> None:
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     app.setFont(font)
     app.setStyleSheet(stylesheet(_current, rtl=lang == "ar"))
+    from hrflow.ui import qt_texts  # imported here: it needs a QApplication
+
+    qt_texts.apply(lang)
 
 
 def set_props(w: QWidget, **props: object) -> QWidget:

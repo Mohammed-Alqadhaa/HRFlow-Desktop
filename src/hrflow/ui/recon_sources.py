@@ -12,9 +12,7 @@ from typing import Any
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
-    QCheckBox,
     QComboBox,
-    QFileDialog,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -27,7 +25,7 @@ from PySide6.QtWidgets import (
 from hrflow.app.tasks import RoleSpec
 from hrflow.core.errors import EncodingConfirmationRequired
 from hrflow.core.models import Dataset
-from hrflow.i18n import tr
+from hrflow.i18n import is_rtl, tr
 from hrflow.importers.loader import ImportRequest, file_sheets
 from hrflow.operations.model import ROLES, OperationKind
 from hrflow.operations.service import FileState, import_file
@@ -42,16 +40,31 @@ from hrflow.reconcile.schema import (
     SourceSpec,
     mask_id,
 )
-from hrflow.ui import motion
-from hrflow.ui.components import Badge, Card, Expander, button, elide, label, toast
+from hrflow.ui import dialogs, motion
+from hrflow.ui.components import Badge, Banner, Card, Expander, button, elide, label, toast
+from hrflow.ui.guards import RingCheckBox
 from hrflow.ui.models import FrameModel
 from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.recon_common import ReconController
 from hrflow.ui.tables import DataTable
 from hrflow.ui.widgets import FILE_FILTER, EncodingDialog, OptDate, RoleMapper, SheetPickDialog, compact_combo
+from hrflow.utils.text import isolate
 
 STATUS_TONE = {"ok": "success", "changed": "error", "missing": "error", "none": "text3"}
 ISSUE_TONE = {"block": "error", "confirm": "review", "info": "text3"}
+
+
+def changed_meanings(before: SourceSpec, after: SourceSpec) -> list[str]:
+    """The meanings whose column changed between two mappings, in the user's words."""
+    out = []
+    for group, key_fmt in (("ids", "rec.id.{}"), ("fields", "rec.field.{}"), ("amounts", "rec.amount.{}")):
+        a, b = getattr(before, group), getattr(after, group)
+        for k in sorted(set(a) | set(b)):
+            if a.get(k) != b.get(k):
+                out.append(f"«{tr(key_fmt.format(k))}»" if is_rtl() else f"“{tr(key_fmt.format(k))}”")
+    return out
+
+
 DATE_FORMATS = ("auto", "iso", "dmy", "mdy", "ymd_slash", "hijri_ymd", "hijri_dmy")
 SLOTS = [r for r, _l, _q in ROLES[OperationKind.RECONCILE]]
 
@@ -62,6 +75,7 @@ class SourceCard(Card):
     remove = Signal(str)
     edited = Signal(str)
     confirm_toggled = Signal(str, bool)
+    undo = Signal(str)
 
     def __init__(self, ctl: ReconController, role: str) -> None:
         super().__init__(padding=14, spacing=8)
@@ -102,6 +116,12 @@ class SourceCard(Card):
         self.coverage.setToolTip(tr("recon.source.coverage_tip"))
         self.as_of = OptDate()
         self.as_of.setToolTip(tr("recon.source.as_of_tip"))
+        op = ctl.op
+        if op is not None and op.period_end:
+            # an export is usually taken at the end of the month it covers, not today (D-12)
+            import datetime as dt
+
+            self.as_of.set_default(min(dt.date.fromisoformat(op.period_end), dt.date.today()))
         for cap, w in (
             ("recon.source.owner", self.owner),
             ("recon.source.coverage", self.coverage),
@@ -115,7 +135,7 @@ class SourceCard(Card):
         self.owner.currentIndexChanged.connect(lambda _i: self._edited())
         self.coverage.currentIndexChanged.connect(lambda _i: self._edited())
         self.as_of.enabled.toggled.connect(lambda _on: self._edited())
-        self.as_of.edit.dateChanged.connect(lambda _d: self._edited())
+        self.as_of.changed.connect(self._edited)
 
         self.info = elide("", "caption")
         self.lay.addWidget(self.info)
@@ -139,6 +159,13 @@ class SourceCard(Card):
         self.confirmed = Badge("", "info")
         row.addWidget(self.confirmed)
         self.lay.addLayout(row)
+        # a confirmed mapping that changed is said out loud, with a way back (review finding D-01)
+        self.change_notice = Banner(
+            "review", "", action=tr("recon.map.undo"), on_action=lambda: self.undo.emit(role), closable=True
+        )
+        self.change_notice.setProperty("recon_change_notice", role)
+        self.change_notice.hide()
+        self.lay.addWidget(self.change_notice)
 
         self.preview_model = FrameModel(show_row=True)
         self.preview = DataTable(self.preview_model)
@@ -191,7 +218,7 @@ class SourceCard(Card):
             mapper.changed.connect(self._edited)
         bl.addLayout(grid)
         bl.addWidget(label(tr("recon.map.amount_note"), "caption", wrap=True))
-        self.confirm = QCheckBox(tr("recon.map.confirm"))
+        self.confirm = RingCheckBox(tr("recon.map.confirm"))
         self.confirm.toggled.connect(self._confirm_toggled)
         bl.addWidget(self.confirm)
         self.read_title = label(tr("recon.map.read_as"), "subtitle")
@@ -227,11 +254,11 @@ class SourceCard(Card):
                 sheet = f" [{sf.sheet}]" if sf.sheet else ""
                 # the name and size of the file; its fingerprint, time and path are on the tooltip
                 self.info.setText(
-                    tr("recon.source.info_short", file=sf.file_name + sheet, rows=f"{sf.rows:,}")
+                    tr("recon.source.info_short", file=isolate(sf.file_name + sheet), rows=f"{sf.rows:,}")
                 )
                 full = tr(
                     "ops.files.info",
-                    file=sf.file_name + sheet,
+                    file=isolate(sf.file_name + sheet),
                     rows=f"{sf.rows:,}",
                     cols=len(sf.columns),
                     sha=sf.sha256[:12],
@@ -358,6 +385,13 @@ class SourceCard(Card):
         if not self._loading:
             self.edited.emit(self.role)
 
+    def show_change(self, text: str) -> None:
+        self.change_notice.set_text(text)
+        self.change_notice.show()
+
+    def hide_change(self) -> None:
+        self.change_notice.hide()
+
     def _confirm_toggled(self, on: bool) -> None:
         if not self._loading:
             self.confirm_toggled.emit(self.role, on)
@@ -378,6 +412,7 @@ class SourcesStage(QScrollArea):
         self.lay.setContentsMargins(0, 0, 6, 0)
         self.lay.setSpacing(12)
         self.cards: dict[str, SourceCard] = {}
+        self._undo: dict[str, tuple[SourceSpec, str]] = {}
         self.shown = 2
         self.add_btn = button(tr("recon.source.add"), "ghost", "plus", on_click=self._add_slot)
         self.next_btn = button(
@@ -407,6 +442,7 @@ class SourcesStage(QScrollArea):
             card.remove.connect(self.remove)
             card.edited.connect(self.edited)
             card.confirm_toggled.connect(self.confirm)
+            card.undo.connect(self.undo)
             self.cards[role] = card
             self.lay.addWidget(card)
         row = QHBoxLayout()
@@ -456,15 +492,49 @@ class SourcesStage(QScrollArea):
             return
         card = self.cards[role]
         spec = card.spec()
-        if role not in self.ctl.datasets:
+        before = self.ctl.recon.spec(op.id, role)
+        ds = self.ctl.datasets.get(role)
+        if ds is None:
             # nothing imported yet: keep what the user said about the source, without column choices
-            old = self.ctl.recon.spec(op.id, role)
-            spec.ids, spec.fields, spec.amounts = old.ids, old.fields, old.amounts
+            spec.ids, spec.fields, spec.amounts = before.ids, before.fields, before.amounts
+        old_fp = self.ctl.store.confirmed_fp(op.id, role)
+        was_confirmed = ds is not None and self.ctl.recon.review(op, role, ds).confirmed_by(old_fp)
         if self.ctl.recon.save_spec(op.id, spec, self.ctl.reviewer()):
-            card.set_summary(spec, self.ctl.datasets.get(role))
+            card.set_summary(spec, ds)
             self._review(role)
+            if was_confirmed and old_fp:
+                changed = changed_meanings(before, spec)
+                if role not in self._undo:  # keep the last confirmed state, not an intermediate one
+                    self._undo[role] = (before, old_fp)
+                card.show_change(
+                    tr(
+                        "recon.map.changed_notice",
+                        fields="، ".join(changed) if is_rtl() else ", ".join(changed),
+                    )
+                    if changed
+                    else tr("recon.map.changed_notice", fields=tr("recon.map.change"))
+                )
             self.ctl.notify()
             self.refresh_next()
+
+    def undo(self, role: str) -> None:
+        """Put back the columns that were confirmed before an edit (and their confirmation)."""
+        op = self.ctl.op
+        saved = self._undo.pop(role, None)
+        card = self.cards.get(role)
+        if card is not None:
+            card.hide_change()
+        if op is None or saved is None:
+            return
+        before, old_fp = saved
+        ds = self.ctl.datasets.get(role)
+        self.ctl.recon.save_spec(op.id, before, self.ctl.reviewer())
+        if ds is not None and self.ctl.recon.review(op, role, ds).fingerprint == old_fp:
+            # exactly the columns the user had confirmed, for the same file: the confirmation still holds
+            self.ctl.recon.confirm(op, role, ds, True, self.ctl.reviewer())
+            toast(self, tr("recon.map.undone"), "success")
+        self.refresh()
+        self.ctl.notify()
 
     def refresh_next(self) -> None:
         op = self.ctl.op
@@ -479,6 +549,9 @@ class SourcesStage(QScrollArea):
         ds = self.ctl.datasets.get(role)
         if op is None or ds is None:
             return
+        if on:
+            self._undo.pop(role, None)
+            self.cards[role].hide_change()
         try:
             self.ctl.recon.confirm(op, role, ds, on, self.ctl.reviewer())
         except Exception as exc:
@@ -494,7 +567,7 @@ class SourcesStage(QScrollArea):
         if self.ctl.busy:
             toast(self, tr("ops.busy"), "review")
             return
-        path, _ = QFileDialog.getOpenFileName(self, self.cards[role].spec().name, "", FILE_FILTER)
+        path = dialogs.open_file(self, self.cards[role].spec().name, "", FILE_FILTER)
         if not path:
             return
         try:

@@ -13,6 +13,7 @@ from typing import Any
 from hrflow.i18n.catalog import UI_STRINGS
 from hrflow.i18n.catalog_ops import UI_OPS
 from hrflow.i18n.catalog_recon import RECON_MESSAGES, RECON_TITLES, UI_RECON
+from hrflow.i18n.catalog_ux import UI_UX
 from hrflow.i18n.catalog_v11 import UI_V11
 from hrflow.i18n.findings_catalog import MESSAGES, TITLES
 
@@ -23,6 +24,7 @@ UI: dict[str, tuple[str, str]] = {
     **UI_OPS,
     **UI_RECON,
     **{"code." + k: v for k, v in {**TITLES, **RECON_TITLES}.items()},
+    **UI_UX,
 }
 _KEY_LIKE = re.compile(r"^[a-z_]+\.[a-z_.]+$")
 
@@ -56,8 +58,31 @@ def _param(v: Any, lang: str) -> Any:
     return v
 
 
+_COUNTED = re.compile(r"\{(\w+):(\w+)\}")
+
+
+def _counted(template: str, params: dict[str, Any], lang: str) -> str:
+    """``{n:item}`` -> "بندان" / "3 items": the number with its noun in the right form."""
+    if ":" not in template:
+        return template
+    from hrflow.i18n.plural import NOUNS, count
+
+    def sub(m: re.Match[str]) -> str:
+        name, noun = m.group(1), m.group(2)
+        if noun not in NOUNS or name not in params:
+            return m.group(0)
+        try:
+            n = int(str(params[name]).replace(",", ""))
+        except ValueError:
+            return m.group(0)
+        return count(n, noun, lang).replace("{", "{{").replace("}", "}}")
+
+    return _COUNTED.sub(sub, template)
+
+
 def _fmt(template: str, params: dict[str, Any], lang: str = "en") -> str:
     try:
+        template = _counted(template, params, lang)
         return template.format_map(_SafeDict({k: _param(v, lang) for k, v in params.items()}))
     except (ValueError, IndexError):
         return template

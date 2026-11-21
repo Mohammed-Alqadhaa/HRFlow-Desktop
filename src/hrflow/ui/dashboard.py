@@ -44,6 +44,7 @@ from hrflow.ui.components import (
     icon_label,
     label,
 )
+from hrflow.ui.guards import SafeComboBox
 from hrflow.ui.paint import IconChip, Surface
 from hrflow.utils.text import isolate
 
@@ -478,7 +479,7 @@ class Dashboard(QWidget):
         head = QHBoxLayout()
         head.setSpacing(8)
         head.addWidget(leading(label(tr("chart.activity"), "subtitle")), 1)
-        self.period = QComboBox()
+        self.period = SafeComboBox()
         self.period.setProperty("variant", "pill")
         self.period.addItem(tr("chart.period_7"), 7)
         self.period.addItem(tr("chart.period_30"), 30)
@@ -586,7 +587,7 @@ class Dashboard(QWidget):
         head = QHBoxLayout()
         head.setSpacing(8)
         head.addWidget(leading(label(tr("dash.recent_runs"), "subtitle")), 1)
-        self.task_filter = QComboBox()
+        self.task_filter = SafeComboBox()
         self.task_filter.setProperty("variant", "pill")
         self.task_filter.addItem(tr("dash.all_tasks"), "")
         for r in _latest_per_task(records):

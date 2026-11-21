@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QRadioButton,
     QScrollArea,
     QVBoxLayout,
     QWidget,
@@ -35,6 +34,7 @@ from hrflow.reconcile.schema import norm_text
 from hrflow.reconcile.service import field_kind, source_column
 from hrflow.ui import motion, theme
 from hrflow.ui.components import Badge, Card, button, divider, label, toast
+from hrflow.ui.guards import RingRadio
 from hrflow.ui.ops_common import OpsController, clear_layout, error_text
 from hrflow.ui.ops_resolve import STATE_TONE, CaseModel, ResolutionCenter
 from hrflow.ui.recon_common import VALUE_TONES, ReconController
@@ -330,7 +330,7 @@ class ReconCaseDetails(QScrollArea):
             else:
                 options = ["add_to_source", "remove_from_sources"]
             for opt in options:
-                rb = QRadioButton(tr(f"recon.rev.opt.{opt}", source=self.ctl.role_label(case.role)))
+                rb = RingRadio(tr(f"recon.rev.opt.{opt}", source=self.ctl.role_label(case.role)))
                 rb.setProperty("choice", opt)
                 rb.setChecked(case.resolution == opt)
                 rb.toggled.connect(lambda _on: self._consequence())
@@ -340,7 +340,7 @@ class ReconCaseDetails(QScrollArea):
             box.lay.addWidget(label(tr("ops.res.keep_which"), "caption"))
             self.choice = QButtonGroup(box)
             for r in case.rows:
-                rb = QRadioButton(f"{tr('ops.res.row', row=r)} — {self._row_summary(case.role, r)}")
+                rb = RingRadio(f"{tr('ops.res.row', row=r)} — {self._row_summary(case.role, r)}")
                 rb.setProperty("row", r)
                 rb.setChecked(case.retain_row == r)
                 self.choice.addButton(rb)

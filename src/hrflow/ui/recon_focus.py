@@ -12,7 +12,7 @@ from collections import Counter
 from functools import partial
 from typing import Any
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
     QFrame,
@@ -22,7 +22,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMenu,
-    QRadioButton,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -35,9 +34,10 @@ from hrflow.operations.store import StaleVersionError
 from hrflow.reconcile.package import action_label, case_values, conclusion_label, field_label, values_text
 from hrflow.reconcile.service import field_kind
 from hrflow.ui import motion, theme
-from hrflow.ui.components import Card, Expander, Segmented, StatusChip, button, label, toast
+from hrflow.ui.components import Card, Expander, FieldMessage, Segmented, StatusChip, button, label, toast
+from hrflow.ui.guards import RingRadio
 from hrflow.ui.ops_common import clear_layout, error_text
-from hrflow.ui.ops_resolve import STATE_TONE
+from hrflow.ui.ops_resolve import STATE_TONE, VALUE_ERRORS
 from hrflow.ui.recon_common import VALUE_TONES, ReconController
 from hrflow.ui.recon_review import EQUIVALENCE_CODES, MISMATCH_CODES, ListReview, ReconCaseDetails
 
@@ -64,7 +64,7 @@ class ChoiceCard(QFrame):
         self._lay = lay
         lay.setContentsMargins(18, 10, 18, 10)
         lay.setSpacing(4)
-        self.radio = QRadioButton(text)
+        self.radio = RingRadio(text)
         self.radio.setStyleSheet(f"font-size: {BODY_PT + 0.5}pt; min-height: 34px;")
         self.radio.setCursor(Qt.CursorShape.PointingHandCursor)
         group.addButton(self.radio)
@@ -73,6 +73,7 @@ class ChoiceCard(QFrame):
         self.caption.setVisible(False)
         lay.addWidget(self.caption)
         self.extra: QLineEdit | None = None
+        self.message = FieldMessage()
         self.radio.toggled.connect(self._paint)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self._paint(False)
@@ -83,6 +84,7 @@ class ChoiceCard(QFrame):
         self.extra.setMinimumHeight(40)
         self.extra.setVisible(False)
         self._lay.addWidget(self.extra)
+        self._lay.addWidget(self.message)
         return self.extra
 
     def mouseReleaseEvent(self, e: Any) -> None:
@@ -93,6 +95,8 @@ class ChoiceCard(QFrame):
         self.caption.setVisible(on and bool(self.caption.text()))
         if self.extra is not None:
             self.extra.setVisible(on)
+        if not on:
+            self.message.hide_message()
         border = theme.color("accent") if on else theme.color("stroke")
         bg = theme.color("accent_tint") if on else "transparent"
         self.setStyleSheet(
@@ -104,7 +108,7 @@ class FocusCase(ReconCaseDetails):
     """The case in the middle of the screen: values, the question, the reason."""
 
     chosen_changed = Signal()
-    reason_box: Expander | None = None
+    reason_box: QWidget | None = None
     options: list[dict[str, Any]] = []  # noqa: RUF012 - replaced per case
     cards: dict[str, ChoiceCard] = {}  # noqa: RUF012
 
@@ -236,9 +240,6 @@ class FocusCase(ReconCaseDetails):
         if table is not None:
             section(tr("focus.sec.record"))
             ml.addWidget(table)
-        if self.options:
-            section(tr("focus.reason"))
-            ml.addWidget(self.reason)
         if case.state != CaseState.CLOSED:  # the follow-up row carries its own label
             outer, self.lay = self.lay, ml  # the shared builders add to self.lay
             try:
@@ -252,7 +253,6 @@ class FocusCase(ReconCaseDetails):
             self.lay = outer
         self.details_box = Expander(tr("focus.details"), more, expanded=False)
         self.details_box.setProperty("focus_details", True)
-        self.reason_box = self.details_box  # the note lives in Details
         self.lay.addWidget(self.details_box)
         self.lay.addStretch(1)
         motion.fade_in(self.host, motion.FAST)
@@ -381,10 +381,24 @@ class FocusCase(ReconCaseDetails):
                 grid.addWidget(self._card(o), i // cols, i % cols)
             self.lay.addLayout(grid)
         # nothing is chosen in advance: the reviewer decides, the software does not
+        box = QWidget()
+        box.setProperty("focus_reason_box", True)
+        bl = QVBoxLayout(box)
+        bl.setContentsMargins(0, 4, 0, 0)
+        bl.setSpacing(6)
+        self.reason_label = sized(label(tr("focus.reason"), "section"), BODY_PT, True)
+        bl.addWidget(self.reason_label)
         self.reason = QLineEdit()
         self.reason.setPlaceholderText(tr("focus.reason_placeholder"))
         self.reason.setMinimumHeight(46)
         self.reason.setStyleSheet(f"font-size: {BODY_PT}pt;")
+        bl.addWidget(self.reason)
+        self.reason_msg = FieldMessage()
+        bl.addWidget(self.reason_msg)
+        box.setVisible(False)
+        self.reason_box = box
+        self.lay.addWidget(box)
+        self.chosen_changed.connect(self._reason_state)
 
     def _card(self, o: dict[str, Any]) -> ChoiceCard:
         assert self.group is not None
@@ -583,9 +597,35 @@ class FocusCase(ReconCaseDetails):
             return tr(f"recon.rev.next.{specs[target].owner}", source=specs[target].name)
         return ""
 
+    def _reason_state(self) -> None:
+        """Show the reason under the answers once one is chosen, and say whether it is required."""
+        o = self.chosen()
+        box = self.reason_box
+        if box is None or self.case is None:
+            return
+        box.setVisible(o is not None)
+        if o is None:
+            return
+        needed = C.reason_needed(o["action"], self.case)
+        self.reason_label.setText(tr("focus.reason_required" if needed else "focus.reason_optional"))
+        self.reason_msg.hide_message()
+        QTimer.singleShot(0, lambda: self._show_reason(box))
+
+    def _show_reason(self, box: QWidget) -> None:
+        try:
+            if box.isVisible():
+                self.ensureWidgetVisible(box, 40, 60)  # the reason is seen as soon as an answer is chosen
+        except RuntimeError:  # the case was replaced meanwhile
+            pass
+
     # ------------------------------------------------------------------ saving
     def chosen(self) -> dict[str, Any] | None:
         return next((o for o in self.options if self.cards[o["key"]].radio.isChecked()), None)
+
+    def _chosen_card(self) -> ChoiceCard | None:
+        o = self.chosen()
+        card = self.cards.get(o["key"]) if o is not None else None
+        return card if card is not None and card.extra is not None else None
 
     def save(self, action: Action | None = None) -> bool:
         """Record the chosen answer (or ``action`` from the More menu). True when something was recorded."""
@@ -612,11 +652,17 @@ class FocusCase(ReconCaseDetails):
             self.decided.emit(case.id)
             return False
         except C.DecisionError as exc:
-            toast(self, exc.user_message(), "error")
+            # the message stays beside the field it is about, and the cursor goes there (UX-04)
             if exc.key == "err.ops_reason_required" and self.options:
                 if self.reason_box is not None:
-                    self.reason_box.set_expanded(True)
-                self.reason.setFocus()
+                    self.reason_box.setVisible(True)
+                self.reason_msg.show_for(self.reason, exc.user_message())
+            elif exc.key in VALUE_ERRORS and action is not None and self._chosen_card() is not None:
+                card = self._chosen_card()
+                assert card is not None
+                card.message.show_for(card.extra, exc.user_message())
+            else:
+                toast(self, exc.user_message(), "error")
             return False
         except Exception as exc:  # pragma: no cover - shown to the user, never hidden
             toast(self, error_text(exc), "error")
@@ -735,6 +781,7 @@ class FocusReview(QWidget):
         main.addWidget(frame, 1)
         row.addLayout(main, 1)
         self._mode = "open"
+        self._last_row = 0
 
     def toggle_queue(self) -> None:
         on = not self.rail.isVisibleTo(self)
@@ -760,9 +807,13 @@ class FocusReview(QWidget):
             "waiting": lambda c: c.state == CaseState.PROPOSED,
             "done": lambda c: c.resolved and c.state != CaseState.CLOSED,
         }
-        # what waits for acceptance comes first: it is one step from done
+        # what waits for acceptance comes first: it is one step from done. Cases kept open (under
+        # review) go to the end, so they never block the cases that still need a first decision.
         listed = [c for c in self.cases if tests[key](c)]
-        return sorted(listed, key=lambda c: (c.state != CaseState.PROPOSED, not c.critical))
+        return sorted(
+            listed,
+            key=lambda c: (c.state != CaseState.PROPOSED, c.state == CaseState.UNDER_REVIEW, not c.critical),
+        )
 
     def _fill(self, select: str | None = None) -> None:
         listed = self._listed()
@@ -817,6 +868,7 @@ class FocusReview(QWidget):
         case = next((c for c in self.cases if c.id == case_id), None)
         if case is None:
             return
+        self._last_row = row
         shown = self.details.case
         if shown is None or shown.id != case.id or shown.version != case.version:
             self.details.show_case(case)
@@ -845,17 +897,26 @@ class FocusReview(QWidget):
             self.queue.setCurrentRow((self.queue.currentRow() + 1) % n)
 
     def _after(self, case_id: str) -> None:
-        """A decision was recorded: the case leaves the queue and the next one opens."""
-        row = self.queue.currentRow()
+        """A decision was recorded: the next case opens ("Save and go to next").
+
+        The only exception is a proposed correction: it stays open one more step so the reviewer can
+        accept or reject it. A case kept open moves to the end of the queue (review finding D-02).
+        """
         self.ctl.notify()
         self.cases = self.ctl.recon.cases_for(self.ctl.op) if self.ctl.op is not None else []
-        listed = [c.id for c in self._listed()[:500]]
-        if case_id in listed:
-            nxt: str | None = case_id  # still listed (for example now waiting for acceptance)
-        else:
-            nxt = listed[min(row, len(listed) - 1)] if listed else None
         self.details.case = None
-        self._fill(nxt)
+        self._fill(self.next_after(case_id, self._last_row))
+
+    def next_after(self, case_id: str, row: int) -> str | None:
+        """The case to open after ``case_id`` was saved at position ``row`` of the queue."""
+        listed = [c.id for c in self._listed()[:500]]
+        saved = next((c for c in self.cases if c.id == case_id), None)
+        if saved is not None and saved.state == CaseState.PROPOSED and case_id in listed:
+            return case_id
+        others = [i for i in listed if i != case_id]
+        if others:
+            return others[min(max(row, 0), len(others) - 1)]
+        return case_id if case_id in listed else None
 
     def _more_filters(self) -> None:
         menu = QMenu(self)

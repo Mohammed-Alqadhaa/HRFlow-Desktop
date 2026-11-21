@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 
 from hrflow.i18n import is_rtl, tr
 from hrflow.ui import icons, motion, theme
+from hrflow.ui.guards import RingButton
 from hrflow.ui.theme import set_props
 from hrflow.utils.text import rtl_paragraph
 
@@ -93,7 +94,7 @@ def button(
     on_click: Callable[[], None] | None = None,
     icon_tone: str | None = None,
 ) -> QPushButton:
-    b = QPushButton(text.replace("&", "&&"))
+    b = RingButton(text.replace("&", "&&"))
     if variant:
         b.setProperty("variant", variant)
     if icon_name:
@@ -481,7 +482,7 @@ class Expander(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(6)
-        self.header = QPushButton()
+        self.header = RingButton()
         self.header.setProperty("variant", "subtle")
         self.header.setCursor(Qt.CursorShape.PointingHandCursor)
         self.header.setCheckable(True)
@@ -891,8 +892,91 @@ class StepTrail(QWidget):
         p.end()
 
 
+class FieldMessage(QFrame):
+    """A message about one field, shown directly under it until the user changes the field.
+
+    Review finding UX-04: an error that disappeared after two seconds over the Save button. This one
+    stays, outlines the field, and puts the cursor in it.
+    """
+
+    def __init__(self, tone: str = "error") -> None:
+        super().__init__()
+        self.setProperty("surface", "fieldmsg")
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(2, 4, 2, 0)
+        lay.setSpacing(8)
+        self.icon = QLabel()
+        self.icon.setFixedSize(18, 18)
+        lay.addWidget(self.icon, 0, Qt.AlignmentFlag.AlignTop)
+        self.text = label("", wrap=True)
+        self.text.setProperty("fieldmsg_text", True)
+        lay.addWidget(self.text, 1)
+        self._field: QWidget | None = None
+        self.tone = tone
+        self.hide()
+
+    def show_for(self, field: QWidget | None, text: str, tone: str = "error") -> None:
+        self.tone = tone
+        self.icon.setPixmap(icons.pixmap("error" if tone == "error" else "review", tone, 18))
+        self.text.setText(text)
+        self.text.setStyleSheet(f"color: {theme.color(tone)};")
+        self.setAccessibleName(text)
+        self.clear_field()
+        self._field = field
+        if field is not None:
+            set_props(field, error=tone == "error")
+            sig = getattr(field, "textEdited", None) or getattr(field, "textChanged", None)
+            if sig is not None:
+                sig.connect(self._edited)
+            field.setFocus(Qt.FocusReason.OtherFocusReason)
+        self.show()
+        QTimer.singleShot(0, self._reveal)  # once laid out: scroll the page so field and message are seen
+
+    def _reveal(self) -> None:
+        from PySide6.QtWidgets import QScrollArea
+
+        try:
+            p = self.parentWidget()
+            while p is not None and not isinstance(p, QScrollArea):
+                p = p.parentWidget()
+            if p is not None and self.isVisible():
+                if self._field is not None:
+                    p.ensureWidgetVisible(self._field, 40, 60)
+                p.ensureWidgetVisible(self, 40, 60)
+        except RuntimeError:  # the page was rebuilt meanwhile
+            pass
+
+    def _edited(self, *_a: object) -> None:
+        self.hide_message()
+
+    def clear_field(self) -> None:
+        f = self._field
+        self._field = None
+        if f is None:
+            return
+        try:
+            set_props(f, error=False)
+            sig = getattr(f, "textEdited", None) or getattr(f, "textChanged", None)
+            if sig is not None:
+                sig.disconnect(self._edited)
+        except (RuntimeError, TypeError):
+            pass
+
+    def hide_message(self) -> None:
+        self.clear_field()
+        self.hide()
+
+
+TOAST_MS = {"success": 6000, "info": 6000, "review": 9000, "error": 0}
+"""How long a toast stays: 0 means until the user closes it. Errors never disappear on their own."""
+
+
 class Toast(QFrame):
-    """Lightweight notification that fades in and out without blocking the window."""
+    """Notification at the top centre of the window, away from the action buttons.
+
+    Success notes stay six seconds; errors stay until closed. Messages about one field are shown
+    beside that field instead (:class:`FieldMessage`), never only here.
+    """
 
     def __init__(
         self,
@@ -901,10 +985,14 @@ class Toast(QFrame):
         tone: str = "success",
         action: str = "",
         on_action: Callable[[], None] | None = None,
-        ms: int = 3200,
+        ms: int | None = None,
     ) -> None:
         super().__init__(parent)
+        for old in parent.findChildren(Toast):
+            if old is not self:
+                old._dismiss()  # one note at a time
         self.setObjectName("Toast")
+        self.tone = tone
         lay = QHBoxLayout(self)
         lay.setContentsMargins(12, 10, 8, 10)
         lay.setSpacing(12)
@@ -912,8 +1000,10 @@ class Toast(QFrame):
 
         icon_name = {"error": "error", "review": "review", "success": "success"}.get(tone, "info")
         lay.addWidget(IconChip(icon_name, tone if tone != "info" else "accent", 30, 16))
-        msg = label(text, wrap=len(text) > 70)
-        msg.setMaximumWidth(440)
+        msg = label(text, wrap=len(text) > 60)
+        msg.setMaximumWidth(560)
+        msg.setMinimumWidth(min(560, max(200, msg.fontMetrics().horizontalAdvance(text) + 8)))
+        self.message = msg
         lay.addWidget(msg, 1)
         if action and on_action:
             callback = on_action
@@ -929,18 +1019,21 @@ class Toast(QFrame):
         self._place()
         self.show()
         self.raise_()
-        motion.slide_fade_in(self, 0, 16, motion.SLOW)
-        QTimer.singleShot(ms if not action else max(ms, 6000), self, self._dismiss)
+        motion.slide_fade_in(self, 0, -16, motion.SLOW)
+        stay = TOAST_MS.get(tone, 6000) if ms is None else ms
+        if action:
+            stay = 0 if stay == 0 else max(stay, 9000)
+        self.persistent = stay == 0
+        if stay:
+            QTimer.singleShot(stay, self, self._dismiss)
 
     def _place(self) -> None:
         parent = self.parentWidget()
         if parent is None:
             return
         self.adjustSize()
-        margin = 20
-        x = margin if is_rtl() else parent.width() - self.width() - margin
-        y = parent.height() - self.height() - margin - 26
-        self.move(x, y)
+        x = max(16, (parent.width() - self.width()) // 2)
+        self.move(x, 18)  # top centre: never over the save and next buttons at the bottom
 
     def _dismiss(self) -> None:
         try:

@@ -7,15 +7,13 @@ import logging
 from pathlib import Path
 from typing import Any, ClassVar
 
-from PySide6.QtCore import QDate, Qt, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QAction, QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDateEdit,
     QDialog,
     QDialogButtonBox,
-    QFileDialog,
     QFormLayout,
     QFrame,
     QGridLayout,
@@ -41,8 +39,9 @@ from hrflow.core.errors import EncodingConfirmationRequired, HRFlowError
 from hrflow.core.models import Dataset
 from hrflow.i18n import tr
 from hrflow.importers.loader import ImportRequest, file_sheets, load
-from hrflow.ui import icons, motion
+from hrflow.ui import dialogs, icons, motion
 from hrflow.ui.components import Expander, InfoTip, button, icon_button, label
+from hrflow.ui.guards import RingCheckBox, SafeComboBox, SafeSpinBox
 from hrflow.ui.theme import set_props
 from hrflow.ui.workers import Worker, start
 from hrflow.utils.text import isolate
@@ -62,7 +61,7 @@ WEEKDAYS = [
 
 def compact_combo() -> QComboBox:
     """A combo box whose minimum width does not grow with long column names."""
-    c = QComboBox()
+    c = SafeComboBox()
     c.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
     c.setMinimumContentsLength(12)
     c.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
@@ -88,7 +87,7 @@ class EncodingDialog(QDialog):
         lay.setSpacing(12)
         lay.addWidget(label(tr("enc.title"), "title"))
         lay.addWidget(label(tr("enc.text", file=isolate(Path(exc.path).name)), "muted", wrap=True))
-        self.combo = QComboBox()
+        self.combo = SafeComboBox()
         for enc in exc.candidates:
             name = tr("enc." + enc)
             self.combo.addItem(name if name != "enc." + enc else enc, enc)
@@ -369,9 +368,9 @@ class FileSlot(QWidget):
         if self.busy():
             return
         if self.spec.multiple:
-            paths, _ = QFileDialog.getOpenFileNames(self, tr(self.spec.label), "", FILE_FILTER)
+            paths = dialogs.open_files(self, tr(self.spec.label), "", FILE_FILTER)
         else:
-            path, _ = QFileDialog.getOpenFileName(self, tr(self.spec.label), "", FILE_FILTER)
+            path = dialogs.open_file(self, tr(self.spec.label), "", FILE_FILTER)
             paths = [path] if path else []
         if paths:
             self.add_files(paths)
@@ -670,18 +669,22 @@ class DaysWidget(QWidget):
 
 
 class OptDate(QWidget):
-    """Optional date: a checkbox enables the date editor."""
+    """Optional date: a checkbox enables a date field that accepts typing (31/10/2026) or a calendar pick."""
+
+    changed = Signal()
 
     def __init__(self, parent: QWidget | None = None, optional: bool = True) -> None:
         super().__init__(parent)
+        from hrflow.ui.datefields import DateField
+
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        self.enabled = QCheckBox()
+        self.enabled = RingCheckBox()
         self.enabled.setToolTip(tr("opt.use_date"))
-        self.edit = QDateEdit()
-        self.edit.setCalendarPopup(True)
-        self.edit.setDisplayFormat("yyyy-MM-dd")
-        self.edit.setDate(QDate.currentDate())
+        self.edit = DateField()
+        self._default = dt.date.today()
+        self.edit.set_date(self._default)
+        self.edit.changed.connect(self.changed)
         self.optional = optional
         if optional:
             lay.addWidget(self.enabled)
@@ -689,20 +692,25 @@ class OptDate(QWidget):
             self.edit.setEnabled(False)
         lay.addWidget(self.edit, 1)
 
+    def set_default(self, d: dt.date) -> None:
+        """The date offered when the user ticks the box (for example the end of the period)."""
+        self._default = d
+        if self.optional and not self.enabled.isChecked():
+            self.edit.set_date(d)
+
     def set_value(self, v: Any) -> None:
         if v:
             d = v if isinstance(v, dt.date) else dt.date.fromisoformat(str(v))
-            self.edit.setDate(QDate(d.year, d.month, d.day))
+            self.edit.set_date(d)
             self.enabled.setChecked(True)
         else:
-            self.edit.setDate(QDate.currentDate())
+            self.edit.set_date(self._default)
             self.enabled.setChecked(False)
 
     def value(self) -> str | None:
         if self.optional and not self.enabled.isChecked():
             return None
-        q = self.edit.date()
-        return dt.date(q.year(), q.month(), q.day()).isoformat()
+        return self.edit.value()
 
 
 class OptionsForm(QWidget):
@@ -764,12 +772,12 @@ class OptionsForm(QWidget):
 
     def _make(self, o: OptionSpec) -> QWidget:
         if o.kind == "bool":
-            cb = QCheckBox(tr(o.label))
+            cb = RingCheckBox(tr(o.label))
             if o.confirm:
                 cb.toggled.connect(lambda on, c=cb, key=o.confirm: self._confirm(c, on, key))
             return cb
         if o.kind == "int":
-            sp = QSpinBox()
+            sp = SafeSpinBox()
             sp.setRange(o.minimum, o.maximum)
             sp.setMaximumWidth(120)
             return sp
@@ -887,7 +895,7 @@ class MappingReviewCard(QFrame):
         self.lines = QVBoxLayout()
         self.lines.setSpacing(4)
         lay.addLayout(self.lines)
-        self.confirm = QCheckBox(tr("map.confirm_box"))
+        self.confirm = RingCheckBox(tr("map.confirm_box"))
         self.confirm.setAccessibleName(tr("map.confirm_box"))
         self.confirm.toggled.connect(self.confirmed_changed)
         lay.addWidget(self.confirm)
