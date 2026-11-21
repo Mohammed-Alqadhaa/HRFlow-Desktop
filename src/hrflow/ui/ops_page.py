@@ -32,6 +32,7 @@ from hrflow.operations import cases as C
 from hrflow.operations.model import (
     MONTHLY_KINDS,
     ROLES,
+    CaseState,
     ClosingState,
     Operation,
     OperationKind,
@@ -430,6 +431,12 @@ class ChecksStage(QScrollArea):
         self.result_card.lay.addWidget(
             label(tr("ops.chk.run_line", when=run.finished_at.replace("T", " "), n=run.findings), "caption")
         )
+        n_cases = len([c for c in self.ctl.service.cases_for(op) if c.state != CaseState.CLOSED])
+        if n_cases and n_cases != run.findings:
+            # "82 results" and "81 to decide" are both right: say why (review finding UX-30)
+            note = label(tr("ops.chk.results_cases", n=run.findings, cases=n_cases), "caption", wrap=True)
+            note.setProperty("results_cases_note", True)
+            self.result_card.lay.addWidget(note)
         sev = QHBoxLayout()
         for s in ("error", "review", "warning", "info"):
             sev.addWidget(Badge(f"{tr(f'sev.{s}')}  {run.counts.get(s, 0):,}", s))
@@ -450,6 +457,7 @@ class ChecksStage(QScrollArea):
             grid.addWidget(label(tr("ops.chk.code_counts", n=len(items), open=open_n), "caption"), i, 1)
             if any(c.critical for c in items):
                 grid.addWidget(Badge(tr("ops.res.critical"), "error"), i, 2)
+        grid.setColumnStretch(3, 1)  # words, counts and the tag stay together
         self.result_card.lay.addLayout(grid)
         go = button(
             tr("ops.go.resolve"), "primary", "chevron_right", on_click=lambda: self.open_stage.emit("resolve")

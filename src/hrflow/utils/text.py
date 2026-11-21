@@ -69,6 +69,18 @@ def safe_sheet_name(name: str, used: set[str] | None = None) -> str:
     return cleaned
 
 
+_LRM = "\u200e"
+
+
+def ltr(text: str) -> str:
+    """A number, date or identifier that must read left to right inside a right-to-left cell.
+
+    "-1250.00" otherwise shows as "1250.00-" and "-79" as "79-" in Arabic tables (finding D-21).
+    Left-to-right marks are used rather than isolates because every Qt widget lays them out the same way.
+    """
+    return f"{_LRM}{text}{_LRM}" if text and any(ch.isdigit() for ch in text) else text
+
+
 def isolate(text: str) -> str:
     """Wrap text in Unicode first-strong isolates so file names, IDs and numbers keep
     their own direction inside Arabic (right-to-left) sentences."""

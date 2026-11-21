@@ -33,10 +33,11 @@ from hrflow.operations import cases as C
 from hrflow.operations.model import Action, Case, CaseState, Correction, allowed
 from hrflow.operations.store import StaleVersionError
 from hrflow.ui import icons, motion, theme
-from hrflow.ui.components import Badge, Card, FieldMessage, button, divider, label, toast
+from hrflow.ui.components import Badge, Banner, Card, FieldMessage, button, divider, label, toast
 from hrflow.ui.guards import RingRadio
 from hrflow.ui.ops_common import OpsController, clear_layout, error_text
 from hrflow.ui.tables import DataTable
+from hrflow.utils.text import ltr
 
 VALUE_ERRORS = {
     "err.ops_value_required",
@@ -72,7 +73,8 @@ FILTERS: list[tuple[str, Any]] = [
 
 
 class CaseModel(QAbstractTableModel):
-    COLS = ("case", "issue", "employee", "where", "original", "proposed", "state")
+    COLS = ("issue", "employee", "where", "original", "proposed", "state", "case")
+    names: dict[str, str] = {}  # noqa: RUF012 - employee number -> name, read from the loaded files
 
     def __init__(self) -> None:
         super().__init__()
@@ -129,17 +131,18 @@ class CaseModel(QAbstractTableModel):
             if col == "issue":
                 return tr(f"code.{c.code}")
             if col == "employee":
-                return c.employee_key or "—"
+                name = self.names.get(c.employee_key or "")
+                return f"{name} · {c.employee_key}" if name else (c.employee_key or "—")
             if col == "where":
                 return c.date or c.column or "—"
             if col == "original":
-                return c.original_value or ""
+                return ltr(c.original_value or "")
             if col == "proposed":
                 if c.correction == Correction.RETAIN and c.retain_row is not None:
                     return tr("ops.keep_row", row=c.retain_row)
                 if c.correction == Correction.EXCLUDE and c.state in (CaseState.PROPOSED, CaseState.ACCEPTED):
                     return tr("ops.excluded_record")
-                return c.proposed_value or ""
+                return ltr(c.proposed_value or "")
             if col == "state":
                 return tr(f"state.{c.state}")
         if role == Qt.ItemDataRole.ForegroundRole and col == "state":
@@ -196,17 +199,27 @@ class CaseDetails(QScrollArea):
         self.lay.addLayout(head)
         badges = QHBoxLayout()
         badges.setSpacing(6)
-        badges.addWidget(Badge(tr(f"sev.{case.severity}"), case.severity))
-        if case.critical:
-            badges.addWidget(Badge(tr("ops.res.critical"), "error"))
+        if case.critical and case.outstanding:
+            badges.addWidget(Badge(tr("focus.critical_tag"), "error"))
+        else:
+            badges.addWidget(Badge(tr(f"sev.{case.severity}"), case.severity))
         badges.addWidget(Badge(tr(case.category), "info"))
         badges.addStretch(1)
         self.lay.addLayout(badges)
+        name = CaseModel.names.get(case.employee_key or "")
+        if name or case.employee_key:
+            who = label(" · ".join(x for x in (name, case.employee_key) if x), "title", wrap=True)
+            who.setProperty("case_person", True)
+            self.lay.addWidget(who)
         self.lay.addWidget(label(finding_message(case.code, case.params), "body", wrap=True))
+        # the decision comes before the facts, so its buttons are in view on a small screen (UX-42)
+        if case.state == CaseState.CLOSED:
+            self.lay.addWidget(label(tr("ops.res.closed_note"), "caption", wrap=True))
+        else:
+            self._actions(case)
 
         facts = Card(padding=12, spacing=4)
         rows = [
-            ("ops.res.case", case.id),
             ("ops.res.employee", case.employee_key or "—"),
             ("ops.res.source", f"{self.ctl.role_label(case.role)} · {case.source_label}"),
             ("ops.res.rows", ", ".join(str(r) for r in case.rows) or "—"),
@@ -221,6 +234,7 @@ class CaseDetails(QScrollArea):
             rows.append(("ops.res.proposed", case.proposed_value))
         if case.exception_reason:
             rows.append(("ops.res.exception", case.exception_reason))
+        rows.append(("ops.res.case", case.id))  # the reference, last
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.setVerticalSpacing(4)
@@ -233,11 +247,6 @@ class CaseDetails(QScrollArea):
             grid.addWidget(val, i, 1)
         facts.lay.addLayout(grid)
         self.lay.addWidget(facts)
-
-        if case.state == CaseState.CLOSED:
-            self.lay.addWidget(label(tr("ops.res.closed_note"), "caption", wrap=True))
-        else:
-            self._actions(case)
         self._history(case)
         self.lay.addStretch(1)
         motion.fade_in(self.host, motion.FAST)
@@ -481,6 +490,12 @@ class ResolutionCenter(QWidget):
         self.pin_bar.hide()
         lay.addWidget(self.pin_bar)
 
+        # cases raised by re-checking accepted corrections are explained where the count changes (UX-31)
+        self.introduced = Banner("info", "")
+        self.introduced.setProperty("introduced_note", True)
+        self.introduced.hide()
+        lay.addWidget(self.introduced)
+
         self.split = QSplitter(Qt.Orientation.Horizontal)
         self.split.setChildrenCollapsible(True)
         # left: filters and categories
@@ -503,6 +518,9 @@ class ResolutionCenter(QWidget):
         # centre: cases
         self.model = self.make_model()
         self.table = DataTable(self.model)
+        cols = getattr(self.model, "COLS", ())
+        if "case" in cols:
+            self.table.setColumnHidden(cols.index("case"), True)  # the reference stays in the details
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.selectionModel().selectionChanged.connect(lambda *_a: self._selected())
         self.split.addWidget(self.table)
@@ -518,6 +536,24 @@ class ResolutionCenter(QWidget):
         self._pinned: list[str] | None = None
 
     # the list model and the details panel can be replaced by another kind of operation (reconciliation)
+    def _load_names(self) -> None:
+        """Employee number -> name, from the loaded files (shown next to the number; P-07)."""
+        op = self.ctl.op
+        names: dict[str, str] = {}
+        if op is not None:
+            for role in ("master", "current", "previous"):
+                ds = self.ctl.datasets.get(role)
+                m = self.ctl.store.mapping(op.id, role) or {}
+                id_col, name_col = m.get("employee_id"), m.get("name")
+                if ds is None or not isinstance(id_col, str) or not isinstance(name_col, str):
+                    continue
+                if id_col not in ds.df.columns or name_col not in ds.df.columns:
+                    continue
+                for k, v in zip(ds.df[id_col].to_list(), ds.df[name_col].to_list(), strict=False):
+                    if k not in (None, "") and v not in (None, "") and str(k).strip() not in names:
+                        names[str(k).strip()] = str(v)
+        CaseModel.names = names
+
     def make_model(self) -> CaseModel:
         return CaseModel()
 
@@ -529,7 +565,12 @@ class ResolutionCenter(QWidget):
         op = self.ctl.op
         if op is None:
             return
+        if isinstance(self.model, CaseModel):
+            self._load_names()
         cases = self.ctl.service.cases_for(op)
+        introduced = sum(1 for c in cases if c.outstanding and c.category == "cat.introduced")
+        self.introduced.set_text(tr("ops.res.introduced_note", n=introduced))
+        self.introduced.setVisible(introduced > 0)
         current_filter = (
             self.filters.currentItem().data(Qt.ItemDataRole.UserRole) if self.filters.currentItem() else None
         )

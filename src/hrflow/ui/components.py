@@ -253,6 +253,8 @@ class InfoTip(QLabel):
 class Badge(QLabel):
     def __init__(self, text: str, tone: str = "info") -> None:
         super().__init__(text)
+        # a tag, never a bar: it keeps the width of its words in any layout (review finding UX-30)
+        self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self.set_tone(tone)
 
     def set_tone(self, tone: str) -> None:

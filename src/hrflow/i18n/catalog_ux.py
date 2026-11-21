@@ -83,4 +83,31 @@ UI_UX: dict[str, tuple[str, str]] = {
     ),
     "recon.match.advanced": ("Advanced options", "خيارات متقدمة"),
     "recon.source.details": ("Who holds it, who is in it, export date", "من يحتفظ به، ومن فيه، وتاريخ التصدير"),
+    # WP4: Monthly closing, one vocabulary across the app (findings UX-11, UX-24, UX-30, UX-31)
+    "ops.chk.results_cases": (
+        "{n:result} grouped into {cases:case}: one case can hold several results for the same employee.",
+        "{n:result} جُمعت في {cases:case}: قد تضم الحالة الواحدة أكثر من نتيجة للموظف نفسه.",
+    ),
+    "ops.res.introduced_note": (
+        "Accepted corrections were checked again and raised {n:case} to decide. They are listed under “Introduced by corrections”.",
+        "أُعيد فحص التصحيحات المقبولة فظهرت {n:case} تحتاج قرارك. تجدها تحت «ناتجة عن التصحيحات».",
+    ),
+    "ops.act.propose": ("Correct the value", "تصحيح القيمة"),
+    "ops.act.accept": ("Accept the correction", "قبول التصحيح"),
+    "ops.act.reject": ("Reject the correction", "رفض التصحيح"),
+    "ops.act.confirm": ("The value is right — no change", "القيمة صحيحة — بلا تغيير"),
+    "ops.act.review": ("Keep it open", "إبقاء الحالة مفتوحة"),
+    "ops.act.reopen": ("Reopen", "إعادة الفتح"),
+    "state.under_review": ("Being checked", "قيد التحقق"),
+    "rec.res.investigate": ("Being checked", "قيد التحقق"),
+    # one name for the feature: "Compare files"
+    "nav.reconcile": ("Compare files", "مقارنة الملفات"),
+    "recon.title": ("Compare files", "مقارنة الملفات"),
+    "recon.new": ("New comparison", "مقارنة جديدة"),
+    "recon.new.title": ("New comparison", "مقارنة جديدة"),
+    "recon.new.create": ("Create the comparison", "إنشاء المقارنة"),
+    "recon.back": ("Back to comparisons", "العودة إلى المقارنات"),
+    "recon.empty_title": ("No comparisons yet", "لا توجد مقارنات بعد"),
+    "recon.new.name_placeholder": ("Optional — e.g. October 2026 — Employee records comparison", "اختياري — مثل أكتوبر 2026 — مقارنة سجلات الموظفين"),
+    "ops.kind.reconcile": ("Employee records comparison", "مقارنة سجلات الموظفين"),
 }
