@@ -11,6 +11,7 @@ from hrflow.utils.appdirs import app_data_dir
 from hrflow.utils.paths import atomic_write
 
 log = logging.getLogger(__name__)
+TEXT_SCALES = (100, 115, 130, 150)
 
 
 @dataclass
@@ -27,6 +28,8 @@ class Settings:
     sidebar_collapsed: bool = False
     keep_history: bool = True
     reviewer_label: str = ""  # optional name shown with locally recorded decisions (not an identity check)
+    text_scale: int = 100  # interface text size in percent: 100, 115, 130 or 150
+    remember_names: bool = True  # keep the names of matched employees in the local operations file
 
     @property
     def max_file_bytes(self) -> int:
@@ -44,6 +47,12 @@ class Settings:
         except (TypeError, ValueError):
             self.max_file_mb = 300
         self.max_file_mb = min(max(self.max_file_mb, 1), 4096)
+        try:
+            self.text_scale = int(self.text_scale)
+        except (TypeError, ValueError):
+            self.text_scale = 100
+        if self.text_scale not in TEXT_SCALES:
+            self.text_scale = min(TEXT_SCALES, key=lambda v: abs(v - self.text_scale))
         return self
 
 

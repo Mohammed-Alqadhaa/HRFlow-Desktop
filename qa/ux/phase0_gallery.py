@@ -127,7 +127,7 @@ def main() -> None:
     card.confirm.setChecked(True)
     settle()
     before = dict(ctl.recon.spec(ctl.op.id, "s1").fields)
-    key, combo = next(
+    _key, combo = next(
         (k, c) for k, c in card.field_map.widgets.items() if not before.get(k) and c.count() > 1
     )
     combo.setCurrentIndex(1)

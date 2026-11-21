@@ -122,7 +122,7 @@ class SearchButton(QPushButton):
             ) | Qt.AlignmentFlag.AlignVCenter
             p.drawText(text_r, align, tr("nav.search"))
             f = QFont(self.font())
-            f.setPointSizeF(7.6)
+            f.setPointSizeF(theme.pt(7.6))
             p.setFont(f)
             kbd = QRectF(r.left() + 8 if rtl else r.right() - 52, r.center().y() - 9, 44, 18)
             p.setPen(Qt.PenStyle.NoPen)

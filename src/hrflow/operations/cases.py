@@ -496,7 +496,7 @@ def decide(
         target, kind = case.target_role, case.resolution
         if action in (Action.PROPOSE, Action.CONFIRM, Action.REVIEW, Action.DEFER):
             # a new conclusion replaces the previous one; accept/reject/reopen keep what was proposed
-            target = target_role if action == Action.PROPOSE else None
+            target = target_role if action in (Action.PROPOSE, Action.CONFIRM) else None
             kind = resolution
         if action == Action.PROPOSE:
             if case.correction == Correction.NONE:

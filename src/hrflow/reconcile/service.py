@@ -53,7 +53,7 @@ PASS, FAIL, OPEN, PENDING, EXCEPTION = "pass", "fail", "open", "pending", "excep
 HARD_CHECKS = ("sources_present", "import_integrity", "mappings_confirmed", "matching_current")
 SOFT_CHECKS = ("identity_decided", "critical_reviewed", "corrections_decided", "outstanding_recorded")
 
-CONFIRM_KINDS = ("both_valid", "no_change", "expected")
+CONFIRM_KINDS = ("both_valid", "no_change", "expected", "source_needs_correction")
 PRESENCE_ACTIONS = ("add_to_source", "remove_from_sources")
 IDENTITY_ACTIONS = ("link", "separate")
 
@@ -140,9 +140,14 @@ class ReconcileService(OperationService):
         slot = int(role[1:]) if role[1:].isdigit() else 0
         from hrflow.i18n import tr
 
-        return SourceSpec.from_mapping(
+        spec = SourceSpec.from_mapping(
             role, self.store.mapping(op_id, role), tr("recon.source.default_name", n=slot)
         )
+        defaults = {tr("recon.source.default_name", lang, n=slot) for lang in ("en", "ar")}
+        if spec.name in defaults and spec.system not in ("other_internal", "other_external"):
+            # a source the user did not name is called by what it is ("Payroll"), not "Source 2"
+            spec.name = tr(f"rec.system_short.{spec.system}")
+        return spec
 
     def specs(self, op: Operation) -> dict[str, SourceSpec]:
         """The sources that have a file, in slot order, with unique names."""
@@ -335,6 +340,14 @@ class ReconcileService(OperationService):
         if action == Action.CONFIRM:
             kind = resolution if resolution in CONFIRM_KINDS else "no_change"
             target = None
+            if kind == "source_needs_correction":
+                # the reviewer names the source to correct; HRFlow never decides which one it is
+                values = case.params.get("values")
+                named = {e[0] for e in case.params.get("entries") or [] if e}
+                named |= set(values) if isinstance(values, dict) else set()
+                if target_role not in specs or (named and target_role not in named):
+                    raise C.DecisionError("err.recon_choose_source")
+                target = target_role
         elif action == Action.REVIEW:
             kind, target = "investigate", None
         elif action == Action.DEFER:

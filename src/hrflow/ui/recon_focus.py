@@ -9,6 +9,7 @@ The table view stays available as "List"; both views record decisions through ``
 from __future__ import annotations
 
 from collections import Counter
+from decimal import Decimal
 from functools import partial
 from typing import Any
 
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMenu,
+    QProgressBar,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -40,13 +42,53 @@ from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.ops_resolve import STATE_TONE, VALUE_ERRORS
 from hrflow.ui.recon_common import VALUE_TONES, ReconController
 from hrflow.ui.recon_review import EQUIVALENCE_CODES, MISMATCH_CODES, ListReview, ReconCaseDetails
+from hrflow.validation.values import parse_decimal
 
 BODY_PT = 12  # the smallest size for anything that must be read
 VALUE_CODES = MISMATCH_CODES - {"RECON_AMOUNT_RULE_MISMATCH", "RECON_STATUS_TIMING"}
 
 
+AMOUNT_CODES = {"RECON_AMOUNT_MISMATCH", "RECON_AMOUNT_RULE_MISMATCH"}
+SOURCE_HUES = ("hue_teal", "hue_blue", "hue_pink", "hue_amber", "hue_green", "hue_orange")
+
+
+def source_rule(role: str) -> QFrame:
+    """A thin bar in the source's colour: the same colour for the same file everywhere (Calm Ledger)."""
+    bar = QFrame()
+    bar.setFixedHeight(3)
+    n = int(role[1:]) - 1 if role[1:].isdigit() else 0
+    bar.setStyleSheet(f"background: {theme.color(SOURCE_HUES[n % len(SOURCE_HUES)])}; border-radius: 1px;")
+    bar.setProperty("source_rule", role)
+    return bar
+
+
+def difference_sentence(lines: list[tuple[str, str, Any, str, str | None]], specs: dict[str, Any]) -> str:
+    """A plain statement of the difference ("X is higher by 1,000"), never a judgement of which is right."""
+    from hrflow.utils.text import isolate
+
+    nums: dict[str, Decimal] = {}
+    for role, _col, _row, value, _g in lines:
+        d = parse_decimal(value) if value else None
+        if d is not None:
+            nums[role] = d
+    if len(nums) < 2 or len(set(nums.values())) != 2:
+        return ""
+    hi, lo = max(nums.values()), min(nums.values())
+    higher = [r for r, v in nums.items() if v == hi]
+    lower = [r for r, v in nums.items() if v == lo]
+    sep = "، " if is_rtl() else ", "
+    left, right = ("«", "»") if is_rtl() else ("\u201c", "\u201d")
+
+    def names(roles: list[str]) -> str:
+        return sep.join(f"{left}{specs[r].name}{right}" for r in roles if r in specs)
+
+    diff = hi - lo
+    text = f"{diff:,.2f}" if diff != diff.to_integral_value() else f"{int(diff):,}"
+    return tr("focus.diff.higher", higher=names(higher), lower=names(lower), diff=isolate(text))
+
+
 def sized(lab: Any, pt: float, bold: bool = False, tone: str | None = None) -> Any:
-    css = f"font-size: {pt}pt;" + (" font-weight: 600;" if bold else "")
+    css = f"font-size: {theme.pt(pt)}pt;" + (" font-weight: 600;" if bold else "")
     if tone:
         css += f" color: {theme.color(tone)};"
     lab.setStyleSheet(css)
@@ -65,7 +107,7 @@ class ChoiceCard(QFrame):
         lay.setContentsMargins(18, 10, 18, 10)
         lay.setSpacing(4)
         self.radio = RingRadio(text)
-        self.radio.setStyleSheet(f"font-size: {BODY_PT + 0.5}pt; min-height: 34px;")
+        self.radio.setStyleSheet(f"font-size: {theme.pt(BODY_PT + 0.5)}pt; min-height: 34px;")
         self.radio.setCursor(Qt.CursorShape.PointingHandCursor)
         group.addButton(self.radio)
         lay.addWidget(self.radio)
@@ -143,6 +185,14 @@ class FocusCase(ReconCaseDetails):
         rows = self._rows_of(case)
         who = case.employee_key or (tr("ops.res.row", row=case.row) if case.row is not None else "")
         person = self._person(rows, specs)
+        if case.critical and case.outstanding:
+            # said first, not hidden in Details (review finding UX-05)
+            crit = StatusChip(tr("focus.critical_tag"), "error")
+            crit.setProperty("focus_critical", True)
+            row0 = QHBoxLayout()
+            row0.addWidget(crit)
+            row0.addStretch(1)
+            self.lay.addLayout(row0)
         top = QHBoxLayout()
         top.setSpacing(12)
         title = person or (tr("focus.employee", ref=who) if who else tr(case.category))
@@ -170,6 +220,7 @@ class FocusCase(ReconCaseDetails):
                 card = Card(padding=20, spacing=4)
                 card.setProperty("focus_value", role)
                 source_name = spec.name if spec else role
+                card.lay.addWidget(source_rule(role))
                 card.lay.addWidget(sized(label(source_name, "muted", wrap=True), BODY_PT))
                 tone = None
                 if group is not None:
@@ -183,6 +234,11 @@ class FocusCase(ReconCaseDetails):
                 big.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                 big.setProperty("focus_value_text", role)
                 card.lay.addWidget(big)
+                meaning = self._meaning(case, column)
+                if meaning:
+                    cap = sized(label(meaning, "muted", wrap=True), BODY_PT - 0.5)
+                    cap.setProperty("focus_meaning", role)
+                    card.lay.addWidget(cap)
                 place = []
                 if spec is not None:
                     place.append(tr(f"rec.owner.{spec.owner}"))
@@ -196,6 +252,12 @@ class FocusCase(ReconCaseDetails):
                     sources.append(f"{source_name}: " + " · ".join(place))
                 grid.addWidget(card, i // cols, i % cols)
             self.lay.addLayout(grid)
+            money = field_kind(case.column) == "amount" or case.code in AMOUNT_CODES
+            diff = difference_sentence(lines, specs) if money else ""
+            if diff:
+                d = sized(label(diff, wrap=True), BODY_PT + 0.5, True)
+                d.setProperty("focus_difference", True)
+                self.lay.addWidget(d)
 
         self._question(case, specs)
 
@@ -256,6 +318,14 @@ class FocusCase(ReconCaseDetails):
         self.lay.addWidget(self.details_box)
         self.lay.addStretch(1)
         motion.fade_in(self.host, motion.FAST)
+
+    def _meaning(self, case: Case, column: str) -> str:
+        """What the value is, in the user's words (under each value; review finding UX-06)."""
+        if case.code in VALUE_CODES or case.code == "RECON_AMOUNT_MISMATCH":
+            return field_label(case.column)
+        if case.code == "RECON_AMOUNT_RULE_MISMATCH":
+            return column  # "الراتب الأساسي + بدل السكن" or "الأجر المسجل في المنصة"
+        return ""
 
     # ------------------------------------------------------------------ the employee's own rows
     def _rows_of(self, case: Case) -> dict[str, int]:
@@ -391,7 +461,7 @@ class FocusCase(ReconCaseDetails):
         self.reason = QLineEdit()
         self.reason.setPlaceholderText(tr("focus.reason_placeholder"))
         self.reason.setMinimumHeight(46)
-        self.reason.setStyleSheet(f"font-size: {BODY_PT}pt;")
+        self.reason.setStyleSheet(f"font-size: {theme.pt(BODY_PT)}pt;")
         bl.addWidget(self.reason)
         self.reason_msg = FieldMessage()
         bl.addWidget(self.reason_msg)
@@ -577,6 +647,23 @@ class FocusCase(ReconCaseDetails):
                 }
             )
         else:
+            if case.code == "RECON_AMOUNT_RULE_MISMATCH":
+                # the reviewer may say which source must be corrected; HRFlow never decides it (P-15)
+                named: list[str] = []
+                for entry in case.params.get("entries") or []:
+                    if entry and entry[0] in specs and entry[0] not in named:
+                        named.append(entry[0])
+                for role in named:
+                    out.append(
+                        {
+                            "key": f"needs:{role}",
+                            "label": tr("focus.opt.needs_correction", source=name(role)),
+                            "caption": tr("focus.cap.needs_correction", source=name(role)),
+                            "action": Action.CONFIRM,
+                            "kw": {"resolution": "source_needs_correction", "target_role": role},
+                            "wide": True,
+                        }
+                    )
             out.append(
                 {
                     "key": "fine",
@@ -699,7 +786,16 @@ class FocusReview(QWidget):
         top.addWidget(self.queue_btn)
         top.addStretch(1)
         self.position = sized(label("", "muted"), BODY_PT)
+        self.position.setProperty("focus_progress", True)
         top.addWidget(self.position)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setTextVisible(False)
+        self.progress_bar.setFixedSize(160, 6)
+        self.progress_bar.setStyleSheet(
+            f"QProgressBar {{ background: {theme.color('stroke')}; border: none; border-radius: 3px; }}"
+            f" QProgressBar::chunk {{ background: {theme.color('accent')}; border-radius: 3px; }}"
+        )
+        top.addWidget(self.progress_bar, 0, Qt.AlignmentFlag.AlignVCenter)
         col.addLayout(top)
         row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
@@ -730,7 +826,7 @@ class FocusReview(QWidget):
         self.queue.setWordWrap(True)
         self.queue.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.queue.setStyleSheet(
-            f"QListWidget {{ font-size: 11pt; }} QListWidget::item {{ padding: 8px 10px; border-radius: 10px; }}"
+            f"QListWidget {{ font-size: {theme.pt(11)}pt; }} QListWidget::item {{ padding: 8px 10px; border-radius: 10px; }}"
             f" QListWidget::item:selected {{ background: {theme.color('nav_selected')}; color: {theme.color('text')}; }}"
         )
         self.queue.currentRowChanged.connect(self._picked)
@@ -747,15 +843,21 @@ class FocusReview(QWidget):
         self.details.decided.connect(self._after)
         self.details.open_stage.connect(self.open_stage)
         self.details.chosen_changed.connect(lambda: self._bar(self.details.case))
-        self.details.setMaximumWidth(980)
         frame = QFrame()
         frame.setProperty("surface", "flat")
         fl = QVBoxLayout(frame)
         fl.setContentsMargins(0, 0, 0, 0)
         fl.setSpacing(0)
+        column = QWidget()
+        column.setMaximumWidth(theme.READING_WIDTH + 60)
+        column.setProperty("focus_column", True)
+        cl = QVBoxLayout(column)
+        cl.setContentsMargins(0, 0, 0, 0)
+        cl.setSpacing(0)
+        cl.addWidget(self.details, 1)
         centre = QHBoxLayout()
         centre.addStretch(1)
-        centre.addWidget(self.details, 100)
+        centre.addWidget(column, 100)
         centre.addStretch(1)
         fl.addLayout(centre, 1)
         foot = QFrame()
@@ -777,7 +879,8 @@ class FocusReview(QWidget):
         bar.addWidget(self.save_btn)
         self.more_btn.setProperty("variant", "subtle")
         self._top.insertWidget(1, self.more_btn)
-        fl.addWidget(foot)
+        cl.addWidget(foot)
+        self.foot = foot
         main.addWidget(frame, 1)
         row.addLayout(main, 1)
         self._mode = "open"
@@ -830,13 +933,14 @@ class FocusReview(QWidget):
         self.progress.setText(tr("focus.progress", done=done, open=open_n))
         self.queue.blockSignals(True)
         self.queue.clear()
+        names = self._names(specs)
         for c in listed[:500]:
             who = c.employee_key or (tr("ops.res.row", row=c.row) if c.row is not None else "")
-            second = " · ".join(
-                x for x in (tr("focus.employee", ref=who) if who else "", self._short(c, specs)) if x
-            )
+            person = self._name_of(c, names)
+            first = " · ".join(x for x in (person, who) if x) or tr(f"code.{c.code}")
+            second = " · ".join(x for x in (tr(f"code.{c.code}"), self._short(c, specs)) if x)
             mark = tr("focus.mark.waiting") + "  " if c.state == CaseState.PROPOSED else ""
-            item = QListWidgetItem(f"{mark}{tr(f'code.{c.code}')}\n{second}")
+            item = QListWidgetItem(f"{mark}{first}\n{second}")
             item.setData(Qt.ItemDataRole.UserRole, c.id)
             item.setSizeHint(QSize(0, 58))
             self.queue.addItem(item)
@@ -849,6 +953,28 @@ class FocusReview(QWidget):
         else:
             self.details.show_empty()
             self._bar(None)
+
+    def _names(self, specs: dict[str, Any]) -> dict[str, dict[int, str]]:
+        """Employee names by source row, read from the loaded files (one pass per file)."""
+        from hrflow.core.models import ROW_COL
+
+        out: dict[str, dict[int, str]] = {}
+        for role, spec in specs.items():
+            ds = self.ctl.datasets.get(role)
+            col = spec.fields.get("name")
+            if ds is None or not col or col not in ds.df.columns or ROW_COL not in ds.df.columns:
+                continue
+            rows = ds.df[ROW_COL].to_list()
+            vals = ds.df[col].to_list()
+            out[role] = {int(r): str(v) for r, v in zip(rows, vals, strict=False) if r is not None and v}
+        return out
+
+    def _name_of(self, c: Case, names: dict[str, dict[int, str]]) -> str:
+        for role, row in self.details._rows_of(c).items():
+            name = names.get(role, {}).get(row)
+            if name:
+                return name
+        return ""
 
     def _short(self, c: Case, specs: dict[str, Any]) -> str:
         if c.code == "RECON_AMOUNT_MISMATCH":
@@ -872,8 +998,18 @@ class FocusReview(QWidget):
         shown = self.details.case
         if shown is None or shown.id != case.id or shown.version != case.version:
             self.details.show_case(case)
-        self.position.setText(tr("focus.position", i=f"{row + 1:,}", n=f"{self.queue.count():,}"))
+        self._show_progress()
         self._bar(case)
+
+    def _show_progress(self) -> None:
+        live = [c for c in self.cases if c.state != CaseState.CLOSED]
+        done = sum(1 for c in live if c.resolved)
+        left = sum(1 for c in live if c.outstanding)
+        self.position.setText(
+            tr("focus.progress_line", done=f"{done:,}", total=f"{len(live):,}", left=f"{left:,}")
+        )
+        self.progress_bar.setMaximum(max(1, len(live)))
+        self.progress_bar.setValue(done)
 
     def _bar(self, case: Case | None) -> None:
         # off until the reviewer has chosen: a decision is never recorded by default
@@ -906,6 +1042,7 @@ class FocusReview(QWidget):
         self.cases = self.ctl.recon.cases_for(self.ctl.op) if self.ctl.op is not None else []
         self.details.case = None
         self._fill(self.next_after(case_id, self._last_row))
+        motion.slide_fade_in(self.details.host, 0, 14, motion.NORMAL)
 
     def next_after(self, case_id: str, row: int) -> str | None:
         """The case to open after ``case_id`` was saved at position ``row`` of the queue."""

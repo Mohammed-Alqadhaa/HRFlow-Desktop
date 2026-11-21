@@ -7,6 +7,8 @@ below maps those to the active theme.
 
 from __future__ import annotations
 
+import re
+
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PySide6.QtWidgets import QApplication, QWidget
 
@@ -15,7 +17,33 @@ SPACE = {1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32}
 RADIUS = {"sm": 8, "md": 12, "lg": 16, "xl": 18}
 SIDEBAR_EXPANDED = 244
 SIDEBAR_COLLAPSED = 64
-BASE_PT = 12.5  # body text, about 17 px at 100% scaling
+DESIGN_PT = 12.5  # the size every role below was drawn against
+BASE_PT = 13.5  # body text, 18 px at 100% Windows scaling (Calm Ledger: readable for older eyes)
+READING_WIDTH = 920  # one column of work: Today, Review, forms
+DATA_WIDTH = 1280  # tables and lists may use more, never the whole window
+_user_scale = 1.0  # the text size chosen in Settings (1.0, 1.15, 1.3, 1.5)
+
+
+def set_text_scale(percent: int) -> None:
+    global _user_scale
+    _user_scale = max(0.8, min(2.0, (percent or 100) / 100))
+
+
+def text_factor() -> float:
+    """How much larger than the design sizes text is drawn (base size and the user's text size)."""
+    return BASE_PT / DESIGN_PT * _user_scale
+
+
+def pt(size: float) -> float:
+    """A design point size, scaled to the current text size."""
+    return round(size * text_factor(), 1)
+
+
+def scaled_sheet(css: str) -> str:
+    """Scale every ``font-size: Npt`` of a style sheet to the current text size."""
+    return re.sub(r"font-size:\s*([0-9.]+)pt", lambda m: f"font-size: {pt(float(m.group(1)))}pt", css)
+
+
 INSPECTOR_WIDTH = 320
 CONFIG_WIDTH = 330
 
@@ -222,6 +250,19 @@ def stylesheet(theme: str, rtl: bool = False) -> str:
     chevron = _resource("chevron-down-dark.svg" if theme == "dark" else "chevron-down-light.svg")
     lead = "right" if rtl else "left"
     trail = "left" if rtl else "right"
+    return scaled_sheet(_sheet(t, theme, soft, wash, check, chevron, lead, trail))
+
+
+def _sheet(
+    t: dict[str, str],
+    theme: str,
+    soft: dict[str, str],
+    wash: dict[str, str],
+    check: str,
+    chevron: str,
+    lead: str,
+    trail: str,
+) -> str:
     return f"""
     QMainWindow, QWidget#AppRoot {{ background: {t["base"]}; }}
     QWidget#Sidebar {{ background: {t["sidebar"]}; }}
@@ -443,7 +484,7 @@ def apply_theme(app: QApplication, theme: str, lang: str = "en") -> None:
         pal.setColor(role, QColor(t[key]))
     app.setPalette(pal)
     font = QFont(ui_font_family(lang))
-    font.setPointSizeF(BASE_PT)
+    font.setPointSizeF(BASE_PT * _user_scale)
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     app.setFont(font)
     app.setStyleSheet(stylesheet(_current, rtl=lang == "ar"))

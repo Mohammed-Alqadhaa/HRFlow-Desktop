@@ -110,6 +110,8 @@ def action_label(case: Case, lang: str | None = None) -> str:
         return tr(f"rec.res.{case.resolution}", lang)
     if case.code == "RECON_MISSING_IDENTIFIER":
         return tr("rec.act.set_identifier", lang)
+    if case.resolution == "source_needs_correction":
+        return tr("rec.act.check_correct", lang)
     return tr("rec.act.change_value", lang)
 
 
@@ -315,6 +317,10 @@ def actions_for(role: str, cases: list[Case]) -> list[Case]:
     """Accepted decisions that require something to be done in the source ``role``."""
     out = []
     for c in cases:
+        if c.state == CaseState.CONFIRMED and c.resolution == "source_needs_correction":
+            if c.target_role == role:
+                out.append(c)  # the reviewer said this source must be checked and corrected
+            continue
         if c.state != CaseState.ACCEPTED:
             continue
         if c.resolution == "remove_from_sources":

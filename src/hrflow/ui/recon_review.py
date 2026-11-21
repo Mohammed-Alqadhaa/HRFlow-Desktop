@@ -287,9 +287,23 @@ class ReconCaseDetails(QScrollArea):
         rec = ds.df.filter(ds.df[ROW_COL] == row)
         if rec.height == 0:
             return tr("recon.rev.not_loaded")
-        vals = [f"{c}: {rec[c][0]}" for c in ds.columns[:4] if rec[c][0] not in (None, "")]
+        spec = self.ctl.specs().get(role)
+        vals: list[str] = []
+        if spec is not None:
+            # the record in the user's words: name, department, job, basic salary (review finding UX-06)
+            wanted = [
+                (tr("rec.field.name_short"), spec.fields.get("name")),
+                (tr("rec.field.department"), spec.fields.get("department")),
+                (tr("rec.field.job_title"), spec.fields.get("job_title")),
+                (tr("rec.amount.basic"), spec.amounts.get("basic")),
+            ]
+            for lbl, col in wanted:
+                if col and col in rec.columns and rec[col][0] not in (None, ""):
+                    vals.append(f"{lbl}: {rec[col][0]}")
+        if not vals:
+            vals = [f"{c}: {rec[c][0]}" for c in ds.columns[:4] if rec[c][0] not in (None, "")]
         text = " · ".join(vals) or "—"
-        return text if len(text) <= 64 else text[:63] + "…"
+        return text if len(text) <= 90 else text[:89] + "…"
 
     def _why(self, case: Case) -> str:
         if case.code == "RECON_AMOUNT_RULE_MISMATCH":

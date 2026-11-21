@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     from hrflow.i18n import set_language
     from hrflow.profiles.store import ProfileStore
     from hrflow.ui.main_window import MainWindow, carry_window, resource_dir
-    from hrflow.ui.theme import apply_theme, stylesheet
+    from hrflow.ui.theme import apply_theme, set_text_scale, stylesheet
     from hrflow.utils.settings import load_settings, save_settings
 
     existing = QApplication.instance()
@@ -64,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         # Build the window before the style sheet is applied: one polish pass instead of
         # re-polishing every widget as it is added (roughly halves start-up time).
+        set_text_scale(settings.text_scale)
         apply_theme(app, settings.theme, settings.language)  # tokens, palette and font first
         app.setStyleSheet("")
         old = holder.get("w")
@@ -86,7 +87,11 @@ def main(argv: list[str] | None = None) -> int:
         from hrflow.ui import motion
 
         win = holder.get("w")
-        rebuild = new.language != settings.language or new.theme != settings.theme
+        rebuild = (
+            new.language != settings.language
+            or new.theme != settings.theme
+            or new.text_scale != settings.text_scale
+        )
         if rebuild and win is not None and win.busy():
             QMessageBox.information(win, APP_NAME, tr("settings.wait_busy"))
             return
@@ -99,6 +104,8 @@ def main(argv: list[str] | None = None) -> int:
             "write_numbers_as_numbers",
             "reduce_motion",
             "keep_history",
+            "text_scale",
+            "remember_names",
         ):
             setattr(settings, f, getattr(new, f))
         save_settings(settings)

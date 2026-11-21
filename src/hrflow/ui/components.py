@@ -263,7 +263,8 @@ class Badge(QLabel):
             else theme.color("info_tint")
         )
         self.setStyleSheet(
-            f"background: {bg}; color: {fg}; border-radius: 8px; padding: 4px 10px; font-size: 10pt; font-weight: 500;"
+            f"background: {bg}; color: {fg}; border-radius: 8px; padding: 4px 10px;"
+            f" font-size: {theme.pt(10)}pt; font-weight: 500;"
         )
 
 
@@ -726,7 +727,7 @@ class StatusChip(QFrame):
         bg = theme.color(f"{tone}_tint") if known else theme.color("nav_selected")
         self.setStyleSheet(
             f"StatusChip {{ background: {bg}; border-radius: 8px; }}"
-            f" QLabel {{ color: {fg}; font-size: 10pt; font-weight: 500; background: transparent; }}"
+            f" QLabel {{ color: {fg}; font-size: {theme.pt(10)}pt; font-weight: 500; background: transparent; }}"
         )
         name = self._icon_name or CHIP_ICON.get(tone, "info")
         self.icon.setPixmap(icons.pixmap(name, fg, 16))
@@ -854,7 +855,7 @@ class StepTrail(QWidget):
         x = float(self.width()) if rtl else 0.0
         cy = self.height() / 2
         base = QFont(self.font())
-        base.setPointSizeF(10.5)
+        base.setPointSizeF(theme.pt(10.5))
         for i in range(len(self.steps)):
             is_done, is_now = i < self.done, i == self.active and i >= self.done
             f = QFont(base)

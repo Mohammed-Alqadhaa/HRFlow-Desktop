@@ -101,7 +101,7 @@ def group_status(records: list[RunRecord], task_ids: tuple[str, ...]) -> NavStat
 
 def _font(base: QFont, pt: float, weight: QFont.Weight = QFont.Weight.Normal) -> QFont:
     f = QFont(base)
-    f.setPointSizeF(pt)
+    f.setPointSizeF(theme.pt(pt))
     f.setWeight(weight)
     return f
 
