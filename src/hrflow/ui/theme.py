@@ -227,6 +227,17 @@ def ui_font_family(lang: str) -> str:
     return "Segoe UI" if "Segoe UI" in families else QFont().defaultFamily()
 
 
+def ui_font_families(lang: str) -> list[str]:
+    """The UI font, then fonts for the other script: Arabic words in the English UI (the language
+    button, an employee name) use the matching Arabic face instead of whatever font comes first."""
+    families = set(QFontDatabase.families())
+    chain = [ui_font_family(lang)]
+    for f in ("IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI"):
+        if f in families and f not in chain:
+            chain.append(f)
+    return chain
+
+
 def _resource(name: str) -> str:
     from hrflow.ui.main_window import resource_dir
 
@@ -484,6 +495,7 @@ def apply_theme(app: QApplication, theme: str, lang: str = "en") -> None:
         pal.setColor(role, QColor(t[key]))
     app.setPalette(pal)
     font = QFont(ui_font_family(lang))
+    font.setFamilies(ui_font_families(lang))
     font.setPointSizeF(BASE_PT * _user_scale)
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     app.setFont(font)

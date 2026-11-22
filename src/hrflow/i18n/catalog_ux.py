@@ -125,7 +125,7 @@ UI_UX: dict[str, tuple[str, str]] = {
     "chip.attention": ("Needs a look", "تحتاج الانتباه"),
     # WP8: Settings
     "settings.text_size": ("Text size", "حجم النص"),
-    "settings.text_preview": ("Saeed Al-Harbi · 000134 — the registered wage is higher by 1,000", "سعيد الحربي · 000134 — الأجر المسجل أعلى بمقدار 1,000"),
+    "settings.text_preview": ("Saeed Al-Harbi · 000134 — higher by 1,000", "سعيد الحربي · 000134 — أعلى بمقدار 1,000"),
     "settings.remember_names": ("Show employee names (kept in this PC's operations file)", "إظهار أسماء الموظفين (تُحفظ في ملف العمليات على هذا الجهاز)"),
     "settings.clear_names": ("Clear kept names", "مسح الأسماء المحفوظة"),
     "settings.clear_names_confirm": ("Remove every employee name kept for the lists and search?", "حذف كل أسماء الموظفين المحفوظة للقوائم والبحث؟"),

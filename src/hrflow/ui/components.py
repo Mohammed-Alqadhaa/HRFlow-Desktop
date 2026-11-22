@@ -11,6 +11,8 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLayout,
+    QLayoutItem,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -893,6 +895,75 @@ class StepTrail(QWidget):
             step_w = d + 8 + tw + 22
             x = x - step_w if rtl else x + step_w
         p.end()
+
+
+class FlowLayout(QLayout):
+    """Widgets side by side that move to the next line when the room runs out (decision buttons).
+
+    Nothing is cut off in a narrow panel: the row wraps instead of widening it. Right-to-left
+    layouts start from the right edge.
+    """
+
+    def __init__(self, parent: QWidget | None = None, spacing: int = 6) -> None:
+        super().__init__(parent)
+        self._items: list[QLayoutItem] = []
+        self._gap = spacing
+        self.setContentsMargins(0, 0, 0, 0)
+
+    def addItem(self, item: QLayoutItem) -> None:
+        self._items.append(item)
+
+    def count(self) -> int:
+        return len(self._items)
+
+    def itemAt(self, i: int) -> QLayoutItem | None:
+        return self._items[i] if 0 <= i < len(self._items) else None
+
+    def takeAt(self, i: int) -> QLayoutItem | None:
+        return self._items.pop(i) if 0 <= i < len(self._items) else None
+
+    def expandingDirections(self) -> Qt.Orientation:
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self) -> bool:
+        return True
+
+    def heightForWidth(self, width: int) -> int:
+        return self._place(QRect(0, 0, width, 0), apply=False)
+
+    def setGeometry(self, rect: QRect) -> None:
+        super().setGeometry(rect)
+        self._place(rect, apply=True)
+
+    def sizeHint(self) -> QSize:
+        w = sum(i.sizeHint().width() for i in self._items) + self._gap * max(len(self._items) - 1, 0)
+        h = max((i.sizeHint().height() for i in self._items), default=0)
+        return QSize(w, h)
+
+    def minimumSize(self) -> QSize:
+        size = QSize()
+        for i in self._items:
+            size = size.expandedTo(i.minimumSize())
+        return size
+
+    def _place(self, rect: QRect, apply: bool) -> int:
+        owner = self.parentWidget()
+        rtl = owner is not None and owner.isRightToLeft()
+        x, y, line = rect.x(), rect.y(), 0
+        for item in self._items:
+            widget = item.widget()
+            if widget is not None and widget.isHidden():
+                continue
+            hint = item.sizeHint()
+            w = min(hint.width(), rect.width()) if rect.width() > 0 else hint.width()
+            if x > rect.x() and x + w > rect.x() + rect.width():
+                x, y, line = rect.x(), y + line + self._gap, 0
+            if apply:
+                left = rect.x() + rect.width() - (x - rect.x()) - w if rtl else x
+                item.setGeometry(QRect(QPoint(left, y), QSize(w, hint.height())))
+            x += w + self._gap
+            line = max(line, hint.height())
+        return y + line - rect.y()
 
 
 class ChoiceRow(QFrame):

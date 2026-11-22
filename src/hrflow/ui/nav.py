@@ -118,6 +118,7 @@ class NavItem(QAbstractButton):
         self.icon_name = icon_name
         self.hue = HUES.get(key, "accent")
         self.status: NavStatus | None = None
+        self.badge_rect: QRectF | None = None  # where the collapsed count was drawn (tests)
         self.collapsed = False
         self.setText(self.full_text)
         self.setCheckable(True)
@@ -156,7 +157,9 @@ class NavItem(QAbstractButton):
         return QSize(200, ITEM_HEIGHT)
 
     def minimumSizeHint(self) -> QSize:
-        return QSize(40, ITEM_HEIGHT)
+        # the collapsed rail leaves 32 px between its margins; a wider item was cut off on one side
+        # (the right in English, the left in Arabic) and its icon sat off-centre
+        return QSize(SIDEBAR_COLLAPSED - 32, ITEM_HEIGHT)
 
     # interaction ----------------------------------------------------------------
     def enterEvent(self, e) -> None:
@@ -242,10 +245,24 @@ class NavItem(QAbstractButton):
             tile = QRectF(x, (r.height() - size) / 2, size, size)
         self._glyph(p, tile)
         if self.collapsed:
-            if self.status is not None and self.status.count:  # a dot says "something is waiting"
+            if self.status is not None and self.status.count:
+                # the number itself, not an unlabelled dot (review finding UX-42)
+                f = _font(self.font(), 7.5, QFont.Weight.DemiBold)
+                text = str(self.status.count) if self.status.count < 100 else "99+"
+                while QFontMetrics(f).horizontalAdvance(text) + 6 > r.width() and f.pointSizeF() > 5:
+                    f.setPointSizeF(f.pointSizeF() - 0.5)  # a large count still fits inside the item
+                w = min(max(18.0, QFontMetrics(f).horizontalAdvance(text) + 8.0), r.width())
+                cx = tile.left() if rtl else tile.right()
+                # on the icon's corner, but never past the item's edge (it would be cut off)
+                bx = min(max(cx - w / 2, r.left()), r.right() - w)
+                badge = QRectF(bx, max(tile.top() - 9, r.top()), w, 16)
+                self.badge_rect = badge
                 p.setPen(QPen(theme.qcolor("sidebar"), 2))
                 p.setBrush(theme.qcolor("accent"))
-                p.drawEllipse(QPointF(tile.left() if rtl else tile.right(), tile.top()), 4, 4)
+                p.drawRoundedRect(badge, 8, 8)
+                p.setFont(f)
+                p.setPen(theme.qcolor("accent_text"))
+                p.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
         else:
             used = self._pill(p, r.left() + 10 if rtl else r.right() - 10, r.center().y(), rtl)
             f = _font(self.font(), 11.5, QFont.Weight.Medium if on > 0.5 else QFont.Weight.Normal)

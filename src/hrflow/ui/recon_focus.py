@@ -465,6 +465,8 @@ class FocusCase(ReconCaseDetails):
         bl.addWidget(self.reason)
         self.reason_msg = FieldMessage()
         bl.addWidget(self.reason_msg)
+        # Enter saves like the main button, and only when the answer is valid (keyboard map, review §7)
+        self.reason.returnPressed.connect(self.save)
         box.setVisible(False)
         self.reason_box = box
         self.lay.addWidget(box)
@@ -476,6 +478,7 @@ class FocusCase(ReconCaseDetails):
         card.radio.toggled.connect(lambda on: self.chosen_changed.emit() if on else None)
         if o.get("ask_value"):
             o["field"] = card.add_value_field(o.get("value") or "", tr(f"recon.rev.value.{o['ask_value']}"))
+            o["field"].returnPressed.connect(self.save)
         self.cards[o["key"]] = card
         return card
 

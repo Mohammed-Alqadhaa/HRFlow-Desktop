@@ -268,7 +268,7 @@ class SettingsPage(QWidget):
             self.text_size.addItem(f"{pct}%", pct)
         self.text_size.setCurrentIndex(max(self.text_size.findData(settings.text_scale), 0))
         f.addRow(label(tr("settings.text_size"), "muted"), self.text_size)
-        self.text_preview = label(tr("settings.text_preview"), "caption", wrap=True)
+        self.text_preview = label(tr("settings.text_preview"), "body")  # one line, at the chosen size
         f.addRow(label("", "muted"), self.text_preview)
         self.motion = RingCheckBox(tr("settings.reduce_motion"))
         self.motion.setChecked(settings.reduce_motion)

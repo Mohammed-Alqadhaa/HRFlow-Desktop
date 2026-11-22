@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import partial
 from typing import Any
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, QTimer, Signal
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -33,7 +33,7 @@ from hrflow.operations import cases as C
 from hrflow.operations.model import Action, Case, CaseState, Correction, allowed
 from hrflow.operations.store import StaleVersionError
 from hrflow.ui import icons, motion, theme
-from hrflow.ui.components import Badge, Banner, Card, FieldMessage, button, divider, label, toast
+from hrflow.ui.components import Badge, Banner, Card, FieldMessage, FlowLayout, button, divider, label, toast
 from hrflow.ui.guards import RingRadio
 from hrflow.ui.ops_common import OpsController, clear_layout, error_text
 from hrflow.ui.tables import DataTable
@@ -178,6 +178,21 @@ class CaseDetails(QScrollArea):
         self.case: Case | None = None
         self.show_empty()
 
+    def minimumSizeHint(self) -> QSize:
+        # never narrower than its widest tag or button (a scroll area would let the splitter squeeze
+        # it and cut them off); the case list beside it gives up the room instead (UX-42)
+        inner = self.host.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width() + 4
+        return QSize(inner, super().minimumSizeHint().height())
+
+    def resizeEvent(self, e: Any) -> None:
+        super().resizeEvent(e)
+        if self.width() < self.minimumSizeHint().width():
+            owner = self.parentWidget()
+            while owner is not None and not hasattr(owner, "_fit_details"):
+                owner = owner.parentWidget()
+            if owner is not None:
+                QTimer.singleShot(0, owner, owner._fit_details)  # once the splitter has finished
+
     def show_empty(self) -> None:
         clear_layout(self.lay)
         self.case = None
@@ -249,6 +264,7 @@ class CaseDetails(QScrollArea):
         self.lay.addWidget(facts)
         self._history(case)
         self.lay.addStretch(1)
+        self.updateGeometry()  # the splitter reads the new minimum width (minimumSizeHint)
         motion.fade_in(self.host, motion.FAST)
 
     def _actions(self, case: Case) -> None:
@@ -272,12 +288,15 @@ class CaseDetails(QScrollArea):
             self.value_msg = FieldMessage()
             box.lay.addWidget(self.value_msg)
             self.impact = label("", "caption", wrap=True)
+            self.impact.hide()  # shown with the effect of a new amount; no empty gap before that
             box.lay.addWidget(self.impact)
         if can_propose and case.correction == Correction.RETAIN:
             box.lay.addWidget(label(tr("ops.res.keep_which"), "caption"))
             self.retain_group = QButtonGroup(box)
             for r in case.rows:
-                rb = RingRadio(self._row_summary(case, r))
+                summary = self._row_summary(case, r)
+                rb = RingRadio(summary if len(summary) <= 70 else summary[:69].rstrip() + "…")
+                rb.setToolTip(summary)  # the whole row; the choice stays short enough for a small window
                 rb.setProperty("row", r)
                 rb.setChecked(case.retain_row == r)
                 self.retain_group.addButton(rb)
@@ -313,13 +332,19 @@ class CaseDetails(QScrollArea):
         add(Action.DEFER, "ops.act.defer")
         add(Action.EXCEPTION, "ops.act.exception")
         add(Action.REOPEN, "ops.act.reopen")
-        for i in range(0, len(buttons), 2):  # rows of two keep the panel usable on small laptops
-            row = QHBoxLayout()
-            row.setSpacing(6)
-            for b in buttons[i : i + 2]:
-                row.addWidget(b)
-            row.addStretch(1)
-            box.lay.addLayout(row)
+        # the main decision first; the buttons wrap to the next line instead of being cut off (UX-42)
+        flow = FlowLayout()
+        for b in buttons:
+            b.setMinimumWidth(0)
+            flow.addWidget(b)
+        box.lay.addLayout(flow)
+        self.action_flow = flow
+        # Enter in a field runs the main decision; it is checked like a click (keyboard map, review §7)
+        main = next((b for b in buttons if b.property("variant") == "primary"), None)
+        if main is not None:
+            for field in (self.value, self.reason):
+                if field is not None:
+                    field.returnPressed.connect(main.click)
         box.lay.addWidget(
             label(
                 tr("ops.res.local_note", who=self.ctl.reviewer() or tr("ops.res.no_label")),
@@ -350,6 +375,7 @@ class CaseDetails(QScrollArea):
             self.impact.setText(tr("ops.res.impact", old=str(old), new=str(new), diff=str(new - old)))
         else:
             self.impact.setText("")
+        self.impact.setVisible(bool(self.impact.text()))
 
     def _history(self, case: Case) -> None:
         hist = self.ctl.store.decisions(case.id)
@@ -531,7 +557,7 @@ class ResolutionCenter(QWidget):
         self.split.setStretchFactor(0, 0)
         self.split.setStretchFactor(1, 3)
         self.split.setStretchFactor(2, 2)
-        self.split.setSizes([200, 560, 500])
+        self.split.setSizes([170, 640, 430])  # the case list gets the room; names and values fit
         lay.addWidget(self.split, 1)
         self._pinned: list[str] | None = None
 
@@ -670,6 +696,8 @@ class ResolutionCenter(QWidget):
                 or self.details.case.version != case.version
             ):
                 self.details.show_case(case)
+                # once the new widgets are shown (Qt shows them on the next turn), they count
+                QTimer.singleShot(0, self, self._fit_details)
 
     def _after_decision(self, case_id: str) -> None:
         self.ctl.notify()
@@ -691,13 +719,34 @@ class ResolutionCenter(QWidget):
         self.ctl.notify()
         self.refresh()
 
+    def _fit_details(self) -> None:
+        """Give the decision panel its minimum width, taken from the case list (which can scroll).
+
+        QSplitter knows the minimum but keeps the sizes it already has, so a small window left the
+        decision buttons cut off (UX-42).
+        """
+        sizes = self.split.sizes()
+        i, j = self.split.indexOf(self.details), self.split.indexOf(self.table)
+        if min(i, j) < 0 or not self.details.isVisibleTo(self):
+            return
+        short = self.details.minimumSizeHint().width() - sizes[i]
+        if short <= 0:
+            return
+        give = min(short, max(sizes[j] - self.table.minimumSizeHint().width(), 0))
+        if give > 0:
+            sizes[j] -= give
+            sizes[i] += give
+            self.split.setSizes(sizes)
+
     def _toggle_filters(self) -> None:
-        self.left.setVisible(not self.left.isVisible())
+        self.setProperty("filters_user", True)  # the reviewer's choice wins over the automatic fold
+        self.left.setVisible(self.left.isHidden())
 
     def resizeEvent(self, e: Any) -> None:
         super().resizeEvent(e)
-        narrow = self.width() < 980
-        if narrow and self.left.isVisible() and not self.property("filters_user"):
+        narrow = self.width() < 1240  # filters fold away on a small laptop so the decision panel fits (UX-42)
+        # isHidden, not isVisible: the page may itself be hidden (another stage) when it is resized
+        if narrow and not self.left.isHidden() and not self.property("filters_user"):
             self.left.hide()
-        elif not narrow and not self.left.isVisible() and not self.property("filters_user"):
+        elif not narrow and self.left.isHidden() and not self.property("filters_user"):
             self.left.show()
