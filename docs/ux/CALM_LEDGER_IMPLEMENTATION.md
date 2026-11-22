@@ -70,19 +70,30 @@ work packages, after Phase 0 (`docs/ux/PHASE0_TRUST_FIXES.md`).
 | `calm_en_s125_*`, `calm_ar_s125_*` | 1920×1080 at 125 % | same |
 | `calm_en_s150_*`, `calm_ar_light_s150_*` | 1920×1080 at 150 % | same |
 
+### Found by CI: garbage collection on a worker thread
+
+- **What happened:** the first GitHub CI run of this branch crashed partway through the tests with "Windows fatal exception: access violation".
+  - Python's garbage collector had started on the worker thread that writes the package (`generate_package`) while an Arabic Compare files test (`test_reconcile_ui.py`) waited on the GUI thread.
+  - A collection there frees Qt objects off the GUI thread, which Qt does not allow. The same could happen in the app while a package is written.
+  - Locally, a collection triggered by a worker freed 620 widgets of closed windows on that thread. That run did not crash, but CI did.
+- **Fix (`ui/gc_guard.py`):**
+  - The first time background work starts (`workers.start`), automatic collection is switched off.
+  - A timer on the GUI thread collects with Python's own thresholds every 0.5 s, and once more when the app quits.
+- **Test (`test_gc_guard.py`):** while the GUI thread is blocked, a worker allocates past the threshold. A garbage cycle must survive until the GUI thread collects it. The test failed before the fix (`[False]`: freed on the worker) and passes after it.
+
 ## Verification
 
-Final run on the WP9 commit:
+Final run on the WP9 commit (pytest repeated after the CI fix):
 
 | Check | Result |
 |---|---|
 | `ruff check`, `ruff format --check` (src, tests, scripts, benchmarks, packaging), `mypy src` | clean |
-| `pytest` (whole suite) | 417 passed (385 after Phase 0) |
+| `pytest` (whole suite) | 419 passed after the CI fix (417 on WP9, 385 after Phase 0) |
 | `qa/reconcile/run_validation.py` | 54/54 |
 | `qa/operations/payroll_closing.py` / `attendance_closing.py` | 26/26 · 16/16 |
 | `qa/horizon/validate_exports.py` | 286/286 |
 | `qa/reconcile/gui_reconcile.py` en, ar | complete; final package valid and complete |
-| `qa/operations/gui_operations.py` en, ar · `qa/ux/gui_tools.py` | complete, exit 0 |
+| `qa/operations/gui_operations.py` en, ar · `qa/ux/gui_tools.py` | complete, exit 0 (also rerun with the CI fix, as was `gui_reconcile.py`) |
 | `qa/ux/calm_ledger_gallery.py`, 8 sets (88 screenshots) | looked over: no cut-off primary action at 1280×720, 125 % or 150 %, in Arabic or English |
 | `qa/ux/dialog_placement.py` (real Windows dialogs) | PASS in Phase 0; the dialog code has not changed since |
 
@@ -99,4 +110,4 @@ Final run on the WP9 commit:
 - **Needs the owner's PC:**
   - the dialog placement on a desk with two screens;
   - a new recorded hands-on test (§10 phase 5).
-- **Branch and release:** the branch is local and has not been pushed. No release was made.
+- **Branch and release:** the branch is pushed to the private repository with the owner's approval, for CI only. There is no pull request, merge, tag or release.

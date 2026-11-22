@@ -29,6 +29,15 @@ EXAMPLES = ROOT / "examples"
 
 
 @pytest.fixture(autouse=True)
+def _gui_thread_garbage():
+    """Once a worker has run, collection happens on the GUI thread only, so collect between tests."""
+    yield
+    guard = sys.modules.get("hrflow.ui.gc_guard")
+    if guard is not None:
+        guard.collect_if_due()
+
+
+@pytest.fixture(autouse=True)
 def _isolated_home(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Settings, profiles and logs go to a temporary folder, never the real user profile."""
     home = tmp_path_factory.mktemp("hrflow_home")

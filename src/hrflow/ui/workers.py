@@ -10,6 +10,7 @@ from typing import Any
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 
 from hrflow.core.progress import Cancelled, Progress
+from hrflow.ui import gc_guard
 
 log = logging.getLogger(__name__)
 
@@ -58,6 +59,7 @@ _active: set[Worker] = set()
 
 
 def start(worker: Worker) -> Worker:
+    gc_guard.install()  # a worker thread must never free Qt objects (see gc_guard)
     _active.add(worker)
     for sig in (worker.signals.done, worker.signals.failed, worker.signals.cancelled):
         sig.connect(lambda *_a, w=worker: _active.discard(w))
