@@ -333,6 +333,7 @@ class ReconcilePage(QWidget):
             self.ctl.busy_changed.connect(lambda b: self.busy_label.setText(tr("ops.working") if b else ""))
             self.ctl.busy_changed.connect(lambda b: None if b else self._trail())
             self.ctl.error.connect(lambda e: toast(self, error_text(e), "error"))
+            self.ctl.remember_names = lambda: self.settings.remember_names
             self.overview = OverviewStage(self.ctl)
             self.sources = SourcesStage(self.ctl)
             self.matching = MatchingStage(self.ctl)
@@ -435,6 +436,7 @@ class ReconcilePage(QWidget):
         if ctl is None or ctl.op is None:
             return
         ctl.recon.refresh_state(ctl.op.id, ctl.datasets)
+        ctl.refresh_names()
         ctl.notify()
         self._refresh_stage(self.current_stage)
         if ctl.load_errors:

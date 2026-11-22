@@ -69,7 +69,10 @@ def where_label(row: dict[str, Any]) -> str:
 
 
 def case_who(row: Any) -> str:
-    """Who the case is about: the employee reference, or the row when there is none."""
+    """Who the case is about: the name and number, the number alone, or the row when there is none."""
+    name = row.get("employee_name") if isinstance(row, dict) else None
+    if name and row["employee_key"]:
+        return f"{name} · {row['employee_key']}"
     if row["employee_key"]:
         return tr("case.employee", ref=row["employee_key"])
     return tr("ops.res.row", row=row["row"]) if row["row"] is not None else ""
@@ -138,6 +141,8 @@ class InboxModel(QAbstractTableModel):
             if col == "issue":
                 return tr(f"code.{r['code']}")
             if col == "employee":
+                if r.get("employee_name") and r["employee_key"]:
+                    return f"{r['employee_name']} · {r['employee_key']}"
                 return r["employee_key"] or (tr("ops.res.row", row=r["row"]) if r["row"] is not None else "—")
             if col == "field":
                 return where_label(r) or "—"
@@ -223,7 +228,6 @@ class InboxPage(QWidget):
         self.summary = label("", "caption")
         bar.addWidget(self.summary)
         lay.addWidget(self.filters_box)
-        self.filters_box.hide()
 
         self.batch = QFrame()
         self.batch.setProperty("surface", "banner")
@@ -339,6 +343,7 @@ class InboxPage(QWidget):
         )
         self._total = total
         self.model.set_rows(rows)
+        self.table.setColumnHidden(COLS.index("operation"), len({r["operation_id"] for r in rows}) <= 1)
         self.table.fit_columns(sample=40, max_w=230)
         critical = sum(1 for r in rows if r["critical"] and r["state"] in OPEN_STATES)
         text = tr("inbox.summary", n=f"{total:,}", critical=critical)
@@ -397,7 +402,6 @@ class InboxPage(QWidget):
         self.s_state.show()
         self.s_text.setText(finding_message(r["code"], params))
         facts = [
-            tr("inbox.fact.case", case=r["id"]),
             tr(
                 "inbox.fact.operation",
                 name=r["op_name"],
@@ -405,9 +409,9 @@ class InboxPage(QWidget):
                 period=r["op_period"],
             ),
         ]
-        who = r["employee_key"] or (tr("ops.res.row", row=r["row"]) if r["row"] is not None else "")
+        who = case_who(r)
         if who:
-            facts.append(tr("inbox.fact.employee", ref=who))
+            facts.insert(0, tr("inbox.fact.employee", ref=who))
         if r["proposed_value"]:
             facts.append(tr("inbox.fact.proposed", value=r["proposed_value"]))
         if r["resolution"]:
@@ -415,6 +419,7 @@ class InboxPage(QWidget):
         if r["exception_reason"]:
             facts.append(tr("inbox.fact.reason", text=r["exception_reason"]))
         facts.append(tr("inbox.fact.updated", when=(r["updated_at"] or "").replace("T", " ")))
+        facts.append(tr("inbox.fact.case", case=r["id"]))
         self.s_facts.setText("\n".join(facts))
         self.assignee.setText(r["assignee"] or "")
         self.due.set_value(r["due_date"])

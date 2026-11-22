@@ -355,6 +355,7 @@ class MatchingStage(QScrollArea):
             datasets = dict(self.ctl.datasets)
             result = self.ctl.recon.match(op, datasets, p)
             _run, sync = self.ctl.recon.record_match(op, datasets, result, started)
+            self.ctl.refresh_names()
             return result, sync
 
         def done(outcome: tuple[ReconResult, Any]) -> None:

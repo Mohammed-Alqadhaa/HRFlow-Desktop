@@ -39,6 +39,7 @@ NOUNS: dict[str, Noun] = {
     "error": Noun("error", "errors", "خطأ", "خطآن", "أخطاء", "خطأً"),
     "record": Noun("record", "records", "سجل", "سجلان", "سجلات", "سجلًا"),
     "source": Noun("source", "sources", "مصدر", "مصدران", "مصادر", "مصدرًا"),
+    "job": Noun("job", "jobs", "عمل", "عملان", "أعمال", "عملًا"),
     "comparison": Noun("comparison", "comparisons", "مقارنة", "مقارنتان", "مقارنات", "مقارنةً", True),
 }
 

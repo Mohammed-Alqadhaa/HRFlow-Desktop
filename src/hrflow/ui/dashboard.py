@@ -211,16 +211,33 @@ class Dashboard(QWidget):
         self.refresh()
 
     def _continue_card(self) -> QWidget | None:
-        """Pick up where you stopped: the operation in progress and one Continue button."""
+        """Pick up where you stopped: the latest job and one Continue button (the others follow it)."""
         work = self.work_provider() if callable(self.work_provider) else None
         self.work = work
         if not work or not work.get("op_id"):
             return None
+        return self._job_card(work, primary=True)
+
+    def _other_jobs(self) -> QWidget | None:
+        """Every other unfinished job, so nothing disappears from Today (review finding UX-33)."""
+        jobs = (self.work or {}).get("jobs") or []
+        if len(jobs) < 2:
+            return None
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(10)
+        for job in jobs[1:]:
+            lay.addWidget(self._job_card(job, primary=False))
+        return w
+
+    def _job_card(self, work: dict[str, Any], primary: bool) -> QWidget:
         card = QFrame()
         card.setProperty("surface", "card")
-        card.setProperty("continue_card", True)
+        card.setProperty("continue_card", primary)
+        card.setProperty("job_card", work["op_id"])
         row = QHBoxLayout(card)
-        row.setContentsMargins(28, 24, 28, 24)
+        row.setContentsMargins(28, 24 if primary else 16, 28, 24 if primary else 16)
         row.setSpacing(24)
         col = QVBoxLayout()
         col.setSpacing(4)
@@ -234,11 +251,11 @@ class Dashboard(QWidget):
         row.addLayout(col, 1)
         go = button(
             tr("dash.continue_review" if work["open"] else "dash.continue_open_it"),
-            "primary",
+            "primary" if primary else "ghost",  # one main button on the page
             "arrow_right",
             on_click=lambda: self.continue_work.emit(work["op_id"], work["kind"], bool(work["open"])),
         )
-        go.setProperty("dash_action", "continue")
+        go.setProperty("dash_action", "continue" if primary else "continue_other")
         # the arrow follows the words, as in a sentence
         go.setLayoutDirection(Qt.LayoutDirection.LeftToRight if is_rtl() else Qt.LayoutDirection.RightToLeft)
         row.addWidget(go, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -299,12 +316,16 @@ class Dashboard(QWidget):
         lay.setSpacing(12)
         lay.addLayout(self._section(tr("dash.start_head")))
         # labels, not explanations: the longer description is on the tooltip
-        self.compare_btn = self._start_row("compare", tr("dash.start.compare"), "", self.open_reconcile)
-        self.compare_btn.setToolTip(tr("dash.start.compare_sub"))
-        self.inspect_btn = self._start_row("inspect", tr("dash.start.check"), "", self.inspect_file)
-        self.inspect_btn.setToolTip(tr("dash.start.check_sub"))
-        self.ops_btn = self._start_row("calendar", tr("dash.start.closing"), "", self.open_operations)
-        self.ops_btn.setToolTip(tr("dash.start.closing_sub"))
+        # a title and one line that says what it is for, in view (not only on a tooltip)
+        self.compare_btn = self._start_row(
+            "compare", tr("dash.start.compare"), tr("dash.start.compare_sub"), self.open_reconcile
+        )
+        self.inspect_btn = self._start_row(
+            "inspect", tr("dash.start.check"), tr("dash.start.check_sub"), self.inspect_file
+        )
+        self.ops_btn = self._start_row(
+            "calendar", tr("dash.start.closing"), tr("dash.start.closing_sub"), self.open_operations
+        )
         lay.addWidget(hair_list([self.compare_btn, self.inspect_btn, self.ops_btn]))
         return w
 
@@ -339,6 +360,10 @@ class Dashboard(QWidget):
         if self.continue_card is not None:
             lay.addWidget(self.continue_card)
             sections.append(self.continue_card)
+            others = self._other_jobs()
+            if others is not None:
+                lay.addWidget(others)
+                sections.append(others)
         waiting = self._waiting_section()
         if waiting is not None:
             lay.addWidget(waiting)
@@ -384,8 +409,17 @@ class Dashboard(QWidget):
         col.setSpacing(4)
         self.subtitle = leading(label(friendly_date(), "muted"))
         col.addWidget(self.subtitle)
-        self.title_label = leading(label(greeting(), "hero", wrap=True))
+        self.title_label = leading(label(greeting(), "display", wrap=True))
         col.addWidget(self.title_label)
+        work = getattr(self, "work", None) or {}
+        jobs = len(work.get("jobs") or ([work] if work.get("op_id") else []))
+        if jobs or work.get("waiting"):
+            # one sentence: what is in progress and what waits for a decision
+            self.status_line = leading(
+                label(tr("dash.status_line", jobs=jobs, waiting=work.get("waiting", 0)), "lead", wrap=True)
+            )
+            self.status_line.setProperty("dash_status", True)
+            col.addWidget(self.status_line)
         return w
 
     def _quick_run(self, profiles: list[Profile]) -> QPushButton:

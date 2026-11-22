@@ -110,4 +110,11 @@ UI_UX: dict[str, tuple[str, str]] = {
     "recon.empty_title": ("No comparisons yet", "لا توجد مقارنات بعد"),
     "recon.new.name_placeholder": ("Optional — e.g. October 2026 — Employee records comparison", "اختياري — مثل أكتوبر 2026 — مقارنة سجلات الموظفين"),
     "ops.kind.reconcile": ("Employee records comparison", "مقارنة سجلات الموظفين"),
+    # WP5: Today and Inbox
+    "inbox.search": ("Search by name, employee number, issue or follow-up label", "ابحث بالاسم أو الرقم الوظيفي أو المشكلة أو تسمية المتابعة"),
+    "inbox.fact.case": ("Reference {case}", "المرجع {case}"),
+    "inbox.fact.employee": ("Employee: {ref}", "الموظف: {ref}"),
+    "dash.status_line": ("{jobs:job} in progress · {waiting:decision} waiting for you", "قيد العمل: {jobs:job} · بانتظار قرارك: {waiting:decision}"),
+    "dash.jobs_head": ("Continue your work", "أكمل عملك"),
+    "dash.back_to_inbox": ("Back to the Inbox", "العودة إلى الوارد"),
 }

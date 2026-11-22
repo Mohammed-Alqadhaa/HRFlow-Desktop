@@ -51,7 +51,7 @@ from hrflow.app.tasks import GROUPS, TASK_ICONS, TASKS, group_of
 from hrflow.i18n import is_rtl, tr
 from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.ui import dialogs, icons, motion, theme
-from hrflow.ui.components import icon_button
+from hrflow.ui.components import button, icon_button
 from hrflow.ui.dashboard import Dashboard
 from hrflow.ui.guards import RingButton
 from hrflow.ui.inbox_page import OPEN_STATES, InboxPage
@@ -320,6 +320,16 @@ class MainWindow(QMainWindow):
         cl.addWidget(self.topbar)
         # the design has no top bar: search stays on Ctrl+K, theme and language live in Settings
         self.topbar.hide()
+        # shown after a case is opened from the Inbox: one click back to the same list (UX-35)
+        self.back_bar = QWidget()
+        bb = QHBoxLayout(self.back_bar)
+        bb.setContentsMargins(40, 10, 40, 0)
+        self.back_btn = button(tr("dash.back_to_inbox"), "link", "chevron_left", on_click=self._back_to_inbox)
+        self.back_btn.setProperty("back_to_inbox", True)
+        bb.addWidget(self.back_btn)
+        bb.addStretch(1)
+        self.back_bar.hide()
+        cl.addWidget(self.back_bar)
         self.stack = QStackedWidget()
         cl.addWidget(self.stack)
         h.addWidget(self.content, 1)
@@ -373,6 +383,8 @@ class MainWindow(QMainWindow):
     def navigate(self, key: str) -> None:
         if key not in self.pages:
             return
+        if not getattr(self, "_opening_case", False):
+            self.back_bar.hide()
         self.sidebar.select(key)
         if key == self.current:
             return
@@ -421,19 +433,21 @@ class MainWindow(QMainWindow):
             top = store.inbox(states=OPEN_STATES, limit=3)[0] if waiting else []
             if not ops:
                 return {"waiting": waiting, "critical": critical, "top": top} if waiting else None
-            op = max(ops, key=lambda o: o.updated_at)
-            cases = [c for c in store.cases(op.id) if c.outstanding]
-            return {
-                "op_id": op.id,
-                "kind": str(op.kind),
-                "name": op.name,
-                "open": len(cases),
-                "open_critical": sum(1 for c in cases if c.critical),
-                "files": len(store.active_files(op.id)),
-                "waiting": waiting,
-                "critical": critical,
-                "top": top,
-            }
+            # every unfinished job, newest first (review finding UX-33); the first is "the" job to continue
+            jobs = []
+            for o in sorted(ops, key=lambda o: o.updated_at, reverse=True)[:4]:
+                cases = [c for c in store.cases(o.id) if c.outstanding]
+                jobs.append(
+                    {
+                        "op_id": o.id,
+                        "kind": str(o.kind),
+                        "name": o.name,
+                        "open": len(cases),
+                        "open_critical": sum(1 for c in cases if c.critical),
+                        "files": len(store.active_files(o.id)),
+                    }
+                )
+            return {**jobs[0], "jobs": jobs, "waiting": waiting, "critical": critical, "top": top}
         except Exception:
             return None
 
@@ -457,8 +471,20 @@ class MainWindow(QMainWindow):
         """Compatibility: accepts page keys or legacy ``nav.*`` keys."""
         self.navigate({"nav.settings": "settings", "nav.home": "home"}.get(key, key))
 
+    def _back_to_inbox(self) -> None:
+        self.back_bar.hide()
+        self.navigate("inbox")
+
     def open_case(self, op_id: str, kind: str, case_id: str) -> None:
         """Open a case from the inbox in its own operation, where the files and actions are."""
+        self._opening_case = True
+        try:
+            self._open_case(op_id, kind, case_id)
+        finally:
+            self._opening_case = False
+        self.back_bar.setVisible(self.sender() is self.inbox)
+
+    def _open_case(self, op_id: str, kind: str, case_id: str) -> None:
         if kind == "reconcile":
             self.navigate("reconcile")
             self.reconcile.open_operation(op_id, "review", case_id)

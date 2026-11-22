@@ -494,6 +494,7 @@ class ChecksStage(QScrollArea):
             self.progress.hide()
             self.run_btn.setEnabled(True)
             _run, sync = self.ctl.service.record_run(op, self.ctl.datasets, result, started)
+            self.ctl.refresh_names()
             toast(
                 self,
                 tr(
@@ -608,6 +609,7 @@ class OperationsPage(QWidget):
             self.ctl.busy_changed.connect(lambda b: self.busy_label.setText(tr("ops.working") if b else ""))
             self.ctl.busy_changed.connect(lambda b: None if b else self._trail())
             self.ctl.error.connect(lambda e: toast(self, error_text(e), "error"))
+            self.ctl.remember_names = lambda: self.settings.remember_names
             self._build_stages()
         return self.ctl
 
@@ -715,6 +717,7 @@ class OperationsPage(QWidget):
         if ctl is None or ctl.op is None:
             return
         ctl.service.refresh_state(ctl.op.id, ctl.datasets)
+        ctl.refresh_names()
         ctl.notify()
         if ctl.load_errors:
             toast(self, tr("ops.load_problems", n=len(ctl.load_errors)), "review")

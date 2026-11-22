@@ -33,6 +33,24 @@ class OpsController(QObject):
         self.datasets: dict[str, Dataset] = {}
         self.load_errors: dict[str, BaseException] = {}
         self._worker: Worker | None = None
+        self.remember_names: Callable[[], bool] = lambda: True  # Settings > Privacy
+
+    def refresh_names(self) -> None:
+        """Keep the names of the employees in this operation's cases (approved; see operations.names)."""
+        from hrflow.operations.names import collect
+
+        op = self.op
+        if op is None:
+            return
+        if not self.remember_names():
+            self.store.clear_names(op.id)
+            return
+        if not self.datasets:
+            return  # files not loaded: keep what is there
+        keys = {c.employee_key for c in self.store.cases(op.id) if c.employee_key}
+        names = collect(keys, self.datasets, {r: self.store.mapping(op.id, r) for r in self.datasets})
+        if names:
+            self.store.set_names(op.id, names)
 
     # ------------------------------------------------------------------ state
     @property

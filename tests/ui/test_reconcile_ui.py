@@ -490,7 +490,8 @@ def test_simplified_navigation_trail_and_start_screen(qtbot, tmp_path: Path, mon
     assert inbox.tabs.buttons["needs_action"].text() == f"{tr('inbox.view.needs_action')} {len(EXPECTED)}"
     # the sidebar shows the same number as the tab and Today: everything waiting, not only the critical ones
     assert side.buttons["inbox"].status is not None and side.buttons["inbox"].status.count == len(EXPECTED)
-    assert inbox.filters_box.isHidden() and inbox.table.isColumnHidden(inbox.model.columnCount() - 1)
+    # search is in view from the start (UX-34); the case reference column stays hidden
+    assert not inbox.filters_box.isHidden() and inbox.table.isColumnHidden(inbox.model.columnCount() - 1)
     inbox.tabs.buttons["resolved"].click()
     assert inbox.model.rowCount() == 0
     inbox.tabs.buttons["all"].click()

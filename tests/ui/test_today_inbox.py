@@ -1,0 +1,125 @@
+"""Today, the Inbox and names of the Calm Ledger redesign (WP5).
+
+Names: the owner approved keeping the names of matched employees locally. Only employees that appear in a
+case and are tied to an employee number are kept, never a row without one; they are removed with the
+operation, can be switched off and cleared, and search finds them.
+"""
+
+from __future__ import annotations
+
+import pytest
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QFrame, QLabel, QMessageBox
+
+from hrflow.i18n import set_language, tr
+from hrflow.operations.names import collect
+from hrflow.operations.store import OperationStore
+from hrflow.ui import motion
+
+pytestmark = pytest.mark.timeout(240)
+
+
+@pytest.fixture(autouse=True)
+def _env(monkeypatch):
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    motion.set_reduce_motion(True)
+    yield
+    motion.set_reduce_motion(False)
+    set_language("en")
+    app = QApplication.instance()
+    if app is not None:
+        app.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+
+
+def _matched(qtbot, tmp_path, monkeypatch, remember: bool = True):
+    from tests.ui.test_reconcile_ui import _setup
+
+    w, page, ctl, _files = _setup(qtbot, tmp_path, monkeypatch)
+    w.settings.remember_names = remember
+    for role in ("s1", "s2", "s3"):
+        page.sources.cards[role].confirm.setChecked(True)
+    page.show_stage("matching")
+    page.matching.run_btn.click()
+    qtbot.waitUntil(lambda: not page.busy(), timeout=60000)
+    return w, page, ctl
+
+
+def test_collect_keeps_only_employees_in_cases_with_a_number(tmp_path) -> None:
+    from tests.reconcile.helpers import make_recon
+
+    svc, op, ds = make_recon(tmp_path)
+    mappings = {r: svc.store.mapping(op.id, r) for r in ds}
+    names = collect({"000102", "000104", ""}, ds, mappings)
+    assert names == {"000102": "Omar Saleh", "000104": "Yousef Amin"}  # only the keys asked for
+
+
+def test_names_are_kept_shown_searched_and_forgotten(qtbot, tmp_path, monkeypatch) -> None:
+    w, _page, ctl = _matched(qtbot, tmp_path, monkeypatch)
+    store: OperationStore = ctl.store
+    kept = store.names(ctl.op.id)
+    keys = {c.employee_key for c in store.cases(ctl.op.id) if c.employee_key}
+    assert kept and set(kept) <= keys  # nobody outside the cases
+    assert kept.get("000102") == "Omar Saleh"
+    # the Inbox shows and finds people by name
+    w.navigate("inbox")
+    QApplication.processEvents()
+    inbox = w.inbox
+    assert inbox.filters_box.isVisibleTo(inbox)  # search in view
+    shown = [inbox.model.data(inbox.model.index(i, 1)) for i in range(inbox.model.rowCount())]
+    assert any(t == "Omar Saleh · 000102" for t in shown)
+    inbox.search.setText("Omar")
+    inbox.reload()
+    assert inbox.model.rowCount() >= 1 and all(r["employee_key"] == "000102" for r in inbox.model.rows)
+    # one operation only: its name is not repeated on every row
+    from hrflow.ui.inbox_page import COLS
+
+    assert inbox.table.isColumnHidden(COLS.index("operation"))
+    # Settings > Privacy: switched off, the names are forgotten
+    w.settings.remember_names = False
+    ctl.refresh_names()
+    assert store.names(ctl.op.id) == {}
+    # and deleting an operation removes them as well
+    w.settings.remember_names = True
+    ctl.refresh_names()
+    assert store.names(ctl.op.id)
+    store.delete_operation(ctl.op.id)
+    assert store.conn.execute("SELECT COUNT(*) FROM employee_names").fetchone()[0] == 0
+    w.close()
+
+
+def test_back_to_the_inbox_after_opening_a_case(qtbot, tmp_path, monkeypatch) -> None:
+    w, _page, _ctl = _matched(qtbot, tmp_path, monkeypatch)
+    w.navigate("inbox")
+    QApplication.processEvents()
+    r = w.inbox.model.rows[0]
+    w.inbox.open_case.emit(r["operation_id"], r["op_kind"], r["id"])
+    QApplication.processEvents()
+    assert w.current == "reconcile" and w.back_bar.isVisibleTo(w)
+    w.back_btn.click()
+    assert w.current == "inbox" and not w.back_bar.isVisibleTo(w)
+    w.close()
+
+
+def test_today_lists_every_job_with_one_main_button(qtbot, tmp_path, monkeypatch) -> None:
+    w, _page, ctl = _matched(qtbot, tmp_path, monkeypatch)
+    # a second job: a monthly closing
+    from hrflow.operations.model import OperationKind
+
+    ctl.store.create_operation("Payroll — October", OperationKind.PAYROLL, "2026-10", "2026-10-01", "2026-10-31",
+                               str(tmp_path / "w2"), {}, "Tester")  # fmt: skip
+    w.navigate("home")
+    w.dashboard.refresh()
+    QApplication.processEvents()
+    cards = [f for f in w.dashboard.findChildren(QFrame) if f.property("job_card")]
+    assert len(cards) == 2  # the comparison does not disappear when another job starts
+    from hrflow.ui.guards import RingButton
+
+    primaries = [
+        b
+        for b in w.dashboard.findChildren(RingButton)
+        if b.property("dash_action") in ("continue", "continue_other") and b.property("variant") == "primary"
+    ]
+    assert len(primaries) == 1
+    status = [lab for lab in w.dashboard.findChildren(QLabel) if lab.property("dash_status")]
+    assert status and tr("dash.status_line", jobs=2, waiting=w.dashboard.work["waiting"]) == status[0].text()
+    w.close()

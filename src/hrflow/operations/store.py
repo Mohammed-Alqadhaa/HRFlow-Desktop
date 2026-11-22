@@ -237,6 +237,12 @@ class OperationStore:
         self.conn.execute("PRAGMA journal_mode = WAL")
         self.conn.execute("PRAGMA synchronous = FULL")
         self._migrate()
+        # Names of employees who appear in cases (shown next to their numbers). An extra table rather
+        # than a schema version, so older builds of HRFlow still open this file and simply ignore it.
+        self.conn.execute(
+            "CREATE TABLE IF NOT EXISTS employee_names(operation_id TEXT NOT NULL, employee_key TEXT NOT NULL,"
+            " name TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY(operation_id, employee_key))"
+        )
 
     # ------------------------------------------------------------------ infrastructure
     def _migrate(self) -> None:
@@ -436,6 +442,7 @@ class OperationStore:
                 "DELETE FROM artifacts WHERE package_id IN (SELECT id FROM packages WHERE operation_id = ?)",
                 (op_id,),
             )
+            c.execute("DELETE FROM employee_names WHERE operation_id = ?", (op_id,))
             for table in ("packages", "cases", "runs", "mappings", "source_files"):
                 c.execute(f"DELETE FROM {table} WHERE operation_id = ?", (op_id,))  # noqa: S608
             c.execute("DELETE FROM operations WHERE id = ?", (op_id,))
@@ -702,18 +709,46 @@ class OperationStore:
             like = "%" + t.replace("%", "").replace("_", "") + "%"
             where.append(
                 "(c.id LIKE ? OR c.employee_key LIKE ? OR c.code LIKE ? OR c.column_name LIKE ?"
-                " OR c.assignee LIKE ? OR o.name LIKE ?)"
+                " OR c.assignee LIKE ? OR o.name LIKE ? OR n.name LIKE ?)"
             )
-            args += [like] * 6
+            args += [like] * 7
         cond = " AND ".join(where)
-        base = f"FROM cases c JOIN operations o ON o.id = c.operation_id WHERE {cond}"
+        base = (
+            "FROM cases c JOIN operations o ON o.id = c.operation_id"
+            " LEFT JOIN employee_names n ON n.operation_id = c.operation_id AND n.employee_key = c.employee_key"
+            f" WHERE {cond}"
+        )
         total = self.conn.execute(f"SELECT COUNT(*) {base}", args).fetchone()[0]
         rows = self.conn.execute(
-            f"SELECT c.*, o.name AS op_name, o.kind AS op_kind, o.period AS op_period {base}"
+            f"SELECT c.*, o.name AS op_name, o.kind AS op_kind, o.period AS op_period, n.name AS employee_name {base}"
             " ORDER BY c.critical DESC, c.updated_at DESC, c.rowid LIMIT ?",
             [*args, limit],
         ).fetchall()
         return [dict(r) for r in rows], int(total)
+
+    # ------------------------------------------------------------------ employee names
+    def set_names(self, op_id: str, names: dict[str, str]) -> None:
+        """Replace the names kept for an operation (only employees that appear in its cases)."""
+        ts = now_iso()
+        with self.tx() as c:
+            c.execute("DELETE FROM employee_names WHERE operation_id = ?", (op_id,))
+            c.executemany(
+                "INSERT INTO employee_names(operation_id, employee_key, name, updated_at) VALUES (?,?,?,?)",
+                [(op_id, k, v[:120], ts) for k, v in names.items() if k and v],
+            )
+
+    def names(self, op_id: str) -> dict[str, str]:
+        rows = self.conn.execute(
+            "SELECT employee_key, name FROM employee_names WHERE operation_id = ?", (op_id,)
+        ).fetchall()
+        return {r[0]: r[1] for r in rows}
+
+    def clear_names(self, op_id: str | None = None) -> int:
+        """Forget kept names: of one operation, or of all (Settings > Privacy)."""
+        with self.tx() as c:
+            if op_id is None:
+                return c.execute("DELETE FROM employee_names").rowcount
+            return c.execute("DELETE FROM employee_names WHERE operation_id = ?", (op_id,)).rowcount
 
     def decisions(self, case_id: str) -> list[Decision]:
         rows = self.conn.execute(
