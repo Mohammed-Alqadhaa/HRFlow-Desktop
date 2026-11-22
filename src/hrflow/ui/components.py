@@ -895,6 +895,63 @@ class StepTrail(QWidget):
         p.end()
 
 
+class ChoiceRow(QFrame):
+    """Two to four choices side by side (language, theme, text size): one click, no list to open.
+
+    It answers the calls of a ``QComboBox`` used by the Settings page (``addItem``, ``findData``,
+    ``currentData``, ``setCurrentIndex``, ``currentIndexChanged``), so it can replace one.
+    """
+
+    currentIndexChanged = Signal(int)
+
+    def __init__(self) -> None:
+        super().__init__()
+        from PySide6.QtWidgets import QButtonGroup
+
+        self.setProperty("surface", "segmented")
+        self._lay = QHBoxLayout(self)
+        self._lay.setContentsMargins(3, 3, 3, 3)
+        self._lay.setSpacing(2)
+        self._group = QButtonGroup(self)
+        self._group.setExclusive(True)
+        self._data: list[object] = []
+        self._group.idToggled.connect(self._toggled)
+
+    def addItem(self, text: str, data: object = None) -> None:
+        b = button(text, "segment")
+        b.setCheckable(True)
+        self._group.addButton(b, len(self._data))
+        self._data.append(data)
+        self._lay.addWidget(b)
+        if len(self._data) == 1:
+            b.setChecked(True)
+
+    def count(self) -> int:
+        return len(self._data)
+
+    def findData(self, data: object) -> int:
+        return self._data.index(data) if data in self._data else -1
+
+    def currentIndex(self) -> int:
+        return self._group.checkedId()
+
+    def currentData(self) -> object:
+        i = self.currentIndex()
+        return self._data[i] if 0 <= i < len(self._data) else None
+
+    def setCurrentIndex(self, i: int) -> None:
+        b = self._group.button(i)
+        if b is not None and not b.isChecked():
+            b.setChecked(True)
+
+    def buttons(self) -> list[QPushButton]:
+        return [self._group.button(i) for i in range(len(self._data))]  # type: ignore[misc]
+
+    def _toggled(self, i: int, on: bool) -> None:
+        if on:
+            self.currentIndexChanged.emit(i)
+
+
 class FieldMessage(QFrame):
     """A message about one field, shown directly under it until the user changes the field.
 

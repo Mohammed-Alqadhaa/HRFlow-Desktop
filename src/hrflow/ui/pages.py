@@ -26,12 +26,22 @@ from hrflow.app.tasks import TASK_ICONS, TASKS
 from hrflow.i18n import tr
 from hrflow.profiles.store import ProfileStore
 from hrflow.ui import dialogs, icons
-from hrflow.ui.components import Card, EmptyState, Segmented, button, label, page_header, section_head, toast
+from hrflow.ui.components import (
+    Card,
+    ChoiceRow,
+    EmptyState,
+    Segmented,
+    button,
+    label,
+    page_header,
+    section_head,
+    toast,
+)
 from hrflow.ui.guards import RingCheckBox, SafeComboBox, SafeSpinBox
 from hrflow.ui.paint import IconChip
 from hrflow.ui.widgets import show_error
 from hrflow.utils.appdirs import app_data_dir, log_dir
-from hrflow.utils.settings import Settings
+from hrflow.utils.settings import TEXT_SCALES, Settings
 from hrflow.utils.text import isolate
 
 
@@ -206,6 +216,7 @@ def _clear_layout(lay) -> None:
 class SettingsPage(QWidget):
     apply_requested = Signal(object)
     history_cleared = Signal()
+    names_cleared = Signal()
 
     def __init__(
         self, settings: Settings, profiles: ProfileStore | None = None, history: History | None = None
@@ -241,16 +252,24 @@ class SettingsPage(QWidget):
         card = Card(padding=18, spacing=12)
         card.lay.addLayout(section_head(tr("settings.appearance"), "", "edit", "violet"))
         f = _form()
-        self.lang = SafeComboBox()
+        # two or three choices: buttons side by side, not a list to open (review, Settings)
+        self.lang = ChoiceRow()
         self.lang.addItem("English", "en")
         self.lang.addItem("العربية", "ar")
         self.lang.setCurrentIndex(max(self.lang.findData(settings.language), 0))
         f.addRow(label(tr("settings.language"), "muted"), self.lang)
-        self.theme = SafeComboBox()
+        self.theme = ChoiceRow()
         self.theme.addItem(tr("settings.dark"), "dark")
         self.theme.addItem(tr("settings.light"), "light")
         self.theme.setCurrentIndex(max(self.theme.findData(settings.theme), 0))
         f.addRow(label(tr("settings.theme"), "muted"), self.theme)
+        self.text_size = ChoiceRow()
+        for pct in TEXT_SCALES:
+            self.text_size.addItem(f"{pct}%", pct)
+        self.text_size.setCurrentIndex(max(self.text_size.findData(settings.text_scale), 0))
+        f.addRow(label(tr("settings.text_size"), "muted"), self.text_size)
+        self.text_preview = label(tr("settings.text_preview"), "caption", wrap=True)
+        f.addRow(label("", "muted"), self.text_preview)
         self.motion = RingCheckBox(tr("settings.reduce_motion"))
         self.motion.setChecked(settings.reduce_motion)
         f.addRow(label(tr("settings.motion"), "muted"), self.motion)
@@ -295,6 +314,14 @@ class SettingsPage(QWidget):
         row.addWidget(button(tr("settings.clear_history"), None, "trash", on_click=self._clear_history))
         card.lay.addLayout(row)
         card.lay.addWidget(label(tr("settings.privacy_note"), "caption", wrap=True))
+        # employee names kept in the local operations file (approved; see operations.names)
+        self.remember_names = RingCheckBox(tr("settings.remember_names"))
+        self.remember_names.setChecked(settings.remember_names)
+        nrow = QHBoxLayout()
+        nrow.addWidget(self.remember_names, 1)
+        nrow.addWidget(button(tr("settings.clear_names"), None, "trash", on_click=self._clear_names))
+        card.lay.addLayout(nrow)
+        card.lay.addWidget(label(tr("settings.names_note"), "caption", wrap=True))
         g.addWidget(card)
 
         about = Card(padding=18, spacing=6)
@@ -310,9 +337,9 @@ class SettingsPage(QWidget):
         g.addWidget(about)
         g.addStretch(1)
 
-        for w in (self.lang, self.theme, self.report_lang):
+        for w in (self.lang, self.theme, self.report_lang, self.text_size):
             w.currentIndexChanged.connect(lambda _i: self._save())
-        for c in (self.motion, self.numbers, self.keep_history):
+        for c in (self.motion, self.numbers, self.keep_history, self.remember_names):
             c.toggled.connect(lambda _on: self._save())
         self.max_mb.editingFinished.connect(self._save)
         self.out_dir.editingFinished.connect(self._save)
@@ -329,6 +356,14 @@ class SettingsPage(QWidget):
             self.out_dir.setText(d)
             self._save()
 
+    def _clear_names(self) -> None:
+        if (
+            QMessageBox.question(self, tr("settings.clear_names"), tr("settings.clear_names_confirm"))
+            == QMessageBox.StandardButton.Yes
+        ):
+            self.names_cleared.emit()
+            toast(self, tr("settings.names_cleared"), "success")
+
     def _clear_history(self) -> None:
         if (
             QMessageBox.question(self, tr("settings.clear_history"), tr("settings.clear_history_confirm"))
@@ -340,8 +375,8 @@ class SettingsPage(QWidget):
 
     def values(self) -> Settings:
         return Settings(
-            language=self.lang.currentData(),
-            theme=self.theme.currentData(),
+            language=str(self.lang.currentData() or "en"),
+            theme=str(self.theme.currentData() or "dark"),
             max_file_mb=self.max_mb.value(),
             default_output_dir=self.out_dir.text().strip(),
             include_source_row=self.settings.include_source_row,
@@ -351,6 +386,9 @@ class SettingsPage(QWidget):
             reduce_motion=self.motion.isChecked(),
             sidebar_collapsed=self.settings.sidebar_collapsed,
             keep_history=self.keep_history.isChecked(),
+            reviewer_label=self.settings.reviewer_label,
+            text_scale=int(str(self.text_size.currentData() or 100)),
+            remember_names=self.remember_names.isChecked(),
         ).validate()
 
     def _save(self) -> None:

@@ -226,6 +226,11 @@ class PreExportDialog(QDialog):
         ]
 
 
+def default_outputs_dir() -> Path:
+    """Documents\\HRFlow Outputs: where exported results go unless Settings say otherwise."""
+    return Path.home() / "Documents" / "HRFlow Outputs"
+
+
 def _open_folder(folder: str) -> None:
     QDesktopServices.openUrl(QUrl.fromLocalFile(folder))
 
@@ -242,10 +247,17 @@ def run_export(
         return
     ext = dlg.ext()
     src = result.inputs[0].label if result.inputs else "HRFlow"
-    folder = settings.default_output_dir or (str(Path(result.inputs[0].path).parent) if result.inputs else "")
-    if not folder or not os.path.isdir(folder):
-        folder = str(Path.home() / "Documents")
-    suggested = unique_path(Path(folder) / suggest_output_name(src, tr("task." + result.task, "en"), ext))
+    # results go to an outputs folder of their own, never next to the input files (UX-28)
+    folder = settings.default_output_dir or str(default_outputs_dir())
+    if not os.path.isdir(folder):
+        try:
+            Path(folder).mkdir(parents=True, exist_ok=True)
+        except OSError:
+            folder = str(Path.home() / "Documents")
+    name_lang = dlg.lang.currentData() or language()
+    suggested = unique_path(
+        Path(folder) / suggest_output_name(src, tr("task." + result.task, name_lang), ext)
+    )
     filt = {".xlsx": "Excel (*.xlsx)", ".csv": "CSV (*.csv)", ".pdf": "PDF (*.pdf)"}[ext]
     path = dialogs.save_file(parent, tr("export.save_as"), str(suggested), filt)
     if not path:

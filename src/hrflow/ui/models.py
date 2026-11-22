@@ -286,7 +286,9 @@ class FindingsModel(QAbstractTableModel):
 
     def _apply(self) -> None:
         rows = self._all
-        if self._key.startswith("sev:"):
+        if self._key == "attention":
+            rows = [f for f in rows if f.severity.value != "info"]
+        elif self._key.startswith("sev:"):
             sev = self._key[4:]
             rows = [f for f in rows if f.severity.value == sev]
         elif self._key.startswith("code:"):

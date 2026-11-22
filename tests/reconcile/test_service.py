@@ -12,6 +12,7 @@ import pytest
 from openpyxl import load_workbook
 
 from hrflow.core.errors import HRFlowError
+from hrflow.i18n import tr
 from hrflow.importers.loader import ImportRequest
 from hrflow.operations import cases as C
 from hrflow.operations.model import Action, CaseState, ClosingState, OperationKind
@@ -350,7 +351,9 @@ def test_package_contents_match_the_recorded_cases(tmp_path):
     diffs = sheet_rows(folder / "Reconciliation_Findings.xlsx", 3)
     assert len(diffs) == len(EXPECTED) + 1
     assert diffs[0][6:9] == ["HR master", "Payroll workbook", "Insurance export"]
-    pay_row = next(r for r in diffs[1:] if r[4] == "000102")
+    # the person first (number, name), the case reference last
+    assert diffs[0][0] == tr("rec.col.employee") and diffs[0][-1] == tr("rec.col.case_id")
+    pay_row = next(r for r in diffs[1:] if r[0] == "000102")
     assert pay_row[6:9] == ["12000", "12500", None]
     matrix = sheet_rows(folder / "Reconciliation_Findings.xlsx", 2)
     assert len(matrix) == 10 and next(r for r in matrix if r[0] == "000109")[1:4] == ["—", "9", "—"]

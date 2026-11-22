@@ -333,9 +333,7 @@ class TaskPanel(QWidget):
         self.inspector_btn = icon_button("panel", tr("insp.toggle"), self.toggle_inspector)
         self.inspector_btn.setCheckable(True)
         bar.addWidget(self.inspector_btn)
-        self.export_btn = button(
-            tr("export.button_short"), "primary", "export", tr("export.tip"), self.export
-        )
+        self.export_btn = button(tr("export.button_short"), "ghost", "export", tr("export.tip"), self.export)
         self.export_btn.setEnabled(False)
         bar.addWidget(self.export_btn)
         tl.addLayout(bar)
@@ -856,6 +854,11 @@ class TaskPanel(QWidget):
         self._show_result(result)
         self._remember(result)
         self.export_btn.setEnabled(True)
+        set_props(self.run_btn, variant="ghost")
+        set_props(self.export_btn, variant="primary")
+        if result.count(Severity.INFO) and len(result.findings) > result.count(Severity.INFO):
+            self.findings_model.set_filter("attention")
+            self._set_chips()
         self._update_state()
         tone = "success" if not (result.count(Severity.ERROR) or result.count(Severity.REVIEW)) else "review"
         toast(self, tr("task.done_toast", task=tr(self.spec.title), secs=f"{secs:.1f}"), tone)
@@ -1092,7 +1095,13 @@ class TaskPanel(QWidget):
             self.chips.setVisible(False)
             return
         if self.view == "issues":
-            chips: list[tuple[str, str, int, str | None]] = [("all", tr("chip.all"), len(r.findings), None)]
+            chips: list[tuple[str, str, int, str | None]] = []
+            info_n = r.count(Severity.INFO)
+            attention = len(r.findings) - info_n
+            if info_n and attention:
+                # what needs a look first; alerts "for information" stay one click away (UX-40)
+                chips.append(("attention", tr("chip.attention"), attention, "review"))
+            chips.append(("all", tr("chip.all"), len(r.findings), None))
             chips += [
                 (f"sev:{s.value}", tr("sev." + s.value), r.count(s), s.value) for s in SEV_KEYS if r.count(s)
             ]

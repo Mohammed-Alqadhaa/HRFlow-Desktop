@@ -34,7 +34,7 @@ os.environ.setdefault("HRFLOW_HOME", tempfile.mkdtemp(prefix="hrflow-qa-home-"))
 
 from openpyxl import load_workbook  # noqa: E402
 
-import hrflow  # noqa: E402,F401  (selects the Polars runtime)
+import hrflow  # noqa: E402  (selects the Polars runtime)
 from hrflow.importers.loader import ImportRequest  # noqa: E402
 from hrflow.operations import cases as C  # noqa: E402
 from hrflow.operations.model import Action, CaseState, ClosingState  # noqa: E402
@@ -476,7 +476,8 @@ def main() -> None:
     open_ids = {x.id for x in svc.cases_for(op) if x.state != CaseState.CLOSED and not x.resolved}
     check("unresolved workbook lists exactly the open cases", {r[0] for r in unresolved[1:]} == open_ids and rejected.id in open_ids, f"{len(open_ids)}")
     diffs = xlsx_rows(folder / "Reconciliation_Findings.xlsx", 3)
-    check("findings workbook lists every current case", {r[0] for r in diffs[1:]} == {x.id for x in svc.cases_for(op) if x.state != CaseState.CLOSED})
+    cid = len(diffs[0]) - 1  # the case reference is the last column (the person comes first)
+    check("findings workbook lists every current case", {r[cid] for r in diffs[1:]} == {x.id for x in svc.cases_for(op) if x.state != CaseState.CLOSED})
     matrix = xlsx_rows(folder / "Reconciliation_Findings.xlsx", 2)
     check("employee sheet lists every identified employee", len(matrix) - 1 == len(res.entities), f"{len(matrix) - 1}")
     hist = csv_rows(folder / "Decision_History.csv")
@@ -564,7 +565,7 @@ def main() -> None:
     )
     arabic = generate_package(svc, op, datasets, "ar", "QA Reviewer", result=res)
     ar_rows = xlsx_rows(Path(arabic.folder) / "Reconciliation_Findings.xlsx", 3)
-    check("Arabic package written and verified", arabic.status == "valid" and ar_rows[0][0] == "رقم الحالة", Path(arabic.folder).name)
+    check("Arabic package written and verified", arabic.status == "valid" and "رقم الحالة" in ar_rows[0], Path(arabic.folder).name)
     after = {p.name: sha(p) for p in inputs.iterdir()}
     check("the source files are byte-for-byte unchanged", after == before, f"{len(after)} files")
     raw = db.read_bytes()
@@ -572,7 +573,22 @@ def main() -> None:
     raw += wal.read_bytes() if wal.exists() else b""
     leaked = [r[1] for r in master[1:] if r[1] and r[1].encode() in raw]
     names = [r[2] for r in master[1:] if r[2] and r[2].encode() in raw]
-    check("no full national ID and no employee name is stored in the operations database", not leaked and not names, f"{len(leaked)} IDs, {len(names)} names")
+    check("no full national ID and no employee name is stored by the comparison itself", not leaked and not names, f"{len(leaked)} IDs, {len(names)} names")
+    # names the screens keep (approved by the owner): only employees in cases, in their own table, nowhere else
+    from hrflow.operations.names import collect
+
+    case_keys = {x.employee_key for x in svc.cases_for(op) if x.employee_key}
+    kept = collect(case_keys, datasets, {r: svc.store.mapping(op.id, r) for r in datasets})
+    svc.store.set_names(op.id, kept)
+    elsewhere = 0
+    for (table,) in svc.store.conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall():
+        if table == "employee_names":
+            continue
+        blob = "\n".join(str(tuple(r)) for r in svc.store.conn.execute(f"SELECT * FROM {table}").fetchall())  # noqa: S608
+        elsewhere += sum(1 for n in kept.values() if n in blob)
+    check("kept names: only employees in cases, in their own table, nowhere else", bool(kept) and set(kept) <= case_keys and elsewhere == 0, f"{len(kept)} names")
+    svc.store.clear_names(op.id)
+    check("kept names can be cleared", svc.store.names(op.id) == {})
     c = next(x for x in svc.cases_for(op) if x.state in (CaseState.CONFIRMED, CaseState.ACCEPTED))
     svc.decide(c.id, Action.REOPEN, c.version, "Second look requested", "QA Lead")
     check("a later decision marks the final package as outdated", svc.refresh_state(op.id, datasets) == ClosingState.REOPENED)

@@ -74,7 +74,7 @@ def conclusion_label(case: Case, lang: str | None = None) -> str:
     return tr(f"rec.res.{case.resolution}", lang) if case.resolution else ""
 
 
-def case_values(case: Case) -> dict[str, str]:
+def case_values(case: Case, lang: str | None = None) -> dict[str, str]:
     """The value each source holds for a case, by source role (as recorded at the last run)."""
     p = case.params
     if isinstance(p.get("values"), dict):
@@ -82,7 +82,9 @@ def case_values(case: Case) -> dict[str, str]:
     if isinstance(p.get("entries"), list):
         out: dict[str, str] = {}
         for role, label, value in p["entries"]:
-            text = f"{label}: {value}"
+            # "الراتب الأساسي + بدل السكن: 7500", not the internal key "basic+housing" (UX-27)
+            words = " + ".join(tr(f"rec.amount.{d}", lang) for d in str(label).split("+"))
+            text = f"{words}: {value}"
             out[role] = f"{out[role]}; {text}" if role in out else text
         return out
     if isinstance(p.get("records"), dict):
@@ -571,13 +573,14 @@ def generate_package(
             ]
             for e in result.entities
         ]
+        kept_names = service.store.names(op.id)
+        # the person first, the case reference last (review finding UX-27)
         diff_header = [
-            tr(f"rec.col.{k}", lang)
-            for k in ("case_id", "issue", "category", "critical", "employee", "field")
+            tr(f"rec.col.{k}", lang) for k in ("employee", "name", "issue", "category", "critical", "field")
         ]
         diff_rows = []
         for c in cases:
-            vals = case_values(c)
+            vals = case_values(c, lang)
             if c.code.startswith("RECON_NOT_IN_SOURCE"):
                 present = set(c.params.get("present", []))
                 vals = {
@@ -588,14 +591,15 @@ def generate_package(
                 }
             diff_rows.append(
                 [
-                    c.id,
+                    c.employee_key or (tr("ops.res.row", lang, row=c.row) if c.row is not None else ""),
+                    kept_names.get(c.employee_key or "", ""),
                     tr(f"code.{c.code}", lang),
                     tr(c.category, lang),
                     tr("common.yes" if c.critical else "common.no", lang),
-                    c.employee_key or (tr("ops.res.row", lang, row=c.row) if c.row is not None else ""),
                     field_label(c.column, lang),
                     *[vals.get(r, "") for r in roles],
                     *_case_block(c, store, specs, lang),
+                    c.id,
                 ]
             )
         sheet_book(
@@ -633,7 +637,11 @@ def generate_package(
                     [tr("rec.col.employee", lang), *names, tr("rec.col.link", lang)],
                     matrix_rows,
                 ),
-                (tr("rec.sheet.differences", lang), [*diff_header, *names, *_block_header(lang)], diff_rows),
+                (
+                    tr("rec.sheet.differences", lang),
+                    [*diff_header, *names, *_block_header(lang), tr("rec.col.case_id", lang)],
+                    diff_rows,
+                ),
             ],
         )
 

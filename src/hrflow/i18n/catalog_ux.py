@@ -117,4 +117,21 @@ UI_UX: dict[str, tuple[str, str]] = {
     "dash.status_line": ("{jobs:job} in progress · {waiting:decision} waiting for you", "قيد العمل: {jobs:job} · بانتظار قرارك: {waiting:decision}"),
     "dash.jobs_head": ("Continue your work", "أكمل عملك"),
     "dash.back_to_inbox": ("Back to the Inbox", "العودة إلى الوارد"),
+    # WP7: exports
+    "rec.col.name": ("Name", "الاسم"),
+    # WP6: tools
+    "file.drop_short": ("Drag a file here, or", "اسحب الملف إلى هنا، أو"),
+    "file.drop_short_many": ("Drag files here, or", "اسحب الملفات إلى هنا، أو"),
+    "chip.attention": ("Needs a look", "تحتاج الانتباه"),
+    # WP8: Settings
+    "settings.text_size": ("Text size", "حجم النص"),
+    "settings.text_preview": ("Saeed Al-Harbi · 000134 — the registered wage is higher by 1,000", "سعيد الحربي · 000134 — الأجر المسجل أعلى بمقدار 1,000"),
+    "settings.remember_names": ("Show employee names (kept in this PC's operations file)", "إظهار أسماء الموظفين (تُحفظ في ملف العمليات على هذا الجهاز)"),
+    "settings.clear_names": ("Clear kept names", "مسح الأسماء المحفوظة"),
+    "settings.clear_names_confirm": ("Remove every employee name kept for the lists and search?", "حذف كل أسماء الموظفين المحفوظة للقوائم والبحث؟"),
+    "settings.names_cleared": ("Kept names were removed.", "حُذفت الأسماء المحفوظة."),
+    "settings.names_note": (
+        "Only the names of employees in cases, matched by their employee number, are kept; they never leave this PC and are not used to match records.",
+        "تُحفظ فقط أسماء الموظفين الذين لهم حالات ومطابقين برقمهم الوظيفي؛ لا تغادر هذا الجهاز ولا تُستخدم لربط السجلات.",
+    ),
 }

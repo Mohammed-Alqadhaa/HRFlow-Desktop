@@ -652,13 +652,14 @@ class DaysWidget(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setHorizontalSpacing(6)
         self.boxes: dict[int, QPushButton] = {}
+        lay.setVerticalSpacing(6)
         for i, (d, key) in enumerate(WEEKDAYS):
-            b = button(tr(key + ".short"), "chip")
+            # whole day names, three to a row: "الثلاثاء", not a cut-off "ثلا" (review finding UX-39)
+            b = button(tr(key), "chip")
             b.setCheckable(True)
-            b.setToolTip(tr(key))
             b.setAccessibleName(tr(key))
             self.boxes[d] = b
-            lay.addWidget(b, i // 4, i % 4)
+            lay.addWidget(b, i // 3, i % 3)
 
     def set_value(self, days: list[int]) -> None:
         for d, b in self.boxes.items():

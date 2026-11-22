@@ -360,6 +360,7 @@ class MainWindow(QMainWindow):
         self.settings_page = SettingsPage(settings, profiles, self.history)
         self.settings_page.apply_requested.connect(self.settings_changed)
         self.settings_page.history_cleared.connect(self._history_changed)
+        self.settings_page.names_cleared.connect(self._clear_names)
         self.settings_page.profiles_page.changed.connect(self._profiles_changed)
         self.settings_page.profiles_page.run_requested.connect(self.quick_run)
         self._add_page("settings", self.settings_page)
@@ -470,6 +471,10 @@ class MainWindow(QMainWindow):
     def navigate_to(self, key: str) -> None:
         """Compatibility: accepts page keys or legacy ``nav.*`` keys."""
         self.navigate({"nav.settings": "settings", "nav.home": "home"}.get(key, key))
+
+    def _clear_names(self) -> None:
+        if self._store_available():
+            self.operations.store().clear_names()
 
     def _back_to_inbox(self) -> None:
         self.back_bar.hide()

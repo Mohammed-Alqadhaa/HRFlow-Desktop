@@ -263,7 +263,18 @@ def _sha(path: Path) -> str:
     return h.hexdigest()
 
 
+_ISO_TIME = re.compile(r"^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}(:\d{2})?)")
+
+
+def _cell_text(v: Any) -> str:
+    """Text of a cell; recorded times read "2026-11-19 23:52:35" rather than the ISO "T" form (UX-27)."""
+    s = str(v)
+    return _ISO_TIME.sub(r"\1 \2", s) if "T" in s else s
+
+
 def _xlsx(path: Path, sheets: list[tuple[str, list[str], list[list[Any]]]], rtl: bool) -> None:
+    """Workbooks of a package: identifiers stay text (leading zeros), counts are real numbers, and every
+    column is as wide as what it holds (review findings D-26, UX-27)."""
     wb = xlsxwriter.Workbook(
         str(path), {"strings_to_formulas": False, "strings_to_numbers": False, "strings_to_urls": False}
     )
@@ -272,14 +283,28 @@ def _xlsx(path: Path, sheets: list[tuple[str, list[str], list[list[Any]]]], rtl:
         ws = wb.add_worksheet(name[:31])
         if rtl:
             ws.right_to_left()
+        widths = [len(h) + 4 for h in header]
         for j, h in enumerate(header):
             ws.write_string(0, j, h, head)
-            ws.set_column(j, j, min(max(len(h) + 4, 12), 48))
         for i, r in enumerate(rows, start=1):
             for j, v in enumerate(r):
                 if v is None or v == "":
                     continue
-                ws.write_string(i, j, str(v))
+                if isinstance(v, bool):
+                    text = str(v)
+                    ws.write_string(i, j, text)
+                elif isinstance(v, int | float | Decimal):
+                    text = str(v)
+                    ws.write_number(i, j, float(v))  # a count or amount: a number Excel can add up
+                else:
+                    text = _cell_text(v)
+                    ws.write_string(i, j, text)
+                if i <= 400:
+                    while len(widths) <= j:
+                        widths.append(10)
+                    widths[j] = max(widths[j], min(len(text), 70) + 2)
+        for j, w in enumerate(widths):
+            ws.set_column(j, j, max(10, min(w, 70)))
         ws.freeze_panes(1, 0)
         if header:
             ws.autofilter(0, 0, max(len(rows), 1), len(header) - 1)
