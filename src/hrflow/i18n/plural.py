@@ -41,6 +41,13 @@ NOUNS: dict[str, Noun] = {
     "source": Noun("source", "sources", "مصدر", "مصدران", "مصادر", "مصدرًا"),
     "job": Noun("job", "jobs", "عمل", "عملان", "أعمال", "عملًا"),
     "comparison": Noun("comparison", "comparisons", "مقارنة", "مقارنتان", "مقارنات", "مقارنةً", True),
+    "question": Noun("question", "questions", "سؤال", "سؤالان", "أسئلة", "سؤالًا"),
+    "proposal": Noun("proposal", "proposals", "اقتراح", "اقتراحان", "اقتراحات", "اقتراحًا"),
+    "check": Noun("check", "checks", "فحص", "فحصان", "فحوص", "فحصًا"),
+    "value": Noun("value", "values", "قيمة", "قيمتان", "قيم", "قيمةً", True),
+    "sheet": Noun("sheet", "sheets", "ورقة", "ورقتان", "أوراق", "ورقةً", True),
+    "field": Noun("field", "fields", "حقل", "حقلان", "حقول", "حقلًا"),
+    "date": Noun("date", "dates", "تاريخ", "تاريخان", "تواريخ", "تاريخًا"),
 }
 
 

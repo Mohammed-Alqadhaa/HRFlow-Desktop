@@ -53,10 +53,6 @@ def required_roles(kind: str) -> list[str]:
     return [r for r, _l, req in ROLES[kind] if req]
 
 
-def role_ids(kind: str) -> list[str]:
-    return [r for r, _l, _req in ROLES[kind]]
-
-
 # --------------------------------------------------------------------------- cases
 class CaseState(StrEnum):
     OPEN = "open"

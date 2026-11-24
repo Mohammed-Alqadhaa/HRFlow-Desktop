@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import datetime as dt
 
-from PySide6.QtCore import QDate, QLocale, Qt, Signal
+from PySide6.QtCore import QDate, QLocale, QPoint, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QTextCharFormat
 from PySide6.QtWidgets import (
     QCalendarWidget,
     QHBoxLayout,
     QHeaderView,
     QLineEdit,
     QMenu,
-    QSpinBox,
     QTableView,
     QWidget,
     QWidgetAction,
@@ -26,7 +26,7 @@ from hrflow.i18n import is_rtl, language, tr
 from hrflow.i18n.dates import month_name, parse_date, short_date
 from hrflow.ui import theme
 from hrflow.ui.components import icon_button
-from hrflow.ui.guards import SafeComboBox, SafeSpinBox
+from hrflow.ui.guards import SafeComboBox
 from hrflow.ui.theme import set_props
 
 
@@ -67,6 +67,14 @@ def calendar(selected: dt.date | None = None) -> QCalendarWidget:
         for header in (view.horizontalHeader(), view.verticalHeader()):
             header.setMinimumSectionSize(30)
             header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+    # the Saudi weekend is Friday and Saturday (Qt marks Saturday and Sunday in red by default)
+    workday, weekend = QTextCharFormat(), QTextCharFormat()
+    workday.setForeground(QColor(theme.color("text")))
+    weekend.setForeground(QColor(theme.color("accent")))
+    for day in Qt.DayOfWeek:
+        cal.setWeekdayTextFormat(
+            day, weekend if day in (Qt.DayOfWeek.Friday, Qt.DayOfWeek.Saturday) else workday
+        )
     if selected is not None:
         cal.setSelectedDate(_qdate(selected))
     return cal
@@ -163,7 +171,24 @@ class DateField(QWidget):
         cal.clicked.connect(picked)
         cal.activated.connect(picked)
         self._menu = menu
-        menu.popup(self.pick.mapToGlobal(self.pick.rect().bottomLeft()))
+        menu.popup(popup_point(self.pick, menu.sizeHint()))
+
+
+def popup_point(anchor: QWidget, size: QSize) -> QPoint:
+    """Under ``anchor``, kept inside HRFlow's window: the calendar never hangs off its edge."""
+    rtl = anchor.isRightToLeft()
+    corner = anchor.rect().bottomRight() if rtl else anchor.rect().bottomLeft()
+    p = anchor.mapToGlobal(corner)
+    if rtl:
+        p.setX(p.x() - size.width())
+    win = anchor.window().geometry()
+    x = min(max(p.x(), win.left() + 8), win.right() - size.width() - 8)
+    y = (
+        p.y()
+        if p.y() + size.height() <= win.bottom()
+        else anchor.mapToGlobal(anchor.rect().topLeft()).y() - size.height()
+    )
+    return QPoint(max(x, win.left()), max(y, win.top()))
 
 
 class MonthField(QWidget):
@@ -181,21 +206,35 @@ class MonthField(QWidget):
             self.month.addItem(month_name(m), m)
         self.month.setAccessibleName(tr("date.month"))
         self.month.setMinimumWidth(150)
-        self.year = SafeSpinBox()
-        self.year.setRange(2000, 2100)
+        # a list like the month beside it: a spin box without arrows drew no text at all under the
+        # style sheet (its text field was squeezed to one pixel), so the year was invisible
+        self.year = SafeComboBox()
         self.year.setAccessibleName(tr("date.year"))
-        self.year.setMinimumWidth(96)
-        self.year.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
-        self.year.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.year.setMinimumWidth(110)
+        this_year = QDate.currentDate().year()
+        for y in range(this_year - 10, this_year + 6):
+            self.year.addItem(str(y), y)
+        self.year.setCurrentIndex(self.year.findData(this_year))
         lay.addWidget(self.month)
         lay.addWidget(self.year)
         lay.addStretch(1)
         self.month.currentIndexChanged.connect(lambda _i: self.dateChanged.emit(self.date()))
-        self.year.valueChanged.connect(lambda _v: self.dateChanged.emit(self.date()))
+        self.year.currentIndexChanged.connect(lambda _i: self.dateChanged.emit(self.date()))
 
     def date(self) -> QDate:
-        return QDate(self.year.value(), int(self.month.currentData() or 1), 1)
+        year = self.year.currentData()
+        return QDate(
+            int(year) if year is not None else QDate.currentDate().year(),
+            int(self.month.currentData() or 1),
+            1,
+        )
 
     def setDate(self, d: QDate) -> None:
-        self.year.setValue(d.year())
+        y = d.year()
+        if self.year.findData(y) < 0:  # a period outside the usual range still shows its own year
+            at = next(
+                (i for i in range(self.year.count()) if int(self.year.itemData(i)) > y), self.year.count()
+            )
+            self.year.insertItem(at, str(y), y)
+        self.year.setCurrentIndex(self.year.findData(y))
         self.month.setCurrentIndex(max(0, d.month() - 1))

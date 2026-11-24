@@ -19,7 +19,6 @@ from hrflow.ui import motion, theme
 from hrflow.ui.paint import with_alpha
 
 # Categorical order: violet, teal, amber, rose, lilac, blue — distinct in lightness too.
-SERIES = ("accent", "teal", "review", "error", "violet", "warning")
 
 
 @dataclass

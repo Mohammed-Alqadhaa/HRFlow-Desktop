@@ -99,7 +99,9 @@ class SourceCard(Card):
         for sysid in SYSTEMS:
             self.system.addItem(tr(f"rec.system.{sysid}"), sysid)
         self.system.setToolTip(tr("recon.source.system_tip"))
-        self.system.setMinimumWidth(300)
+        fm = self.system.fontMetrics()
+        widest = max(fm.horizontalAdvance(self.system.itemText(i)) for i in range(self.system.count()))
+        self.system.setMinimumWidth(max(300, widest + 56))  # the chosen type is never clipped
         self.system.currentIndexChanged.connect(self._system_changed)
         head.addWidget(self.system)
         self.status = Badge("", "info")

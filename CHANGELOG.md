@@ -3,7 +3,21 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
-## [Unreleased] - development version 1.3.0.dev0 (branch `feature/hrflow-reconcile`)
+## [Unreleased] - development version 1.3.0.dev1 (branch `feature/ux-calm-ledger`)
+
+### Calm Ledger redesign and polish (1.3.0.dev1)
+
+- Phase 0 trust fixes and the nine Calm Ledger work packages: one type scale, one decision pattern, employee
+  names kept locally (optional, cleared in Settings), reviewer-named source to correct for wage-rule differences.
+- Fixes from the live hands-on test: the year of a month is shown; every case opens at its name and values and
+  the action bar keeps the employee and the Critical tag in sight; "Save proposal" for a proposed correction;
+  a follow-up keeps the case on screen; no page scrolls sideways; name search in the case list; no name
+  fingerprints shown; exports keep the proposal's reason; counted nouns instead of "(s)"; Friday–Saturday
+  weekend; menus and tables in the interface font; file pickers open in the last folder.
+- Python's garbage collector runs on the GUI thread only, so a background export can never free Qt objects.
+- Unused functions, classes and constants removed.
+
+## Earlier development version 1.3.0.dev0 (branch `feature/hrflow-reconcile`)
 
 ### Changed (design reset, concept A — in progress)
 

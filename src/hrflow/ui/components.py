@@ -135,25 +135,6 @@ def divider() -> QFrame:
     return d
 
 
-def hbox(
-    *widgets: QWidget | None,
-    spacing: int = 8,
-    margins: tuple[int, int, int, int] = (0, 0, 0, 0),
-    stretch_at: int | None = None,
-) -> QHBoxLayout:
-    lay = QHBoxLayout()
-    lay.setSpacing(spacing)
-    lay.setContentsMargins(*margins)
-    for i, w in enumerate(widgets):
-        if stretch_at == i:
-            lay.addStretch(1)
-        if w is not None:
-            lay.addWidget(w)
-    if stretch_at is not None and stretch_at >= len(widgets):
-        lay.addStretch(1)
-    return lay
-
-
 def section_head(
     title: str, scope: str = "", icon_name: str | None = None, tone: str = "accent"
 ) -> QHBoxLayout:
@@ -215,29 +196,6 @@ class Card(QFrame):
         ):
             self.clicked.emit()
         super().mouseReleaseEvent(e)
-
-
-class SectionHeader(QWidget):
-    def __init__(
-        self,
-        title: str,
-        action: str = "",
-        on_action: Callable[[], None] | None = None,
-        icon_name: str | None = None,
-    ) -> None:
-        super().__init__()
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(8)
-        if icon_name:
-            lay.addWidget(icon_label(icon_name, "text2", 18))
-        self.title = label(title, "subtitle")
-        lay.addWidget(self.title)
-        lay.addStretch(1)
-        self.action: QPushButton | None = None
-        if action:
-            self.action = button(action, "link", on_click=on_action)
-            lay.addWidget(self.action)
 
 
 class InfoTip(QLabel):
@@ -649,7 +607,7 @@ class MetricTile(Card):
         col = QVBoxLayout()
         col.setSpacing(0)
         self.value = label(value, "metric")
-        self.caption = label(caption, "caption")
+        self.caption = label(caption, "caption", wrap=True)  # a long caption wraps: more tiles fit a row
         col.addWidget(self.value)
         col.addWidget(self.caption)
         row.addLayout(col, 1)
@@ -666,33 +624,6 @@ class MetricTile(Card):
 
 
 # ---------------------------------------------------------------------------- design reset (concept A)
-PAGE_WIDTH = 960  # one calm column of content
-
-
-def page_column(
-    max_width: int = PAGE_WIDTH, top: int = 44, side: int = 48, spacing: int = 26
-) -> tuple[QScrollArea, QVBoxLayout]:
-    """A scrolling page whose content sits in one centred column. Returns (scroll area, column layout)."""
-    area = QScrollArea()
-    area.setWidgetResizable(True)
-    area.setFrameShape(QFrame.Shape.NoFrame)
-    area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-    body = QWidget()
-    body.setObjectName("Transparent")
-    outer = QHBoxLayout(body)
-    outer.setContentsMargins(side, top, side, 28)
-    outer.addStretch(1)
-    inner = QWidget()
-    inner.setObjectName("Transparent")
-    inner.setMaximumWidth(max_width)
-    inner.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-    outer.addWidget(inner, 100)
-    outer.addStretch(1)
-    col = QVBoxLayout(inner)
-    col.setContentsMargins(0, 0, 0, 0)
-    col.setSpacing(spacing)
-    area.setWidget(body)
-    return area, col
 
 
 def start_aligned(lab: QLabel) -> QLabel:
@@ -800,101 +731,6 @@ def hair_list(rows: list[QWidget]) -> QWidget:
         lay.addWidget(r)
     lay.addWidget(divider())
     return w
-
-
-class ActionBar(QFrame):
-    """The bottom bar that never moves: a hint at the start, the one primary button at the far end."""
-
-    def __init__(self, hint: str = "") -> None:
-        super().__init__()
-        self.setProperty("surface", "actionbar")
-        self.lay = QHBoxLayout(self)
-        self.lay.setContentsMargins(48, 14, 48, 14)
-        self.lay.setSpacing(12)
-        self.hint = start_aligned(label(hint, "muted", wrap=True))
-        self.lay.addWidget(self.hint, 1)
-
-    def set_hint(self, text: str) -> None:
-        self.hint.setText(text)
-
-    def add(self, w: QWidget) -> QWidget:
-        self.lay.addWidget(w, 0, Qt.AlignmentFlag.AlignVCenter)
-        return w
-
-
-class StepTrail(QWidget):
-    """Numbered steps in a row. Done steps show a tick, the current one is filled; each has its word."""
-
-    def __init__(self, steps: list[str]) -> None:
-        super().__init__()
-        self.steps = list(steps)
-        self.done = 0
-        self.active = 0
-        self.notes: dict[int, str] = {}
-        self.setMinimumHeight(30)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-
-    def set_state(self, done: int, active: int, notes: dict[int, str] | None = None) -> None:
-        self.done, self.active, self.notes = done, active, dict(notes or {})
-        self.setAccessibleDescription(
-            ", ".join(
-                f"{t}: {tr('recon.trail.done') if i < done else ''}".rstrip(": ")
-                for i, t in enumerate(self.steps)
-            )
-        )
-        self.update()
-
-    def text_of(self, i: int) -> str:
-        note = self.notes.get(i)
-        return f"{self.steps[i]} · {note}" if note else self.steps[i]
-
-    def paintEvent(self, e: QPaintEvent) -> None:
-        from PySide6.QtCore import QRectF
-        from PySide6.QtGui import QFont, QPen
-
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rtl = is_rtl()
-        d = 26
-        x = float(self.width()) if rtl else 0.0
-        cy = self.height() / 2
-        base = QFont(self.font())
-        base.setPointSizeF(theme.pt(10.5))
-        for i in range(len(self.steps)):
-            is_done, is_now = i < self.done, i == self.active and i >= self.done
-            f = QFont(base)
-            f.setWeight(QFont.Weight.DemiBold if is_now else QFont.Weight.Normal)
-            text = self.text_of(i)
-            p.setFont(f)
-            tw = p.fontMetrics().horizontalAdvance(text)
-            circle = QRectF(x - d if rtl else x, cy - d / 2, d, d)
-            if is_done:
-                p.setPen(Qt.PenStyle.NoPen)
-                p.setBrush(theme.qcolor("success_tint"))
-                p.drawEllipse(circle)
-                p.drawPixmap(circle.adjusted(5, 5, -5, -5).toRect(), icons.pixmap("check", "success", 16))
-            elif is_now:
-                p.setPen(Qt.PenStyle.NoPen)
-                p.setBrush(theme.qcolor("accent"))
-                p.drawEllipse(circle)
-                p.setPen(theme.qcolor("accent_text"))
-                p.drawText(circle, Qt.AlignmentFlag.AlignCenter, str(i + 1))
-            else:
-                p.setPen(QPen(theme.qcolor("stroke_strong"), 1.5))
-                p.setBrush(Qt.BrushStyle.NoBrush)
-                p.drawEllipse(circle.adjusted(1, 1, -1, -1))
-                p.setPen(theme.qcolor("text2"))
-                p.drawText(circle, Qt.AlignmentFlag.AlignCenter, str(i + 1))
-            p.setPen(theme.qcolor("text" if is_now else "text2"))
-            tx = circle.left() - 8 - tw if rtl else circle.right() + 8
-            p.drawText(
-                QRectF(tx, 0, tw + 2, self.height()),
-                Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                text,
-            )
-            step_w = d + 8 + tw + 22
-            x = x - step_w if rtl else x + step_w
-        p.end()
 
 
 class FlowLayout(QLayout):
@@ -1163,8 +999,10 @@ class Toast(QFrame):
         if parent is None:
             return
         self.adjustSize()
-        x = max(16, (parent.width() - self.width()) // 2)
-        self.move(x, 18)  # top centre: never over the save and next buttons at the bottom
+        # the top trailing corner: never over the page title (top centre covered it, hands-on test)
+        # nor over the save and next buttons at the bottom
+        x = 24 if parent.isRightToLeft() else parent.width() - self.width() - 24
+        self.move(max(16, x), 18)
 
     def _dismiss(self) -> None:
         try:

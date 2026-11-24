@@ -30,6 +30,9 @@ if SCALE:
 
 from PySide6.QtCore import QCoreApplication, QDate, Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox  # noqa: E402
+from qa.ux.layout_audit import audit  # noqa: E402
+from tests.operations.helpers import write_files as write_ops_files  # noqa: E402
+from tests.reconcile.helpers import AS_OF, NAME, SYSTEM, write_files  # noqa: E402
 
 from hrflow.app.history import History  # noqa: E402
 from hrflow.i18n import set_language  # noqa: E402
@@ -39,8 +42,6 @@ from hrflow.ui.components import Toast  # noqa: E402
 from hrflow.ui.main_window import MainWindow  # noqa: E402
 from hrflow.ui.theme import apply_theme  # noqa: E402
 from hrflow.utils.settings import Settings  # noqa: E402
-from tests.operations.helpers import write_files as write_ops_files  # noqa: E402
-from tests.reconcile.helpers import AS_OF, NAME, SYSTEM, write_files  # noqa: E402
 
 LANG = (sys.argv[1] if len(sys.argv) > 1 else "en").lower()
 THEME = "light" if "light" in sys.argv[2:] else "dark"
@@ -51,6 +52,7 @@ if SCALE:
 EVID = ROOT / "docs" / "ux" / "evidence"
 TMP = Path(tempfile.mkdtemp(prefix="hrflow-calm-data-"))
 SUFFIX = "_small" if SMALL else (f"_s{round(float(SCALE) * 100)}" if SCALE else "")
+PROBLEMS: list[str] = []
 TAG = f"calm_{LANG}{'_light' if THEME == 'light' else ''}{SUFFIX}"
 
 
@@ -74,6 +76,9 @@ def shot(w, name: str) -> None:
     EVID.mkdir(parents=True, exist_ok=True)
     w.grab().save(str(EVID / f"{TAG}_{name}.png"))
     print("  shot", f"{TAG}_{name}.png")
+    for problem in audit(w):  # what a person would see as cut off or cramped on this screen
+        print("    LAYOUT", name, "-", problem)
+        PROBLEMS.append(f"{name}: {problem}")
 
 
 def main() -> None:
@@ -125,7 +130,9 @@ def main() -> None:
     settle()
     focus = page.review.focus
     wage = next(
-        c for c in ctl.recon.cases_for(ctl.op) if c.code == "RECON_AMOUNT_RULE_MISMATCH" and c.employee_key == "000107"
+        c
+        for c in ctl.recon.cases_for(ctl.op)
+        if c.code == "RECON_AMOUNT_RULE_MISMATCH" and c.employee_key == "000107"
     )
     page.review.show_only([wage.id])
     settle()
@@ -136,7 +143,9 @@ def main() -> None:
     focus.save_btn.click()  # no reason yet: the message stays under the field
     settle()
     shot(w, "review_reason_required")
-    d.reason.setText("بانتظار تحديث الأجر في التأمينات" if LANG == "ar" else "Waiting for the GOSI wage update")
+    d.reason.setText(
+        "بانتظار تحديث الأجر في التأمينات" if LANG == "ar" else "Waiting for the GOSI wage update"
+    )
     focus.save_btn.click()
     settle()
     focus.toggle_queue()
@@ -203,6 +212,7 @@ def main() -> None:
     settle()
     shot(w, "settings")
     w.close()
+    print(f"layout problems: {len(PROBLEMS)}")
 
 
 if __name__ == "__main__":

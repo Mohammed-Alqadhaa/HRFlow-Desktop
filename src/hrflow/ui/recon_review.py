@@ -36,7 +36,7 @@ from hrflow.ui import motion, theme
 from hrflow.ui.components import Badge, Card, button, divider, label, toast
 from hrflow.ui.guards import RingRadio
 from hrflow.ui.ops_common import OpsController, clear_layout, error_text
-from hrflow.ui.ops_resolve import STATE_TONE, CaseModel, ResolutionCenter
+from hrflow.ui.ops_resolve import STATE_TONE, CaseModel, FitsItsContent, ResolutionCenter
 from hrflow.ui.recon_common import VALUE_TONES, ReconController
 from hrflow.ui.widgets import OptDate, compact_combo
 from hrflow.validation.values import parse_decimal
@@ -109,8 +109,9 @@ class ReconCaseModel(CaseModel):
         return super().data(index, role)
 
 
-class ReconCaseDetails(QScrollArea):
+class ReconCaseDetails(FitsItsContent, QScrollArea):
     decided = Signal(str)
+    updated = Signal(str)  # saved without a decision (a follow-up): the same case stays on screen
     open_stage = Signal(str)
 
     def __init__(self, ctl: ReconController) -> None:
@@ -560,7 +561,7 @@ class ReconCaseDetails(QScrollArea):
             return
         self.ctl.store.assign(self.case.id, self.assignee.text(), self.due.value(), self.ctl.reviewer())
         toast(self, tr("recon.rev.follow_up_saved"), "success")
-        self.decided.emit(self.case.id)
+        self.updated.emit(self.case.id)
 
 
 class ListReview(ResolutionCenter):
@@ -570,8 +571,15 @@ class ListReview(ResolutionCenter):
         assert isinstance(self.ctl, ReconController)
         return ReconCaseModel(self.ctl)
 
+    def _load_names(self) -> None:
+        # the names kept for this comparison (only when names are remembered): shown beside the
+        # number and found by the search ("Alzaheri" found nothing in the list, hands-on test)
+        op = self.ctl.op
+        self.model.names = self.ctl.store.names(op.id) if op is not None else {}
+
     def make_details(self, ctl: OpsController) -> Any:
         assert isinstance(ctl, ReconController)
         details = ReconCaseDetails(ctl)
         details.open_stage.connect(self.open_stage)
+        details.updated.connect(self._after_decision)
         return details

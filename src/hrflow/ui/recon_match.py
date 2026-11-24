@@ -187,6 +187,7 @@ class MatchingStage(QScrollArea):
 
         self.tiles = QGridLayout()
         self.tiles.setSpacing(10)
+        self._tile_widgets: list[QWidget] = []
         lay.addLayout(self.tiles)
 
         self.src_card = Card(padding=14, spacing=6)
@@ -213,10 +214,10 @@ class MatchingStage(QScrollArea):
         self.table = DataTable(self.model)
         self.table.setMinimumHeight(260)
         self.matrix_card.lay.addWidget(self.table)
-        go = button(
-            tr("recon.go.review"), "primary", "chevron_right", on_click=lambda: self.open_stage.emit("review")
+        self.go_btn = button(
+            tr("recon.go.review"), "ghost", "chevron_right", on_click=lambda: self.open_stage.emit("review")
         )
-        self.matrix_card.lay.addWidget(go, 0, Qt.AlignmentFlag.AlignLeft)
+        self.matrix_card.lay.addWidget(self.go_btn, 0, Qt.AlignmentFlag.AlignLeft)
         lay.addWidget(self.matrix_card)
         lay.addStretch(1)
         ctl.progress.connect(lambda f, _s: self.progress.setValue(int(f * 100)))
@@ -262,20 +263,22 @@ class MatchingStage(QScrollArea):
         current = run is not None and svc.run_is_current(op, run)
         self.stale.setText("" if run is None or current else tr("recon.match.stale"))
         clear_layout(self.tiles)
+        self._tile_widgets = []
         clear_layout(self.src_card.lay)
         self.src_card.lay.addWidget(label(tr("recon.match.per_source"), "subtitle"))
         if run is None:
             self.src_card.lay.addWidget(label(tr("recon.match.not_run"), "caption"))
         else:
             widgets: list[QWidget] = []
-            for i, (key, icon, tone) in enumerate(TILES):
+            for key, icon, tone in TILES:
                 n = run.counts.get(key, 0)
                 if n == 0:  # nothing to see: no alarm colour for a zero (review finding UX-44)
                     icon, tone = "success", "text3"
                 t = MetricTile(f"{n:,}", tr(f"rec.stat.{key}"), icon, tone, clickable=False)
                 t.setProperty("recon_tile", key)
-                self.tiles.addWidget(t, i // 4, i % 4)
                 widgets.append(t)
+            self._tile_widgets = widgets
+            self._place_tiles()
             motion.stagger_in(widgets, 30)
             self.src_card.lay.addWidget(
                 label(
@@ -299,7 +302,8 @@ class MatchingStage(QScrollArea):
             grid.setVerticalSpacing(4)
             heads = ("source", "as_of", "records", "matched", "only_here", "duplicates", "no_id")
             for j, h in enumerate(heads):
-                grid.addWidget(label(tr(f"rec.col.{h}"), "th"), 0, j)
+                # long headings wrap, so the table never makes the page wider than the window
+                grid.addWidget(label(tr(f"rec.col.{h}"), "th", wrap=True), 0, j, Qt.AlignmentFlag.AlignBottom)
             for i, role in enumerate(res.roles, start=1):
                 st = res.source_stats[role]
                 spec = specs.get(role)
@@ -318,10 +322,35 @@ class MatchingStage(QScrollArea):
             self.src_card.lay.addLayout(grid)
         self.model.set_result(res, {r: s.name for r, s in specs.items()})
         self.table.setVisible(res is not None)
+        # one main button at a time: "Run matching" until there are results, then this one
+        theme.set_props(self.go_btn, variant="primary" if res is not None else "ghost")
+        theme.set_props(self.run_btn, variant="ghost" if res is not None and current else "primary")
         self.matrix_note.setText(
             tr("recon.match.matrix_note") if res is not None else tr("recon.match.matrix_rerun")
         )
         self._apply()
+
+    def _place_tiles(self) -> None:
+        """As many result tiles per row as fit (four on a wide window): never wider than the page."""
+        widgets = [w for w in self._tile_widgets if w is not None]
+        if not widgets:
+            return
+        for w in widgets:
+            self.tiles.removeWidget(w)
+        room = max(self.viewport().width() - 6, 1)
+        need = max(w.minimumSizeHint().width() for w in widgets) + self.tiles.horizontalSpacing()
+        cols = max(1, min(4, room // max(need, 1)))
+        for i, w in enumerate(widgets):
+            self.tiles.addWidget(w, i // cols, i % cols)
+        for c in range(4):
+            self.tiles.setColumnStretch(c, 1 if c < cols else 0)
+
+    def resizeEvent(self, e: Any) -> None:
+        super().resizeEvent(e)
+        try:
+            self._place_tiles()
+        except RuntimeError:  # tiles of an earlier run, already deleted
+            self._tile_widgets = []
 
     def _apply(self) -> None:
         self.model.apply(self.mode.current() or "all", self.search.text())

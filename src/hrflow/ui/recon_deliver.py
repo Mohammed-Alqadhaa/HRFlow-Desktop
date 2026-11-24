@@ -6,7 +6,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLineEdit, QScrollArea, QVBoxLayout, QWidget
 
 from hrflow.i18n import language, tr
@@ -307,6 +307,10 @@ class DeliverablesStage(QScrollArea):
             toast(self, error_text(exc), "error")
             self.refresh()
 
+        if self.prepare_btn.hasFocus():
+            # a disabled button hands its focus on as if Tab was pressed (the keyboard ring jumped to
+            # the destination box); the page keeps it instead
+            self.setFocus(Qt.FocusReason.OtherFocusReason)
         self.prepare_btn.setEnabled(False)
         self.status_title.setText(tr("ops.cl.writing"))
         if not self.ctl.run(

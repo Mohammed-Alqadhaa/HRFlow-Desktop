@@ -463,12 +463,3 @@ def read_back(path: Path, profile: BridgeProfile) -> tuple[list[str], list[list[
         return header, body
     finally:
         wb.close()
-
-
-def suggest_profile(name: str, source_columns: list[str]) -> BridgeProfile:
-    """A starting profile that copies the source columns as text (the user edits it; nothing is assumed)."""
-    return BridgeProfile(
-        name=name,
-        columns=[DestColumn(name=c, source=c) for c in source_columns],
-        source_columns=list(source_columns),
-    )

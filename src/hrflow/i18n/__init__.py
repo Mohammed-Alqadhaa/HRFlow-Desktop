@@ -13,11 +13,11 @@ from typing import Any
 from hrflow.i18n.catalog import UI_STRINGS
 from hrflow.i18n.catalog_ops import UI_OPS
 from hrflow.i18n.catalog_recon import RECON_MESSAGES, RECON_TITLES, UI_RECON
-from hrflow.i18n.catalog_ux import UI_UX
+from hrflow.i18n.catalog_ux import FINDINGS_UX, UI_UX
 from hrflow.i18n.catalog_v11 import UI_V11
 from hrflow.i18n.findings_catalog import MESSAGES, TITLES
 
-FINDINGS: dict[str, tuple[str, str]] = {**MESSAGES, **RECON_MESSAGES}
+FINDINGS: dict[str, tuple[str, str]] = {**MESSAGES, **RECON_MESSAGES, **FINDINGS_UX}
 UI: dict[str, tuple[str, str]] = {
     **UI_STRINGS,
     **UI_V11,

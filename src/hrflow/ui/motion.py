@@ -134,6 +134,23 @@ def fade_out(widget: QWidget, ms: int = NORMAL, on_done: Callable[[], None] | No
     anim.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
 
 
+def scroll_to(area: Any, value: int, ms: int = SLOW) -> None:
+    """Glide a scroll area's vertical position to ``value`` (a jump when motion is reduced)."""
+    bar = area.verticalScrollBar()
+    end = max(bar.minimum(), min(int(value), bar.maximum()))
+    if end == bar.value():
+        return
+    tween(bar, bar.value(), end, ms, lambda v: bar.setValue(int(v)), key="_hrflow_scroll")
+
+
+def stop_scroll(area: Any) -> None:
+    """Stop a glide started by :func:`scroll_to` (an error must come into view at once)."""
+    anim = getattr(area.verticalScrollBar(), "_hrflow_scroll", None)
+    if anim is not None:
+        with contextlib.suppress(RuntimeError):  # already finished and deleted
+            anim.stop()
+
+
 def progress_to(bar: QWidget, value: int, ms: int = FAST) -> None:
     """Smoothly move a QProgressBar to ``value`` (0-100)."""
     current = bar.value()  # type: ignore[attr-defined]

@@ -98,6 +98,7 @@ class CaseModel(QAbstractTableModel):
             and (
                 not t
                 or t in (c.employee_key or "").casefold()
+                or t in self.names.get(c.employee_key or "", "").casefold()  # a name finds its cases
                 or t in c.id.casefold()
                 or t in tr(f"code.{c.code}").casefold()
                 or t in (c.column or "").casefold()
@@ -158,7 +159,30 @@ class CaseModel(QAbstractTableModel):
         return self.rows[row]
 
 
-class CaseDetails(QScrollArea):
+class FitsItsContent:
+    """A details panel beside a case list: never squeezed narrower than its widest tag or button.
+
+    A scroll area would let the splitter squeeze it and cut them off; the case list beside it
+    gives up the room instead (UX-42). Used by the closing and the comparison details panels.
+    """
+
+    host: QWidget
+
+    def minimumSizeHint(self) -> QSize:
+        inner = self.host.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width() + 4  # type: ignore[attr-defined]
+        return QSize(inner, super().minimumSizeHint().height())  # type: ignore[misc]
+
+    def resizeEvent(self, e: Any) -> None:
+        super().resizeEvent(e)  # type: ignore[misc]
+        if self.width() < self.minimumSizeHint().width():  # type: ignore[attr-defined]
+            owner = self.parentWidget()  # type: ignore[attr-defined]
+            while owner is not None and not hasattr(owner, "_fit_details"):
+                owner = owner.parentWidget()
+            if owner is not None:
+                QTimer.singleShot(0, owner, owner._fit_details)  # once the splitter has finished
+
+
+class CaseDetails(FitsItsContent, QScrollArea):
     """The selected case: what was found, the values, the actions allowed now and the history."""
 
     decided = Signal(str)
@@ -177,21 +201,6 @@ class CaseDetails(QScrollArea):
         self.lay.setSpacing(10)
         self.case: Case | None = None
         self.show_empty()
-
-    def minimumSizeHint(self) -> QSize:
-        # never narrower than its widest tag or button (a scroll area would let the splitter squeeze
-        # it and cut them off); the case list beside it gives up the room instead (UX-42)
-        inner = self.host.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width() + 4
-        return QSize(inner, super().minimumSizeHint().height())
-
-    def resizeEvent(self, e: Any) -> None:
-        super().resizeEvent(e)
-        if self.width() < self.minimumSizeHint().width():
-            owner = self.parentWidget()
-            while owner is not None and not hasattr(owner, "_fit_details"):
-                owner = owner.parentWidget()
-            if owner is not None:
-                QTimer.singleShot(0, owner, owner._fit_details)  # once the splitter has finished
 
     def show_empty(self) -> None:
         clear_layout(self.lay)
@@ -669,6 +678,9 @@ class ResolutionCenter(QWidget):
             self.model.apply(lambda c: c.id in pinned, "", None)
         else:
             self.model.apply(pred, self.search.text(), cat)
+        if self.model.rows:
+            # columns as wide as what they hold: "Invalid am..." while an empty column sat beside it
+            self.table.fit_columns(sample=40, max_w=260)
         motion.fade_in(self.table.viewport(), motion.FAST)
         target = select or (self.details.case.id if self.details.case else None)
         row = next((i for i, c in enumerate(self.model.rows) if c.id == target), None)

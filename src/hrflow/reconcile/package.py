@@ -71,7 +71,11 @@ def field_label(column: str | None, lang: str | None = None) -> str:
 
 
 def conclusion_label(case: Case, lang: str | None = None) -> str:
-    return tr(f"rec.res.{case.resolution}", lang) if case.resolution else ""
+    if case.resolution:
+        return tr(f"rec.res.{case.resolution}", lang)
+    if case.state == CaseState.CONFIRMED:  # "The value is right" for several cases at once says the same
+        return tr("rec.res.no_change", lang)
+    return ""
 
 
 def case_values(case: Case, lang: str | None = None) -> dict[str, str]:
@@ -102,6 +106,12 @@ def values_text(case: Case, specs: dict[str, SourceSpec], lang: str | None = Non
     if case.code.startswith("RECON_NOT_IN_SOURCE"):
         present = ", ".join(specs[r].name if r in specs else r for r in case.params.get("present", []))
         return tr("rec.present_in", lang, sources=present)
+    if case.code == "RECON_NAME_MISMATCH":
+        # the case keeps only short fingerprints of the names (never the names); say it in words
+        roles = case.params.get("roles", [])
+        return tr(
+            "rec.names_differ", lang, sources=", ".join(specs[r].name if r in specs else r for r in roles)
+        )
     return case.original_value or ""
 
 
@@ -234,7 +244,7 @@ def _case_block(c: Case, store: Any, specs: dict[str, SourceSpec], lang: str) ->
     reason, by, at = _last_reason(store.decisions(c.id))
     target = specs[c.target_role].name if c.target_role in specs else ""
     return [
-        tr(f"state.{c.state}", lang),
+        tr(f"focus.state.{c.state}", lang),  # the review screen's words: "Decided", not "Confirmed correct"
         conclusion_label(c, lang),
         target,
         c.proposed_value or ("" if c.retain_row is None else tr("ops.keep_row", lang, row=c.retain_row)),

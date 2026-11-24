@@ -64,9 +64,9 @@ work packages, after Phase 0 (`docs/ux/PHASE0_TRUST_FIXES.md`).
 
 | Set | Size | Screens |
 |---|---|---|
-| `calm_ar_*` | 1500×920, dark | Compare files sources, matching, wage-rule review, reason required, next case with list, Inbox, closing checks, closing review, Today, a tool, Settings |
+| `calm_en_*`, `calm_ar_*` | 1500×920, dark | Compare files sources, matching, wage-rule review, reason required, next case with list, Inbox, closing checks, closing review, Today, a tool, Settings |
 | `calm_en_light_*` | 1500×920, light | same |
-| `calm_ar_small_*`, `calm_en_light_small_*` | 1280×720 | same |
+| `calm_en_small_*`, `calm_ar_small_*`, `calm_en_light_small_*` | 1280×720 | same |
 | `calm_en_s125_*`, `calm_ar_s125_*` | 1920×1080 at 125 % | same |
 | `calm_en_s150_*`, `calm_ar_light_s150_*` | 1920×1080 at 150 % | same |
 
@@ -81,9 +81,57 @@ work packages, after Phase 0 (`docs/ux/PHASE0_TRUST_FIXES.md`).
   - A timer on the GUI thread collects with Python's own thresholds every 0.5 s, and once more when the app quits.
 - **Test (`test_gc_guard.py`):** while the GUI thread is blocked, a worker allocates past the threshold. A garbage cycle must survive until the GUI thread collects it. The test failed before the fix (`[False]`: freed on the worker) and passes after it.
 
+## Final polish after the live hands-on test (version 1.3.0.dev1)
+
+The owner's recorded hands-on test of this build (2026-11-23) found the defects below. Each is fixed
+and has a test in `tests/ui/test_final_polish.py` unless another test is named.
+
+| Found in the real window | Fix |
+|---|---|
+| The year beside the month was blank: a spin box without arrows drew its text in a 1-pixel field | The year is a list like the month (`MonthField`); `test_the_year_of_a_month_is_shown` |
+| A new case opened where the previous one was scrolled, so its name, critical tag and salary figures were out of view | Every case opens at the top. The action bar always shows the employee and a Critical tag. Choosing an answer glides only as far as needed to show the reason |
+| "Save and go to next" stayed on a proposed correction | The button says "Save proposal" when the answer proposes a correction; acceptance is the next step on the same case |
+| Saving a follow-up jumped to the next case, which opened blank | The same case stays on screen, scrolled where it was, with Details open |
+| After a mouse save, the keyboard ring sat on an answer of the next case and looked chosen | The card takes the focus without the ring; `test_no_answer_looks_chosen_when_the_next_case_opens` |
+| The Match page scrolled sideways after a run (four tiles in a row did not fit) | Tiles reflow (as many per row as fit), headings wrap; a layout audit runs on every gallery screen |
+| The List view's details panel was cut off on the right | It claims its minimum width from the case list, like the closing panel (`FitsItsContent`) |
+| "Critical 104" was cut to "ritical 10" in the queue | The queue column grows with its filters |
+| Searching the list by name found nothing | A kept name finds its cases and is shown beside the number |
+| "Names do not look alike" showed codes such as `s1=#085f69` | It says "Different names in: HR master, Payroll …"; names are never stored in a case |
+| The exported Reason of an accepted correction was blank | An acceptance without a note keeps the proposal's reason (comparison and closing exports) |
+| The export said "Confirmed correct" for "to be corrected in this source" | The comparison export uses the review screen's words ("Decided") |
+| "case(s)", "value(s)", "difference(s)" … in 42 messages | Counted nouns in both languages, or a label and its number; no message says "(s)" |
+| The calendar marked Saturday and Sunday as the weekend and spilled out of the window | Friday and Saturday, in the accent colour; the calendar stays inside HRFlow's window |
+| Menus and table rows used Windows' small system font | Every widget class reads in the interface font; tables a step smaller than body text |
+| The toast covered the page title | It appears at the top trailing corner |
+| Dropdown entries were cut in the middle; the source type list clipped "Social-insurance platform export" | Open lists are as wide as their longest entry; the type box fits its longest type |
+| "Choose file…" clipped, the drop hint wrapped word by word | The button keeps its width; a narrow slot shows the button alone (the hint is the tooltip) |
+| Two main buttons on the Match page; "All tools" looked like a page | One main button at a time; "All tools" has a chevron that says it opens a list |
+| File pickers always started in the program folder | They open where the last file was chosen (this session only, never saved) |
+| Settings: "300 MB" against the border; the export folder hint was wrong | Sizes are a one-click list; the hint says `Documents\HRFlow Outputs` |
+| An "Unreadable values" card showed nothing to read | A card without values says what HRFlow noticed |
+| Closing table columns cut to "Invalid am…" beside an empty column | Columns fit what they hold, icons included |
+
+**Removed (unused):** 17 functions and classes that nothing called, among them the earlier designs' `SectionHeader`, `ActionBar`, `StepTrail`, `EmptyArt`, `page_column` and `hbox`, plus eight unused constants and `RingToolButton`. No feature or screen was removed.
+
+**Upgrade in place:** the installer keeps the AppId `{6B1E2C7A-4F3D-4C8B-9E51-2D7A0F6C9B13}` and the per-user folder of the installed copy, closes a running HRFlow first and never deletes user data. Installing 1.3.0.dev1 replaces Test Build 2 (1.3.0.dev0); settings, cases and history in `%APPDATA%\HRFlow` stay.
+
 ## Verification
 
-Final run on the WP9 commit (pytest repeated after the CI fix):
+Final run on the polish commit (version 1.3.0.dev1):
+
+| Check | Result |
+|---|---|
+| `ruff check`, `ruff format --check`, `mypy src` | clean |
+| `pytest` (whole suite) | 437 passed (419 before the polish; 18 new tests in `test_final_polish.py` and `test_trust_fixes_ui.py`) |
+| `qa/reconcile/run_validation.py` · `payroll_closing.py` · `attendance_closing.py` | 54/54 · 26/26 · 16/16 |
+| `qa/horizon/validate_exports.py` | 286/286 |
+| `qa/reconcile/gui_reconcile.py` en, ar · `qa/operations/gui_operations.py` en, ar · `qa/ux/gui_tools.py` | complete, exit 0 |
+| `qa/ux/calm_ledger_gallery.py`, 10 sets with the layout audit (`qa/ux/layout_audit.py`) | 0 layout problems in every set: nothing scrolls sideways, nothing cut off or too narrow for its text |
+| Self-test from the source (`python -m hrflow --self-test`) | 25/25, version 1.3.0.dev1 |
+| Installer build (`scripts/build_windows.ps1`: PyInstaller, frozen self-test, Inno Setup) | `HRFlow-Desktop-1.3.0.dev1-Setup.exe` built; frozen self-test 25/25; SHA-256 `515A54CD…75ED17`. Not installed |
+
+Earlier run on the WP9 commit (pytest repeated after the CI fix):
 
 | Check | Result |
 |---|---|

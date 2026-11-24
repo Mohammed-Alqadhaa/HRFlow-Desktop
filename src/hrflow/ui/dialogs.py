@@ -85,13 +85,33 @@ def _placed(parent: QWidget | None, run: Callable[[], T]) -> T:
             placer.stop()
 
 
+_last_folder = ""  # the folder of the last file chosen, for this session only (never saved)
+
+
+def _start_in(directory: str) -> str:
+    return directory or _last_folder
+
+
+def _remember(path: str) -> None:
+    global _last_folder
+    if path:
+        _last_folder = os.path.dirname(native(path))
+
+
 def open_file(parent: QWidget | None, title: str, directory: str = "", filters: str = "") -> str:
-    path, _ = _placed(parent, lambda: QFileDialog.getOpenFileName(parent, title, directory, filters))
+    # opens where the previous file was chosen: picking the next source file of the same set
+    # no longer starts from the program folder each time (hands-on test)
+    start = _start_in(directory)
+    path, _ = _placed(parent, lambda: QFileDialog.getOpenFileName(parent, title, start, filters))
+    _remember(path)
     return native(path)
 
 
 def open_files(parent: QWidget | None, title: str, directory: str = "", filters: str = "") -> list[str]:
-    paths, _ = _placed(parent, lambda: QFileDialog.getOpenFileNames(parent, title, directory, filters))
+    start = _start_in(directory)
+    paths, _ = _placed(parent, lambda: QFileDialog.getOpenFileNames(parent, title, start, filters))
+    if paths:
+        _remember(paths[0])
     return [native(p) for p in paths]
 
 

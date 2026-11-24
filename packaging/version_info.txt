@@ -14,12 +14,12 @@ VSVersionInfo(
       StringTable('040904B0', [
         StringStruct('CompanyName', 'HRFlow Desktop'),
         StringStruct('FileDescription', 'HRFlow Desktop - offline HR spreadsheet checks'),
-        StringStruct('FileVersion', '1.3.0.dev0'),
+        StringStruct('FileVersion', '1.3.0.dev1'),
         StringStruct('InternalName', 'HRFlow'),
         StringStruct('LegalCopyright', 'MIT License'),
         StringStruct('OriginalFilename', 'HRFlow.exe'),
         StringStruct('ProductName', 'HRFlow Desktop'),
-        StringStruct('ProductVersion', '1.3.0.dev0')
+        StringStruct('ProductVersion', '1.3.0.dev1')
       ])
     ]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])

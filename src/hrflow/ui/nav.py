@@ -119,6 +119,7 @@ class NavItem(QAbstractButton):
         self.hue = HUES.get(key, "accent")
         self.status: NavStatus | None = None
         self.badge_rect: QRectF | None = None  # where the collapsed count was drawn (tests)
+        self.disclosure: bool | None = None  # a folding item ("All tools"): a chevron says open or closed
         self.collapsed = False
         self.setText(self.full_text)
         self.setCheckable(True)
@@ -265,6 +266,12 @@ class NavItem(QAbstractButton):
                 p.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
         else:
             used = self._pill(p, r.left() + 10 if rtl else r.right() - 10, r.center().y(), rtl)
+            if self.disclosure is not None and not used:
+                # "All tools" opens a list in place: the chevron says so (it looked like a page)
+                pm = icons.pixmap("chevron_down" if self.disclosure else "chevron_right", "text3", 14)
+                cx = r.left() + 12 if rtl else r.right() - 12 - 14
+                p.drawPixmap(QPointF(cx, r.center().y() - 7), pm)
+                used = 14
             f = _font(self.font(), 11.5, QFont.Weight.Medium if on > 0.5 else QFont.Weight.Normal)
             p.setFont(f)
             p.setPen(mix(theme.qcolor("text2"), theme.qcolor("text"), max(h, on)))
@@ -485,6 +492,8 @@ class Sidebar(QWidget):
         if on == self.tools_open:
             return
         self.tools_open = on
+        self.tools_btn.disclosure = on
+        self.tools_btn.update()
         for k in self.tool_keys:
             self.buttons[k].setVisible(on)
         self.tools_btn.setToolTip(tr("nav.all_tools"))

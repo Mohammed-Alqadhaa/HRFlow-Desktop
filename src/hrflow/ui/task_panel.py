@@ -1076,7 +1076,8 @@ class TaskPanel(QWidget):
             else:
                 self.stack.setCurrentWidget(self.issues_view)
                 self.issues_view.fit_columns(max_w=260)
-                self.issues_view.setColumnWidth(0, 150)
+                # at least 150 px, more when the severity and its icon need it ("Needs revi...")
+                self.issues_view.setColumnWidth(0, max(150, self.issues_view.columnWidth(0)))
         elif view == "results":
             self.stack.setCurrentWidget(self.output_view)
         elif view == "changes":

@@ -23,11 +23,9 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDateEdit,
-    QDoubleSpinBox,
     QPushButton,
     QRadioButton,
     QSpinBox,
-    QToolButton,
     QWidget,
 )
 
@@ -97,17 +95,22 @@ class SafeComboBox(_WheelSafe, QComboBox):
         super().__init__(*args, **kwargs)
         self._init_safe()
 
+    def showPopup(self) -> None:
+        # the open list is as wide as its longest entry: entries are never cut in the middle
+        # ("Labour platform…, work permits)" in the source types, hands-on test)
+        fm = self.view().fontMetrics()
+        widest = max((fm.horizontalAdvance(self.itemText(i)) for i in range(self.count())), default=0)
+        self.view().setMinimumWidth(min(widest + 56, 640))
+        super().showPopup()
+
 
 class SafeSpinBox(_WheelSafe, QSpinBox):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._init_safe()
-
-
-class SafeDoubleSpinBox(_WheelSafe, QDoubleSpinBox):
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self._init_safe()
+        # the style sheet's padding never reaches a spin box's own text field: the number sat
+        # against the left border (Settings, tool options); the field gets the same inset itself
+        self.lineEdit().setTextMargins(10, 0, 4, 0)
 
 
 class SafeDateEdit(_WheelSafe, QDateEdit):
@@ -131,10 +134,6 @@ class _Ringed:
 
 
 class RingButton(_Ringed, QPushButton):
-    pass
-
-
-class RingToolButton(_Ringed, QToolButton):
     pass
 
 

@@ -48,8 +48,10 @@ class DataTable(QTableView):
                 continue
             w = fm.horizontalAdvance(title) + 34
             for r in range(rows):
-                text = str(model.index(r, c).data() or "")
-                w = max(w, fm.horizontalAdvance(text[:60]) + 28)
+                index = model.index(r, c)
+                text = str(index.data() or "")
+                icon = 24 if index.data(Qt.ItemDataRole.DecorationRole) is not None else 0  # "Needs revi..."
+                w = max(w, fm.horizontalAdvance(text[:60]) + 28 + icon)
             self.setColumnWidth(c, min(max(w, 64), max_w))
 
     def selectRow(self, row: int) -> None:

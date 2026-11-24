@@ -230,10 +230,6 @@ def mask_id(value: str | None) -> str:
     return f"•••{tail}·{code}"
 
 
-def show_id(id_type: str, value: str | None) -> str:
-    return mask_id(value) if id_type in SENSITIVE_IDS else (value or "")
-
-
 # ---------------------------------------------------------------------------- source definition
 @dataclass
 class SourceSpec:

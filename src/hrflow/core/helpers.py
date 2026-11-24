@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import Any
 
 import polars as pl
 
-from hrflow.core.models import ROW_COL, Dataset, Finding, Severity
+from hrflow.core.models import ROW_COL, Finding, Severity
 
 KEY_SEP = " | "
 
@@ -86,18 +86,6 @@ def duplicate_groups(df: pl.DataFrame, cols: Sequence[str]) -> pl.DataFrame:
     )
 
 
-def rows_of(df: pl.DataFrame, mask: pl.Expr) -> list[int]:
-    return df.filter(mask)[ROW_COL].to_list()
-
-
-def missing_counts(ds: Dataset, columns: Iterable[str] | None = None) -> dict[str, int]:
-    cols = list(columns) if columns is not None else ds.columns
-    if not cols or ds.height == 0:
-        return dict.fromkeys(cols, 0)
-    res = ds.df.select([blank(c).sum().alias(c) for c in cols]).row(0)
-    return dict(zip(cols, (int(x) for x in res), strict=True))
-
-
 def empty_row_mask(df: pl.DataFrame, columns: Sequence[str]) -> pl.Series:
     if not columns:
         return pl.Series([True] * df.height)
@@ -105,13 +93,3 @@ def empty_row_mask(df: pl.DataFrame, columns: Sequence[str]) -> pl.Series:
     for c in columns:
         expr = expr & blank(c)
     return df.select(expr.alias("m")).to_series()
-
-
-def first_rows_label(rows: list[int], limit: int = 5) -> str:
-    shown = ", ".join(str(r) for r in rows[:limit])
-    return shown + (f" (+{len(rows) - limit})" if len(rows) > limit else "")
-
-
-def require_columns(ds: Dataset, cols: Iterable[str | None]) -> list[str]:
-    """Return the requested column names that do not exist in the dataset."""
-    return [c for c in cols if c and c not in ds.df.columns]

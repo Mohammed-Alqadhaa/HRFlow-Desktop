@@ -6,7 +6,6 @@ import logging
 import os
 import time
 from dataclasses import dataclass
-from pathlib import Path
 
 from hrflow.core.models import Dataset
 from hrflow.core.progress import NULL_PROGRESS, Progress
@@ -76,10 +75,3 @@ def load_all_sheets(
         sub = progress.sub(i / len(sheets), (i + 1) / len(sheets))
         out.append(load(ImportRequest(os.fspath(path), sheet=name), sub, max_bytes))
     return out
-
-
-def same_file(a: str, b: str) -> bool:
-    try:
-        return Path(a).resolve() == Path(b).resolve()
-    except OSError:
-        return False

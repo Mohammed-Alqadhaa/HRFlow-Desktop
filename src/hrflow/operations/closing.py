@@ -36,23 +36,10 @@ from hrflow.operations.bridge import (
     transform,
     write_output,
 )
-from hrflow.operations.model import Case, CaseState, Correction, Operation, OperationKind, Package
+from hrflow.operations.model import Case, CaseState, Operation, OperationKind, Package
 from hrflow.operations.output import ProposedOutput
 
 PASS, FAIL, EXCEPTION, NA, PENDING = "pass", "fail", "exception", "na", "pending"
-
-CHECK_IDS = (
-    "files_present",
-    "import_integrity",
-    "mappings_verified",
-    "processing_current",
-    "critical_reviewed",
-    "corrections_decided",
-    "outstanding_recorded",
-    "record_reconciliation",
-    "output_recheck",
-    "output_schema",
-)
 
 
 @dataclass
@@ -322,10 +309,20 @@ def _read_xlsx_rows(path: Path) -> dict[str, list[list[Any]]]:
 
 
 def _last_reason(decisions: list[Any]) -> tuple[str, str, str]:
-    for d in reversed(decisions):
-        if not d.action.startswith("system"):
-            return d.reason, d.entered_by, d.at
-    return ("", "", decisions[-1].at) if decisions else ("", "", "")
+    """The reason, who and when of the latest person's decision.
+
+    Accepting or rejecting a proposal needs no note; then the reason given with the proposal is the
+    one that explains the change (it was blank in the export, hands-on test).
+    """
+    user = [d for d in decisions if not d.action.startswith("system")]
+    if not user:
+        return ("", "", decisions[-1].at) if decisions else ("", "", "")
+    last = user[-1]
+    reason = last.reason
+    if not reason and last.action in ("accept_for_output", "reject_correction"):
+        proposal = next((d for d in reversed(user[:-1]) if d.action == "propose_correction"), None)
+        reason = proposal.reason if proposal is not None else ""
+    return reason, last.entered_by, last.at
 
 
 def _case_row(c: Case, store: Any, lang: str) -> list[Any]:
@@ -934,11 +931,3 @@ def stale_packages(service: Any, op: Operation) -> list[Package]:
     """Packages whose inputs, mappings, policy, decisions or profile changed since they were written."""
     fp = service.dependency_fp(op.id)
     return [p for p in service.store.packages(op.id) if p.dependency_fp != fp]
-
-
-def correction_kinds(cases: list[Case]) -> dict[str, int]:
-    out: dict[str, int] = {}
-    for c in cases:
-        if c.state == CaseState.ACCEPTED and c.correction != Correction.NONE:
-            out[str(c.correction)] = out.get(str(c.correction), 0) + 1
-    return out

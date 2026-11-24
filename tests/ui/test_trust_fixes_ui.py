@@ -123,8 +123,24 @@ def test_month_field_uses_arabic_month_names(qtbot) -> None:
     m = MonthField()
     qtbot.addWidget(m)
     m.setDate(QDate(2026, 10, 1))
-    assert m.month.currentText() == "أكتوبر" and m.year.value() == 2026
+    assert m.month.currentText() == "أكتوبر" and m.year.currentData() == 2026
     assert m.date() == QDate(2026, 10, 1)
+
+
+def test_the_year_of_a_month_is_shown(qtbot) -> None:
+    """The year beside the month was blank in the real window (hands-on test): it is a list now."""
+    from hrflow.ui.datefields import MonthField
+
+    m = MonthField()
+    qtbot.addWidget(m)
+    m.setDate(QDate(2026, 10, 1))
+    m.show()
+    assert m.year.currentText() == "2026"
+    assert m.year.width() >= m.year.fontMetrics().horizontalAdvance("2026") + 24  # room for the text
+    m.setDate(QDate(1998, 3, 1))  # a year outside the usual range still shows itself
+    assert m.year.currentText() == "1998" and m.date() == QDate(1998, 3, 1)
+    years = [int(m.year.itemData(i)) for i in range(m.year.count())]
+    assert years == sorted(years)
 
 
 def test_default_operation_title_has_an_arabic_month(tmp_path) -> None:

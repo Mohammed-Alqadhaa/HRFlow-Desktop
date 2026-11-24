@@ -44,7 +44,7 @@ UI_UX: dict[str, tuple[str, str]] = {
     "ops.cl.d.output_recheck": ("Critical issues in the corrected output not covered by a decision: {n}; accepted corrections that do not resolve their issue: {m}.", "مشكلات حرجة في المخرجات المصححة لا يغطيها قرار: {n}؛ وتصحيحات مقبولة لا تعالج مشكلتها: {m}."),
     "ops.cl.d.schema_bad": ("{profile}: blocking {blocks:problem}; to confirm {confirm}.", "{profile}: مانعة {blocks:problem}؛ للتأكيد {confirm}."),
     "recon.match.run_line": ("Last run {when}: {n:result} from {compared:comparison}. Not reported: absences of employees who left: {inactive}; differences explained by export dates: {timing}.", "آخر تشغيل {when}: {n:result} من {compared:comparison}. لم يُبلّغ عن: غياب من انتهت خدماتهم: {inactive}؛ وفروق تفسرها تواريخ التصدير: {timing}."),
-    "recon.del.interim": ("Still open: {n:item} — an interim package can be prepared", "ما يزال مفتوحًا: {n:item} — يمكن إعداد حزمة مرحلية"),
+    "recon.del.interim": ("Checklist items still open: {n} — an interim package can be prepared", "بنود ما تزال مفتوحة في القائمة: {n} — يمكن إعداد حزمة مرحلية"),
     "recon.del.blocked": ("{n:matter} to fix before any package can be written", "يجب إصلاح {n:matter} قبل كتابة أي حزمة"),
     "recon.del.d.matched": ("Matching is current ({n:result}).", "المطابقة حديثة ({n:result})."),
     "recon.del.d.outstanding_recorded": ("Open, not critical: {n:item}.", "مفتوحة وغير حرجة: {n:item}."),
@@ -133,5 +133,87 @@ UI_UX: dict[str, tuple[str, str]] = {
     "settings.names_note": (
         "Only the names of employees in cases, matched by their employee number, are kept; they never leave this PC and are not used to match records.",
         "تُحفظ فقط أسماء الموظفين الذين لهم حالات ومطابقين برقمهم الوظيفي؛ لا تغادر هذا الجهاز ولا تُستخدم لربط السجلات.",
+    ),
+    # counted nouns instead of "(s)" (hands-on test): a number with its noun, or a label and its number
+    "dash.continue_none": ("{files:file} added. Nothing is waiting for a decision.", "أُضيف {files:file}. لا شيء بانتظار قرار."),
+    "err.csv_field_count": (
+        "{file} was not imported: line {row} has {found:field} but the header has {expected}. A value probably contains an unquoted delimiter or line break, or a quote is missing, so columns would shift. Correct that line or save the file from Excel again.",
+        "لم يتم استيراد {file}: السطر {row} فيه {found:field} بينما العنوان فيه {expected}. غالبًا توجد قيمة بها فاصل أو سطر جديد بدون علامات اقتباس، أو علامة اقتباس ناقصة، فستنزاح الأعمدة. صحّح هذا السطر أو احفظ الملف من Excel مرة أخرى.",
+    ),
+    "err.key_missing_in_file": ("Every key column ({columns}) must exist in both files.", "يجب أن يوجد كل عمود مفتاح ({columns}) في الملفين."),
+    "err.ops_not_ready": ("Closing gates still blocking the package: {count}.", "بوابات إقفال ما تزال تمنع الحزمة: {count}."),
+    "export.done_unresolved": (
+        "Report saved:\n{file}\n\nNote: still unresolved — {errors:error} and {reviews:item} to review. They are listed on the 'Unresolved' sheet.",
+        "تم حفظ التقرير:\n{file}\n\nملاحظة: ما زال دون حل — أخطاء: {errors}، وعناصر للمراجعة: {reviews}. وهي مدرجة في ورقة 'غير محلولة'.",
+    ),
+    "file.loaded_many": ("{count:sheet} loaded, {rows:row} in total", "تم تحميل {count:sheet}، بإجمالي {rows:row}"),
+    "file.notices": ("Import notes: {count} — hover for details", "ملاحظات الاستيراد: {count} — مرّر المؤشر للتفاصيل"),
+    "inbox.assigned": ("Follow-up saved for {n:case}.", "حُفظت المتابعة: {n:case}."),
+    "inbox.exported": ("Exported {n:case} to {file}.", "صُدّرت {n:case} إلى {file}."),
+    "inbox.summary": ("{n:case} · {critical} critical open", "{n:case} · الحرجة المفتوحة: {critical}"),
+    "ops.cl.d.corrections_decided": ("Proposed corrections waiting to be accepted or rejected: {n}.", "تصحيحات مقترحة بانتظار القبول أو الرفض: {n}."),
+    "ops.cl.d.critical_reviewed": ("Critical cases without a resolving decision: {n}.", "حالات حرجة بلا قرار معالجة: {n}."),
+    "ops.cl.d.outstanding_recorded": ("Open non-critical cases: {n}.", "حالات غير حرجة مفتوحة: {n}."),
+    "ops.cl.exceptions_text": (
+        "Non-critical cases still open: {n}. They can stay open only with a recorded reason (they appear in Exceptions_Pending).",
+        "حالات غير حرجة ما تزال مفتوحة: {n}. يمكن أن تبقى مفتوحة فقط مع سبب مسجل (وتظهر في Exceptions_Pending).",
+    ),
+    "ops.cl.passed": ("Checks passed: {n}", "فحوص ناجحة: {n}"),
+    "ops.col.rows": ("Source rows", "صفوف المصدر"),
+    "ops.res.rows": ("Source rows", "صفوف المصدر"),
+    "ops.load_problems": ("Files that could not be used as registered: {n}. See Files.", "ملفات تعذر استخدامها كما سُجّلت: {n}. راجع الملفات."),
+    "ops.next.resolve_text": ("Critical cases open: {n} · proposed corrections waiting for a decision: {p}.", "حالات حرجة مفتوحة: {n} · تصحيحات مقترحة بانتظار قرار: {p}."),
+    "ops.out.summary": (
+        "{source} source records → {output} proposed records · changed values: {changed} · records left out: {excluded}.",
+        "سجلات المصدر: {source} ← السجلات المقترحة: {output} · قيم معدلة: {changed} · سجلات مستبعدة: {excluded}.",
+    ),
+    "ops.res.batch_done": (
+        "Applied to {n:case}. Still need a decision one by one (critical, or not allowed in their state): {refused}.",
+        "طُبّق على {n:case}. ما تزال تحتاج قرارًا منفردًا (حرجة أو غير مسموح في حالتها): {refused}.",
+    ),
+    "ops.res.pinned": ("Showing {n:case} from the closing checklist.", "من قائمة الإقفال: {n:case}."),
+    "recon.del.d.corrections_decided": ("Proposals waiting to be accepted or rejected: {n}.", "اقتراحات بانتظار القبول أو الرفض: {n}."),
+    "recon.del.d.critical_reviewed": ("Critical differences without a conclusion: {n}.", "فروق حرجة بلا خلاصة: {n}."),
+    "recon.del.d.identity_decided": ("Identity or mapping questions without a decision: {n}.", "أسئلة هوية أو ربط أعمدة بلا قرار: {n}."),
+    "recon.del.d.sources": ("Source files imported: {n} (two needed).", "ملفات مصدر مستوردة: {n} (المطلوب اثنان)."),
+    "recon.del.exceptions_text": (
+        "Non-critical cases open without a recorded reason: {n}. They can stay open with a reason (they are listed in Unresolved_Exceptions).",
+        "حالات غير حرجة مفتوحة بلا سبب مسجل: {n}. يمكن أن تبقى مفتوحة مع سبب (تُدرج في Unresolved_Exceptions).",
+    ),
+    "review.warn_errors": ("Definite errors still unresolved: {errors}.", "أخطاء مؤكدة غير محلولة: {errors}."),
+    "review.warn_reviews": ("Items that need a person's review: {reviews}.", "عناصر تحتاج إلى مراجعة بشرية: {reviews}."),
+    "role.key_columns": ("Matching key columns", "أعمدة المطابقة"),
+    # exports go to Documents\HRFlow Outputs when no folder is set (the hint said otherwise)
+    "settings.output_dir_hint": ("Empty = Documents\\HRFlow Outputs", "فارغ = المستندات\\HRFlow Outputs"),
+}
+
+# finding messages with counted nouns (merged over the engine's own wording)
+FINDINGS_UX: dict[str, tuple[str, str]] = {
+    "AMBIGUOUS_DATE_FORMAT": (
+        '{count:date} in "{column}" could be day/month or month/day. Choose the date format explicitly.',
+        'تواريخ في "{column}" تحتمل ترتيب يوم/شهر أو شهر/يوم: {count}. اختر صيغة التاريخ بشكل صريح.',
+    ),
+    "CONTRACT_EXPIRED": ("The contract expired {days:day} ago.", "انتهى العقد. الأيام منذ انتهائه: {days}."),
+    "CONTRACT_EXPIRING": ("The contract expires in {days:day} (within {period} days).", "ينتهي العقد قريبًا. الأيام المتبقية: {days} (ضمن {period} يومًا)."),
+    "CSV_MULTILINE_VALUE": (
+        "{count:record} contain multi-line text inside quotes (first at row {first_row}). The file structure was checked and every record lines up with the header.",
+        "سجلات فيها نص متعدد الأسطر داخل علامات الاقتباس: {count} (أولها في الصف {first_row}). تم فحص بنية الملف وكل السجلات متوافقة مع العنوان.",
+    ),
+    "DOC_EXPIRED": ("{doc_type} expired {days:day} ago.", "انتهت صلاحية {doc_type}. الأيام منذ انتهائها: {days}."),
+    "DOC_EXPIRING": ("{doc_type} expires in {days:day} (within {period} days).", "تنتهي صلاحية {doc_type} قريبًا. الأيام المتبقية: {days} (ضمن {period} يومًا)."),
+    "HIJRI_SUSPECT": (
+        '{count:date} in "{column}" have a year that looks Hijri. Select a Hijri format if that is intended.',
+        'تواريخ في "{column}" بسنة تبدو هجرية: {count}. اختر الصيغة الهجرية إذا كان ذلك مقصودًا.',
+    ),
+    "IMPORT_DATA_BEYOND_HEADER": ("Columns with data but no header: {count}; they were given generic names.", "أعمدة فيها بيانات دون عنوان: {count:column}؛ أُعطيت أسماء عامة."),
+    "IMPORT_ROWS_ABOVE_HEADER": (
+        "Title rows above the header (row {header_row}) not treated as data: {count}.",
+        "صفوف عنوان فوق صف الرؤوس (الصف {header_row}) لم تُعامل كبيانات: {count}.",
+    ),
+    "IMPORT_TRAILING_EMPTY": ("Empty rows at the end of the sheet were ignored: {count}.", "صفوف فارغة في نهاية الورقة تم تجاهلها: {count}."),
+    "MERGE_MISSING_COLUMN": ('This file has no "{column}" column; {count:row} are blank in that column.', 'لا يحتوي هذا الملف على العمود "{column}"؛ صفوف فارغة في هذا العمود: {count}.'),
+    "RECON_UNPARSED_VALUES": (
+        '{count:value} in column "{column}" of {source} could not be read and were not compared.',
+        'قيم في العمود "{column}" من {source} تعذرت قراءتها ولم تُقارن: {count}.',
     ),
 }

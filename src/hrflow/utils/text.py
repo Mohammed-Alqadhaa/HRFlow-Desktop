@@ -20,10 +20,6 @@ def to_ascii_digits(value: str) -> str:
     return value.translate(_DIGIT_TABLE)
 
 
-def has_non_ascii_digits(value: str) -> bool:
-    return any(ch in DIGIT_FROM for ch in value)
-
-
 def collapse_ws(value: str) -> str:
     """Trim and collapse internal runs of whitespace (incl. non-breaking spaces)."""
     return _WS_RE.sub(" ", value.replace(" ", " ")).strip()

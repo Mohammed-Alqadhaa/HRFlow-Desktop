@@ -133,18 +133,6 @@ class OutputTable:
     """Holds the user's own columns: headers and values are exported exactly as they are."""
 
 
-STAT_KEYS = (
-    "input_records",
-    "output_records",
-    "valid_records",
-    "invalid_records",
-    "duplicate_candidates",
-    "missing_values",
-    "proposed_changes",
-    "unresolved",
-)
-
-
 @dataclass
 class TaskResult:
     task: str

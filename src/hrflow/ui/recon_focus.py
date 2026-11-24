@@ -13,8 +13,9 @@ from decimal import Decimal
 from functools import partial
 from typing import Any
 
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
+    QApplication,
     QButtonGroup,
     QFrame,
     QGridLayout,
@@ -159,6 +160,24 @@ class FocusCase(ReconCaseDetails):
         self.group: QButtonGroup | None = None
         self.lay.setContentsMargins(4, 8, 4, 8)
         self.lay.setSpacing(18)
+        self._keep_view = False  # the next show_case re-draws the same case where the reviewer was
+        self._details_open = False
+
+    def remember_view(self) -> None:
+        """Keep the scroll position and the open Details for the next draw of this case (a follow-up)."""
+        self._keep_view = True
+        box = getattr(self, "details_box", None)
+        try:
+            self._details_open = bool(box is not None and box.is_expanded())
+        except RuntimeError:  # the box of an earlier case
+            self._details_open = False
+
+    def _to_top(self) -> None:
+        # a new case starts at its name, its critical tag and its values; it never opens where the
+        # previous one was scrolled to (that hid the values the decision is about)
+        bar = self.verticalScrollBar()
+        bar.setValue(0)
+        QTimer.singleShot(0, self, lambda: bar.setValue(0))
 
     def show_empty(self) -> None:
         clear_layout(self.lay)
@@ -177,6 +196,13 @@ class FocusCase(ReconCaseDetails):
 
     # ------------------------------------------------------------------ building
     def show_case(self, case: Case) -> None:
+        keep, self._keep_view = self._keep_view, False
+        position = self.verticalScrollBar().value()
+        # the old answers are about to be deleted; if one had the focus, Qt would hand it to the
+        # first new answer as if Tab was pressed, drawing the keyboard ring there: it looked chosen
+        focused = QApplication.focusWidget()
+        if focused is not None and self.isAncestorOf(focused):
+            self.setFocus(Qt.FocusReason.OtherFocusReason)
         clear_layout(self.lay)
         self.case = case
         self.value, self.target, self.choice = None, None, None
@@ -209,6 +235,16 @@ class FocusCase(ReconCaseDetails):
         self.lay.addWidget(sized(label(self._headline(case), wrap=True), 15.5))
 
         lines = self._lines(case, specs)
+        # with no values to show, what HRFlow noticed is said on the card, not hidden in Details
+        # ("Unreadable values" showed nothing at all, hands-on test)
+        said = not lines and case.code not in VALUE_CODES and case.code != "RECON_NOT_IN_SOURCE"
+        if said:
+            note = self._message(case)
+            said = bool(note)
+            if said:
+                m = sized(label(note, "body", wrap=True), BODY_PT)
+                m.setProperty("focus_message", True)
+                self.lay.addWidget(m)
         sources: list[str] = []  # where each value comes from: in Details, not beside the value
         if lines:
             grid = QGridLayout()
@@ -278,7 +314,7 @@ class FocusCase(ReconCaseDetails):
 
         seen = (
             [self._message(case)]
-            if case.code not in VALUE_CODES and case.code != "RECON_NOT_IN_SOURCE"
+            if case.code not in VALUE_CODES and case.code != "RECON_NOT_IN_SOURCE" and not said
             else []
         )
         seen.append(self._why(case))
@@ -313,11 +349,16 @@ class FocusCase(ReconCaseDetails):
             self._history(case, specs)
         finally:
             self.lay = outer
-        self.details_box = Expander(tr("focus.details"), more, expanded=False)
+        self.details_box = Expander(tr("focus.details"), more, expanded=keep and self._details_open)
         self.details_box.setProperty("focus_details", True)
         self.lay.addWidget(self.details_box)
         self.lay.addStretch(1)
-        motion.fade_in(self.host, motion.FAST)
+        if keep:
+            bar = self.verticalScrollBar()
+            QTimer.singleShot(0, self, lambda: bar.setValue(position))
+        else:
+            self._to_top()
+            motion.fade_in(self.host, motion.FAST)
 
     def _meaning(self, case: Case, column: str) -> str:
         """What the value is, in the user's words (under each value; review finding UX-06)."""
@@ -702,9 +743,14 @@ class FocusCase(ReconCaseDetails):
         QTimer.singleShot(0, lambda: self._show_reason(box))
 
     def _show_reason(self, box: QWidget) -> None:
+        """Bring the reason into view with the least movement, gliding (it used to jump past the values)."""
         try:
-            if box.isVisible():
-                self.ensureWidgetVisible(box, 40, 60)  # the reason is seen as soon as an answer is chosen
+            if not box.isVisible():
+                return
+            bottom = box.mapTo(self.host, QPoint(0, box.height())).y() + 12
+            need = bottom - self.viewport().height()
+            if need > self.verticalScrollBar().value():
+                motion.scroll_to(self, need)
         except RuntimeError:  # the case was replaced meanwhile
             pass
 
@@ -747,6 +793,12 @@ class FocusCase(ReconCaseDetails):
                 if self.reason_box is not None:
                     self.reason_box.setVisible(True)
                 self.reason_msg.show_for(self.reason, exc.user_message())
+                # the field with the message comes into view now, not at the end of a glide
+                motion.stop_scroll(self)
+                box = self.reason_box
+                QTimer.singleShot(
+                    0, self, lambda: self.ensureWidgetVisible(box, 0, 24) if box is not None else None
+                )
             elif exc.key in VALUE_ERRORS and action is not None and self._chosen_card() is not None:
                 card = self._chosen_card()
                 assert card is not None
@@ -844,7 +896,9 @@ class FocusReview(QWidget):
         main.setSpacing(0)
         self.details = FocusCase(ctl)
         self.details.decided.connect(self._after)
+        self.details.updated.connect(self._updated)
         self.details.open_stage.connect(self.open_stage)
+        self._name_map: dict[str, dict[int, str]] = {}
         self.details.chosen_changed.connect(lambda: self._bar(self.details.case))
         frame = QFrame()
         frame.setProperty("surface", "flat")
@@ -877,7 +931,21 @@ class FocusReview(QWidget):
             Qt.LayoutDirection.LeftToRight if is_rtl() else Qt.LayoutDirection.RightToLeft
         )
         self.save_btn.setProperty("focus_action", "save")
-        bar.addStretch(1)
+        # who the decision is about, and whether it is critical, stay in sight next to the buttons
+        # however far the card is scrolled (critical warnings must remain visible)
+        self.context = QWidget()
+        cx = QHBoxLayout(self.context)
+        cx.setContentsMargins(0, 0, 0, 0)
+        cx.setSpacing(10)
+        self.context_chip = StatusChip(tr("ops.res.critical"), "error")
+        self.context_chip.setProperty("focus_context_critical", True)
+        cx.addWidget(self.context_chip)
+        self.context_text = sized(label("", "muted"), BODY_PT)
+        self.context_text.setProperty("focus_context", True)
+        self.context_text.setMinimumWidth(0)
+        cx.addWidget(self.context_text)
+        cx.addStretch(1)  # the name stays beside its tag, in Arabic as in English
+        bar.addWidget(self.context, 1)
         bar.addWidget(self.skip_btn)
         bar.addWidget(self.save_btn)
         self.more_btn.setProperty("variant", "subtle")
@@ -931,12 +999,17 @@ class FocusReview(QWidget):
             b = self.filter.buttons[key]
             b.setText(f"{tr(f'focus.flt.{key}')} {n:,}")
             b.setMinimumWidth(0)
+            b.setMinimumWidth(b.sizeHint().width() + 14)  # room for the bold "selected" state
+        # the list column grows with its filters: "Critical 104" was cut to "ritical 10" (hands-on test)
+        self.rail.setFixedWidth(max(320, self.filter.sizeHint().width() + 20))
         self.rail_title.setText(tr("focus.queue" if self._mode == "open" else f"focus.flt.{self._mode}"))
         self.rail_count.setText(f"{len(listed):,}")
         self.progress.setText(tr("focus.progress", done=done, open=open_n))
         self.queue.blockSignals(True)
         self.queue.clear()
         names = self._names(specs)
+        self._name_map = names
+        row_h = max(58, 2 * self.queue.fontMetrics().lineSpacing() + 22)
         for c in listed[:500]:
             who = c.employee_key or (tr("ops.res.row", row=c.row) if c.row is not None else "")
             person = self._name_of(c, names)
@@ -945,7 +1018,9 @@ class FocusReview(QWidget):
             mark = tr("focus.mark.waiting") + "  " if c.state == CaseState.PROPOSED else ""
             item = QListWidgetItem(f"{mark}{first}\n{second}")
             item.setData(Qt.ItemDataRole.UserRole, c.id)
-            item.setSizeHint(QSize(0, 58))
+            # two lines at the real line height: Arabic lines are taller, and a fixed 58 px showed
+            # only one elided line ("...Omar Saleh · 000102") without the issue under it
+            item.setSizeHint(QSize(0, row_h))
             self.queue.addItem(item)
         self.queue.blockSignals(False)
         ids = [c.id for c in listed[:500]]
@@ -1016,8 +1091,18 @@ class FocusReview(QWidget):
 
     def _bar(self, case: Case | None) -> None:
         # off until the reviewer has chosen: a decision is never recorded by default
-        active = case is not None and bool(self.details.options) and self.details.chosen() is not None
+        chosen = self.details.chosen() if case is not None and self.details.options else None
+        active = chosen is not None
+        if not active and self.save_btn.hasFocus():
+            # a disabled button passes its focus on as if Tab was pressed: the first answer of the
+            # next case got the keyboard ring and looked chosen (hands-on test). The card takes it.
+            self.details.setFocus(Qt.FocusReason.OtherFocusReason)
         self.save_btn.setEnabled(active)
+        # a proposed correction waits for acceptance on this same case: the button says so instead
+        # of promising the next case (D-02)
+        proposing = chosen is not None and chosen["action"] == Action.PROPOSE
+        self.save_btn.setText(tr("focus.save_proposal" if proposing else "focus.save_next"))
+        self._context(case)
         if case is None:
             self.position.setText("")
         self.skip_btn.setEnabled(self.queue.count() > 1)
@@ -1026,9 +1111,29 @@ class FocusReview(QWidget):
         self.note.setText(tr("focus.note", who=who) if case is not None else "")
         self.save_btn.setToolTip(self.note.text())
 
+    def _context(self, case: Case | None) -> None:
+        self.context.setVisible(case is not None)
+        if case is None:
+            return
+        self.context_chip.setVisible(case.critical and case.outstanding)
+        who = case.employee_key or (tr("ops.res.row", row=case.row) if case.row is not None else "")
+        parts = [self._name_of(case, self._name_map), who]
+        if case.params.get("difference") not in (None, ""):
+            parts.append(tr("focus.apart", difference=case.params["difference"]))
+        text = " · ".join(p for p in parts if p)
+        self.context_text.setText(text)
+        self.context_text.setToolTip(text)
+
     # ------------------------------------------------------------------ actions
     def save(self) -> None:
         self.details.save()
+
+    def _updated(self, case_id: str) -> None:
+        """A follow-up was saved: the same case stays on screen, where the reviewer was."""
+        self.ctl.notify()
+        self.cases = self.ctl.recon.cases_for(self.ctl.op) if self.ctl.op is not None else []
+        self.details.remember_view()
+        self._fill(case_id)
 
     def skip(self) -> None:
         n = self.queue.count()

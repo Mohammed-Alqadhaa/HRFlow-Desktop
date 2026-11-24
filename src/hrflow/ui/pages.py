@@ -37,7 +37,7 @@ from hrflow.ui.components import (
     section_head,
     toast,
 )
-from hrflow.ui.guards import RingCheckBox, SafeComboBox, SafeSpinBox
+from hrflow.ui.guards import RingCheckBox, SafeComboBox
 from hrflow.ui.paint import IconChip
 from hrflow.ui.widgets import show_error
 from hrflow.utils.appdirs import app_data_dir, log_dir
@@ -296,10 +296,13 @@ class SettingsPage(QWidget):
         out_row.addWidget(self.out_dir, 1)
         out_row.addWidget(button(tr("settings.browse"), None, "folder", on_click=self._browse))
         f.addRow(label(tr("settings.output_dir"), "muted"), out_row)
-        self.max_mb = SafeSpinBox()
-        self.max_mb.setRange(1, 4096)
-        self.max_mb.setSuffix(" MB")
-        self.max_mb.setValue(settings.max_file_mb)
+        # one click, like the other choices here (the spin box drew its text against the border)
+        self.max_mb = SafeComboBox()
+        sizes = sorted({50, 100, 200, 300, 500, 1000, 2000, 4096, int(settings.max_file_mb)})
+        for mb in sizes:
+            self.max_mb.addItem(f"{mb:,} MB", mb)
+        self.max_mb.setCurrentIndex(self.max_mb.findData(int(settings.max_file_mb)))
+        self.max_mb.setMinimumWidth(150)
         f.addRow(label(tr("settings.max_file"), "muted"), self.max_mb)
         card.lay.addLayout(f)
         g.addWidget(card)
@@ -341,7 +344,7 @@ class SettingsPage(QWidget):
             w.currentIndexChanged.connect(lambda _i: self._save())
         for c in (self.motion, self.numbers, self.keep_history, self.remember_names):
             c.toggled.connect(lambda _on: self._save())
-        self.max_mb.editingFinished.connect(self._save)
+        self.max_mb.currentIndexChanged.connect(lambda _i: self._save())
         self.out_dir.editingFinished.connect(self._save)
 
     def show_tab(self, key: str) -> None:
@@ -377,7 +380,7 @@ class SettingsPage(QWidget):
         return Settings(
             language=str(self.lang.currentData() or "en"),
             theme=str(self.theme.currentData() or "dark"),
-            max_file_mb=self.max_mb.value(),
+            max_file_mb=int(self.max_mb.currentData() or 300),
             default_output_dir=self.out_dir.text().strip(),
             include_source_row=self.settings.include_source_row,
             report_language=self.report_lang.currentData(),

@@ -113,7 +113,6 @@ RECON_CRITICAL = {
 }
 
 # Codes that are corrected on one row of the current payroll (the finding's row and column).
-CELL_CODES = {c for c, (_cat, k) in CASE_RULES.items() if k == Correction.VALUE}
 
 # Money columns accept only exact decimal amounts.
 MONEY_CODES = {

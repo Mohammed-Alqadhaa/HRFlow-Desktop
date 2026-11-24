@@ -208,8 +208,15 @@ class FileSlot(QWidget):
         from hrflow.ui.paint import IconChip
 
         dl.addWidget(IconChip("upload", "accent", 32, 16))
-        dl.addWidget(label(tr("file.drop_short_many" if spec.multiple else "file.drop_short"), "muted"), 1)
+        # the button keeps its width ("Choose file…" was clipped in a narrow column); in a narrow slot
+        # the hint steps aside (it stays as the tooltip) instead of wrapping word by word
+        hint = tr("file.drop_short_many" if spec.multiple else "file.drop_short")
+        self.drop_hint = label(hint, "muted")
+        self.drop_hint.setMinimumWidth(0)
+        self.drop.setToolTip(hint)
+        dl.addWidget(self.drop_hint, 1)
         self.browse = button(tr("file.browse"), None, on_click=self.choose)
+        self.browse.setMinimumWidth(self.browse.sizeHint().width())
         self.browse.setAccessibleName(f"{tr('file.browse')} - {tr(spec.label)}")
         dl.addWidget(self.browse)
         self.drop.mouseReleaseEvent = self._drop_clicked  # type: ignore[method-assign]
@@ -269,6 +276,14 @@ class FileSlot(QWidget):
         self._refresh()
 
     # ------------------------------------------------------------------ state
+
+    def resizeEvent(self, e: Any) -> None:
+        super().resizeEvent(e)
+        hint = getattr(self, "drop_hint", None)
+        if hint is not None:
+            room = self.drop.width() - self.browse.sizeHint().width() - 80  # icon, spacing, margins
+            hint.setVisible(room >= hint.sizeHint().width())
+
     def _drop_clicked(self, e: QMouseEvent) -> None:
         if e.button() == Qt.MouseButton.LeftButton:
             self.choose()

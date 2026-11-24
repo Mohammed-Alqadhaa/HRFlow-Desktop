@@ -13,14 +13,11 @@ from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PySide6.QtWidgets import QApplication, QWidget
 
 # Spacing scale (px), radii and fixed sizes.
-SPACE = {1: 4, 2: 8, 3: 12, 4: 16, 5: 24, 6: 32}
-RADIUS = {"sm": 8, "md": 12, "lg": 16, "xl": 18}
 SIDEBAR_EXPANDED = 244
 SIDEBAR_COLLAPSED = 64
 DESIGN_PT = 12.5  # the size every role below was drawn against
 BASE_PT = 13.5  # body text, 18 px at 100% Windows scaling (Calm Ledger: readable for older eyes)
 READING_WIDTH = 920  # one column of work: Today, Review, forms
-DATA_WIDTH = 1280  # tables and lists may use more, never the whole window
 _user_scale = 1.0  # the text size chosen in Settings (1.0, 1.15, 1.3, 1.5)
 
 
@@ -472,6 +469,20 @@ def _sheet(
     """
 
 
+INTERFACE_FONT_CLASSES = (
+    "QMenu",
+    "QMenuBar",
+    "QToolTip",
+    "QMessageBox",
+    "QAbstractItemView",
+    "QListView",
+    "QListWidget",
+    "QComboBox",
+    "QLineEdit",
+    "QHeaderView",
+)
+
+
 def apply_theme(app: QApplication, theme: str, lang: str = "en") -> None:
     global _current
     _current = theme if theme in TOKENS else "dark"
@@ -499,6 +510,15 @@ def apply_theme(app: QApplication, theme: str, lang: str = "en") -> None:
     font.setPointSizeF(BASE_PT * _user_scale)
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     app.setFont(font)
+    # Windows gives menus, lists, tables and tooltips their own small system font (9 pt Segoe UI),
+    # which the application font does not replace: a menu or a table row looked half the size of
+    # the text around it (hands-on test). Every class reads in the interface font.
+    for cls in INTERFACE_FONT_CLASSES:
+        QApplication.setFont(font, cls)  # type: ignore[arg-type]  # the stubs say bytes; only str works
+    data = QFont(font)
+    data.setPointSizeF(pt(11.5))  # tables are a step smaller than body text, never the system 9 pt
+    for cls in ("QTableView", "QTreeView"):
+        QApplication.setFont(data, cls)  # type: ignore[arg-type]
     app.setStyleSheet(stylesheet(_current, rtl=lang == "ar"))
     from hrflow.ui import qt_texts  # imported here: it needs a QApplication
 

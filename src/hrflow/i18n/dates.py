@@ -52,11 +52,6 @@ def month_year(d: dt.date, lang: str | None = None) -> str:
     return f"{month_name(d.month, lang)} {d.year}"
 
 
-def long_date(d: dt.date, lang: str | None = None) -> str:
-    """ "31 أكتوبر 2026" / "31 October 2026"."""
-    return f"{d.day} {month_name(d.month, lang)} {d.year}"
-
-
 def parse_date(text: str) -> dt.date | None:
     """Read a typed date: 31/10/2026, 31-10-2026, 31.10.2026, 2026-10-31 (Arabic-Indic digits too).
 
