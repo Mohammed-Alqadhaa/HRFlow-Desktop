@@ -745,8 +745,8 @@ class FocusCase(ReconCaseDetails):
     def _show_reason(self, box: QWidget) -> None:
         """Bring the reason into view with the least movement, gliding (it used to jump past the values)."""
         try:
-            if not box.isVisible():
-                return
+            if not box.isVisible() or self.reason_msg.isVisible():
+                return  # an error under the field has already brought it into view: no glide over it
             bottom = box.mapTo(self.host, QPoint(0, box.height())).y() + 12
             need = bottom - self.viewport().height()
             if need > self.verticalScrollBar().value():
@@ -796,9 +796,10 @@ class FocusCase(ReconCaseDetails):
                 # the field with the message comes into view now, not at the end of a glide
                 motion.stop_scroll(self)
                 box = self.reason_box
-                QTimer.singleShot(
-                    0, self, lambda: self.ensureWidgetVisible(box, 0, 24) if box is not None else None
-                )
+                if box is not None:
+                    self.lay.activate()  # the message is part of the box's height now
+                    self.ensureWidgetVisible(box, 0, 24)
+                    QTimer.singleShot(0, self, lambda: self.ensureWidgetVisible(box, 0, 24))
             elif exc.key in VALUE_ERRORS and action is not None and self._chosen_card() is not None:
                 card = self._chosen_card()
                 assert card is not None

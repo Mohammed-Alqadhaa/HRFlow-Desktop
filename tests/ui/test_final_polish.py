@@ -318,3 +318,26 @@ def test_no_answer_looks_chosen_when_the_next_case_opens(qtbot, tmp_path, monkey
     assert fw is None or not fw.property("kbfocus")  # nothing shows the keyboard ring after a mouse save
     assert all(not c.radio.isChecked() for c in d.cards.values())
     w.close()
+
+
+@pytest.mark.parametrize("height", [700, 820])
+def test_a_refused_save_shows_the_reason_field_in_a_small_window(
+    qtbot, tmp_path, monkeypatch, height
+) -> None:
+    """CI's smaller window: the field with the error must come into view, not stay below the fold."""
+    from PySide6.QtCore import QRect
+
+    w, page, ctl = _review(qtbot, tmp_path, monkeypatch)
+    w.resize(1400, height)
+    focus = page.review.focus
+    pay = next(c for c in ctl.recon.cases_for(ctl.op) if c.code == "RECON_AMOUNT_MISMATCH")
+    page.review.show_only([pay.id])
+    d = focus.details
+    QApplication.processEvents()
+    d.cards["right:s2"].radio.setChecked(True)  # a pay change: a reason is required
+    focus.save_btn.click()
+    qtbot.wait(50)
+    assert ctl.store.case(pay.id).state == CaseState.OPEN and d.reason_msg.isVisible()
+    top_left = d.reason.mapTo(d.viewport(), d.reason.rect().topLeft())
+    assert d.viewport().rect().intersects(QRect(top_left, d.reason.size()))
+    w.close()

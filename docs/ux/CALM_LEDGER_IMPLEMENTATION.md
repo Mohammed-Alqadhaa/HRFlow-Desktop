@@ -123,7 +123,7 @@ Final run on the polish commit (version 1.3.0.dev1):
 | Check | Result |
 |---|---|
 | `ruff check`, `ruff format --check`, `mypy src` | clean |
-| `pytest` (whole suite) | 437 passed (419 before the polish; 18 new tests in `test_final_polish.py` and `test_trust_fixes_ui.py`) |
+| `pytest` (whole suite) | 437 passed locally on the polish commit, plus 2 small-window tests added after CI found a race (419 before the polish) |
 | `qa/reconcile/run_validation.py` · `payroll_closing.py` · `attendance_closing.py` | 54/54 · 26/26 · 16/16 |
 | `qa/horizon/validate_exports.py` | 286/286 |
 | `qa/reconcile/gui_reconcile.py` en, ar · `qa/operations/gui_operations.py` en, ar · `qa/ux/gui_tools.py` | complete, exit 0 |
