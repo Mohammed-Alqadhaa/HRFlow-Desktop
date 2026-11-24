@@ -129,7 +129,8 @@ Final run on the polish commit (version 1.3.0.dev1):
 | `qa/reconcile/gui_reconcile.py` en, ar · `qa/operations/gui_operations.py` en, ar · `qa/ux/gui_tools.py` | complete, exit 0 |
 | `qa/ux/calm_ledger_gallery.py`, 10 sets with the layout audit (`qa/ux/layout_audit.py`) | 0 layout problems in every set: nothing scrolls sideways, nothing cut off or too narrow for its text |
 | Self-test from the source (`python -m hrflow --self-test`) | 25/25, version 1.3.0.dev1 |
-| Installer build (`scripts/build_windows.ps1`: PyInstaller, frozen self-test, Inno Setup) | `HRFlow-Desktop-1.3.0.dev1-Setup.exe` built; frozen self-test 25/25; SHA-256 `515A54CD…75ED17`. Not installed |
+| Installer build (`scripts/build_windows.ps1`: PyInstaller, frozen self-test, Inno Setup) | `HRFlow-Desktop-1.3.0.dev1-Setup.exe` built from `bc49b00`; frozen self-test 25/25; SHA-256 `EE5F3754…D17989`. Not installed on the owner's PC |
+| GitHub CI on `bc49b00` (run 45430035922) | 439 passed; installer built and checked on a fresh Windows runner (install, launch, self-test 25/25, uninstall): passed |
 
 Earlier run on the WP9 commit (pytest repeated after the CI fix):
 
