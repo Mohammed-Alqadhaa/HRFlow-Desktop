@@ -214,7 +214,7 @@ def test_the_calendar_weekend_is_friday_and_saturday(qtbot) -> None:
 
     cal = calendar(dt.date(2026, 10, 27))
     qtbot.addWidget(cal)
-    accent = theme.qcolor("accent").name()
+    accent = theme.qcolor(theme.INK["accent"]).name()  # the accent as text: its readable shade
     weekend = {d for d in Qt.DayOfWeek if cal.weekdayTextFormat(d).foreground().color().name() == accent}
     assert weekend == {Qt.DayOfWeek.Friday, Qt.DayOfWeek.Saturday}
 

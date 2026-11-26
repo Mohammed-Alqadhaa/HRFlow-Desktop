@@ -52,6 +52,7 @@ from hrflow.ui.components import (
     icon_label,
     label,
     page_header,
+    set_variant,
     toast,
 )
 from hrflow.ui.export_dialog import run_export
@@ -95,7 +96,6 @@ class ResultStat(Card):
         set_props(self.value, tone=tone or "")
         self.scope.setText(scope)
         self.icon.setPixmap(icons.pixmap(self.icon_name, tone or "text3", 16))
-        motion.count_up(self, n, lambda v: self.value.setText(f"{round(v):,}"))
 
 
 class TaskPanel(QWidget):
@@ -854,8 +854,8 @@ class TaskPanel(QWidget):
         self._show_result(result)
         self._remember(result)
         self.export_btn.setEnabled(True)
-        set_props(self.run_btn, variant="ghost")
-        set_props(self.export_btn, variant="primary")
+        set_variant(self.run_btn, "ghost")
+        set_variant(self.export_btn, "primary")
         if result.count(Severity.INFO) and len(result.findings) > result.count(Severity.INFO):
             self.findings_model.set_filter("attention")
             self._set_chips()
@@ -992,7 +992,7 @@ class TaskPanel(QWidget):
             n = result.count(sev)
             self.stats[key].set(n, tr(scope) if n else tr("res.none"), key if n else None)
         self.stats_row.setVisible(True)
-        motion.stagger_in(list(self.stats.values()), step=30, dy=8)
+        motion.enter(list(self.stats.values()))
         if self.config_open:
             self.set_config(False)
 

@@ -54,13 +54,15 @@ SOURCE_HUES = ("hue_teal", "hue_blue", "hue_pink", "hue_amber", "hue_green", "hu
 
 
 def source_rule(role: str) -> QFrame:
-    """A thin bar in the source's colour: the same colour for the same file everywhere (Calm Ledger)."""
-    bar = QFrame()
-    bar.setFixedHeight(3)
+    """A small dot in the source's colour before its name: the same colour for the same file
+    everywhere. A dot, not a full-width coloured bar across the top of the tile (decoration that
+    drew the eye away from the value)."""
+    dot = QFrame()
+    dot.setFixedSize(8, 8)
     n = int(role[1:]) - 1 if role[1:].isdigit() else 0
-    bar.setStyleSheet(f"background: {theme.color(SOURCE_HUES[n % len(SOURCE_HUES)])}; border-radius: 1px;")
-    bar.setProperty("source_rule", role)
-    return bar
+    dot.setStyleSheet(f"background: {theme.color(SOURCE_HUES[n % len(SOURCE_HUES)])}; border-radius: 4px;")
+    dot.setProperty("source_rule", role)
+    return dot
 
 
 def difference_sentence(lines: list[tuple[str, str, Any, str, str | None]], specs: dict[str, Any]) -> str:
@@ -91,7 +93,7 @@ def difference_sentence(lines: list[tuple[str, str, Any, str, str | None]], spec
 def sized(lab: Any, pt: float, bold: bool = False, tone: str | None = None) -> Any:
     css = f"font-size: {theme.pt(pt)}pt;" + (" font-weight: 600;" if bold else "")
     if tone:
-        css += f" color: {theme.color(tone)};"
+        css += f" color: {theme.ink(tone)};"
     lab.setStyleSheet(css)
     return lab
 
@@ -143,7 +145,7 @@ class ChoiceCard(QFrame):
         border = theme.color("accent") if on else theme.color("stroke")
         bg = theme.color("accent_tint") if on else "transparent"
         self.setStyleSheet(
-            f"ChoiceCard {{ border: 1px solid {border}; border-radius: 14px; background: {bg}; }}"
+            f"ChoiceCard {{ border: 1px solid {border}; border-radius: 8px; background: {bg}; }}"
         )
 
 
@@ -253,17 +255,20 @@ class FocusCase(ReconCaseDetails):
             cols = 2 if len(lines) != 3 else 3
             for i, (role, column, row, value, group) in enumerate(lines):
                 spec = specs.get(role)
-                card = Card(padding=20, spacing=4)
+                card = Card(padding=16, spacing=4)
                 card.setProperty("focus_value", role)
                 source_name = spec.name if spec else role
-                card.lay.addWidget(source_rule(role))
-                card.lay.addWidget(sized(label(source_name, "muted", wrap=True), BODY_PT))
+                head = QHBoxLayout()
+                head.setSpacing(8)
+                head.addWidget(source_rule(role), 0, Qt.AlignmentFlag.AlignVCenter)
+                head.addWidget(sized(label(source_name, "muted", wrap=True), BODY_PT), 1)
+                card.lay.addLayout(head)
                 tone = None
                 if group is not None:
                     tone = tones.setdefault(group, VALUE_TONES[len(tones) % len(VALUE_TONES)])
                 big = sized(
                     label(value if value != "" else "—", wrap=True),
-                    23 if len(value) <= 14 else 14,
+                    20 if len(value) <= 14 else 14,
                     True,
                     tone,
                 )
@@ -846,11 +851,7 @@ class FocusReview(QWidget):
         top.addWidget(self.position)
         self.progress_bar = QProgressBar()
         self.progress_bar.setTextVisible(False)
-        self.progress_bar.setFixedSize(160, 6)
-        self.progress_bar.setStyleSheet(
-            f"QProgressBar {{ background: {theme.color('stroke')}; border: none; border-radius: 3px; }}"
-            f" QProgressBar::chunk {{ background: {theme.color('accent')}; border-radius: 3px; }}"
-        )
+        self.progress_bar.setFixedSize(160, 4)  # the app's progress style (thin, Fluent's 4 px)
         top.addWidget(self.progress_bar, 0, Qt.AlignmentFlag.AlignVCenter)
         col.addLayout(top)
         row = QHBoxLayout()
@@ -882,7 +883,7 @@ class FocusReview(QWidget):
         self.queue.setWordWrap(True)
         self.queue.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.queue.setStyleSheet(
-            f"QListWidget {{ font-size: {theme.pt(11)}pt; }} QListWidget::item {{ padding: 8px 10px; border-radius: 10px; }}"
+            f"QListWidget {{ font-size: {theme.pt(11)}pt; }} QListWidget::item {{ padding: 8px 10px; border-radius: 6px; }}"
             f" QListWidget::item:selected {{ background: {theme.color('nav_selected')}; color: {theme.color('text')}; }}"
         )
         self.queue.currentRowChanged.connect(self._picked)
@@ -1204,20 +1205,24 @@ class ReviewStage(QWidget):
 
     open_stage = Signal(str)
 
-    def __init__(self, ctl: ReconController) -> None:
+    def __init__(self, ctl: ReconController, mode_host: QHBoxLayout | None = None) -> None:
         super().__init__()
         self.ctl = ctl
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(8)
-        top = QHBoxLayout()
-        top.addStretch(1)
         self.mode = Segmented()
         self.mode.add("focus", tr("focus.view.focus"))
         self.mode.add("list", tr("focus.view.list"))
         self.mode.changed.connect(self.set_mode)
-        top.addWidget(self.mode)
-        lay.addLayout(top)
+        if mode_host is not None:
+            # on the page's own tab row: one row of chrome less above the case (it had a row to itself)
+            mode_host.addWidget(self.mode)
+        else:
+            top = QHBoxLayout()
+            top.addStretch(1)
+            top.addWidget(self.mode)
+            lay.addLayout(top)
         self.stack = QStackedWidget()
         self.focus = FocusReview(ctl)
         self.list = ListReview(ctl)

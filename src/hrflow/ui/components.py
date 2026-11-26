@@ -88,6 +88,9 @@ def elide(
     return ElideLabel(text, role, tone, mode)
 
 
+ICON_GAP = 3  # transparent space each side of a button's icon (see icons.icon)
+
+
 def button(
     text: str = "",
     variant: str | None = None,
@@ -100,15 +103,29 @@ def button(
     if variant:
         b.setProperty("variant", variant)
     if icon_name:
-        tone = icon_tone or ("accent_text" if variant == "primary" else "text")
-        b.setIcon(icons.icon(icon_name, tone, 16))
-        b.setIconSize(QSize(16, 16))
+        b.setProperty("icon_spec", (icon_name, icon_tone, ICON_GAP if text else 0))
+        _paint_icon(b)
     if tooltip:
         b.setToolTip(tooltip)
     if on_click:
         b.clicked.connect(lambda _c=False: on_click())
     b.setCursor(Qt.CursorShape.PointingHandCursor)
     return b
+
+
+def _paint_icon(b: QPushButton) -> None:
+    name, fixed_tone, pad = b.property("icon_spec")
+    tone = fixed_tone or ("accent_text" if b.property("variant") == "primary" else "text")
+    b.setIcon(icons.icon(name, tone, 16, pad=pad))  # pad: air between the icon and its words
+    b.setIconSize(QSize(16 + 2 * pad, 16))
+
+
+def set_variant(b: QPushButton, variant: str) -> None:
+    """Make a button primary or plain; its icon follows (a white icon left on a plain button
+    vanished against the light theme)."""
+    set_props(b, variant=variant)
+    if b.property("icon_spec"):
+        _paint_icon(b)
 
 
 def icon_button(
@@ -133,25 +150,6 @@ def divider() -> QFrame:
     d.setProperty("surface", "divider")
     d.setFixedHeight(1)
     return d
-
-
-def section_head(
-    title: str, scope: str = "", icon_name: str | None = None, tone: str = "accent"
-) -> QHBoxLayout:
-    """Card heading: title and an optional one-line scope (plain, like the dashboard cards).
-
-    ``icon_name`` and ``tone`` are accepted for compatibility; headings no longer show an icon.
-    """
-    del icon_name, tone
-    row = QHBoxLayout()
-    row.setSpacing(10)
-    col = QVBoxLayout()
-    col.setSpacing(0)
-    col.addWidget(label(title, "subtitle"))
-    if scope:
-        col.addWidget(label(scope, "caption"))
-    row.addLayout(col, 1)
-    return row
 
 
 def page_header(title: str, subtitle: str = "") -> tuple[QHBoxLayout, QLabel, QLabel]:
@@ -218,15 +216,12 @@ class Badge(QLabel):
         self.set_tone(tone)
 
     def set_tone(self, tone: str) -> None:
-        fg = theme.color(tone if tone in theme.TOKENS["dark"] else "info")
-        bg = (
-            theme.color(f"{tone}_tint")
-            if f"{tone}_tint" in theme.TOKENS["dark"]
-            else theme.color("info_tint")
-        )
+        # an outlined tag (Linear's labels, Plane's properties): the word carries the colour,
+        # a hairline holds it together; no filled pill competing with the page
+        fg = theme.ink(tone if tone in theme.TOKENS["dark"] else "info")
         self.setStyleSheet(
-            f"background: {bg}; color: {fg}; border-radius: 8px; padding: 4px 10px;"
-            f" font-size: {theme.pt(10)}pt; font-weight: 500;"
+            f"background: transparent; color: {fg}; border: 1px solid {theme.color('stroke')};"
+            f" border-radius: 4px; padding: 2px 8px; font-size: {theme.pt(10.5)}pt; font-weight: 500;"
         )
 
 
@@ -293,7 +288,7 @@ class EmptyState(QWidget):
         lay.addStretch(1)
         from hrflow.ui.paint import IconChip
 
-        self.art = IconChip(icon_name, "accent", 44 if compact else 56, 22 if compact else 26)
+        self.art = IconChip(icon_name, "text2", 40 if compact else 48, 20 if compact else 22)
         lay.addWidget(self.art, 0, Qt.AlignmentFlag.AlignHCenter)
         lay.addSpacing(4)
         t = label(title, "title" if not compact else "subtitle")
@@ -597,13 +592,12 @@ class MetricTile(Card):
         super().__init__(clickable=clickable, padding=14, spacing=0)
         row = QHBoxLayout()
         row.setSpacing(12)
+        # a plain line icon beside the figure: no tinted tile behind it (it decorated, it did not inform)
         ic = QLabel()
-        ic.setFixedSize(38, 38)
+        ic.setFixedSize(20, 20)
         ic.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        ic.setPixmap(icons.pixmap(icon_name, tone if tone != "text2" else "accent_fg", 20))
-        tint = f"{tone}_tint" if f"{tone}_tint" in theme.TOKENS["dark"] else "accent_tint"
-        ic.setStyleSheet(f"background: {theme.color(tint)}; border-radius: 8px;")
-        row.addWidget(ic)
+        ic.setPixmap(icons.pixmap(icon_name, tone if tone != "text2" else "text3", 18))
+        row.addWidget(ic, 0, Qt.AlignmentFlag.AlignTop)
         col = QVBoxLayout()
         col.setSpacing(0)
         self.value = label(value, "metric")
@@ -637,12 +631,16 @@ CHIP_ICON = {"error": "review", "review": "info", "success": "check", "info": "i
 
 
 class StatusChip(QFrame):
-    """A state said twice: an icon and a word on a quiet tint. Never colour alone."""
+    """A state said twice: an icon and a word in the state's colour. Never colour alone.
+
+    No filled pill: a list where every row carried a tinted badge read as decoration (Linear shows
+    status as an icon beside the text; the word stays here for readers who need it said).
+    """
 
     def __init__(self, text: str, tone: str = "info", icon_name: str | None = None) -> None:
         super().__init__()
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(10, 4, 10, 4)
+        lay.setContentsMargins(0, 2, 0, 2)
         lay.setSpacing(6)
         self.icon = QLabel()
         self.icon.setFixedSize(16, 16)
@@ -658,11 +656,10 @@ class StatusChip(QFrame):
 
     def set_tone(self, tone: str) -> None:
         known = tone in theme.TOKENS["dark"] and f"{tone}_tint" in theme.TOKENS["dark"]
-        fg = theme.color(tone) if known else theme.color("text2")
-        bg = theme.color(f"{tone}_tint") if known else theme.color("nav_selected")
+        fg = theme.ink(tone) if known else theme.color("text2")
         self.setStyleSheet(
-            f"StatusChip {{ background: {bg}; border-radius: 8px; }}"
-            f" QLabel {{ color: {fg}; font-size: {theme.pt(10)}pt; font-weight: 500; background: transparent; }}"
+            "StatusChip { background: transparent; border: none; }"
+            f" QLabel {{ color: {fg}; font-size: {theme.pt(10.5)}pt; font-weight: 500; background: transparent; }}"
         )
         name = self._icon_name or CHIP_ICON.get(tone, "info")
         self.icon.setPixmap(icons.pixmap(name, fg, 16))
@@ -673,7 +670,7 @@ class HairRow(QFrame):
 
     clicked = Signal()
 
-    def __init__(self, clickable: bool = False, min_height: int = 68) -> None:
+    def __init__(self, clickable: bool = False, min_height: int = 60) -> None:
         super().__init__()
         self.setProperty("surface", "hairrow")
         self._clickable = clickable
@@ -683,8 +680,8 @@ class HairRow(QFrame):
             self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.setMinimumHeight(min_height)
         self.lay = QHBoxLayout(self)
-        self.lay.setContentsMargins(4, 10, 4, 10)
-        self.lay.setSpacing(16)
+        self.lay.setContentsMargins(8, 10, 8, 10)
+        self.lay.setSpacing(14)
 
     def add_text(self, title: str, sub: str = "") -> tuple[QLabel, QLabel | None]:
         col = QVBoxLayout()
@@ -699,7 +696,7 @@ class HairRow(QFrame):
         return t, s_lab
 
     def add_chevron(self) -> None:
-        self.lay.addWidget(icon_label("chevron_right", "text2", 20))
+        self.lay.addWidget(icon_label("chevron_right", "text3", 16))
 
     def click(self) -> None:
         self.clicked.emit()
@@ -731,6 +728,80 @@ def hair_list(rows: list[QWidget]) -> QWidget:
         lay.addWidget(r)
     lay.addWidget(divider())
     return w
+
+
+def facts_grid(rows: list[tuple[str, str]]) -> QWidget:
+    """Label and value pairs in two aligned columns, as in a properties panel (Linear's issue
+    sidebar, the Windows file Properties): the eye runs down the labels and lands on the value.
+    Values wrap and can be selected and copied."""
+    from PySide6.QtWidgets import QGridLayout
+
+    w = QWidget()
+    w.setObjectName("Transparent")
+    grid = QGridLayout(w)
+    grid.setContentsMargins(0, 0, 0, 0)
+    grid.setHorizontalSpacing(14)
+    grid.setVerticalSpacing(6)
+    grid.setColumnStretch(1, 1)
+    for i, (key, value) in enumerate(rows):
+        grid.addWidget(start_aligned(label(key, "caption")), i, 0, Qt.AlignmentFlag.AlignTop)
+        # long file names wrap instead of widening the panel; Latin values (a name, a reference) keep
+        # to the reading start in Arabic instead of jumping to the far edge of their column
+        val = start_aligned(label(str(value), "body", wrap=True))
+        val.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        val.setMinimumWidth(40)
+        grid.addWidget(val, i, 1)
+    return w
+
+
+class SettingRow(QFrame):
+    """One setting: its name (and a line on what it does) at the start, its control at the end.
+
+    The Windows Settings / PowerToys row; rows sit together in one :func:`group_list`."""
+
+    def __init__(
+        self,
+        title: str | QWidget,
+        description: str | QWidget = "",
+        control: QWidget | QLayout | None = None,
+    ) -> None:
+        super().__init__()
+        self.setProperty("surface", "grouprow")
+        self.setMinimumHeight(62)  # one height for every row, whatever its control
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(16, 10, 16, 10)
+        lay.setSpacing(24)
+        col = QVBoxLayout()
+        col.setSpacing(2)
+        col.addWidget(title if isinstance(title, QWidget) else start_aligned(label(title, "body")))
+        if description:
+            col.addWidget(
+                description
+                if isinstance(description, QWidget)
+                else start_aligned(label(description, "caption", wrap=True))
+            )
+        lay.addLayout(col, 1)
+        if isinstance(control, QLayout):
+            lay.addLayout(control)
+        elif control is not None:
+            lay.addWidget(control, 0, Qt.AlignmentFlag.AlignVCenter)
+
+
+def group_list(rows: list[QWidget]) -> QFrame:
+    """Rows in one bordered group with hairlines between them (PowerToys settings, Linear lists).
+
+    One container for a list, never a card per row and never a card inside a card."""
+    g = QFrame()
+    g.setProperty("surface", "group")
+    lay = QVBoxLayout(g)
+    lay.setContentsMargins(1, 1, 1, 1)  # rows paint inside the border, not over its rounded corners
+    lay.setSpacing(0)
+    for i, r in enumerate(rows):
+        r.setProperty("surface", "grouprow")
+        r.setProperty("first", i == 0)
+        r.setProperty("last", i == len(rows) - 1)
+        lay.addWidget(r)
+    return g
 
 
 class FlowLayout(QLayout):
@@ -886,7 +957,7 @@ class FieldMessage(QFrame):
         self.tone = tone
         self.icon.setPixmap(icons.pixmap("error" if tone == "error" else "review", tone, 18))
         self.text.setText(text)
-        self.text.setStyleSheet(f"color: {theme.color(tone)};")
+        self.text.setStyleSheet(f"color: {theme.ink(tone)};")
         self.setAccessibleName(text)
         self.clear_field()
         self._field = field
@@ -961,12 +1032,10 @@ class Toast(QFrame):
         self.setObjectName("Toast")
         self.tone = tone
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(12, 10, 8, 10)
-        lay.setSpacing(12)
-        from hrflow.ui.paint import IconChip
-
+        lay.setContentsMargins(14, 10, 8, 10)
+        lay.setSpacing(10)
         icon_name = {"error": "error", "review": "review", "success": "success"}.get(tone, "info")
-        lay.addWidget(IconChip(icon_name, tone if tone != "info" else "accent", 30, 16))
+        lay.addWidget(icon_label(icon_name, tone if tone != "info" else "text2", 18))
         msg = label(text, wrap=len(text) > 60)
         msg.setMaximumWidth(560)
         msg.setMinimumWidth(min(560, max(200, msg.fontMetrics().horizontalAdvance(text) + 8)))
@@ -986,7 +1055,7 @@ class Toast(QFrame):
         self._place()
         self.show()
         self.raise_()
-        motion.slide_fade_in(self, 0, -16, motion.SLOW)
+        motion.slide_fade_in(self, 0, -8, motion.SLOW)
         stay = TOAST_MS.get(tone, 6000) if ms is None else ms
         if action:
             stay = 0 if stay == 0 else max(stay, 9000)

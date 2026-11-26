@@ -42,13 +42,12 @@ from hrflow.reconcile.schema import (
     mask_id,
 )
 from hrflow.ui import dialogs, motion
-from hrflow.ui.components import Badge, Banner, Card, Expander, button, elide, label, toast
+from hrflow.ui.components import Badge, Banner, Card, Expander, button, elide, label, set_variant, toast
 from hrflow.ui.guards import RingCheckBox
 from hrflow.ui.models import FrameModel
 from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.recon_common import ReconController
 from hrflow.ui.tables import DataTable
-from hrflow.ui.theme import set_props
 from hrflow.ui.widgets import FILE_FILTER, EncodingDialog, OptDate, RoleMapper, SheetPickDialog, compact_combo
 from hrflow.utils.text import isolate
 
@@ -275,7 +274,7 @@ class SourceCard(Card):
                 self.info.setProperty("tip_fixed", True)
                 self.info.setToolTip(full + chr(10) + sf.path)
             self.choose_btn.setText(tr("ops.files.replace") if sf else tr("ops.files.choose"))
-            set_props(self.choose_btn, variant="ghost" if sf else "primary")
+            set_variant(self.choose_btn, "ghost" if sf else "primary")
             self.confirm.setVisible(ds is not None)
             self.accept_btn.setVisible(state.status == "changed")
             self.remove_btn.setVisible(sf is not None)
@@ -463,7 +462,7 @@ class SourcesStage(QScrollArea):
         self.lay.addLayout(row)
         self.lay.addStretch(1)
         self.refresh()
-        motion.stagger_in([c for c in self.cards.values() if c.isVisibleTo(self)], 40)
+        motion.enter([c for c in self.cards.values() if c.isVisibleTo(self)])
 
     def refresh(self) -> None:
         op = self.ctl.op

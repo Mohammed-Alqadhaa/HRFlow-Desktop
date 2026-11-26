@@ -42,6 +42,7 @@ from hrflow.operations.service import OPTION_IDS
 from hrflow.operations.store import OperationStore
 from hrflow.ui import dialogs, icons, motion
 from hrflow.ui.components import (
+    ICON_GAP,
     Badge,
     Card,
     MetricTile,
@@ -320,7 +321,7 @@ class OverviewStage(QScrollArea):
             t.setProperty("ops_tile", target)
             self.grid.addWidget(t, i // cols, i % cols)
             widgets.append(t)
-        motion.stagger_in(widgets, 35)
+        motion.enter(widgets)
         done = stages_done(self.ctl)
         # next step
         if done == 0:
@@ -666,7 +667,7 @@ class OperationsPage(QWidget):
             self.cards.addWidget(card, i // 2, i % 2)
             widgets.append(card)
         self.cards.setRowStretch(len(ops) // 2 + 1, 1)
-        motion.stagger_in(widgets, 35)
+        motion.enter(widgets)
 
     def _cancel_create(self) -> None:
         clear_layout(self.create_host)
@@ -790,7 +791,9 @@ class OperationsPage(QWidget):
             if bool(b.property("stage_done")) != ok:
                 b.setProperty("stage_done", ok)
                 b.setIcon(
-                    icons.icon("success", "success", 16) if ok else icons.icon(STAGE_ICONS[key], "text", 16)
+                    icons.icon("success", "success", 16, pad=ICON_GAP)
+                    if ok
+                    else icons.icon(STAGE_ICONS[key], "text", 16, pad=ICON_GAP)
                 )
                 b.setAccessibleDescription(tr("recon.trail.done") if ok else "")
             text = tr(f"ops.stage.{key}")

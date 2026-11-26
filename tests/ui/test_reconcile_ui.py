@@ -503,8 +503,8 @@ def test_simplified_navigation_trail_and_start_screen(qtbot, tmp_path: Path, mon
     dash = w.dashboard
     assert dash.continue_card is not None
     texts = [lab.text() for lab in dash.continue_card.findChildren(QLabel)]
-    # the card names the work and how much is left, nothing more
-    assert ctl.op.name in texts and tr("dash.left", n=len(EXPECTED)) in texts
+    # the row names the work and, in the line under it, how much is left; nothing more
+    assert ctl.op.name in texts and any(tr("dash.left", n=len(EXPECTED)) in t for t in texts)
     assert len(dash.waiting_rows) == 3  # the first cases waiting; the Inbox has the rest
     go = next(
         b for b in dash.continue_card.findChildren(QPushButton) if b.property("dash_action") == "continue"

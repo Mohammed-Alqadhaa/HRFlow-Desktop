@@ -29,6 +29,7 @@ from hrflow.operations.model import ClosingState, OperationKind
 from hrflow.operations.store import OperationStore
 from hrflow.ui import dialogs, icons, motion
 from hrflow.ui.components import (
+    ICON_GAP,
     Badge,
     Card,
     MetricTile,
@@ -198,7 +199,7 @@ class OverviewStage(QScrollArea):
             t.setProperty("recon_tile", target)
             self.grid.addWidget(t, i // 3, i % 3)
             widgets.append(t)
-        motion.stagger_in(widgets, 35)
+        motion.enter(widgets)
         sources_ok = len(files) >= 2 and bool(self.ctl.datasets) and confirmed == len(files)
         done = 0
         if sources_ok:
@@ -313,6 +314,7 @@ class ReconcilePage(QWidget):
         srow.addStretch(1)
         self.busy_label = label("", "caption")
         srow.addWidget(self.busy_label)
+        self.stage_row = srow  # Review puts its "One at a time / List" switch at the end of this row
         wl.addLayout(srow)
         self.stages = QStackedWidget()
         wl.addWidget(self.stages, 1)
@@ -337,7 +339,8 @@ class ReconcilePage(QWidget):
             self.overview = OverviewStage(self.ctl)
             self.sources = SourcesStage(self.ctl)
             self.matching = MatchingStage(self.ctl)
-            self.review = ReviewStage(self.ctl)
+            self.review = ReviewStage(self.ctl, self.stage_row)
+            self.review.mode.setVisible(self.current_stage == "review")
             self.deliverables = DeliverablesStage(self.ctl)
             for key, w in zip(
                 STAGES,
@@ -380,7 +383,7 @@ class ReconcilePage(QWidget):
             self.cards.addWidget(card, i // 2, i % 2)
             widgets.append(card)
         self.cards.setRowStretch(len(ops) // 2 + 1, 1)
-        motion.stagger_in(widgets, 35)
+        motion.enter(widgets)
 
     def _cancel_create(self) -> None:
         clear_layout(self.create_host)
@@ -454,6 +457,7 @@ class ReconcilePage(QWidget):
             return
         self.current_stage = key
         self.stage_tabs.set_current(key)
+        self.review.mode.setVisible(key == "review")
         w = self.stage_widgets[key]
         self.stages.setCurrentWidget(w)
         motion.slide_fade_in(w, 0, 8, motion.NORMAL)
@@ -509,7 +513,9 @@ class ReconcilePage(QWidget):
                 # a drawn tick, not a character: it looks the same in every font and language
                 b.setProperty("stage_done", ok)
                 b.setIcon(
-                    icons.icon("success", "success", 16) if ok else icons.icon(STAGE_ICONS[key], "text", 16)
+                    icons.icon("success", "success", 16, pad=ICON_GAP)
+                    if ok
+                    else icons.icon(STAGE_ICONS[key], "text", 16, pad=ICON_GAP)
                 )
                 b.setAccessibleDescription(tr("recon.trail.done") if ok else "")
             if b.text() != text:

@@ -31,10 +31,11 @@ from hrflow.ui.components import (
     ChoiceRow,
     EmptyState,
     Segmented,
+    SettingRow,
     button,
+    group_list,
     label,
     page_header,
-    section_head,
     toast,
 )
 from hrflow.ui.guards import RingCheckBox, SafeComboBox
@@ -42,7 +43,9 @@ from hrflow.ui.paint import IconChip
 from hrflow.ui.widgets import show_error
 from hrflow.utils.appdirs import app_data_dir, log_dir
 from hrflow.utils.settings import TEXT_SCALES, Settings
-from hrflow.utils.text import isolate
+from hrflow.utils.text import isolate, ltr
+
+PAGE_WIDTH = 1100  # a readable line from a setting's name to its control
 
 
 def _form() -> QFormLayout:
@@ -224,8 +227,15 @@ class SettingsPage(QWidget):
         super().__init__()
         self.settings = settings
         self.history = history or History()
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(26, 18, 26, 18)
+        # header and settings share one column, so the tabs end where the rows end
+        outer = QHBoxLayout(self)
+        outer.setContentsMargins(26, 18, 26, 18)
+        page = QWidget()
+        page.setMaximumWidth(PAGE_WIDTH)
+        outer.addWidget(page, 1)
+        outer.addStretch(0)
+        lay = QVBoxLayout(page)
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(16)
         head, self.title, self.subtitle = page_header(tr("nav.settings"), tr("settings.subtitle"))
         self.tabs = Segmented(
@@ -242,93 +252,106 @@ class SettingsPage(QWidget):
         general = QWidget()
         g = QVBoxLayout(general)
         g.setContentsMargins(0, 0, 8, 0)
-        g.setSpacing(14)
+        g.setSpacing(8)
         scroll.setWidget(general)
         self.stack.addWidget(scroll)
         self.profiles_page = ProfilesPage(profiles or ProfileStore())
         self.stack.addWidget(self.profiles_page)
 
-        # Appearance
-        card = Card(padding=18, spacing=12)
-        card.lay.addLayout(section_head(tr("settings.appearance"), "", "edit", "violet"))
-        f = _form()
-        # two or three choices: buttons side by side, not a list to open (review, Settings)
+        # Each section: a heading, then its settings as rows of one group, the name and what it does at
+        # the start and the control at the end (the Windows Settings / PowerToys page), instead of a
+        # filled card per section with a form inside it.
+        # Appearance: two or three choices are buttons side by side, not a list to open
         self.lang = ChoiceRow()
         self.lang.addItem("English", "en")
         self.lang.addItem("العربية", "ar")
         self.lang.setCurrentIndex(max(self.lang.findData(settings.language), 0))
-        f.addRow(label(tr("settings.language"), "muted"), self.lang)
         self.theme = ChoiceRow()
         self.theme.addItem(tr("settings.dark"), "dark")
         self.theme.addItem(tr("settings.light"), "light")
         self.theme.setCurrentIndex(max(self.theme.findData(settings.theme), 0))
-        f.addRow(label(tr("settings.theme"), "muted"), self.theme)
         self.text_size = ChoiceRow()
         for pct in TEXT_SCALES:
             self.text_size.addItem(f"{pct}%", pct)
         self.text_size.setCurrentIndex(max(self.text_size.findData(settings.text_scale), 0))
-        f.addRow(label(tr("settings.text_size"), "muted"), self.text_size)
         self.text_preview = label(tr("settings.text_preview"), "body")  # one line, at the chosen size
-        f.addRow(label("", "muted"), self.text_preview)
         self.motion = RingCheckBox(tr("settings.reduce_motion"))
         self.motion.setChecked(settings.reduce_motion)
-        f.addRow(label(tr("settings.motion"), "muted"), self.motion)
-        card.lay.addLayout(f)
-        g.addWidget(card)
+        self._section(g, tr("settings.appearance"), first=True)
+        g.addWidget(
+            group_list(
+                [
+                    SettingRow(tr("settings.language"), "", self.lang),
+                    SettingRow(tr("settings.theme"), "", self.theme),
+                    SettingRow(tr("settings.text_size"), self.text_preview, self.text_size),
+                    SettingRow(tr("settings.motion"), "", self.motion),
+                ]
+            )
+        )
 
         # Reports and files
-        card = Card(padding=18, spacing=12)
-        card.lay.addLayout(section_head(tr("settings.reports_files"), "", "export", "accent"))
-        f = _form()
         self.report_lang = SafeComboBox()
         self.report_lang.addItem(tr("settings.same_as_ui"), "auto")
         self.report_lang.addItem("English", "en")
         self.report_lang.addItem("العربية", "ar")
         self.report_lang.setCurrentIndex(max(self.report_lang.findData(settings.report_language), 0))
-        f.addRow(label(tr("settings.report_language"), "muted"), self.report_lang)
         self.numbers = RingCheckBox(tr("export.numbers"))
         self.numbers.setChecked(settings.write_numbers_as_numbers)
-        f.addRow(label(tr("settings.excel_values"), "muted"), self.numbers)
         out_row = QHBoxLayout()
+        out_row.setSpacing(8)
         self.out_dir = QLineEdit(settings.default_output_dir)
         self.out_dir.setPlaceholderText(tr("settings.output_dir_hint"))
-        self.out_dir.setMinimumWidth(320)
+        self.out_dir.setMinimumWidth(300)
         out_row.addWidget(self.out_dir, 1)
         out_row.addWidget(button(tr("settings.browse"), None, "folder", on_click=self._browse))
-        f.addRow(label(tr("settings.output_dir"), "muted"), out_row)
         # one click, like the other choices here (the spin box drew its text against the border)
         self.max_mb = SafeComboBox()
         sizes = sorted({50, 100, 200, 300, 500, 1000, 2000, 4096, int(settings.max_file_mb)})
         for mb in sizes:
-            self.max_mb.addItem(f"{mb:,} MB", mb)
+            self.max_mb.addItem(ltr(f"{mb:,} MB"), mb)  # "300 MB", not "MB 300", in Arabic
         self.max_mb.setCurrentIndex(self.max_mb.findData(int(settings.max_file_mb)))
         self.max_mb.setMinimumWidth(150)
-        f.addRow(label(tr("settings.max_file"), "muted"), self.max_mb)
-        card.lay.addLayout(f)
-        g.addWidget(card)
+        self._section(g, tr("settings.reports_files"))
+        g.addWidget(
+            group_list(
+                [
+                    SettingRow(tr("settings.report_language"), "", self.report_lang),
+                    SettingRow(tr("settings.excel_values"), "", self.numbers),
+                    SettingRow(tr("settings.output_dir"), "", out_row),
+                    SettingRow(tr("settings.max_file"), "", self.max_mb),
+                ]
+            )
+        )
 
-        # Privacy
-        card = Card(padding=18, spacing=12)
-        card.lay.addLayout(section_head(tr("settings.privacy"), "", "shield", "success"))
+        # Privacy: the switch names itself; what it keeps is said under it, the clearing at the end
         self.keep_history = RingCheckBox(tr("settings.keep_history"))
         self.keep_history.setChecked(settings.keep_history)
-        row = QHBoxLayout()
-        row.addWidget(self.keep_history, 1)
-        row.addWidget(button(tr("settings.clear_history"), None, "trash", on_click=self._clear_history))
-        card.lay.addLayout(row)
-        card.lay.addWidget(label(tr("settings.privacy_note"), "caption", wrap=True))
         # employee names kept in the local operations file (approved; see operations.names)
         self.remember_names = RingCheckBox(tr("settings.remember_names"))
         self.remember_names.setChecked(settings.remember_names)
-        nrow = QHBoxLayout()
-        nrow.addWidget(self.remember_names, 1)
-        nrow.addWidget(button(tr("settings.clear_names"), None, "trash", on_click=self._clear_names))
-        card.lay.addLayout(nrow)
-        card.lay.addWidget(label(tr("settings.names_note"), "caption", wrap=True))
-        g.addWidget(card)
+        self._section(g, tr("settings.privacy"))
+        g.addWidget(
+            group_list(
+                [
+                    SettingRow(
+                        self.keep_history,
+                        tr("settings.privacy_note"),
+                        button(tr("settings.clear_history"), None, "trash", on_click=self._clear_history),
+                    ),
+                    SettingRow(
+                        self.remember_names,
+                        tr("settings.names_note"),
+                        button(tr("settings.clear_names"), None, "trash", on_click=self._clear_names),
+                    ),
+                ]
+            )
+        )
 
-        about = Card(padding=18, spacing=6)
-        about.lay.addLayout(section_head(f"{APP_NAME} {__version__}", "", "info", "teal"))
+        # About
+        about = QWidget()
+        al = QVBoxLayout(about)
+        al.setContentsMargins(0, 0, 0, 0)
+        al.setSpacing(2)
         for text in (
             tr("settings.about_short"),
             tr("settings.data_at", path=isolate(str(app_data_dir()))),
@@ -336,8 +359,9 @@ class SettingsPage(QWidget):
         ):
             lab = label(text, "caption", wrap=True)
             lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            about.lay.addWidget(lab)
-        g.addWidget(about)
+            al.addWidget(lab)
+        self._section(g, tr("settings.about_head"))
+        g.addWidget(group_list([SettingRow(f"{APP_NAME} {__version__}", about)]))
         g.addStretch(1)
 
         for w in (self.lang, self.theme, self.report_lang, self.text_size):
@@ -346,6 +370,13 @@ class SettingsPage(QWidget):
             c.toggled.connect(lambda _on: self._save())
         self.max_mb.currentIndexChanged.connect(lambda _i: self._save())
         self.out_dir.editingFinished.connect(self._save)
+
+    def _section(self, lay: QVBoxLayout, text: str, first: bool = False) -> None:
+        if not first:
+            lay.addSpacing(18)
+        head = label(text, "section")
+        head.setContentsMargins(2, 0, 2, 2)
+        lay.addWidget(head)
 
     def show_tab(self, key: str) -> None:
         self.tabs.set_current(key)

@@ -16,7 +16,6 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QButtonGroup,
     QFrame,
-    QGridLayout,
     QHBoxLayout,
     QLineEdit,
     QListWidget,
@@ -33,7 +32,18 @@ from hrflow.operations import cases as C
 from hrflow.operations.model import Action, Case, CaseState, Correction, allowed
 from hrflow.operations.store import StaleVersionError
 from hrflow.ui import icons, motion, theme
-from hrflow.ui.components import Badge, Banner, Card, FieldMessage, FlowLayout, button, divider, label, toast
+from hrflow.ui.components import (
+    Badge,
+    Banner,
+    Card,
+    FieldMessage,
+    FlowLayout,
+    button,
+    divider,
+    facts_grid,
+    label,
+    toast,
+)
 from hrflow.ui.guards import RingRadio
 from hrflow.ui.ops_common import OpsController, clear_layout, error_text
 from hrflow.ui.tables import DataTable
@@ -259,17 +269,7 @@ class CaseDetails(FitsItsContent, QScrollArea):
         if case.exception_reason:
             rows.append(("ops.res.exception", case.exception_reason))
         rows.append(("ops.res.case", case.id))  # the reference, last
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(12)
-        grid.setVerticalSpacing(4)
-        grid.setColumnStretch(1, 1)
-        for i, (k, v) in enumerate(rows):
-            grid.addWidget(label(tr(k), "caption"), i, 0, Qt.AlignmentFlag.AlignTop)
-            val = label(str(v), "body", wrap=True)  # long file names wrap instead of widening the panel
-            val.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            val.setMinimumWidth(40)
-            grid.addWidget(val, i, 1)
-        facts.lay.addLayout(grid)
+        facts.lay.addWidget(facts_grid([(tr(k), str(v)) for k, v in rows]))
         self.lay.addWidget(facts)
         self._history(case)
         self.lay.addStretch(1)

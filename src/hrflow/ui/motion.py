@@ -160,11 +160,10 @@ def progress_to(bar: QWidget, value: int, ms: int = FAST) -> None:
     tween(bar, current, value, ms, lambda v: bar.setValue(int(v)), key="_hrflow_progress")  # type: ignore[attr-defined]
 
 
-ENTRANCE = 260  # staged entrances of page content
-COUNT = 700  # number count-up on key figures
+ENTRANCE = 250  # page content arriving (Fluent's ControlNormalAnimationDuration)
 
 
-def slide_fade_in(widget: QWidget, delay: int = 0, dy: int = 12, ms: int = ENTRANCE) -> None:
+def slide_fade_in(widget: QWidget, delay: int = 0, dy: int = 6, ms: int = ENTRANCE) -> None:
     """Fade a widget in while it rises ``dy`` px into place (after an optional delay)."""
     if _reduce:
         widget.setGraphicsEffect(None)  # type: ignore[arg-type]
@@ -210,25 +209,13 @@ def slide_fade_in(widget: QWidget, delay: int = 0, dy: int = 12, ms: int = ENTRA
         start()
 
 
-def stagger_in(widgets: list[QWidget], step: int = 45, first: int = 0, dy: int = 12) -> None:
-    """Staged entrance: each widget slides and fades in ``step`` ms after the previous one."""
-    for i, w in enumerate(widgets):
-        slide_fade_in(w, first + i * step, dy)
+def enter(widgets: list[QWidget], dy: int = 6) -> None:
+    """New content arrives as one piece: a short fade with a small rise, all at once.
 
-
-def count_up(
-    owner: QObject, end: float, apply: Callable[[float], None], ms: int = COUNT, start: float = 0.0
-) -> None:
-    """Animate a key figure from ``start`` to ``end``; ``apply`` formats and shows each frame."""
-    tween(
-        owner,
-        float(start),
-        float(end),
-        ms,
-        lambda v: apply(float(v)),
-        key="_hrflow_count",
-        easing=QEasingCurve.Type.OutQuart,
-    )
+    Not a cascade (each block a beat after the last) and no counting figures: those were
+    presentation effects that made the reader wait. Fluent moves a page in as a unit."""
+    for w in widgets:
+        slide_fade_in(w, 0, dy)
 
 
 class HoverProgress(QObject):

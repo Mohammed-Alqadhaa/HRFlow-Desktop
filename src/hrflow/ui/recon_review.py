@@ -57,14 +57,14 @@ def value_chip(text: str, tone: str | None) -> QLabel:
     lab.setWordWrap(True)
     lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
     if tone:
-        fg = theme.color(tone if tone in theme.TOKENS["dark"] else "text")
+        fg = theme.ink(tone if tone in theme.TOKENS["dark"] else "text")
         bg = (
             theme.color(f"{tone}_tint")
             if f"{tone}_tint" in theme.TOKENS["dark"]
             else theme.color("info_tint")
         )
         lab.setStyleSheet(
-            f"background: {bg}; color: {fg}; border-radius: 7px; padding: 2px 8px; font-weight: 600;"
+            f"background: {bg}; color: {fg}; border-radius: 4px; padding: 2px 8px; font-weight: 600;"
         )
     return lab
 

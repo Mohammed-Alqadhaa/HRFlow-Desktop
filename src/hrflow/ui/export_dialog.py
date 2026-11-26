@@ -6,7 +6,7 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, QUrl
+from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -200,7 +200,6 @@ class PreExportDialog(QDialog):
         footer.addLayout(safe, 1)
         cancel = button(tr("common.cancel"), None, on_click=self.reject)
         self.ok = button(tr("export.choose_location"), "primary", "export", on_click=self.accept)
-        self.ok.setIconSize(QSize(16, 16))
         footer.addWidget(cancel)
         footer.addWidget(self.ok)
         outer.addLayout(footer)

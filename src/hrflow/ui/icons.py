@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from PySide6.QtCore import QByteArray, QRectF, QSize, Qt
+from PySide6.QtCore import QByteArray, QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QGuiApplication, QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
@@ -213,22 +213,39 @@ def _pixmap(name: str, stroke: str, size: int, dpr: float) -> QPixmap:
     return px
 
 
-def pixmap(name: str, tone: str = "text2", size: int = 18) -> QPixmap:
+@lru_cache(maxsize=256)
+def _padded(name: str, stroke: str, size: int, dpr: float, pad: int) -> QPixmap:
+    """The icon with ``pad`` transparent pixels on both sides (see :func:`icon`)."""
+    px = QPixmap(QSize(round((size + 2 * pad) * dpr), round(size * dpr)))
+    px.fill(Qt.GlobalColor.transparent)
+    px.setDevicePixelRatio(dpr)
+    painter = QPainter(px)
+    painter.drawPixmap(QPointF(pad, 0), _pixmap(name, stroke, size, dpr))
+    painter.end()
+    return px
+
+
+def pixmap(name: str, tone: str = "text2", size: int = 18, pad: int = 0) -> QPixmap:
     from hrflow.i18n import is_rtl
 
     if is_rtl() and name in MIRRORED:
         name = MIRRORED[name]
-    stroke = theme.color(tone) if not tone.startswith("#") else tone
+    stroke = theme.ink(tone)
     app = QGuiApplication.instance()
-    dpr = app.devicePixelRatio() if isinstance(app, QGuiApplication) else 1.0
-    return _pixmap(name, stroke, size, max(dpr, 1.0))
+    dpr = max(app.devicePixelRatio() if isinstance(app, QGuiApplication) else 1.0, 1.0)
+    return _padded(name, stroke, size, dpr, pad) if pad else _pixmap(name, stroke, size, dpr)
 
 
-def icon(name: str, tone: str = "text2", size: int = 18, active_tone: str | None = None) -> QIcon:
-    ic = QIcon(pixmap(name, tone, size))
+def icon(
+    name: str, tone: str = "text2", size: int = 18, active_tone: str | None = None, pad: int = 0
+) -> QIcon:
+    """``pad`` widens the icon with transparent space on both sides: Qt leaves only 4 px between a
+    button's icon and its words, which read as one glued word ("⤓Export"). Padding both sides keeps
+    the gap right whichever side the icon is on (left, right in Arabic, or after the words)."""
+    ic = QIcon(pixmap(name, tone, size, pad))
     if active_tone:
-        ic.addPixmap(pixmap(name, active_tone, size), QIcon.Mode.Normal, QIcon.State.On)
-    ic.addPixmap(pixmap(name, "disabled_text", size), QIcon.Mode.Disabled)
+        ic.addPixmap(pixmap(name, active_tone, size, pad), QIcon.Mode.Normal, QIcon.State.On)
+    ic.addPixmap(pixmap(name, "disabled_text", size, pad), QIcon.Mode.Disabled)
     return ic
 
 

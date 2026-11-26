@@ -112,9 +112,11 @@ UI_UX: dict[str, tuple[str, str]] = {
     "ops.kind.reconcile": ("Employee records comparison", "مقارنة سجلات الموظفين"),
     # WP5: Today and Inbox
     "inbox.search": ("Search by name, employee number, issue or follow-up label", "ابحث بالاسم أو الرقم الوظيفي أو المشكلة أو تسمية المتابعة"),
-    "inbox.fact.case": ("Reference {case}", "المرجع {case}"),
-    "inbox.fact.employee": ("Employee: {ref}", "الموظف: {ref}"),
+    "inbox.fact.reason_label": ("Recorded reason", "السبب المسجل"),
+    "inbox.fact.case_label": ("Reference", "المرجع"),
     "dash.status_line": ("{jobs:job} in progress · {waiting:decision} waiting for you", "قيد العمل: {jobs:job} · بانتظار قرارك: {waiting:decision}"),
+    "ops.chk.code_counts": ("{n:case} · {open} open", "{n:case} · المفتوحة: {open}"),
+    "settings.about_head": ("About", "حول البرنامج"),
     "dash.jobs_head": ("Continue your work", "أكمل عملك"),
     "dash.back_to_inbox": ("Back to the Inbox", "العودة إلى الوارد"),
     # WP7: exports

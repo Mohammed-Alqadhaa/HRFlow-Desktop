@@ -1,9 +1,10 @@
 """Today: where to pick up, what is waiting, and how to start something new.
 
-One calm column (design reset, concept A): the date and a greeting, the operation in progress with one
-Continue button, the first few cases waiting for a decision, and plain rows to start new work. The
-figures and charts of single-file checks are still here, folded under "Your file checks". Every figure
-comes from the user's own local history and store; nothing is invented.
+One calm column: the page name and the date, the jobs in progress (the latest with the page's one
+Continue button), the first few cases waiting for a decision, and rows to start new work, each list
+one bordered group with hairlines between its rows. The figures and charts of single-file checks
+are still here, folded under "Your file checks". Every figure comes from the user's own local
+history and store; nothing is invented.
 """
 
 from __future__ import annotations
@@ -40,7 +41,7 @@ from hrflow.ui.components import (
     StatusChip,
     button,
     elide,
-    hair_list,
+    group_list,
     icon_label,
     label,
 )
@@ -49,7 +50,6 @@ from hrflow.ui.paint import IconChip, Surface
 from hrflow.utils.text import isolate
 
 MAX_WIDTH = 960
-CARD_SHADOW = 0.25
 OPEN_COL = 84  # width of the table's "Open" column
 
 
@@ -94,11 +94,6 @@ def leading(lab: QLabel) -> QLabel:
     return lab
 
 
-def greeting(now: dt.datetime | None = None) -> str:
-    h = (now or dt.datetime.now()).hour
-    return tr("dash.greet_morning" if h < 12 else "dash.greet_afternoon" if h < 18 else "dash.greet_evening")
-
-
 def status_of(rec: RunRecord) -> tuple[str, str]:
     """(label, tone) for a run: errors first, then items to review, else clean."""
     if rec.counts.get("error"):
@@ -113,7 +108,7 @@ class KpiCard(Surface):
     """Key figure: title with a quiet icon, a large value and one line of scope."""
 
     def __init__(self, key: str, title: str, icon_name: str) -> None:
-        super().__init__(padding=16, spacing=6, clickable=True, shadow=CARD_SHADOW)
+        super().__init__(padding=16, spacing=6, clickable=True)
         self.key = key
         self.setAccessibleName(title)
         head = QHBoxLayout()
@@ -142,8 +137,7 @@ class KpiCard(Surface):
         if n is None:
             self.value.setText("—")
             return
-        self.value.setText(f"{n:,}")
-        motion.count_up(self, n, lambda v: self.value.setText(f"{round(v):,}"))
+        self.value.setText(f"{n:,}")  # the figure at once: no count-up to wait through
 
 
 class RunRow(QFrame):
@@ -210,44 +204,48 @@ class Dashboard(QWidget):
         outer.addWidget(self.scroll_area)
         self.refresh()
 
-    def _continue_card(self) -> QWidget | None:
-        """Pick up where you stopped: the latest job and one Continue button (the others follow it)."""
+    def _jobs_group(self) -> QWidget | None:
+        """Every unfinished job as one group of rows, the latest first with the page's one main button.
+
+        One container with hairlines between its rows, not a stack of large cards (each job used to
+        be its own card; nothing disappears from Today, review finding UX-33)."""
         work = self.work_provider() if callable(self.work_provider) else None
         self.work = work
+        self.continue_card = None
         if not work or not work.get("op_id"):
             return None
-        return self._job_card(work, primary=True)
-
-    def _other_jobs(self) -> QWidget | None:
-        """Every other unfinished job, so nothing disappears from Today (review finding UX-33)."""
-        jobs = (self.work or {}).get("jobs") or []
-        if len(jobs) < 2:
-            return None
-        w = QWidget()
-        lay = QVBoxLayout(w)
+        jobs = work.get("jobs") or [work]
+        group = QFrame()
+        group.setProperty("surface", "group")
+        lay = QVBoxLayout(group)
         lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(10)
-        for job in jobs[1:]:
-            lay.addWidget(self._job_card(job, primary=False))
-        return w
+        lay.setSpacing(0)
+        for i, job in enumerate(jobs):
+            row = self._job_row(job, primary=i == 0)
+            if i == 0:
+                self.continue_card = row
+            lay.addWidget(row)
+        return group
 
-    def _job_card(self, work: dict[str, Any], primary: bool) -> QWidget:
+    def _job_row(self, work: dict[str, Any], primary: bool) -> QWidget:
         card = QFrame()
-        card.setProperty("surface", "card")
+        card.setProperty("surface", "grouprow")
+        card.setProperty("first", primary)
         card.setProperty("continue_card", primary)
         card.setProperty("job_card", work["op_id"])
         row = QHBoxLayout(card)
-        row.setContentsMargins(28, 24 if primary else 16, 28, 24 if primary else 16)
-        row.setSpacing(24)
+        row.setContentsMargins(20, 14, 16, 14)
+        row.setSpacing(20)
         col = QVBoxLayout()
-        col.setSpacing(4)
-        over = leading(label(tr("ops.kind." + work["kind"]), "caption"))
-        title = leading(label(work["name"], "title", wrap=True))
-        col.addWidget(over)
+        col.setSpacing(2)
+        title = leading(label(work["name"], "subtitle", wrap=True))
         col.addWidget(title)
+        # what kind of job and what is left, in one quiet line under the name (the kind used to be
+        # repeated above it: "Payroll closing / October 2026 - Payroll closing")
+        parts = [tr("ops.kind." + work["kind"])]
         if work["open"]:
-            body = leading(label(tr("dash.left", n=f"{work['open']:,}"), "muted"))
-            col.addWidget(body)
+            parts.append(tr("dash.left", n=f"{work['open']:,}"))
+        col.addWidget(leading(label("  ·  ".join(parts), "caption")))
         row.addLayout(col, 1)
         go = button(
             tr("dash.continue_review" if work["open"] else "dash.continue_open_it"),
@@ -297,12 +295,12 @@ class Dashboard(QWidget):
             rows.append(row)
             self.waiting_rows.append(row)
         if rows:
-            lay.addWidget(hair_list(rows))
+            lay.addWidget(group_list(rows))
         return w
 
     def _start_row(self, icon_name: str, title: str, sub: str, signal: Any) -> HairRow:
         row = HairRow(clickable=True, min_height=58)
-        row.lay.addWidget(icon_label(icon_name, "text2", 22), 0, Qt.AlignmentFlag.AlignVCenter)
+        row.lay.addWidget(icon_label(icon_name, "text2", 18), 0, Qt.AlignmentFlag.AlignVCenter)
         row.add_text(title, sub)
         row.add_chevron()
         row.setAccessibleName(title)
@@ -326,7 +324,7 @@ class Dashboard(QWidget):
         self.ops_btn = self._start_row(
             "calendar", tr("dash.start.closing"), tr("dash.start.closing_sub"), self.open_operations
         )
-        lay.addWidget(hair_list([self.compare_btn, self.inspect_btn, self.ops_btn]))
+        lay.addWidget(group_list([self.compare_btn, self.inspect_btn, self.ops_btn]))
         return w
 
     # ------------------------------------------------------------------ build
@@ -337,7 +335,7 @@ class Dashboard(QWidget):
         body = QWidget()
         body.setObjectName("Transparent")
         center = QHBoxLayout(body)
-        center.setContentsMargins(48, 44, 48, 28)
+        center.setContentsMargins(40, 32, 40, 28)
         center.addStretch(1)
         inner = QWidget()
         inner.setMaximumWidth(MAX_WIDTH)
@@ -346,24 +344,26 @@ class Dashboard(QWidget):
         center.addStretch(1)
         lay = QVBoxLayout(inner)
         lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(26)
+        lay.setSpacing(28)
         self.attention_rows: list[QPushButton] = []
         self.recent_rows: list[QPushButton] = []
         self.metric_tiles: list[KpiCard] = []
         self.kpis: dict[str, KpiCard] = {}
         self.waiting_rows = []
 
-        self.continue_card = self._continue_card()
+        jobs = self._jobs_group()
         header = self._header(records)
         lay.addWidget(header)
         sections: list[QWidget] = [header]
-        if self.continue_card is not None:
-            lay.addWidget(self.continue_card)
-            sections.append(self.continue_card)
-            others = self._other_jobs()
-            if others is not None:
-                lay.addWidget(others)
-                sections.append(others)
+        if jobs is not None:
+            box = QWidget()
+            bl = QVBoxLayout(box)
+            bl.setContentsMargins(0, 0, 0, 0)
+            bl.setSpacing(10)
+            bl.addLayout(self._section(tr("dash.jobs_head")))
+            bl.addWidget(jobs)
+            lay.addWidget(box)
+            sections.append(box)
         waiting = self._waiting_section()
         if waiting is not None:
             lay.addWidget(waiting)
@@ -399,27 +399,36 @@ class Dashboard(QWidget):
         if old is not None:
             old.deleteLater()
         self._sections = sections
-        motion.stagger_in(self._sections, step=35, dy=12)
+        motion.enter(self._sections)
 
     # header ------------------------------------------------------------------
     def _header(self, records: list[RunRecord]) -> QWidget:
+        """The page's name, as on every other page, and one quiet line: the date and what waits.
+
+        No greeting: "Good evening" in display type was a welcome heading, not information."""
         w = QWidget()
         col = QVBoxLayout(w)
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(4)
-        self.subtitle = leading(label(friendly_date(), "muted"))
-        col.addWidget(self.subtitle)
-        self.title_label = leading(label(greeting(), "display", wrap=True))
+        self.title_label = leading(label(tr("nav.home"), "display"))
         col.addWidget(self.title_label)
+        line = QHBoxLayout()
+        line.setSpacing(8)
+        self.subtitle = leading(label(friendly_date(), "muted"))
+        line.addWidget(self.subtitle)
         work = getattr(self, "work", None) or {}
         jobs = len(work.get("jobs") or ([work] if work.get("op_id") else []))
         if jobs or work.get("waiting"):
             # one sentence: what is in progress and what waits for a decision
+            line.addWidget(label("·", "muted"))
             self.status_line = leading(
-                label(tr("dash.status_line", jobs=jobs, waiting=work.get("waiting", 0)), "lead", wrap=True)
+                label(tr("dash.status_line", jobs=jobs, waiting=work.get("waiting", 0)), "muted", wrap=True)
             )
             self.status_line.setProperty("dash_status", True)
-            col.addWidget(self.status_line)
+            line.addWidget(self.status_line, 1)
+        else:
+            line.addStretch(1)
+        col.addLayout(line)
         return w
 
     def _quick_run(self, profiles: list[Profile]) -> QPushButton:
@@ -509,7 +518,7 @@ class Dashboard(QWidget):
 
     # activity chart --------------------------------------------------------------
     def _activity_card(self) -> Surface:
-        card = Surface(padding=18, spacing=10, shadow=CARD_SHADOW)
+        card = Surface(padding=18, spacing=10)
         head = QHBoxLayout()
         head.setSpacing(8)
         head.addWidget(leading(label(tr("chart.activity"), "subtitle")), 1)
@@ -546,7 +555,7 @@ class Dashboard(QWidget):
 
     # findings donut ---------------------------------------------------------------
     def _findings_card(self, records: list[RunRecord]) -> Surface:
-        card = Surface(padding=18, spacing=12, shadow=CARD_SHADOW)
+        card = Surface(padding=18, spacing=12)
         head = QHBoxLayout()
         head.setSpacing(8)
         head.addWidget(leading(label(tr("chart.findings"), "subtitle")), 1)
@@ -616,7 +625,7 @@ class Dashboard(QWidget):
 
     # recent runs table ---------------------------------------------------------------
     def _runs_card(self, records: list[RunRecord]) -> Surface:
-        card = Surface(padding=18, spacing=6, shadow=CARD_SHADOW)
+        card = Surface(padding=18, spacing=6)
         self.recent_card = card
         head = QHBoxLayout()
         head.setSpacing(8)

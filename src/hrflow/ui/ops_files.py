@@ -174,7 +174,7 @@ class FilesStage(QScrollArea):
             self.lay.addWidget(card)
         self.lay.addStretch(1)
         self.refresh()
-        motion.stagger_in(list(self.cards.values()), 40)
+        motion.enter(list(self.cards.values()))
 
     def refresh(self) -> None:
         op = self.ctl.op

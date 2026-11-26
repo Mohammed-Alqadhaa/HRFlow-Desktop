@@ -30,7 +30,17 @@ from hrflow.operations.model import Action, CaseState
 from hrflow.operations.store import OperationStore
 from hrflow.reconcile.package import field_label
 from hrflow.ui import dialogs, icons, motion, theme
-from hrflow.ui.components import Badge, Card, Expander, Segmented, button, label, page_header, toast
+from hrflow.ui.components import (
+    Badge,
+    Card,
+    Expander,
+    Segmented,
+    button,
+    facts_grid,
+    label,
+    page_header,
+    toast,
+)
 from hrflow.ui.guards import RingCheckBox
 from hrflow.ui.ops_resolve import STATE_TONE
 from hrflow.ui.tables import DataTable
@@ -255,7 +265,7 @@ class InboxPage(QWidget):
         body.setSpacing(12)
         self.model = InboxModel()
         self.table = DataTable(self.model)
-        self.table.verticalHeader().setDefaultSectionSize(52)
+        self.table.verticalHeader().setDefaultSectionSize(40)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.selectionModel().selectionChanged.connect(lambda *_a: self._selected())
         self.table.doubleClicked.connect(lambda _i: self._open())
@@ -270,11 +280,14 @@ class InboxPage(QWidget):
         self.s_title = label("", "subtitle", wrap=True)
         self.s_state = Badge("", "info")
         self.s_text = label("", "body", wrap=True)
-        self.s_facts = label("", "caption", wrap=True)
         self.side.lay.addWidget(self.s_title)
         self.side.lay.addWidget(self.s_state, 0, Qt.AlignmentFlag.AlignLeft)
         self.side.lay.addWidget(self.s_text)
-        self.side.lay.addWidget(self.s_facts)
+        # the facts as label / value pairs (a run-on block of "Employee: ... Updated ..." lines before)
+        self.s_facts_host = QVBoxLayout()
+        self.s_facts_host.setContentsMargins(0, 6, 0, 6)
+        self.side.lay.addLayout(self.s_facts_host)
+        self.s_facts: QWidget | None = None
         self.open_btn = button(tr("inbox.open"), "primary", "chevron_right", on_click=self._open)
         self.side.lay.addWidget(self.open_btn, 0, Qt.AlignmentFlag.AlignLeft)
         self.open_btn.setToolTip(tr("inbox.local_note"))
@@ -384,11 +397,13 @@ class InboxPage(QWidget):
         self._current = r
         for w in (self.open_btn, self.assign_btn, self.assignee, self.due):
             w.setEnabled(r is not None)
+        if self.s_facts is not None:
+            self.s_facts.deleteLater()
+            self.s_facts = None
         if r is None:
             self.s_title.setText(tr("ops.res.pick"))
             self.s_state.hide()
             self.s_text.setText("")
-            self.s_facts.setText("")
             return
         import json
 
@@ -401,26 +416,21 @@ class InboxPage(QWidget):
         self.s_state.set_tone(STATE_TONE.get(CaseState(r["state"]), "info"))
         self.s_state.show()
         self.s_text.setText(finding_message(r["code"], params))
-        facts = [
-            tr(
-                "inbox.fact.operation",
-                name=r["op_name"],
-                kind=tr("ops.kind." + r["op_kind"]),
-                period=r["op_period"],
-            ),
-        ]
+        facts: list[tuple[str, str]] = []
         who = case_who(r)
         if who:
-            facts.insert(0, tr("inbox.fact.employee", ref=who))
+            facts.append((tr("inbox.col.employee"), who))
+        facts.append((tr("inbox.col.operation"), r["op_name"]))
         if r["proposed_value"]:
-            facts.append(tr("inbox.fact.proposed", value=r["proposed_value"]))
+            facts.append((tr("ops.res.proposed"), r["proposed_value"]))
         if r["resolution"]:
-            facts.append(tr("inbox.fact.conclusion", text=tr(f"rec.res.{r['resolution']}")))
+            facts.append((tr("rec.col.conclusion"), tr(f"rec.res.{r['resolution']}")))
         if r["exception_reason"]:
-            facts.append(tr("inbox.fact.reason", text=r["exception_reason"]))
-        facts.append(tr("inbox.fact.updated", when=(r["updated_at"] or "").replace("T", " ")))
-        facts.append(tr("inbox.fact.case", case=r["id"]))
-        self.s_facts.setText("\n".join(facts))
+            facts.append((tr("inbox.fact.reason_label"), r["exception_reason"]))
+        facts.append((tr("inbox.col.updated"), (r["updated_at"] or "").replace("T", " ")[:16]))
+        facts.append((tr("inbox.fact.case_label"), r["id"]))
+        self.s_facts = facts_grid(facts)
+        self.s_facts_host.addWidget(self.s_facts)
         self.assignee.setText(r["assignee"] or "")
         self.due.set_value(r["due_date"])
 

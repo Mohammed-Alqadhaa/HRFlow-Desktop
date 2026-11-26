@@ -11,7 +11,7 @@ from hrflow.profiles.store import ProfileStore
 from hrflow.ui import motion, theme
 from hrflow.ui.charts import BarChart, Donut, Segment, StackBar
 from hrflow.ui.components import ElideLabel
-from hrflow.ui.dashboard import Dashboard, KpiCard, _runs_by_day, friendly_date, greeting, n_errors
+from hrflow.ui.dashboard import Dashboard, KpiCard, _runs_by_day, friendly_date, n_errors
 from hrflow.ui.main_window import MainWindow
 from hrflow.utils.settings import Settings
 from hrflow.utils.text import rtl_paragraph
@@ -54,8 +54,8 @@ def dashboard(qtbot, tmp_path, records):
 
 def test_first_run_dashboard_has_no_figures(qtbot, tmp_path):
     d = dashboard(qtbot, tmp_path, [])
-    # Today opens with the date and a greeting; the figures of file checks are folded away and hidden
-    assert d.title_label.text() == greeting() and d.subtitle.text() == friendly_date()
+    # Today opens with its name and the date (no greeting); the figures of file checks are folded away
+    assert d.title_label.text() == tr("nav.home") and d.subtitle.text() == friendly_date()
     assert d.history_box.isHidden() and not d.history_box.is_expanded()
     # same simple layout, but only zeros and "no runs yet" - never sample figures
     assert [k.value.text() for k in d.metric_tiles] == ["0", "0", "—", "0"]
@@ -108,13 +108,13 @@ def test_dashboard_filters_and_period(qtbot, tmp_path):
     assert tr("chart.tip_runs") in d.activity_chart.items[-1][2]
 
 
-def test_kpi_count_up_lands_on_value(qtbot):
-    motion.set_reduce_motion(False)
+def test_kpi_shows_its_value_at_once(qtbot):
+    motion.set_reduce_motion(False)  # even with motion on: a figure is never animated
     card = KpiCard("x", "X", "review")
     qtbot.addWidget(card)
     card.show()
     card.set_value(1234, "scope")
-    qtbot.waitUntil(lambda: card.value.text() == "1,234", timeout=3000)
+    assert card.value.text() == "1,234"
     card.set_value(None, "none")
     assert card.value.text() == "—"
 
@@ -174,8 +174,6 @@ def test_elide_label_and_rtl_paragraph(qtbot):
 
 def test_wording_helpers():
     assert n_errors(1) == tr("dash.n_error_one") and n_errors(3) == tr("dash.n_errors", n=3)
-    assert greeting(dt.datetime(2026, 1, 1, 9)) == tr("dash.greet_morning")
-    assert greeting(dt.datetime(2026, 1, 1, 20)) == tr("dash.greet_evening")
     today = rec("clean")
     old = rec("clean", days_ago=20)
     assert _runs_by_day([today, old], 14)[-1] == 1 and sum(_runs_by_day([today, old], 14)) == 1

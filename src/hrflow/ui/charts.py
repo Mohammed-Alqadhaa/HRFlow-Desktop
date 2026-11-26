@@ -11,7 +11,7 @@ import math
 from dataclasses import dataclass
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QMouseEvent, QPainter, QPaintEvent, QPen
+from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from hrflow.i18n import is_rtl
@@ -117,7 +117,6 @@ class BarChart(_Animated):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         area, slot, bar_w = self._geometry()
         rtl = is_rtl()
-        dark = theme.current() == "dark"
         font = QFont(self.font())
         font.setPointSizeF(8)
         p.setFont(font)
@@ -155,16 +154,10 @@ class BarChart(_Animated):
                 p.setBrush(with_alpha(theme.qcolor("stroke_strong"), 150))
                 p.drawRoundedRect(QRectF(cx - bar_w / 2, area.bottom() - 2.5, bar_w, 2.5), 1.2, 1.2)
             else:
-                g = QLinearGradient(r.topLeft(), r.bottomLeft())
-                a = theme.qcolor("accent")
-                if active:
-                    g.setColorAt(0.0, theme.qcolor("accent_hover"))
-                    g.setColorAt(1.0, with_alpha(a, 80 if dark else 100))
-                else:
-                    g.setColorAt(0.0, with_alpha(a, 190 if dark else 160))
-                    g.setColorAt(1.0, with_alpha(a, 25 if dark else 30))
+                # flat bars: neutral, and the one you point at (or the latest) in the accent; no
+                # violet gradients down every bar
                 p.setPen(Qt.PenStyle.NoPen)
-                p.setBrush(g)
+                p.setBrush(theme.qcolor("accent" if active else "stroke_strong"))
                 p.drawRoundedRect(r, radius, radius)
             if not self.compact and lab:
                 p.setPen(theme.qcolor("text" if active else "text3"))

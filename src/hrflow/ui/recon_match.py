@@ -22,7 +22,7 @@ from hrflow.i18n import tr
 from hrflow.reconcile.engine import Entity, ReconResult
 from hrflow.reconcile.schema import ID_TYPES
 from hrflow.ui import motion, theme
-from hrflow.ui.components import Card, Expander, MetricTile, Segmented, button, label, toast
+from hrflow.ui.components import Card, Expander, MetricTile, Segmented, button, label, set_variant, toast
 from hrflow.ui.guards import RingCheckBox
 from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.recon_common import ReconController
@@ -279,7 +279,7 @@ class MatchingStage(QScrollArea):
                 widgets.append(t)
             self._tile_widgets = widgets
             self._place_tiles()
-            motion.stagger_in(widgets, 30)
+            motion.enter(widgets)
             self.src_card.lay.addWidget(
                 label(
                     tr(
@@ -323,8 +323,8 @@ class MatchingStage(QScrollArea):
         self.model.set_result(res, {r: s.name for r, s in specs.items()})
         self.table.setVisible(res is not None)
         # one main button at a time: "Run matching" until there are results, then this one
-        theme.set_props(self.go_btn, variant="primary" if res is not None else "ghost")
-        theme.set_props(self.run_btn, variant="ghost" if res is not None and current else "primary")
+        set_variant(self.go_btn, "primary" if res is not None else "ghost")
+        set_variant(self.run_btn, "ghost" if res is not None and current else "primary")
         self.matrix_note.setText(
             tr("recon.match.matrix_note") if res is not None else tr("recon.match.matrix_rerun")
         )

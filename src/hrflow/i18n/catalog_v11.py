@@ -221,11 +221,7 @@ UI_V11: dict[str, tuple[str, str]] = {
     "settings.logs_at": ("Logs (no employee data): {path}", "السجلات (دون بيانات موظفين): {path}"),
     "settings.wait_busy": ("Please wait for the current task to finish.", "يرجى الانتظار حتى تنتهي المهمة الحالية."),
     # v1.1 visual redesign (dashboard)
-    "dash.greet_morning": ("Good morning", "صباح الخير"),
-    "dash.greet_afternoon": ("Good afternoon", "مساء الخير"),
-    "dash.greet_evening": ("Good evening", "مساء الخير"),
     "dash.hero_summary": ("Runs this week: {runs} · Open items: {open}", "التشغيل هذا الأسبوع: {runs} · العناصر المفتوحة: {open}"),
-    "dash.hero_clear": ("Runs this week: {runs} · Nothing open", "التشغيل هذا الأسبوع: {runs} · لا توجد عناصر مفتوحة"),
     "dash.welcome": ("Welcome to HRFlow", "مرحبًا بك في HRFlow"),
     "dash.welcome_sub": ("Check, clean and compare HR spreadsheets. Everything stays on this PC.", "افحص ملفات الموارد البشرية ونظّفها وقارنها. كل شيء يبقى على هذا الجهاز."),
     "dash.examples": ("Example files", "ملفات الأمثلة"),

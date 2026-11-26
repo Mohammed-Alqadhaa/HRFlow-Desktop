@@ -400,7 +400,7 @@ class MainWindow(QMainWindow):
             self._dashboard_stale = False
             self.dashboard.refresh()
         self.stack.setCurrentWidget(page)
-        motion.slide_fade_in(page, 0, 10, motion.SLOW)
+        motion.slide_fade_in(page, 0, 6, motion.SLOW)
         if key == "settings":
             self.settings_page.profiles_page.reload()
 

@@ -70,7 +70,7 @@ def calendar(selected: dt.date | None = None) -> QCalendarWidget:
     # the Saudi weekend is Friday and Saturday (Qt marks Saturday and Sunday in red by default)
     workday, weekend = QTextCharFormat(), QTextCharFormat()
     workday.setForeground(QColor(theme.color("text")))
-    weekend.setForeground(QColor(theme.color("accent")))
+    weekend.setForeground(QColor(theme.ink("accent")))
     for day in Qt.DayOfWeek:
         cal.setWeekdayTextFormat(
             day, weekend if day in (Qt.DayOfWeek.Friday, Qt.DayOfWeek.Saturday) else workday

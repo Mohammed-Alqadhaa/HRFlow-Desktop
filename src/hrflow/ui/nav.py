@@ -51,7 +51,7 @@ from hrflow.ui.components import icon_button, label
 from hrflow.ui.paint import mix
 from hrflow.ui.theme import SIDEBAR_COLLAPSED, SIDEBAR_EXPANDED
 
-ITEM_HEIGHT = 44
+ITEM_HEIGHT = 38
 
 # Each page keeps one colour everywhere in the menu (icon tile, selection band, glow).
 HUES = {
@@ -201,29 +201,32 @@ class NavItem(QAbstractButton):
     # painting -------------------------------------------------------------------
     def _glyph(self, p: QPainter, rect: QRectF) -> None:
         """The page's line icon: muted when idle, full text colour when hovered or selected."""
-        tone = "text" if max(self.hover.value, self.on) > 0.5 else "text2"
-        px = 20
+        tone = "text" if max(self.hover.value, self.on) > 0.5 else "text3"
+        px = 18
         p.drawPixmap(
             QPointF(rect.center().x() - px / 2, rect.center().y() - px / 2),
             icons.pixmap(self.icon_name, tone, px),
         )
 
     def _pill(self, p: QPainter, edge: float, cy: float, rtl: bool) -> float:
-        """Count at the trailing edge (a filled accent pill) or a short status word; returns its width."""
+        """Count at the trailing edge (a quiet grey pill) or a short status word; returns its width.
+
+        Neutral, not accent: the menu supports orientation and should not compete with the page
+        (Linear's sidebar counts are plain numbers)."""
         st = self.status
         if st is None:
             return 0.0
         counted = st.count > 0
-        f = _font(self.font(), 9.5, QFont.Weight.DemiBold if counted else QFont.Weight.Normal)
+        f = _font(self.font(), 9.5, QFont.Weight.Medium)
         text = f"{st.count:,}" if counted else st.text
-        w = max(24, QFontMetrics(f).horizontalAdvance(text) + 14)
-        rect = QRectF(edge if rtl else edge - w, cy - 12, w, 24)
+        w = max(22, QFontMetrics(f).horizontalAdvance(text) + 12)
+        rect = QRectF(edge if rtl else edge - w, cy - 10, w, 20)
         p.setPen(Qt.PenStyle.NoPen)
         if counted:
-            p.setBrush(theme.qcolor("accent"))
-            p.drawRoundedRect(rect, 12, 12)
+            p.setBrush(theme.qcolor("chip_on"))
+            p.drawRoundedRect(rect, 6, 6)
         p.setFont(f)
-        p.setPen(theme.qcolor("accent_text" if counted else "text2"))
+        p.setPen(theme.qcolor("text" if counted else "text3"))
         p.drawText(rect, Qt.AlignmentFlag.AlignCenter, text)
         return w
 
@@ -237,8 +240,8 @@ class NavItem(QAbstractButton):
         if h > 0.01 and on < 0.99:
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(theme.qcolor("subtle_hover", int(255 * h * (1 - on))))
-            p.drawRoundedRect(r, 10, 10)
-        size = 24
+            p.drawRoundedRect(r, 6, 6)
+        size = 22
         if self.collapsed:
             tile = QRectF((r.width() - size) / 2, (r.height() - size) / 2, size, size)
         else:
@@ -259,10 +262,10 @@ class NavItem(QAbstractButton):
                 badge = QRectF(bx, max(tile.top() - 9, r.top()), w, 16)
                 self.badge_rect = badge
                 p.setPen(QPen(theme.qcolor("sidebar"), 2))
-                p.setBrush(theme.qcolor("accent"))
+                p.setBrush(theme.qcolor("stroke_strong"))
                 p.drawRoundedRect(badge, 8, 8)
                 p.setFont(f)
-                p.setPen(theme.qcolor("accent_text"))
+                p.setPen(theme.qcolor("text"))
                 p.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
         else:
             used = self._pill(p, r.left() + 10 if rtl else r.right() - 10, r.center().y(), rtl)
@@ -274,6 +277,7 @@ class NavItem(QAbstractButton):
                 used = 14
             f = _font(self.font(), 11.5, QFont.Weight.Medium if on > 0.5 else QFont.Weight.Normal)
             p.setFont(f)
+            # idle items a notch dimmer than the page text: the menu recedes once you have arrived
             p.setPen(mix(theme.qcolor("text2"), theme.qcolor("text"), max(h, on)))
             pad = used + (8 if used else 0)
             if rtl:
@@ -292,7 +296,7 @@ class NavItem(QAbstractButton):
         if self.hasFocus() and self._kb_focus:
             p.setPen(QPen(theme.qcolor("focus"), 2))
             p.setBrush(Qt.BrushStyle.NoBrush)
-            p.drawRoundedRect(r.adjusted(2, 2, -2, -2), 10, 10)
+            p.drawRoundedRect(r.adjusted(2, 2, -2, -2), 6, 6)
         p.end()
 
 
@@ -329,7 +333,7 @@ class NavIndicator(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(theme.qcolor("nav_selected"))
-        p.drawRoundedRect(QRectF(self.rect()), 10, 10)
+        p.drawRoundedRect(QRectF(self.rect()), 6, 6)
         p.end()
 
 
@@ -389,11 +393,11 @@ class Sidebar(QWidget):
         self.expanded_width = SIDEBAR_EXPANDED
         self.collapsed_width = SIDEBAR_COLLAPSED
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(16, 26, 16, 18)
+        lay.setContentsMargins(14, 20, 14, 16)
         lay.setSpacing(4)
 
         brand = QHBoxLayout()
-        brand.setContentsMargins(10, 0, 0, 20)
+        brand.setContentsMargins(10, 0, 0, 16)
         brand.setSpacing(10)
         self.logo = BrandMark(24)
         self.logo.setToolTip(tr("nav.toggle"))

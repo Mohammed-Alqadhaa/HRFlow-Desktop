@@ -215,7 +215,7 @@ class ClosingStage(QScrollArea):
             row_w = item.widget() if item is not None else None
             if row_w is not None:
                 rows.append(row_w)
-        motion.stagger_in(rows, 25)
+        motion.enter(rows)
 
     def _detail(self, chk: Any) -> str:
         p = chk.params

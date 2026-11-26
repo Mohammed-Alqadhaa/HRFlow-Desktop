@@ -3,7 +3,29 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
-## [Unreleased] - development version 1.3.0.dev1 (branch `feature/ux-calm-ledger`)
+## [Unreleased] - development version 1.3.0.dev2 (branch `feature/ux-calm-ledger`)
+
+### Reference-driven visual refinement (1.3.0.dev2)
+
+Studied Linear, the Windows (Fluent) design guidance, PowerToys, Plane and QFluentWidgets; see
+`docs/ux/REFERENCE_REFINEMENT.md`. No code, assets or fonts were copied and no dependency was added.
+
+- Warm, low-chroma greys; the sidebar a step quieter than the work area; hairlines (`line`) separate rows and
+  groups while control outlines (`stroke`) stay findable.
+- One accent, filled only on the main button and on selection marks; counts, filters and tags are neutral.
+  Accent text and icons use a lighter shade in the dark theme (contrast 7.4:1 instead of 3.3:1).
+- Type: body 16 px (Settings > Text size 115% gives the earlier 18 px), semibold titles, Fluent corners
+  (6 px controls, 8 px containers, 4 px tags), compact buttons and fields, air between icon and words.
+- Today: the page name instead of a greeting; jobs, cases and new work each one bordered group of rows.
+- Inbox: 40 px rows; the case facts as label / value pairs. Review: a colour dot before each source instead
+  of a coloured bar, quieter values, the "One at a time / List" switch on the stage tab row.
+- Settings: PowerToys-style headed groups of rows (name and description at the start, control at the end).
+- Status shown as an icon and a word, not a filled pill; flat cards (no shadow, gradient or tinted icon
+  tiles); flat chart bars.
+- Motion: no counting figures and no staggered cascades; new content arrives as one short fade.
+- Fixes: a button's icon follows it when it changes between primary and plain (it vanished in the light
+  theme); "300 MB" reads left to right in Arabic; "1 case" instead of "1 cases".
+- Removed: the greeting, the shadow and glow painting helpers, unused tokens and strings.
 
 ### Calm Ledger redesign and polish (1.3.0.dev1)
 

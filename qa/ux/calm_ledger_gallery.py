@@ -8,6 +8,7 @@ Run:  python qa/ux/calm_ledger_gallery.py en|ar [light] [small | s125 | s150]
       s125  = a 1920x1080 screen at Windows scaling 125 % (1536x864 logical, drawn at 1.25x)
       s150  = a 1920x1080 screen at Windows scaling 150 % (1280x720 logical, drawn at 1.5x)
 Screenshots -> docs/ux/evidence/calm_<lang>[_light][_small|_s125|_s150]_*.png
+      (HRFLOW_GALLERY_OUT and HRFLOW_GALLERY_TAG write a set elsewhere, e.g. a before/after pair)
 """
 
 from __future__ import annotations
@@ -49,11 +50,11 @@ SMALL = "small" in sys.argv[2:]
 SIZE = (1280, 720) if SMALL else (1500, 920)
 if SCALE:
     SIZE = (round(1920 / float(SCALE)), round(1080 / float(SCALE)))
-EVID = ROOT / "docs" / "ux" / "evidence"
+EVID = Path(os.environ.get("HRFLOW_GALLERY_OUT") or ROOT / "docs" / "ux" / "evidence")
 TMP = Path(tempfile.mkdtemp(prefix="hrflow-calm-data-"))
 SUFFIX = "_small" if SMALL else (f"_s{round(float(SCALE) * 100)}" if SCALE else "")
 PROBLEMS: list[str] = []
-TAG = f"calm_{LANG}{'_light' if THEME == 'light' else ''}{SUFFIX}"
+TAG = f"{os.environ.get('HRFLOW_GALLERY_TAG', 'calm')}_{LANG}{'_light' if THEME == 'light' else ''}{SUFFIX}"
 
 
 def settle(n: int = 40) -> None:

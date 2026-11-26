@@ -243,7 +243,7 @@ class DeliverablesStage(QScrollArea):
         self.show_packages()
         items = [self.rows.itemAt(i) for i in range(self.rows.count())]
         rows = [it.widget() for it in items if it is not None]
-        motion.stagger_in([w for w in rows if w is not None], 25)
+        motion.enter([w for w in rows if w is not None])
 
     def _detail(self, chk: Any) -> str:
         p = chk.params

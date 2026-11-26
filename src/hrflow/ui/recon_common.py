@@ -10,8 +10,9 @@ from hrflow.reconcile.schema import SourceSpec
 from hrflow.reconcile.service import ReconcileService
 from hrflow.ui.ops_common import OpsController
 
-# one tone per distinct value in a comparison (never "right" / "wrong" colours)
-VALUE_TONES = ("accent", "review", "teal", "warning", "violet")
+# one tone per distinct value in a comparison (never "right" / "wrong" colours); the first group in the
+# plain text colour, so a card shows colour only where its values part
+VALUE_TONES = ("text", "accent", "review", "teal", "warning")
 
 
 class ReconController(OpsController):
