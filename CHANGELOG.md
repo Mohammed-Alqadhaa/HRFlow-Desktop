@@ -3,7 +3,20 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
-## [Unreleased] - development version 1.3.0.dev2 (branch `feature/ux-calm-ledger`)
+## [Unreleased] - development version 1.3.0.dev3 (branch `feature/ux-calm-ledger`)
+
+### Interrupted motion and one main button (1.3.0.dev3)
+
+Fixes found with motion switched on (the default); each has a test that failed before the fix.
+
+- Saving or skipping a case while the glide to its reason was still moving no longer scrolls the next
+  case away from its name and values.
+- The sidebar marker stays on its item when the menu folds or the window resizes during its glide.
+- Reduced-motion and instant changes stop the animation already under way: a reset progress bar stays at
+  0, and a page shown again mid-entrance lands where its layout puts it.
+- Monthly closing Checks shows one main button: Run until the results are current, then the way on to
+  the review.
+- Test: an accepted closing correction keeps the reason given with its proposal.
 
 ### Reference-driven visual refinement (1.3.0.dev2)
 

@@ -314,6 +314,9 @@ class NavIndicator(QWidget):
 
     def glide_to(self, rect: QRect, color: QColor, animate: bool = True) -> None:
         if not animate or motion.reduced() or not self.isVisible() or self.geometry().isEmpty():
+            # a glide still under way would end on the item's old place (the menu folded or resized)
+            motion._keep(self, None, "_glide")
+            motion._keep(self, None, "_hue")
             self.setGeometry(rect)
             self.color = color
             self.show()

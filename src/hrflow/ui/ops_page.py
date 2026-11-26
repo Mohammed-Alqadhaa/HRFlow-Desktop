@@ -51,6 +51,7 @@ from hrflow.ui.components import (
     icon_button,
     label,
     page_header,
+    set_variant,
     toast,
 )
 from hrflow.ui.datefields import MonthField
@@ -424,6 +425,8 @@ class ChecksStage(QScrollArea):
         run = self.ctl.store.last_run(op.id, svc.task(op))
         current = run is not None and svc.run_is_current(op, run)
         self.stale.setText("" if run is None or current else tr("ops.chk.stale"))
+        # one main button: Run until there are current results, then the way on to the review
+        set_variant(self.run_btn, "ghost" if current else "primary")
         clear_layout(self.result_card.lay)
         self.result_card.lay.addWidget(label(tr("ops.chk.results"), "subtitle"))
         if run is None:
@@ -461,8 +464,12 @@ class ChecksStage(QScrollArea):
         grid.setColumnStretch(3, 1)  # words, counts and the tag stay together
         self.result_card.lay.addLayout(grid)
         go = button(
-            tr("ops.go.resolve"), "primary", "chevron_right", on_click=lambda: self.open_stage.emit("resolve")
+            tr("ops.go.resolve"),
+            "primary" if current else "ghost",
+            "chevron_right",
+            on_click=lambda: self.open_stage.emit("resolve"),
         )
+        go.setProperty("resolve_go", True)
         self.result_card.lay.addWidget(go, 0, Qt.AlignmentFlag.AlignLeft)
 
     def run(self) -> None:

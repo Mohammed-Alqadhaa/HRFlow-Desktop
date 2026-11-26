@@ -6,7 +6,7 @@
 ; The build script passes the application version (/DAppVersion=...) read from src\hrflow\__init__.py;
 ; the value below is used only when the script is compiled by hand and is kept equal by a test.
 #ifndef AppVersion
-  #define AppVersion "1.3.0.dev2"
+  #define AppVersion "1.3.0.dev3"
 #endif
 ; Windows file properties accept numbers only (1.3.0), so a development or release-candidate
 ; suffix lives in AppVersion and in the file name, not here.

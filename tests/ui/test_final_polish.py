@@ -201,6 +201,23 @@ def test_exports_keep_the_proposal_reason_and_the_review_words(tmp_path) -> None
     assert tr(f"focus.state.{CaseState.CONFIRMED}") == "Decided"
 
 
+def test_an_accepted_closing_correction_keeps_the_proposal_reason(tmp_path) -> None:
+    # the comparison test data has no proposal to accept, so the closing path pins the shared rule
+    from hrflow.operations import cases as C
+    from hrflow.operations.closing import _last_reason
+    from tests.operations.helpers import case_of
+    from tests.operations.test_payroll_operation import _ready_operation
+
+    svc, op, _ds = _ready_operation(tmp_path)
+    bad = case_of(svc, op, "PAYROLL_INVALID_AMOUNT", "E004")
+    bad = C.decide(
+        svc.store, bad.id, Action.PROPOSE, bad.version, "letter O typed for zero", "QA", value="1750.00"
+    )
+    bad = C.decide(svc.store, bad.id, Action.ACCEPT, bad.version, "", "QA")
+    reason, by, _at = _last_reason(svc.store.decisions(bad.id))
+    assert (reason, by) == ("letter O typed for zero", "QA")
+
+
 def test_no_message_says_s_in_brackets() -> None:
     left = [k for k, v in {**UI, **FINDINGS}.items() if "(s)" in v[0]]
     assert left == []

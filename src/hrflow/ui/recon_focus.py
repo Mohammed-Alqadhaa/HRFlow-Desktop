@@ -177,6 +177,7 @@ class FocusCase(ReconCaseDetails):
     def _to_top(self) -> None:
         # a new case starts at its name, its critical tag and its values; it never opens where the
         # previous one was scrolled to (that hid the values the decision is about)
+        motion.stop_scroll(self)  # a glide to the last case's reason would carry the new one down
         bar = self.verticalScrollBar()
         bar.setValue(0)
         QTimer.singleShot(0, self, lambda: bar.setValue(0))
@@ -359,6 +360,7 @@ class FocusCase(ReconCaseDetails):
         self.lay.addWidget(self.details_box)
         self.lay.addStretch(1)
         if keep:
+            motion.stop_scroll(self)
             bar = self.verticalScrollBar()
             QTimer.singleShot(0, self, lambda: bar.setValue(position))
         else:

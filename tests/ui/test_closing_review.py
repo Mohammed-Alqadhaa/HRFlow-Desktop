@@ -70,6 +70,25 @@ def test_checks_tags_are_tags_not_bars(qtbot, tmp_path, monkeypatch) -> None:
     w.close()
 
 
+def test_checks_have_one_main_button(qtbot, tmp_path, monkeypatch) -> None:
+    w, page, _store = _closing(qtbot, tmp_path, monkeypatch)
+    QApplication.processEvents()
+
+    def primary() -> list[str]:
+        buttons = page.checks.findChildren(QPushButton)
+        return [
+            b.text() for b in buttons if b.property("variant") == "primary" and b.isVisibleTo(page.checks)
+        ]
+
+    # after a current run the way on is to the review; Run again is a plain button
+    assert primary() == [tr("ops.go.resolve")]
+    page.ctl.service.run_is_current = lambda *a, **k: False  # an input changed after the run
+    page.checks.refresh()
+    QApplication.processEvents()
+    assert primary() == [tr("ops.chk.run")]
+    w.close()
+
+
 def test_resolution_center_puts_the_decision_first_and_names_people(qtbot, tmp_path, monkeypatch) -> None:
     from tests.ui.test_operations_ui import _select
 

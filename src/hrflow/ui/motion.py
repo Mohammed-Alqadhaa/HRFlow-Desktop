@@ -37,8 +37,11 @@ def reduced() -> bool:
     return _reduce
 
 
-def _keep(owner: QObject, anim: QObject, key: str) -> None:
-    """Stop a previous animation of the same kind and keep a reference to the new one."""
+def _keep(owner: QObject, anim: QObject | None, key: str) -> None:
+    """Stop a previous animation of the same kind and keep a reference to the new one.
+
+    Called with ``None`` when the new state is applied at once (reduced motion), so an
+    animation already under way cannot overwrite it on its next frame."""
     old = getattr(owner, key, None)
     if old is not None:
         with contextlib.suppress(RuntimeError):  # already finished and deleted
@@ -58,6 +61,7 @@ def tween(
 ) -> QVariantAnimation | None:
     """Animate a value from ``start`` to ``end`` calling ``on_value`` on every frame."""
     if _reduce or ms <= 0:
+        _keep(owner, None, key)
         on_value(end)
         if on_done:
             on_done()
@@ -89,6 +93,7 @@ def animate_width(
 def fade_in(widget: QWidget, ms: int = NORMAL) -> None:
     """Fade a widget in; the opacity effect is removed afterwards (no lasting render cost)."""
     if _reduce:
+        _keep(widget, None, "_hrflow_fade")
         widget.setGraphicsEffect(None)  # type: ignore[arg-type]
         return
     effect = QGraphicsOpacityEffect(widget)
@@ -111,6 +116,8 @@ def fade_in(widget: QWidget, ms: int = NORMAL) -> None:
 
 def fade_out(widget: QWidget, ms: int = NORMAL, on_done: Callable[[], None] | None = None) -> None:
     if _reduce:
+        _keep(widget, None, "_hrflow_fade")
+        widget.setGraphicsEffect(None)  # type: ignore[arg-type]
         widget.hide()
         if on_done:
             on_done()
@@ -139,6 +146,7 @@ def scroll_to(area: Any, value: int, ms: int = SLOW) -> None:
     bar = area.verticalScrollBar()
     end = max(bar.minimum(), min(int(value), bar.maximum()))
     if end == bar.value():
+        stop_scroll(area)  # already there: a glide still under way would carry it off
         return
     tween(bar, bar.value(), end, ms, lambda v: bar.setValue(int(v)), key="_hrflow_scroll")
 
@@ -155,6 +163,7 @@ def progress_to(bar: QWidget, value: int, ms: int = FAST) -> None:
     """Smoothly move a QProgressBar to ``value`` (0-100)."""
     current = bar.value()  # type: ignore[attr-defined]
     if value < current or _reduce:
+        _keep(bar, None, "_hrflow_progress")  # a reset must not be pushed back up by the last tween
         bar.setValue(value)  # type: ignore[attr-defined]
         return
     tween(bar, current, value, ms, lambda v: bar.setValue(int(v)), key="_hrflow_progress")  # type: ignore[attr-defined]
@@ -166,6 +175,7 @@ ENTRANCE = 250  # page content arriving (Fluent's ControlNormalAnimationDuration
 def slide_fade_in(widget: QWidget, delay: int = 0, dy: int = 6, ms: int = ENTRANCE) -> None:
     """Fade a widget in while it rises ``dy`` px into place (after an optional delay)."""
     if _reduce:
+        _settle(widget)
         widget.setGraphicsEffect(None)  # type: ignore[arg-type]
         return
     effect = QGraphicsOpacityEffect(widget)
@@ -174,7 +184,9 @@ def slide_fade_in(widget: QWidget, delay: int = 0, dy: int = 6, ms: int = ENTRAN
 
     def start() -> None:
         with contextlib.suppress(RuntimeError):  # widget deleted before the delay elapsed
+            _settle(widget)  # an entrance cut short would otherwise leave its offset as "in place"
             final = widget.pos()
+            widget._hrflow_enter_to = final  # type: ignore[attr-defined]
             group = QParallelAnimationGroup(widget)
             fade = QPropertyAnimation(effect, b"opacity")
             fade.setStartValue(0.0)
@@ -192,6 +204,7 @@ def slide_fade_in(widget: QWidget, delay: int = 0, dy: int = 6, ms: int = ENTRAN
 
             def done() -> None:
                 with contextlib.suppress(RuntimeError):
+                    widget._hrflow_enter_to = None  # type: ignore[attr-defined]
                     if widget.graphicsEffect() is effect:
                         widget.setGraphicsEffect(None)  # type: ignore[arg-type]
                     parent = widget.parentWidget()
@@ -207,6 +220,15 @@ def slide_fade_in(widget: QWidget, delay: int = 0, dy: int = 6, ms: int = ENTRAN
         QTimer.singleShot(delay, widget, start)
     else:
         start()
+
+
+def _settle(widget: QWidget) -> None:
+    """Stop an entrance under way and put the widget back where it was rising to."""
+    _keep(widget, None, "_hrflow_enter")
+    final = getattr(widget, "_hrflow_enter_to", None)
+    if final is not None:
+        widget._hrflow_enter_to = None  # type: ignore[attr-defined]
+        widget.move(final)
 
 
 def enter(widgets: list[QWidget], dy: int = 6) -> None:
