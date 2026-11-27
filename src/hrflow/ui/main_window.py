@@ -808,6 +808,7 @@ class MainWindow(QMainWindow):
                 self.operations.ctl.cancel()
             if self.reconcile.ctl is not None:
                 self.reconcile.ctl.cancel()
+        self.inbox.shutdown()
         self.reconcile.detach()
         self.operations.close_store()
         event.accept()

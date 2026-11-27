@@ -462,6 +462,10 @@ class InboxPage(QWidget):
     def _pick_queue(self, op_id: str | None) -> None:
         self.operation.setCurrentIndex(max(self.operation.findData(op_id), 0))
 
+    def shutdown(self) -> None:
+        """The window is closing: a search typed in the last 220 ms must not reload from a closed store."""
+        self._timer.stop()
+
     # ------------------------------------------------------------------ data
     def reload(self) -> None:
         store = self.store()

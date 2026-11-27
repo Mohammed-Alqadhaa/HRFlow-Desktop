@@ -94,6 +94,18 @@ def test_names_are_kept_shown_searched_and_forgotten(qtbot, tmp_path, monkeypatc
     w.close()
 
 
+def test_search_typed_just_before_closing_is_dropped(qtbot, tmp_path, monkeypatch) -> None:
+    # CI run 46036092407: the 220 ms search delay fired after the window had closed the store
+    w, _page, _ctl = _matched(qtbot, tmp_path, monkeypatch)
+    w.navigate("inbox")
+    QApplication.processEvents()
+    w.inbox.search.setText("Omar")
+    assert w.inbox._timer.isActive()
+    w.close()
+    assert not w.inbox._timer.isActive()
+    qtbot.wait(400)  # longer than the delay: an exception here fails the test
+
+
 def test_back_to_the_inbox_after_opening_a_case(qtbot, tmp_path, monkeypatch) -> None:
     w, _page, _ctl = _matched(qtbot, tmp_path, monkeypatch)
     w.navigate("inbox")
