@@ -162,8 +162,9 @@ opaquely, the still layers are cached and the frame clock is paced by the measur
 - Synthetic mouse moves are not delivered to a window that was never activated, so hover in the real
   window was not exercised by the script; hover, pin and Escape are covered by the automated tests and
   the click/Escape path was exercised in the real window.
-- One isolated 378 ms pause was seen once at 125 % (likely a garbage collection pass of the GUI-thread
-  collector); it did not repeat in later runs.
+- One isolated 378 ms pause was seen once in the Arabic 125 % run (likely a garbage collection pass of the
+  GUI-thread collector); the later English runs did not show it, and the Arabic run was not repeated after
+  the final slow-frame change.
 - Screen-reader output was not checked (accessible names were: no visible button without one).
 - The check ran on the development PC only; other GPUs, drivers and scaling factors were not measured.
 - The prototype keeps evolving with Astra; later revisions need the same comparison.
