@@ -36,9 +36,11 @@ from hrflow.operations import cases as C
 from hrflow.operations.model import Action, Case, CaseState, Correction
 from hrflow.operations.store import StaleVersionError
 from hrflow.reconcile.package import action_label, case_values, conclusion_label, field_label, values_text
+from hrflow.reconcile.schema import norm_text
 from hrflow.reconcile.service import field_kind
 from hrflow.ui import motion, theme
 from hrflow.ui.components import Card, Expander, FieldMessage, Segmented, StatusChip, button, label, toast
+from hrflow.ui.decision import DecisionPreview, Seal, Source, seal_box
 from hrflow.ui.guards import RingRadio
 from hrflow.ui.ops_common import clear_layout, error_text
 from hrflow.ui.ops_resolve import VALUE_ERRORS
@@ -190,6 +192,10 @@ class FocusCase(ReconCaseDetails):
         clear_layout(self.lay)
         self.case = None
         self.options = []
+        self._sealed: str | None = None
+        self.preview: DecisionPreview | None = None
+        self._preview_roles: list[str] = []
+        self.seal: Seal | None = None
         self.cards = {}
         done = sized(label(tr("focus.all_done"), "title", wrap=True), 16, True)
         done.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -367,14 +373,39 @@ class FocusCase(ReconCaseDetails):
                 il.addWidget(d, 1)
                 self.lay.addWidget(impact)
 
+        self.preview = None
+        self._preview_roles = []
+        values = case.params.get("values") if isinstance(case.params.get("values"), dict) else None
+        if lines and case.code in VALUE_CODES and values:
+            roles = [line[0] for line in lines if line[0] in specs]
+            if len(roles) >= 2:
+                self.preview = DecisionPreview(self._preview_evidence)
+                self.preview.setProperty("focus_preview", True)
+                self._preview_roles = roles
+                written = {line[0]: line[3] for line in lines}
+                self.preview.set_sources(
+                    [Source(r, specs[r].name, source_tone(r), written.get(r, "")) for r in roles]
+                )
+                self.lay.addWidget(self.preview)
+
         self.lay = right
         try:
             rh = label(tr("focus.decision_head"))
             rh.setFont(theme.ui_font(20, QFont.Weight.DemiBold))
-            right.addWidget(rh)
+            head_row = QHBoxLayout()
+            head_row.setSpacing(9)
+            if self._sealed == case.id:
+                # decisionSeal: only after the store recorded the decision for this very case
+                self.seal = Seal(32)
+                head_row.addWidget(self.seal, 0, Qt.AlignmentFlag.AlignVCenter)
+                seal_box(self.decision_box)
+            self._sealed = None
+            head_row.addWidget(rh, 1)
+            right.addLayout(head_row)
             self._question(case, specs)
         finally:
             self.lay = left
+        self._preview_state(case)
         if not self.options and case.state != CaseState.CLOSED:
             self.decision_box.hide()
 
@@ -444,6 +475,82 @@ class FocusCase(ReconCaseDetails):
         else:
             self._to_top()
             motion.fade_in(self.host, motion.FAST)
+
+    # ------------------------------------------------------------------ decision preview
+    def _group(self, case: Case, text: str) -> str:
+        """The comparison key of a value (amounts by number, text by its normal form), as _lines does."""
+        if field_kind(case.column) == "amount":
+            d = parse_decimal(text)
+            return str(d.normalize()) if d is not None else text
+        return norm_text(text) or ""
+
+    def _preview_choice(self) -> None:
+        """The answer picked (or the value typed) redirects the woven paths to the value it carries."""
+        pv, case = getattr(self, "preview", None), self.case
+        if pv is None or case is None or case.state == CaseState.PROPOSED or case.resolved:
+            return
+        o = self.chosen()
+        roles = self._preview_roles
+        if o is None:
+            pv.choose(set())
+            return
+        key = str(o["key"])
+        if key.startswith("right:"):
+            role = key.split(":", 1)[1]
+            pv.choose({roles.index(role)} if role in roles else set())
+        elif key.startswith("change:") and o.get("field") is not None:
+            typed = o["field"].text()
+            target = key.split(":", 1)[1]
+            g = self._group(case, typed)
+            same = {
+                j for j, s in enumerate(pv.sources) if s.role != target and self._group(case, s.value) == g
+            }
+            if same:
+                pv.choose(same)
+            else:
+                pv.choose(set(), typed or "—", tr("decision.typed"))
+        else:
+            pv.choose(set(), tr("decision.no_source"), "")
+
+    def _preview_state(self, case: Case) -> None:
+        """A recorded proposal or decision shows the value it carries, marked as recorded."""
+        pv = getattr(self, "preview", None)
+        if pv is None:
+            return
+        if case.state != CaseState.PROPOSED and not case.resolved:
+            pv.set_state("pending")  # undecided: the preview follows the answer the reviewer picks
+            return
+        state = "proposed" if case.state == CaseState.PROPOSED else "recorded"
+        pv.set_state(state)
+        carried = case.proposed_value
+        if carried not in (None, ""):
+            g = self._group(case, str(carried))
+            same = {j for j, s in enumerate(pv.sources) if self._group(case, s.value) == g}
+            if same:
+                pv.choose(same)
+            else:
+                pv.choose(set(), str(carried), tr("decision.typed"))
+
+    def _preview_evidence(self, j: int) -> Any:
+        from hrflow.ui import probe
+
+        pv, case = getattr(self, "preview", None), self.case
+        if pv is None or case is None or j >= len(pv.sources):
+            return None
+        src = pv.sources[j]
+        facts = [(tr("decision.ev.source"), src.name), (tr("decision.ev.value"), src.value or "—")]
+        if field_kind(case.column) == "amount" and len(pv.sources) == 2:
+            a, b = parse_decimal(pv.sources[j].value), parse_decimal(pv.sources[1 - j].value)
+            if a is not None and b is not None:
+                from hrflow.ui.plates import signed
+
+                facts.append((tr("decision.ev.difference"), f"{signed(a - b)} {tr('unit.sar')}"))
+        if pv.chosen:
+            word = tr("decision.ev.carried") if j in pv.chosen else tr("decision.ev.not_carried")
+        else:
+            word = tr("decision.ev.none")
+        facts.append((tr("decision.ev.state"), word))
+        return probe.Evidence(title=tr("decision.preview"), lead=src.value or "—", facts=facts)
 
     def _meaning(self, case: Case, column: str) -> str:
         """What the value is, in the user's words (under each value; review finding UX-06)."""
@@ -592,6 +699,7 @@ class FocusCase(ReconCaseDetails):
         self.reason_box = box
         self.lay.addWidget(box)
         self.chosen_changed.connect(self._reason_state)
+        self.chosen_changed.connect(self._preview_choice)
 
     def _card(self, o: dict[str, Any]) -> ChoiceCard:
         assert self.group is not None
@@ -600,6 +708,7 @@ class FocusCase(ReconCaseDetails):
         if o.get("ask_value"):
             o["field"] = card.add_value_field(o.get("value") or "", tr(f"recon.rev.value.{o['ask_value']}"))
             o["field"].returnPressed.connect(self.save)
+            o["field"].textChanged.connect(lambda _t: self._preview_choice())
         self.cards[o["key"]] = card
         return card
 
@@ -895,7 +1004,17 @@ class FocusCase(ReconCaseDetails):
         note = tr("focus.saved", state=tr(f"focus.state.{after.state}"))
         if after.code == "RECON_IDENTITY_CONFLICT" and after.state == CaseState.ACCEPTED:
             note = tr("recon.rev.rerun_needed")
-        toast(self, note, "success")
+        self._sealed = case.id  # recorded: the store returned the new version
+        notice = toast(self, note, "success")
+        if notice is not None and after.state != CaseState.PROPOSED:
+            # the review moves on to the next case: the seal draws in the notice that says it was saved
+            lay = notice.layout()
+            item = lay.itemAt(0) if lay is not None and lay.count() else None
+            first = item.widget() if item is not None else None
+            if first is not None:
+                first.hide()
+            if lay is not None:
+                lay.insertWidget(0, Seal(24))  # type: ignore[attr-defined]
         self.decided.emit(case.id)
         return True
 

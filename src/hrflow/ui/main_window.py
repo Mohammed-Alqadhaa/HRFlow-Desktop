@@ -342,7 +342,19 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         cl.addWidget(self.stack)
         h.addWidget(self.content, 1)
-        self.setCentralWidget(root)
+        # the bottom details panel (evidence contract): layout-owned, so the work area shrinks above it
+        shell = QWidget()
+        shell.setObjectName("AppShell")
+        sl = QVBoxLayout(shell)
+        sl.setContentsMargins(0, 0, 0, 0)
+        sl.setSpacing(0)
+        sl.addWidget(root, 1)
+        from hrflow.ui.probe import CONTROLLER, EvidenceDock
+
+        self.evidence_dock = EvidenceDock()
+        self.evidence_dock.close_btn.clicked.connect(CONTROLLER.dismiss)
+        sl.addWidget(self.evidence_dock)
+        self.setCentralWidget(shell)
 
         self.pages: dict[str, QWidget] = {}
         self.task_panels: dict[str, TaskPanel] = {}

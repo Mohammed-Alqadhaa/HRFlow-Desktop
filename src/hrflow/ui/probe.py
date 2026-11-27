@@ -1,8 +1,15 @@
 """Contextual evidence popovers (the prototype's ``#selEvidence``).
 
 Hovering a meaningful element (a thread, a value, a table row, a closing step) shows a compact
-popover; clicking or Enter pins it, Escape or a click elsewhere closes it. It sits below its anchor,
-flips above when there is no room, and never leaves the window.
+popover: the lead value and the first two facts. Clicking or Enter pins the full record (all facts,
+the labelled suggestion, the action); Escape or a click elsewhere closes it and gives the focus back.
+
+Placement follows the design handoff's evidence contract: below, above, leading and trailing are tried
+with a 10 px gutter, and a place is refused if it would cover the anchor or anything protected (tables,
+values, headings, warnings, navigation, controls, charts). When no place is safe, a pinned record goes
+to the bottom details panel the window owns (at most 34 % of its height, scrolling inside), so the work
+area above shrinks instead of being covered. A hover summary never moves the layout: with no safe place
+it takes the place that covers the least, never the anchor.
 
 What it says is an ``Evidence`` built by the screen from real results: facts are facts (labelled
 values from the engine), and a suggested next step is shown apart and labelled as a suggestion. No
@@ -23,17 +30,24 @@ from PySide6.QtCore import (
     QPropertyAnimation,
     QRect,
     QRectF,
+    QSize,
     Qt,
     QTimer,
 )
 from PySide6.QtGui import QFont, QKeyEvent
 from PySide6.QtWidgets import (
+    QAbstractButton,
+    QAbstractItemView,
+    QAbstractSpinBox,
     QApplication,
+    QComboBox,
     QFrame,
     QGraphicsOpacityEffect,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -109,6 +123,8 @@ class EvidencePopover(QFrame):
         )
 
     def fill(self, ev: Evidence, pinned: bool) -> None:
+        if not pinned:  # hover: the lead value and the first two facts only
+            ev = Evidence(ev.title, ev.lead, ev.facts[:2], "", None, ev.lead_tone)
         self.restyle()
         self.title.setText(ev.title)
         self.close_btn.setVisible(pinned)
@@ -175,6 +191,160 @@ class EvidencePopover(QFrame):
         self._anim = a
 
 
+PROTECTED_ROLES = {"h1", "record", "stat", "serif", "deskh2", "section", "subtitle"}
+PROTECTED_PROPS = ("protect", "focus_value_text", "plate_value", "decision_value", "focus_decision_box")
+GAP = 10
+
+
+def protected_rects(host: QWidget, skip: tuple[QWidget, ...]) -> list[QRect]:
+    """What a popover must not cover, in ``host`` coordinates (the handoff's protected list)."""
+    out: list[QRect] = []
+    from hrflow.ui.weave import Weave
+
+    for w in host.findChildren(QWidget):
+        if any(w is s or s.isAncestorOf(w) for s in skip if s is not None):
+            continue
+        hit = isinstance(
+            w, QAbstractItemView | QAbstractButton | QLineEdit | QComboBox | QAbstractSpinBox | Weave
+        )
+        if not hit and isinstance(w, QLabel):
+            hit = w.property("role") in PROTECTED_ROLES
+        if not hit:
+            hit = any(bool(w.property(k)) for k in PROTECTED_PROPS)
+        if not hit or not w.isVisible():
+            continue
+        vr = w.visibleRegion().boundingRect()
+        if vr.isEmpty():
+            continue
+        out.append(QRect(w.mapTo(host, vr.topLeft()), vr.size()))
+    return out
+
+
+def place(
+    anchor: QRect, size: QSize, area: QRect, guarded: list[QRect], rtl: bool
+) -> tuple[QPoint | None, QPoint]:
+    """(a safe position or None, the least-covering fallback): below, above, leading, trailing."""
+    w, h = size.width(), size.height()
+    x = anchor.right() - w + 1 if rtl else anchor.left()  # QRect.right() is inclusive
+    lead_x = anchor.right() + GAP if rtl else anchor.left() - GAP - w
+    trail_x = anchor.left() - GAP - w if rtl else anchor.right() + GAP
+    cands = [
+        QPoint(x, anchor.bottom() + GAP),
+        QPoint(x, anchor.top() - GAP - h),
+        QPoint(lead_x, anchor.top()),
+        QPoint(trail_x, anchor.top()),
+    ]
+    best: tuple[int, QPoint] | None = None
+    for c in cands:
+        left = max(area.left() + GAP, min(area.right() - w - GAP, c.x()))
+        r = QRect(left, c.y(), w, h)
+        if r.top() < area.top() + GAP or r.bottom() > area.bottom() - GAP:
+            continue
+        if r.adjusted(-3, -3, 3, 3).intersects(anchor):
+            continue
+        cover = sum(
+            (r.adjusted(-3, -3, 3, 3) & g).width() * (r.adjusted(-3, -3, 3, 3) & g).height() for g in guarded
+        )
+        if cover == 0:
+            return QPoint(left, c.y()), QPoint(left, c.y())
+        if best is None or cover < best[0]:
+            best = (cover, QPoint(left, c.y()))
+    if best is not None:
+        return None, best[1]
+    y = max(area.top() + GAP, min(area.bottom() - h - GAP, anchor.bottom() + GAP))
+    return None, QPoint(max(area.left() + GAP, min(area.right() - w - GAP, x)), y)
+
+
+class EvidenceDock(QFrame):
+    """The bottom details panel: a pinned record with no safe place near its anchor (handoff dock)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setObjectName("EvidenceDock")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        self.area = QScrollArea()
+        self.area.setWidgetResizable(True)
+        self.area.setFrameShape(QFrame.Shape.NoFrame)
+        self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        outer.addWidget(self.area)
+        host = QWidget()
+        self.area.setWidget(host)
+        lay = QVBoxLayout(host)
+        lay.setContentsMargins(24, 10, 16, 12)
+        lay.setSpacing(4)
+        top = QHBoxLayout()
+        self.title = QLabel()
+        self.title.setProperty("role", "small")
+        top.addWidget(self.title, 1)
+        self.close_btn = QPushButton("×")
+        self.close_btn.setProperty("variant", "quiet")
+        self.close_btn.setFixedWidth(28)
+        self.close_btn.setAccessibleName(tr("probe.close"))
+        top.addWidget(self.close_btn)
+        lay.addLayout(top)
+        from hrflow.ui.components import FlowLayout
+
+        self.body_host = QWidget()
+        self.body = FlowLayout(self.body_host, spacing=24)
+        lay.addWidget(self.body_host)
+        self.action = QPushButton()
+        self.action.setProperty("variant", "link")
+        lay.addWidget(self.action, 0, Qt.AlignmentFlag.AlignLeading)
+        self._action_fn: Callable[[], None] | None = None
+        self.action.clicked.connect(self._run)
+        self.hide()
+
+    def fill(self, ev: Evidence) -> None:
+        t = theme.TOKENS[theme.current()]
+        self.setStyleSheet(
+            f"QFrame#EvidenceDock {{ background: {t['surface']}; border: none; border-top: 2px solid {t['key']}; }}"
+        )
+        self.title.setText(ev.title)
+        while self.body.count():
+            item = self.body.takeAt(0)
+            w = item.widget() if item is not None else None
+            if w is not None:
+                w.hide()
+                w.setParent(None)
+                w.deleteLater()
+
+        def add(text: str, role: str | None = None, font: QFont | None = None, tone: str = "") -> None:
+            lab = QLabel(text)
+            lab.setParent(self.body_host)
+            if role:
+                lab.setProperty("role", role)
+            if font is not None:
+                lab.setFont(font)
+            if tone:
+                lab.setStyleSheet(f"color: {theme.color(tone)};")
+            lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            self.body.addWidget(lab)
+            lab.show()
+
+        add(ev.lead, font=theme.ui_font(16 * 1.23, QFont.Weight.DemiBold), tone=ev.lead_tone)
+        for k, v in ev.facts:
+            add(f"{k}  <b>{v}</b>" if v else k, "caption")
+        if ev.suggestion:
+            add(f"{tr('probe.suggestion')}: {ev.suggestion}", "caption")
+        self._action_fn = ev.action[1] if ev.action else None
+        self.action.setVisible(ev.action is not None)
+        if ev.action:
+            self.action.setText(ev.action[0])
+        self.setAccessibleName(ev.title)
+        self.setAccessibleDescription(ev.lead)
+        win = self.window()
+        if win is not None:
+            self.setMaximumHeight(max(90, int(win.height() * 0.34)))
+
+    def _run(self) -> None:
+        fn = self._action_fn
+        CONTROLLER.dismiss()
+        if fn:
+            fn()
+
+
 class ProbeController(QObject):
     """One popover per window; anchors are widgets plus a rectangle inside them."""
 
@@ -189,6 +359,17 @@ class ProbeController(QObject):
         self._timer.setInterval(170)
         self._timer.timeout.connect(self.hide)
         self._app_filter = False
+        self.docked = False
+        self._ev: Evidence | None = None
+
+    def dock(self) -> EvidenceDock | None:
+        anchor = self.anchor
+        try:
+            host = anchor.window() if anchor is not None else None
+        except RuntimeError:
+            return None
+        found = host.findChild(EvidenceDock) if host is not None else None
+        return found if isinstance(found, EvidenceDock) else None
 
     def _live(self) -> EvidencePopover | None:
         """The popover, or None when its window was closed and Qt deleted it underneath us."""
@@ -232,14 +413,17 @@ class ProbeController(QObject):
         self._timer.stop()
         pop = self._ensure(anchor)
         fresh = pop.isHidden() or anchor is not self.anchor
+        if anchor is not self.anchor:
+            self._undock()
         self.anchor = anchor
         self.anchor_rect = rect if rect is not None else QRectF(anchor.rect())
         self.pinned = pin or (self.pinned and anchor is self.anchor)
+        self._ev = ev
         pop.fill(ev, self.pinned)
         pop.show()
         pop.raise_()
         self.position()
-        if fresh:
+        if fresh and not self.docked:
             pop.enter()
         # only while pinned: an application-wide filter slows every event, so it is never permanent
         if self.pinned and not self._app_filter:
@@ -261,16 +445,48 @@ class ProbeController(QObject):
         except RuntimeError:
             self.hide()
             return
-        gap = 9
         pop.adjustSize()
-        w, h = pop.width(), pop.height()
-        x = a.right() - w if is_rtl() else a.left()
-        y = a.bottom() + gap
-        if y + h > host.height() - gap:
-            y = a.top() - h - gap
-        x = max(gap, min(host.width() - w - gap, x))
-        y = max(gap, min(host.height() - h - gap, y))
-        pop.move(QPoint(int(x), int(y)))
+        dock = self.dock()
+        area = host.rect()
+        if self.docked and dock is not None and dock.isVisible():
+            area = QRect(0, 0, host.width(), dock.mapTo(host, QPoint(0, 0)).y())
+        guarded = protected_rects(host, (pop, dock) if dock is not None else (pop,))
+        safe, fallback = place(a, pop.size(), area, guarded, is_rtl())
+        if safe is not None:
+            self._undock()
+            pop.move(safe)
+            return
+        if self.pinned and dock is not None and self._ev is not None:
+            # no safe place: the full record goes to the bottom details panel; the work area shrinks
+            pop.hide()
+            dock.fill(self._ev)
+            if not dock.isVisible():
+                dock.show()
+            self.docked = True
+            QTimer.singleShot(0, self._keep_anchor_visible)
+            return
+        pop.move(fallback)
+
+    def _undock(self) -> None:
+        if self.docked:
+            self.docked = False
+            dock = self.dock()
+            if dock is not None:
+                dock.hide()
+
+    def _keep_anchor_visible(self) -> None:
+        """The dock took the bottom of the window: scroll the anchor back into view if it is covered."""
+        a = self.anchor
+        if a is None:
+            return
+        try:
+            w = a.parentWidget()
+            while w is not None and not isinstance(w, QScrollArea):
+                w = w.parentWidget()
+            if isinstance(w, QScrollArea):
+                w.ensureWidgetVisible(a, 0, 24)
+        except RuntimeError:
+            return
 
     def schedule_hide(self) -> None:
         if not self.pinned:
@@ -283,7 +499,9 @@ class ProbeController(QObject):
         pop = self._live()
         if pop is not None:
             pop.hide()
+        self._undock()
         self.anchor = None
+        self._ev = None
 
     def dismiss(self) -> None:
         anchor = self.anchor
@@ -297,7 +515,8 @@ class ProbeController(QObject):
 
     def eventFilter(self, obj: QObject, e: QEvent) -> bool:
         pop = self._live()
-        if pop is None or pop.isHidden():
+        dock = self.dock() if self.docked else None
+        if pop is None or (pop.isHidden() and dock is None):
             return False
         et = e.type()
         if obj is pop:
@@ -306,10 +525,20 @@ class ProbeController(QObject):
             elif et == QEvent.Type.Leave:
                 self.schedule_hide()
             return False
+        if et == QEvent.Type.ShortcutOverride and isinstance(e, QKeyEvent) and e.key() == Qt.Key.Key_Escape:
+            # the window has Escape shortcuts of its own: open evidence claims the key first, so Escape
+            # closes the record (and only the record) instead of being taken as a shortcut
+            e.accept()
+            return True
         if et == QEvent.Type.KeyPress and isinstance(e, QKeyEvent) and e.key() == Qt.Key.Key_Escape:
             self.dismiss()
             return True
-        outside = isinstance(obj, QWidget) and not (pop.isAncestorOf(obj) or obj is pop or obj is self.anchor)
+        inside_dock = (
+            dock is not None and isinstance(obj, QWidget) and (obj is dock or dock.isAncestorOf(obj))
+        )
+        outside = isinstance(obj, QWidget) and not (
+            pop.isAncestorOf(obj) or obj is pop or obj is self.anchor or inside_dock
+        )
         if et == QEvent.Type.MouseButtonPress and self.pinned and outside:
             self.dismiss()
         if et in (QEvent.Type.Resize, QEvent.Type.Move) and obj is pop.parentWidget():
