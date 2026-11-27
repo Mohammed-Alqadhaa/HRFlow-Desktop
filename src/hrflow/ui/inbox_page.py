@@ -48,7 +48,7 @@ from hrflow.ui.components import (
     toast,
 )
 from hrflow.ui.guards import RingCheckBox
-from hrflow.ui.ledger import STATE_ROLE, SUB_ROLE, TONE_ROLE, RosterDelegate
+from hrflow.ui.ledger import HEAD_ROLE, STATE_ROLE, SUB_ROLE, TONE_ROLE, RosterDelegate
 from hrflow.ui.ops_resolve import STATE_TONE
 from hrflow.ui.page import Knot, PageFooter, PageHeader, month_label, page_margins
 from hrflow.ui.tables import DataTable
@@ -156,16 +156,51 @@ class InboxModel(QAbstractTableModel):
     def __init__(self) -> None:
         super().__init__()
         self.rows: list[dict[str, Any]] = []
+        # what the table shows, in order: a case (its index in rows) or a group heading (its words, kind)
+        self.display: list[int | tuple[str, str]] = []
         self.today = dt.date.today().isoformat()
 
     def set_rows(self, rows: list[dict[str, Any]]) -> None:
+        """Cases in the store's order; with more than one kind of job they are gathered under group
+        headings ("Payroll checks · 3"), each kind keeping the store's order inside its group."""
         self.beginResetModel()
-        self.rows = rows
+        kinds = list(dict.fromkeys(str(r["op_kind"]) for r in rows))
+        if len(kinds) > 1:
+            ordered: list[dict[str, Any]] = []
+            self.display = []
+            for k in kinds:
+                group = [r for r in rows if str(r["op_kind"]) == k]
+                self.display.append((tr("inbox.group", kind=tr(f"inbox.kind.{k}"), n=f"{len(group):,}"), k))
+                for r in group:
+                    self.display.append(len(ordered))
+                    ordered.append(r)
+            self.rows = ordered
+        else:
+            self.rows = rows
+            self.display = list(range(len(rows)))
         self.today = dt.date.today().isoformat()
         self.endResetModel()
 
+    def case_row(self, view_row: int) -> int | None:
+        """The case index of a table row (None for a group heading)."""
+        if 0 <= view_row < len(self.display):
+            d = self.display[view_row]
+            return d if isinstance(d, int) else None
+        return None
+
+    def view_row(self, case_index: int) -> int:
+        return next((i for i, d in enumerate(self.display) if d == case_index), 0)
+
+    def heads(self) -> list[int]:
+        return [i for i, d in enumerate(self.display) if not isinstance(d, int)]
+
+    def flags(self, index: QModelIndex | QPersistentModelIndex) -> Qt.ItemFlag:
+        if index.isValid() and self.case_row(index.row()) is None:
+            return Qt.ItemFlag.ItemIsEnabled  # a heading is read, never selected
+        return super().flags(index)
+
     def rowCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:  # noqa: B008
-        return 0 if parent.isValid() else len(self.rows)
+        return 0 if parent.isValid() else len(self.display)
 
     def columnCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:  # noqa: B008
         return 0 if parent.isValid() else len(COLS)
@@ -182,7 +217,19 @@ class InboxModel(QAbstractTableModel):
     ) -> Any:
         if not index.isValid():
             return None
-        r = self.rows[index.row()]
+        d = self.display[index.row()]
+        if not isinstance(d, int):
+            if role == HEAD_ROLE:
+                return True
+            if role == TONE_ROLE:
+                return KIND_TONE.get(d[1], "sec")
+            if (
+                role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.AccessibleTextRole)
+                and index.column() == 0
+            ):
+                return d[0]
+            return None
+        r = self.rows[d]
         col = COLS[index.column()]
         if role == SUB_ROLE and col == "employee":
             return r["employee_key"] or ""
@@ -495,6 +542,10 @@ class InboxPage(QWidget):
         )
         self._total = total
         self.model.set_rows(rows)
+        rows = self.model.rows  # grouped order when headings are shown
+        self.table.clearSpans()
+        for vr in self.model.heads():
+            self.table.setSpan(vr, 0, 1, len(COLS))
         self.table.setColumnHidden(COLS.index("operation"), len({r["operation_id"] for r in rows}) <= 1)
         self.table.fit_columns(sample=40, max_w=230)
         hdr = self.table.horizontalHeader()
@@ -514,13 +565,14 @@ class InboxPage(QWidget):
         self.export_btn.setEnabled(bool(rows))
         keep = next((i for i, r in enumerate(rows) if selected and r["id"] == selected[0]), 0)
         if rows:
-            self.table.selectRow(keep)
+            self.table.selectRow(self.model.view_row(keep))
         else:
             self._show_side(None)
 
     def _selected_rows(self) -> list[dict[str, Any]]:
         idx = sorted({i.row() for i in self.table.selectionModel().selectedRows()})
-        return [self.model.rows[i] for i in idx if i < len(self.model.rows)]
+        cases = [self.model.case_row(i) for i in idx]
+        return [self.model.rows[c] for c in cases if c is not None and c < len(self.model.rows)]
 
     def _selected_ids(self) -> list[str]:
         return [r["id"] for r in self._selected_rows()]

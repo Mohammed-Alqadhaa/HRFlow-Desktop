@@ -183,9 +183,33 @@ from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QStyleOptionViewItem 
 SUB_ROLE = Qt.ItemDataRole.UserRole + 41  # second line under a name (employee number, department)
 TONE_ROLE = Qt.ItemDataRole.UserRole + 42  # the employee's thread colour
 STATE_ROLE = Qt.ItemDataRole.UserRole + 43  # "open" | "done": the decision diamond
+HEAD_ROLE = Qt.ItemDataRole.UserRole + 44  # a group heading row spanning the table (.grouprow)
 
 
 class RosterDelegate(QStyledItemDelegate):
+    def _paint_head(self, p: QPainter, r: QRectF, index: QModelIndex | QPersistentModelIndex) -> None:
+        """A group heading: the band, a short rule in the group's colour, then its words."""
+        p.save()
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.fillRect(r, theme.qcolor("band"))
+        p.fillRect(QRectF(r.left(), r.bottom(), r.width(), 1), theme.qcolor("line"))
+        tone = index.data(TONE_ROLE) or "sec"
+        rtl = is_rtl()
+        x0 = r.right() - 12 - 20 if rtl else r.left() + 12
+        p.fillRect(QRectF(x0, r.center().y(), 20, 2), theme.qcolor(str(tone)))
+        f = theme.ui_font(13, QFont.Weight.DemiBold)
+        p.setFont(f)
+        p.setPen(theme.qcolor("text"))
+        text = str(index.data(Qt.ItemDataRole.DisplayRole) or "")
+        tr_ = (
+            QRectF(r.left() + 12, r.top(), r.width() - 12 - 20 - 22, r.height())
+            if rtl
+            else QRectF(x0 + 30, r.top(), r.width() - 54, r.height())
+        )
+        side = Qt.AlignmentFlag.AlignRight if rtl else Qt.AlignmentFlag.AlignLeft
+        p.drawText(tr_, Qt.AlignmentFlag.AlignAbsolute | side | Qt.AlignmentFlag.AlignVCenter, text)
+        p.restore()
+
     """Paints roster cells like the prototype: the current row with a surface fill and a 2 px key edge,
     hover wash, identity cells (keyline, semibold name, Consolas sub line) and decision diamonds."""
 
@@ -200,6 +224,9 @@ class RosterDelegate(QStyledItemDelegate):
         self, p: QPainter, opt: QStyleOptionViewItem, index: QModelIndex | QPersistentModelIndex
     ) -> None:
         r = QRectF(opt.rect)
+        if index.data(HEAD_ROLE):
+            self._paint_head(p, r, index)
+            return
         selected = bool(opt.state & QStyle.StateFlag.State_Selected)
         hover = bool(opt.state & QStyle.StateFlag.State_MouseOver)
         p.save()

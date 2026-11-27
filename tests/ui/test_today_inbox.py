@@ -11,7 +11,7 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QFrame, QMessageBox
 
-from hrflow.i18n import set_language
+from hrflow.i18n import set_language, tr
 from hrflow.operations.names import collect
 from hrflow.operations.store import OperationStore
 from hrflow.ui import motion
@@ -141,3 +141,29 @@ def test_today_lists_every_job_with_one_main_button(qtbot, tmp_path, monkeypatch
     assert len(primaries) == 1  # the header's next step; the job rows are plain
     assert w.dashboard.title_label.text() == w.dashboard.summary.op.name  # the job in hand names the page
     w.close()
+
+
+def test_inbox_groups_cases_by_kind_under_headings(qtbot) -> None:
+    from hrflow.ui.inbox_page import InboxModel
+    from hrflow.ui.ledger import HEAD_ROLE, TONE_ROLE
+
+    m = InboxModel()
+    rows = [
+        {"id": "p1", "op_kind": "payroll"},
+        {"id": "a1", "op_kind": "attendance"},
+        {"id": "p2", "op_kind": "payroll"},
+    ]
+    m.set_rows(rows)
+    # two kinds: a heading per kind, each kind keeping the store's order
+    assert [r["id"] for r in m.rows] == ["p1", "p2", "a1"]
+    assert m.heads() == [0, 3] and m.rowCount() == 5
+    head = m.index(0, 0)
+    assert m.data(head, HEAD_ROLE) is True and m.data(head, TONE_ROLE) == "iris"
+    assert m.data(head) == tr("inbox.group", kind=tr("inbox.kind.payroll"), n="2")
+    assert m.data(m.index(3, 0), TONE_ROLE) == "gold"
+    assert not (m.flags(head) & Qt.ItemFlag.ItemIsSelectable)  # a heading is never selected
+    assert m.case_row(0) is None and m.case_row(1) == 0 and m.case_row(4) == 2
+    assert m.view_row(2) == 4
+    # one kind: no headings, the rows as they came
+    m.set_rows([{"id": "p1", "op_kind": "payroll"}, {"id": "p2", "op_kind": "payroll"}])
+    assert m.heads() == [] and m.rowCount() == 2 and m.case_row(1) == 1

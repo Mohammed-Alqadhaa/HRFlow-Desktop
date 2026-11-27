@@ -442,3 +442,12 @@ UI_SELVEDGE.update(
 )
 
 UI_SELVEDGE.update({"export.rows_word": ("rows", "صفًا")})
+
+UI_SELVEDGE.update(
+    {
+        "inbox.group": ("{kind} · {n}", "{kind} · {n}"),
+        "inbox.kind.reconcile": ("Record comparisons", "مقارنات السجلات"),
+        "inbox.kind.payroll": ("Payroll checks", "فحوصات الرواتب"),
+        "inbox.kind.attendance": ("Attendance checks", "فحوصات الحضور"),
+    }
+)
