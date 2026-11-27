@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtGui import QFont as QFont
 from PySide6.QtWidgets import (
@@ -72,6 +72,20 @@ from hrflow.utils.settings import Settings
 log = logging.getLogger(__name__)
 SEV_KEYS = [Severity.ERROR, Severity.REVIEW, Severity.WARNING, Severity.INFO]
 STEPS = ["step.import", "step.configure", "step.run", "step.review", "step.export"]
+
+
+class _ResizeWatch(QObject):
+    """Calls ``fn`` (after layout settles) whenever ``widget`` is resized."""
+
+    def __init__(self, widget: QWidget, fn) -> None:
+        super().__init__(widget)
+        self.fn = fn
+        widget.installEventFilter(self)
+
+    def eventFilter(self, obj, e) -> bool:
+        if e.type() == QEvent.Type.Resize:
+            QTimer.singleShot(0, self, self.fn)  # dropped if the panel is gone by then
+        return False
 
 
 def marks_family_tone(task_id: str) -> str:
@@ -433,6 +447,7 @@ class TaskPanel(QWidget):
         self.proof_scroll.setWidget(centre)
         self.table_frame.setMinimumHeight(320)
         body.addWidget(self.proof_scroll, 73)
+        self._watch = _ResizeWatch(self.proof_scroll.viewport(), self._fit_toolbar)
 
         # ---- inspector
         self.inspector = Inspector()
@@ -1257,7 +1272,18 @@ class TaskPanel(QWidget):
         if compact != getattr(self, "_compact", None):
             self._compact = compact
             self.views.set_compact(compact)
-        two = centre < 720  # the one-row toolbar needs about 680 px
+        if hasattr(self, "proof_scroll") and self.proof_scroll.viewport().width() > 0:
+            centre = self.proof_scroll.viewport().width() - 28  # the table frame's own margins
+        parts = (
+            self.views,
+            self.source_combo,
+            self.output_combo,
+            self.search,
+            self.inspector_btn,
+            self.export_btn,
+        )
+        need = sum(w.sizeHint().width() for w in parts if not w.isHidden()) + 8 * len(parts) + 24
+        two = centre < need  # one row when everything fits whole, else search, inspector, export below
         if hasattr(self, "_bar_low") and two != self._two_rows:
             self._two_rows = two
             for w in (self.search, self.inspector_btn, self.export_btn):

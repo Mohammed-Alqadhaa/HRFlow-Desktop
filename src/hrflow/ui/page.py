@@ -167,7 +167,7 @@ class HeadStrip(QFrame):
         self.title = QLabel(title)
         self.title.setProperty("role", "strip")
         lay.addWidget(self.title)
-        self.stars = StarField(stars) if stars else None
+        self.stars = StarField(stars, ground="surface") if stars else None  # on the strip's surface
         if self.stars is not None:
             lay.addWidget(self.stars, 1)
         else:

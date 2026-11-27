@@ -397,3 +397,31 @@ def test_rail_pages_and_tools_directory(qtbot, tmp_path) -> None:
     w.navigate("review")  # no comparison yet: Compare files explains how to start one
     assert w.current == "reconcile" and w.sidebar.buttons["review"].isChecked()
     assert QPointF(0, 0) == QPointF(0, 0)
+
+
+def test_slow_frames_rest_the_background_weave_not_the_exceptions(qtbot) -> None:
+    from hrflow.ui import motion as _motion
+    from hrflow.ui.weave import CLOCK, Fiber, Weave
+
+    before = _motion.mode()
+    _motion.set_mode("full")
+    try:
+        w = Weave((100, 40), height=40, background="surface")
+        qtbot.addWidget(w)
+        band = Fiber("M0 10 C30 10 60 30 100 30", "sec", 1.2)
+        exception = Fiber("M0 30 C30 30 60 10 100 10", "key", 1.5, key_thread=True)
+        w.set_content([band, exception], [])
+        w.resize(200, 40)
+        w.show()
+        assert band.frames and exception.frames  # both ripple
+        assert not w._static(band) and not w._static(exception)
+        CLOCK.cost_ms = 60.0  # frames this dear: the window must stay responsive
+        w.grab()
+        assert w._lite and w._static(band) and not w._static(exception)  # exceptions keep moving
+        CLOCK.cost_ms = 10.0
+        w.grab()
+        assert not w._lite and not w._static(band)
+        assert CLOCK.interval() >= int(1000 / 36)
+    finally:
+        CLOCK.cost_ms = 0.0
+        _motion.set_mode(before)

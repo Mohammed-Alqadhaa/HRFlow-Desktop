@@ -25,7 +25,7 @@ class Chrome(QWidget):
         self.lay.setSpacing(12)
         self.brand = QLabel(tr("chrome.brand"))
         self.page = QLabel("")
-        self.stars = StarField(4)
+        self.stars = StarField(4, ground="bg")  # on the chrome bar's own ground
         self.stars.setMaximumWidth(10_000)
         self.lang = QPushButton("English" if language() == "ar" else "العربية")
         self.lang.setToolTip(tr("chrome.to_language"))

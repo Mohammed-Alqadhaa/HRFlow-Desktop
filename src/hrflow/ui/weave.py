@@ -54,8 +54,9 @@ class _Clock:
         self._tick_cost += ms
 
     def interval(self) -> int:
-        """36 fps at most (silkTick); when frames are dear, leave the loop at least 40 % of the time."""
-        return int(min(1000 / 12, max(1000 / FPS, self.cost_ms * 1.7)))
+        """36 fps at most (silkTick); when frames are dear (a slow CPU, a large scaled window), slow the
+        ripple down rather than the window: the loop always keeps at least 40 % of the time."""
+        return int(min(250, max(1000 / FPS, self.cost_ms * 1.7)))
 
     def now(self) -> float:
         return time.monotonic() - self.origin
@@ -207,6 +208,9 @@ class Weave(QWidget):
             self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
         self._layers: tuple[tuple, QPixmap, QPixmap] | None = None
         self._version = 0
+        # on a slow machine (frames above 45 ms) the background threads rest in the cached layer and only
+        # the exception threads keep rippling, so the window stays responsive; back to all at 18 ms
+        self._lite = False
         if height:
             self.setFixedHeight(height)
 
@@ -364,12 +368,16 @@ class Weave(QWidget):
 
     def _static(self, f: Fiber) -> bool:
         """A thread that does not move between frames (no ripple, no light, not gliding)."""
-        return not f.frames and not f.tracer and f.morph_from is None
+        if f.morph_from is not None:
+            return False
+        if self._lite and not f.key_thread and any(x.key_thread for x in self.fibers):
+            return True  # slow machine: the background weave rests, the exceptions keep moving
+        return not f.frames and not f.tracer
 
     def _layer_pixmaps(self, s: float, sy: float, ox: float, oy: float) -> tuple[QPixmap, QPixmap]:
         """The ground, rules, dots and still threads (below) and the labels (above), drawn once."""
         dpr = self.devicePixelRatioF()
-        key = (self.width(), self.height(), dpr, theme.current(), theme.finish(), self._version)
+        key = (self.width(), self.height(), dpr, theme.current(), theme.finish(), self._version, self._lite)
         if self._layers is not None and self._layers[0] == key:
             return self._layers[1], self._layers[2]
         size = self.size() * dpr
@@ -453,6 +461,14 @@ class Weave(QWidget):
             p.drawRect(QRectF(1, 1, self.vw - 2, self.vh - 2))
         p.end()
         CLOCK.note_paint((time.perf_counter() - started) * 1000.0)
+        lite = self._lite
+        if not lite and CLOCK.cost_ms > 45:
+            lite = True
+        elif lite and CLOCK.cost_ms < 18:
+            lite = False
+        if lite != self._lite:
+            self._lite = lite
+            self._layers = None
 
     def _paint_fiber(self, p: QPainter, f: Fiber, now: float, reveal: float | None) -> None:
         nums = self._nums(f, now)

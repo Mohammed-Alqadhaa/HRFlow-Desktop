@@ -157,7 +157,9 @@ def build_jobs(w) -> None:
     form.period.setDate(QDate(2026, 10, 1))
     form.folder.setText(str(HOME / "workspace"))
     form.create_btn.click()
+    wait(lambda: page.ctl is not None and page.ctl.op is not None and not page.busy())
     for role in ("s1", "s2", "s3"):
+        wait(lambda: not page.busy())
         if role == "s3":
             page.sources.add_btn.click()
         card = page.sources.cards[role]
@@ -196,6 +198,14 @@ def build_jobs(w) -> None:
 
 def main() -> None:
     os.environ["QT_QPA_PLATFORM"] = "windows"  # the test helpers default to off-screen: not here
+    k32 = ctypes.windll.kernel32
+    k32.GetCurrentProcess.restype = ctypes.c_void_p
+    k32.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    # a foreground app runs on the performance cores; a console-launched, never-activated one may land on
+    # the efficiency cores (about 3x slower here): pin to P-cores, and measure the E-cores separately below
+    P_CORES, E_CORES = 0x0FFF, 0xF000
+    k32.SetProcessAffinityMask(k32.GetCurrentProcess(), P_CORES)
+    REPORT["affinity"] = "performance cores (0-11)"
     app = QApplication.instance() or QApplication(sys.argv[:1])
     REPORT["platform"] = QApplication.platformName()
     QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes)  # type: ignore[method-assign]
@@ -230,6 +240,12 @@ def main() -> None:
         pump(0.5)
         REPORT["checks"][f"dashboard_motion_{mode}"] = probe.measure(5.0)
     motion.set_mode("full")
+    k32.SetProcessAffinityMask(k32.GetCurrentProcess(), E_CORES)  # low-end proxy (N100-class cores)
+    pump(1.0)
+    REPORT["checks"]["dashboard_motion_full_e_cores"] = probe.measure(5.0)
+    k32.SetProcessAffinityMask(k32.GetCurrentProcess(), P_CORES)
+    pump(1.0)
+    REPORT["checks"]["loom_threads"] = len(loom.fibers)
     shot(w, "dashboard")
 
     # 2. Employee review: the decision preview glides and settles; the seal only after saving
@@ -371,7 +387,7 @@ def main() -> None:
 
     # 7. every finish, dark and light, rebuilt as the app does after a change in Settings
     themes = {}
-    for fin in FINISH_NAMES:
+    for fin in [] if "quick" in sys.argv else FINISH_NAMES:
         for mode in ("dark", "light"):
             s = Settings(language=LANG, theme=mode, finish=fin, motion="full", reviewer_label="QA").validate()
             apply_theme(app, mode, LANG, fin)

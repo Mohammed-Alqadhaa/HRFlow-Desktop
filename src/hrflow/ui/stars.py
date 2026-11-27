@@ -50,14 +50,20 @@ def _ease(t: float) -> float:
 
 
 class StarField(QWidget):
-    def __init__(self, count: int = 4, ink: str = "text", parent: QWidget | None = None) -> None:
+    def __init__(
+        self, count: int = 4, ink: str = "text", parent: QWidget | None = None, ground: str | None = None
+    ) -> None:
         super().__init__(parent)
         self.count = count
         self.ink = ink
+        self.ground = ground  # the band's own colour: painted here so twinkling never repaints the band
         self.rng = random.Random()
         self.stars: list[_Star] = []
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        if ground:
+            self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
+        else:
+            self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setFixedHeight(24)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -100,6 +106,10 @@ class StarField(QWidget):
         CLOCK.remove(self)
 
     def paintEvent(self, e: QPaintEvent) -> None:
+        if self.ground:
+            q = QPainter(self)
+            q.fillRect(self.rect(), theme.qcolor(self.ground))
+            q.end()
         if _mode == "off" or self.width() < 4:
             return
         p = QPainter(self)
