@@ -292,19 +292,55 @@ def _finding(code, params, column=None, value=None, key="014"):
 
 
 def test_plates_draw_only_what_the_finding_holds() -> None:
-    from hrflow.ui.plates import describe
+    from hrflow.ui.plates import detail, draw, evidence, from_finding
 
+    def texts(d):
+        return [m.text for m in d.marks if m.kind == "text"]
+
+    # payroll: the engine's own signed difference and percentage, both amounts as written
     f = _finding(
         "PAYROLL_UNEXPECTED_CHANGE",
-        {"previous": "8000", "current": "8500", "difference": "500", "pct": "6.25"},
+        {"previous": "8000", "current": "8500", "difference": "500", "pct": "6.25", "column": "Basic Salary"},
     )
-    _fibers, mk, pr, kind = describe("payroll", f)
-    assert kind == "change" and pr and any(m.text == "+500" for m in mk)  # the engine's own difference
-    assert [m.text for m in mk if m.kind == "text"][:2] == ["8000", "8500"]
-    _fibers, mk, _pr, kind = describe("contracts", _finding("CONTRACT_EXPIRING", {"end": "2099-01-01"}))
-    assert kind == "date" and any(m.text == "2099-01-01" for m in mk)
-    _f, mk, _p, kind = describe("validate", _finding("DUPLICATE_ID", {}, column="Employee ID", value="E-014"))
-    assert kind == "rule" and any(m.text == "E-014" for m in mk) and any(m.text == "Employee ID" for m in mk)
+    rec = from_finding("payroll", f, None)
+    d = draw(rec)
+    assert d is not None and d.legend == f"+500 {tr('unit.sar')}" and d.probes
+    assert texts(d)[:2] == ["8,000", "8,500"]
+    ev = evidence(rec, "thread")
+    assert ev.lead == f"+500 {tr('unit.sar')}"
+    assert (tr("plate.change_of", column="Basic Salary"), "+6.25%") in ev.facts
+    dt_ = detail(rec)
+    assert dt_ is not None and (dt_.a_value, dt_.b_value) == ("8,000", "8,500")
+    # a fall is drawn below the line, and the engine's difference wins over recomputing it
+    fall = _finding(
+        "PAYROLL_UNEXPECTED_CHANGE", {"previous": "9000", "current": "8750", "difference": "-250"}
+    )
+    down = draw(from_finding("payroll", fall, None))
+    assert down is not None and down.legend == f"−250 {tr('unit.sar')}"
+    knot = next(m for m in down.marks if m.kind == "knot")
+    assert knot.y > 42  # below the previous level
+    # contracts: the engine's days to the end date, on the 30 / 60 / 90 day horizon
+    rec = from_finding(
+        "contracts", _finding("CONTRACT_EXPIRING", {"days": "56", "period": "60"}, value="2026-12-26"), None
+    )
+    d = draw(rec)
+    assert d is not None and d.legend == tr("plate.days_remaining", n=56)
+    assert {"0", "30", "60", "90"} <= set(texts(d))
+    assert detail(rec).a_value == "2026-12-26"
+    ended = draw(
+        from_finding("contracts", _finding("CONTRACT_EXPIRED", {"days": "315"}, value="2025-12-20"), None)
+    )
+    assert ended is not None and ended.legend == tr("plate.expired_ago", n=315)
+    # validation: the duplicate value and the column it was found in
+    rec = from_finding(
+        "validate", _finding("DUPLICATE_ID", {"count": "2"}, column="Employee ID", key="E-014"), None
+    )
+    d = draw(rec)
+    assert rec.kind == "duplicate" and d is not None
+    assert "E-014 × 2" in texts(d) and "Employee ID" in texts(d)
+    # a finding with no shape of its own is told in words, never drawn decoratively
+    words = from_finding("payroll", _finding("PAYROLL_STATUS_CONFLICT", {"payroll_status": "Active"}), None)
+    assert words.kind == "words" and draw(words) is None
 
 
 # ------------------------------------------------------------------------------------------- screens

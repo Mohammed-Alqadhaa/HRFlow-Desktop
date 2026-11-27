@@ -367,7 +367,7 @@ class Segmented(QFrame):
 
 
 class ChipBar(QScrollArea):
-    """One-click filters (issue categories) with counts; scrolls sideways when space is short."""
+    """One-click filters (issue categories) with counts; they wrap onto a second line when space is short."""
 
     changed = Signal(str)
 
@@ -375,18 +375,24 @@ class ChipBar(QScrollArea):
         super().__init__()
         self.setWidgetResizable(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
-        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setFixedHeight(40)
         inner = QWidget()
         self.setWidget(inner)
-        self.lay = QHBoxLayout(inner)
-        self.lay.setContentsMargins(0, 0, 0, 0)
-        self.lay.setSpacing(6)
+        self.lay = FlowLayout(inner)
         self.group = QButtonGroup(self)
         self.group.setExclusive(True)
         self.chips: dict[str, QPushButton] = {}
-        self.lay.addStretch(1)
+
+    def _fit(self) -> None:
+        h = max(34, self.lay.heightForWidth(max(1, self.viewport().width())))
+        if h != self.height():
+            self.setFixedHeight(h)
+
+    def resizeEvent(self, e) -> None:
+        super().resizeEvent(e)
+        self._fit()
 
     def set_chips(self, chips: list[tuple[str, str, int, str | None]], current: str = "all") -> None:
         for b in self.chips.values():
@@ -395,7 +401,7 @@ class ChipBar(QScrollArea):
             b.hide()
             b.deleteLater()
         self.chips.clear()
-        for i, (key, text, count, tone) in enumerate(chips):
+        for key, text, count, tone in chips:
             b = button(
                 f"{text}  {count:,}",
                 "chip",
@@ -409,9 +415,11 @@ class ChipBar(QScrollArea):
             b.clicked.connect(lambda _c=False, k=key: self.changed.emit(k))
             self.group.addButton(b)
             self.chips[key] = b
-            self.lay.insertWidget(i, b)
+            self.lay.addWidget(b)
+            b.show()
         if current in self.chips:
             self.chips[current].setChecked(True)
+        self._fit()
 
     def select(self, key: str) -> None:
         if key in self.chips:

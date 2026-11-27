@@ -106,17 +106,21 @@ class Fiber:
     dash: tuple[float, float] | None = None
     order: int = 0  # reveal stagger index (--j)
     key_thread: bool = False  # re-enters alone when the data changes (delta-chart)
+    cycle: float | None = None  # seconds per pass of the travelling light (a tool plate's tempo)
     # filled in by the weave
     path: svgpath.Path | None = None
     frames: list[list[float]] = field(default_factory=list)
     group: int = 0
     strand: int = 0
     period: float = 7.6
+    morph_from: list[float] | None = None  # resting numbers this thread morphs away from
+    morph_alpha: float | None = None
 
 
 @dataclass
 class Mark:
-    """Static drawing: ``kind`` is "text", "dot", "rule" or "rect"."""
+    """Static drawing: ``kind`` is "text", "dot", "rule", "rect", "knot" (filled, ringed in the
+    surface colour) or "hollow" (surface filled, ringed in the tone): the prototype's .knot / .hollow."""
 
     kind: str
     x: float
@@ -176,6 +180,8 @@ class Weave(QWidget):
         self._reveal_start: float | None = None
         self._reveal_keys_only = False
         self._reveal_ms = 1450.0
+        self._morph_start: float | None = None
+        self._morph_ms = 580.0
         self._active: Probe | None = None
         self._pinned = False
         self._kb_index = -1
@@ -237,21 +243,58 @@ class Weave(QWidget):
         CLOCK.add(self)
         self.update()
 
-    def reveal(self, keys_only: bool = False) -> None:
-        """Draw the threads in (loomArrival), or only the exception threads (delta-chart)."""
+    def reveal(self, keys_only: bool = False, ms: float | None = None) -> None:
+        """Draw the threads in (loomArrival), or only the exception threads (delta-chart).
+
+        ``ms`` sets the length (a tool plate's threadTrace is 0.64 s)."""
         if motion.reduced():
             self._reveal_start = None
             return
         self._reveal_start = CLOCK.now()
         self._reveal_keys_only = keys_only
-        self._reveal_ms = 480.0 if keys_only else 1450.0
+        self._reveal_ms = ms if ms is not None else 480.0 if keys_only else 1450.0
         CLOCK.add(self)
+
+    def morph_to(
+        self, fibers: list[Fiber], marks: list[Mark], probes: list[Probe] | None = None, ms: float = 580.0
+    ) -> None:
+        """Replace the drawing, each thread gliding from where it rests now to its new course.
+
+        The prototype's chooseSource: 580 ms with smoothstep easing, opacity blended too, then the
+        threads go on rippling. Threads are matched by position and must share their path commands;
+        any that do not simply appear in their new place. Reduced and Off motion jump straight there.
+        """
+        before = [(f.path.nums if f.path is not None else None, f.opacity) for f in self.fibers]
+        self.set_content(fibers, marks, probes)
+        if motion.reduced():
+            return
+        for f, (nums, alpha) in zip(self.fibers, before, strict=False):
+            if nums is not None and f.path is not None and len(nums) == len(f.path.nums):
+                f.morph_from = list(nums)
+                f.morph_alpha = alpha
+        self._morph_start = CLOCK.now()
+        self._morph_ms = ms
+        CLOCK.add(self)
+
+    def _morph_u(self, now: float) -> float | None:
+        if self._morph_start is None:
+            return None
+        t = (now - self._morph_start) * 1000.0 / self._morph_ms
+        if t >= 1.0:
+            self._morph_start = None
+            self._born = now  # the ripple blends in from the settled course (380 ms)
+            for f in self.fibers:
+                f.morph_from = None
+                f.morph_alpha = None
+            return None
+        t = max(0.0, t)
+        return t * t * (3 - 2 * t)
 
     # -------------------------------------------------------------------------------- clock
     def wants_frame(self) -> bool:
         if not on_screen(self):
             return False
-        if self._reveal_start is not None:
+        if self._reveal_start is not None or self._morph_start is not None:
             return True
         return motion.living() and any(f.frames or f.tracer for f in self.fibers)
 
@@ -285,6 +328,9 @@ class Weave(QWidget):
     # -------------------------------------------------------------------------------- painting
     def _nums(self, f: Fiber, now: float) -> list[float]:
         assert f.path is not None
+        u = self._morph_u(now) if f.morph_from is not None else None
+        if u is not None and f.morph_from is not None:
+            return [a + (b - a) * u for a, b in zip(f.morph_from, f.path.nums, strict=False)]
         if not f.frames or not motion.living():
             return f.path.nums
         pos = ((now / f.period) % 1.0) * FRAMES
@@ -337,6 +383,9 @@ class Weave(QWidget):
         path = svgpath.to_qpath(f.path.with_nums(nums))  # type: ignore[union-attr]
         c = theme.qcolor(f.tone)
         alpha = f.opacity
+        if f.morph_alpha is not None and self._morph_start is not None:
+            t = max(0.0, min(1.0, (now - self._morph_start) * 1000.0 / self._morph_ms))
+            alpha = f.morph_alpha + (f.opacity - f.morph_alpha) * t * t * (3 - 2 * t)
         clip = None
         if reveal is not None and (not self._reveal_keys_only or f.key_thread):
             delay = f.order * (4.0 if self._reveal_keys_only else 9.0)
@@ -367,7 +416,7 @@ class Weave(QWidget):
         if f.tracer and motion.living():
             length = path.length()
             if length > 1:
-                travel = 5.0 + f.order * 0.37
+                travel = f.cycle if f.cycle else 5.0 + f.order * 0.37
                 prog = ((now / travel) + f.order * 0.11) % 1.0
                 lc = theme.qcolor("text")
                 lc.setAlphaF(0.55)
@@ -386,6 +435,12 @@ class Weave(QWidget):
         if m.kind == "dot":
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(c)
+            p.drawEllipse(QPointF(m.x, m.y), m.radius, m.radius)
+        elif m.kind in ("knot", "hollow"):
+            ground = theme.qcolor(self.background or "surface")
+            ring = QPen(ground if m.kind == "knot" else c, 1.35)
+            p.setPen(ring)
+            p.setBrush(c if m.kind == "knot" else ground)
             p.drawEllipse(QPointF(m.x, m.y), m.radius, m.radius)
         elif m.kind == "rule":
             pen = QPen(c, 1.0)

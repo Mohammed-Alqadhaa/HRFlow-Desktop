@@ -56,9 +56,11 @@ from hrflow.ui.components import (
     set_variant,
     toast,
 )
+from hrflow.ui.desk import SourceBook
 from hrflow.ui.export_dialog import run_export
 from hrflow.ui.guards import SafeComboBox
 from hrflow.ui.inspector import Inspector
+from hrflow.ui.marks import family_of as _family_of
 from hrflow.ui.merge_panel import MergePanel
 from hrflow.ui.models import ROW_HEADER, FindingsModel, FrameModel
 from hrflow.ui.tables import DataTable
@@ -72,11 +74,16 @@ SEV_KEYS = [Severity.ERROR, Severity.REVIEW, Severity.WARNING, Severity.INFO]
 STEPS = ["step.import", "step.configure", "step.run", "step.review", "step.export"]
 
 
+def marks_family_tone(task_id: str) -> str:
+    return _family_of(task_id)[1]
+
+
 class ResultStat(Card):
     """One result figure (rows checked, errors, to review, warnings); click to filter."""
 
     def __init__(self, title: str, icon_name: str) -> None:
-        super().__init__(clickable=True, padding=14, spacing=4)
+        super().__init__(clickable=True, padding=10, spacing=1)
+        self.setObjectName("ResultStat")
         self.setAccessibleName(title)
         head = QHBoxLayout()
         head.setSpacing(8)
@@ -85,12 +92,26 @@ class ResultStat(Card):
         head.addWidget(self.icon)
         self.lay.addLayout(head)
         self.value = label("0", "stat")
+        self.value.setStyleSheet("font-size: 24px;")  # a strip figure, not a dashboard figure
         side = Qt.AlignmentFlag.AlignRight if is_rtl() else Qt.AlignmentFlag.AlignLeft
         self.value.setAlignment(Qt.AlignmentFlag.AlignAbsolute | side | Qt.AlignmentFlag.AlignVCenter)
-        self.lay.addWidget(self.value)
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(self.value)
         self.scope = elide("", "caption")
-        self.lay.addWidget(self.scope)
+        row.addWidget(self.scope, 1, Qt.AlignmentFlag.AlignVCenter)
+        self.lay.addLayout(row)
         self.icon_name = icon_name
+        self.restyle(first=False)
+
+    def restyle(self, first: bool) -> None:
+        t = theme.TOKENS[theme.current()]
+        lead = "right" if is_rtl() else "left"
+        rule = "none" if first else f"1px solid {t['line']}"
+        self.setStyleSheet(
+            f"QFrame#ResultStat {{ background: transparent; border: none; border-{lead}: {rule};"
+            f" border-radius: 0; }} QFrame#ResultStat:hover {{ background: {t['band']}; }}"
+        )
 
     def set(self, n: int, scope: str, tone: str | None) -> None:
         self.value.setText(f"{n:,}")
@@ -171,22 +192,17 @@ class TaskPanel(QWidget):
         self.banner.setVisible(False)
         root.addWidget(self.banner)
 
-        # ---- input files: one card per file, side by side
-        self.files_row = QWidget()
-        fr = QHBoxLayout(self.files_row)
-        fr.setContentsMargins(0, 0, 0, 0)
-        fr.setSpacing(14)
+        # ---- the source book (prototype .sourcebook): one tab per input, the chosen input's file card,
+        # then its column mapping (open while setting up, folded once results are in) and the options
+        self.files_row = SourceBook(self.spec.id)
         self.slots: dict[str, FileSlot] = {}
         for slot in self.spec.slots:
             fs = FileSlot(slot, settings.max_file_bytes)
             fs.changed.connect(lambda s=slot.id: self._slot_changed(s))
             fs.preview_requested.connect(self._show_dataset)
-            fs.setMaximumWidth(560)
-            fr.addWidget(fs, 1, Qt.AlignmentFlag.AlignTop)
+            self.files_row.add_slot(slot, fs)
             self.slots[slot.id] = fs
-        if len(self.spec.slots) <= 2:
-            fr.addStretch(1)
-        root.addWidget(self.files_row)
+        self.files_row.slot_chosen.connect(self._slot_tab)
 
         status = QHBoxLayout()
         status.setSpacing(12)
@@ -203,33 +219,22 @@ class TaskPanel(QWidget):
         status.addWidget(self.progress)
         self.stage = label("", "caption")
         status.addWidget(self.stage)
-        root.addLayout(status)
 
         body = QHBoxLayout()
-        body.setSpacing(14)
+        body.setSpacing(0)
         root.addLayout(body, 1)
 
         # ---- options card (columns and task options); opened and closed from the header
         self.config = QFrame()
-        self.config.setProperty("surface", "setup")
-        self.config.setFixedWidth(CONFIG_WIDTH)
+        self.config.setObjectName("DeskSetup")
         cl = QVBoxLayout(self.config)
-        cl.setContentsMargins(16, 14, 10, 14)
+        cl.setContentsMargins(0, 6, 0, 0)
         cl.setSpacing(8)
-        head = QHBoxLayout()
-        head.setSpacing(8)
-        head.addWidget(label(tr("step.options"), "subtitle"), 1)
-        head.addWidget(icon_button("close", tr("ws.setup"), self.toggle_config, 28))
-        cl.addLayout(head)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         inner = QWidget()
         lay = QVBoxLayout(inner)
-        lay.setContentsMargins(0, 2, 8, 0)
-        lay.setSpacing(14)
-        scroll.setWidget(inner)
-        cl.addWidget(scroll, 1)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(10)
+        cl.addWidget(inner)
 
         self.review_card: MappingReviewCard | None = None
         if self.spec.id == "payroll":
@@ -245,7 +250,7 @@ class TaskPanel(QWidget):
             mapper = RoleMapper(slot.roles)
             mapper.changed.connect(lambda s=slot.id: self._mapping_changed(s))
             title = tr("map.columns") if len(with_roles) == 1 else f"{tr('map.columns')} · {tr(slot.label)}"
-            exp = Expander(title, mapper, icon_name="columns")
+            exp = Expander(title, mapper, icon_name="columns", expanded=True)
             exp.setVisible(False)
             self.mappers[slot.id] = mapper
             self.mapping_boxes[slot.id] = exp
@@ -260,9 +265,12 @@ class TaskPanel(QWidget):
             lay.addWidget(self.merge_box)
 
         self.options = OptionsForm(self.spec.options, self.spec.id)
+        self.options_box: Expander | None = None
         if self.spec.options:
-            lay.addWidget(self.options)
+            self.options_box = Expander(tr("step.options"), self.options, icon_name="settings", expanded=True)
+            lay.addWidget(self.options_box)
         lay.addStretch(1)
+        self.files_row.add_setup(self.config)
         if not (with_roles or self.spec.options or self.merge_panel):
             self.config_open = False
             self.config.setVisible(False)
@@ -270,13 +278,20 @@ class TaskPanel(QWidget):
 
         # ---- results: four figures, then one card with views, filters and the table
         centre = QWidget()
+        centre.setObjectName("ProofDesk")
         centre_lay = QVBoxLayout(centre)
         centre_lay.setContentsMargins(0, 0, 0, 0)
         centre_lay.setSpacing(12)
+        centre_lay.addLayout(status)
+        self.result_title = label(tr(f"desk.result.{self.spec.id}"))
+        self.result_title.setProperty("role", "deskh2")
+        self.result_title.setFont(theme.ui_font(17, QFont.Weight.DemiBold))
+        centre_lay.addWidget(self.result_title)
         self.stats_row = QWidget()
+        self.stats_row.setObjectName("ResultStrip")
         sr = QHBoxLayout(self.stats_row)
         sr.setContentsMargins(0, 0, 0, 0)
-        sr.setSpacing(12)
+        sr.setSpacing(0)
         self.stats: dict[str, ResultStat] = {}
         for key, title, icon_name, chip in (
             ("rows", tr("res.rows"), "table", ""),
@@ -290,11 +305,18 @@ class TaskPanel(QWidget):
             else:
                 card.clicked.connect(self._show_rows)
             self.stats[key] = card
+            card.restyle(first=not self.stats)
             sr.addWidget(card, 1)
+        t_ = theme.TOKENS[theme.current()]
+        self.stats_row.setStyleSheet(
+            f"QWidget#ResultStrip {{ border: none; border-top: 1px solid {t_['line']};"
+            f" border-bottom: 1px solid {t_['line']}; }}"
+        )
+        self.stats_row.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.stats_row.setVisible(False)
         from hrflow.ui.plates import ToolPlate
 
-        self.plate = ToolPlate(self.spec.id)  # the selected finding, drawn (prototype .plate)
+        self.plate = ToolPlate(self.spec.id)  # the selected record, drawn (prototype .plate)
         centre_lay.addWidget(self.plate)
         centre_lay.addWidget(self.stats_row)
         self.table_frame = DropFrame("table")
@@ -381,8 +403,27 @@ class TaskPanel(QWidget):
         self.data_view.horizontalHeader().sectionClicked.connect(self._column_clicked)
         self.issues_view.selectionModel().currentRowChanged.connect(lambda *_: self._finding_selected())
         self.issues_view.doubleClicked.connect(lambda _i: self._jump_from_finding())
-        body.addWidget(centre, 1)
-        body.addWidget(self.config)
+        self.output_view.selectionModel().currentRowChanged.connect(lambda *_: self._output_selected())
+        from hrflow.ui.desk import mark_chosen_rows
+
+        accent = marks_family_tone(self.spec.id)
+        for v in (self.output_view, self.issues_view):
+            mark_chosen_rows(v, accent)
+        self.metrics.setVisible(False)
+        self.metrics.setProperty("role", "caption")
+        centre_lay.addWidget(self.metrics)  # the proof note: what the run read and found
+        body.addWidget(self.files_row, 27)
+        body.addSpacing(28)
+        # the proof desk scrolls as one column when the window is short (the prototype's page scroll):
+        # the plate is never squeezed and the result table keeps room for its rows
+        self.proof_scroll = QScrollArea()
+        self.proof_scroll.setObjectName("ProofScroll")
+        self.proof_scroll.setWidgetResizable(True)
+        self.proof_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.proof_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.proof_scroll.setWidget(centre)
+        self.table_frame.setMinimumHeight(320)
+        body.addWidget(self.proof_scroll, 73)
 
         # ---- inspector
         self.inspector = Inspector()
@@ -446,7 +487,7 @@ class TaskPanel(QWidget):
             if dss:
                 spec = next(s for s in self.spec.slots if s.id == slot_id)
                 mapper.set_columns(dss[0].columns, suggest_mapping(spec, dss[0]))
-            self.mapping_boxes[slot_id].setVisible(bool(dss))
+            self.mapping_boxes[slot_id].setVisible(bool(dss) and self.files_row.current() == slot_id)
         if self.merge_panel is not None and self.merge_box is not None and slot_id == "files":
             self.merge_panel.set_datasets(dss)
             self.merge_box.setVisible(len(dss) >= 1)
@@ -953,8 +994,9 @@ class TaskPanel(QWidget):
         self._marks, self._tips = marks, tips
 
     def _show_result(self, result: TaskResult) -> None:
-        # the plate draws the first finding until the reviewer picks another one
-        self.plate.show_finding(result.findings[0] if result.findings else None)
+        # the plate draws the tool's first record until the reviewer picks another one
+        self.plate.result = result
+        self.plate.show_finding(result.findings[0] if result.findings else None, result)
         errors, reviews = result.count(Severity.ERROR), result.count(Severity.REVIEW)
         if not result.complete:
             self.status_banner.set_tone("error")
@@ -1029,8 +1071,20 @@ class TaskPanel(QWidget):
         self._fit_toolbar()
         self._update_views()
         target = "issues" if (errors or reviews or not result.outputs) and result.findings else "results"
+        from hrflow.ui.plates import PROOF
+
+        proof = PROOF.get(self.spec.id)
+        proof_df = result.output(proof) if proof else None
+        # errors and items to review still come first (trust fixes); otherwise the desk opens on its
+        # own result table (prototype .proofdesk table), first record drawn
+        if target == "results" and proof_df is not None and proof_df.height:
+            self.output_combo.setCurrentIndex(max(self.output_combo.findData(proof), 0))
+        elif target == "results" and PROOF.get(self.spec.id, "") is None and result.findings:
+            target = "issues"
         self.views.set_current(target)
         self.set_view(target)
+        if target == "results" and self.output_model.rowCount():
+            self.output_view.selectRow(0)  # the plate draws it; Issues keep the first finding drawn
         if self.inspector_open:
             self.inspector.show_summary(self.all_datasets(), result)
 
@@ -1186,9 +1240,9 @@ class TaskPanel(QWidget):
         self._fit_toolbar()
 
     def _fit_toolbar(self) -> None:
-        rail = CONFIG_WIDTH if getattr(self, "config_open", True) else 0
+        book = self.files_row.width() + 28 if hasattr(self, "files_row") and self.files_row.isVisible() else 0
         insp = INSPECTOR_WIDTH if getattr(self, "inspector_open", False) else 0
-        centre = self.width() - rail - insp
+        centre = self.width() - book - insp
         needed = 980 if self.output_combo.isVisible() or self.source_combo.isVisible() else 780
         compact = centre < needed
         if compact != getattr(self, "_compact", None):
@@ -1199,18 +1253,36 @@ class TaskPanel(QWidget):
         self.set_config(not self.config_open)
 
     def set_config(self, on: bool) -> None:
+        """Unfold or fold the column mapping and options (handoff: open while setting up, folded once
+        results are available; the disclosure stays keyboard operable)."""
         if on == self.config_open:
             return
         self.config_open = on
         self.config_btn.setChecked(on)
         self._fit_toolbar()
-        if on:
-            self.config.setVisible(True)
-            motion.animate_width(self.config, CONFIG_WIDTH, motion.SLOW)
-        else:
-            motion.animate_width(
-                self.config, 0, motion.SLOW, lambda: self.config.setVisible(self.config_open)
-            )
+        for exp in [*self.mapping_boxes.values(), self.merge_box, self.options_box]:
+            if exp is not None:
+                exp.set_expanded(on)
+
+    def _slot_tab(self, slot_id: str) -> None:
+        """A file tab was chosen: its column mapping shows under it."""
+        for sid, exp in self.mapping_boxes.items():
+            exp.setVisible(sid == slot_id and bool(self.datasets(sid)))
+        if self.merge_box is not None:
+            self.merge_box.setVisible(bool(self.all_datasets()))
+
+    def _output_selected(self) -> None:
+        """A row of the result table: the plate draws it (prototype selectDeskRow)."""
+        if self.result is None:
+            return
+        idx = self.output_view.currentIndex()
+        key = self.output_combo.currentData()
+        if not idx.isValid() or not key:
+            return
+        from hrflow.ui.models import ROW_HEADER
+
+        row = {k: v for k, v in self.output_model.row_dict(idx.row()).items() if k != ROW_HEADER}
+        self.plate.show_row(key, row, self.result)
 
     def _dataset_by_label(self, lab: str) -> Dataset | None:
         return next((d for d in self.all_datasets() if d.label == lab), None)
