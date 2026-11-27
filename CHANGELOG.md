@@ -3,7 +3,32 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
-## [Unreleased] - development version 1.3.0.dev4 (branch `feature/ux-calm-ledger`)
+## [Unreleased] - development version 1.3.0.dev5 (branch `feature/ux-calm-ledger`)
+
+### Selvedge completed against the final references (1.3.0.dev5)
+
+Built against `HRFlow-Selvedge-Studio (1).html` and `HRFlow-Selvedge-Design-Handoff.html`; see
+`docs/ux/SELVEDGE_IMPLEMENTATION.md`. No engine, calculation or stored-data change.
+
+- Twelve individual tool plates, each with its own prototype geometry, drawing the selected record of the
+  tool's real result (or finding), with the record detail (paired values, date, rule, source) and the
+  evidence popover reading the same record. Records with no shape of their own are told in words.
+- Tool desks in the handoff composition: source book (file tabs, file card, column mapping open while
+  setting up and folded once results exist, options) beside the proof desk (plate, result strip, result
+  table with the chosen row tinted and edged in the tool colour); errors and items to review still open first.
+- Employee review: the woven decision preview (bundles glide to the value the chosen answer carries,
+  nothing chosen in advance) and the confirmation seal, shown only after the store recorded the decision.
+- Evidence placement contract: compact hover, full pinned record, safe placements tried in order, and a
+  layout-owned bottom details panel when no place is safe; Escape closes a pinned record in the main window.
+- Handoff refinements: rail (trailing woven mark, group rules, 42 px rows, 23 px glyphs), inbox (tinted
+  selected row, category-coloured case pane, group headings by kind), Compare files sources (source
+  edges, column alignment disclosure), Monthly closing (joined stages, current-stage rule, neutral tracks).
+- Secondary screens in the Selvedge vocabulary: closing checks, closing case review, export preparation,
+  validation banners and message boxes.
+- Performance: opaque weaves, cached still layers, a frame clock paced by the measured paint cost.
+- Fixes: a pending Inbox search no longer reloads after the window closed the store (b803351).
+- Tests: twelve end-to-end desk runs (import, configure, process, inspect, export), decision preview and
+  seal, evidence placement, inbox headings; `qa/ux/selvedge_desks.py`, `qa/ux/selvedge_desktop_check.py`.
 
 ### Selvedge / النسيج design in the real application (1.3.0.dev4)
 
