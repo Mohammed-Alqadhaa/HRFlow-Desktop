@@ -14,6 +14,7 @@ from hrflow.i18n import set_language, tr
 from hrflow.operations.model import CaseState
 from hrflow.ui import motion
 from hrflow.ui.decision import STRANDS, Seal
+from hrflow.ui.recon_focus import amount_text
 
 pytestmark = pytest.mark.timeout(240)
 
@@ -70,14 +71,14 @@ def test_preview_follows_the_answer_and_never_preselects(qtbot, tmp_path, monkey
     # choosing "the HR master is right" carries its value: that bundle runs to the value line
     d.cards["right:s1"].radio.setChecked(True)
     QApplication.processEvents()
-    assert pv.chosen == {0} and pv.value.text() == str(values["s1"])
+    assert pv.chosen == {0} and pv.value.text() == amount_text(str(values["s1"]))
     assert _ends(pv, 0) == [44.0 + z * 2 for z in range(STRANDS)]
     assert all(y >= 84 for y in _ends(pv, 1))  # the other source falls away
     assert all(f.opacity < 0.3 for f in pv.weave.fibers[STRANDS:])
     # the other answer redirects the paths to the other value
     d.cards["right:s2"].radio.setChecked(True)
     QApplication.processEvents()
-    assert pv.chosen == {1} and pv.value.text() == str(values["s2"])
+    assert pv.chosen == {1} and pv.value.text() == amount_text(str(values["s2"]))
     # "both are right" carries no source value, and says so
     d.cards["both"].radio.setChecked(True)
     QApplication.processEvents()
@@ -128,7 +129,7 @@ def test_seal_only_after_the_decision_is_recorded(qtbot, tmp_path, monkeypatch) 
     qtbot.waitUntil(lambda: seals[0].progress() == (1.0, 1.0), timeout=3000)  # diamond, then the tick
     pv = d.preview
     assert pv is not None and pv.state_label.text() == tr("decision.proposed")
-    assert pv.chosen == {0} and pv.value.text() == str(case.params["values"]["s1"])
+    assert pv.chosen == {0} and pv.value.text() == amount_text(str(case.params["values"]["s1"]))
     # coming back to the case later does not repeat the seal
     other = next(c for c in ctl.recon.cases_for(ctl.op) if c.id != case.id)
     page.review.show_only([other.id])

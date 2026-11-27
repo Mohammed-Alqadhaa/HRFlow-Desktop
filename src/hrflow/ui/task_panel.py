@@ -88,6 +88,14 @@ class _ResizeWatch(QObject):
         return False
 
 
+class _NoRecord:  # a placeholder record that draws nothing
+    task = ""
+    kind = "words"
+
+
+_NO_RECORD: Any = _NoRecord()
+
+
 def marks_family_tone(task_id: str) -> str:
     return _family_of(task_id)[1]
 
@@ -1020,7 +1028,15 @@ class TaskPanel(QWidget):
     def _show_result(self, result: TaskResult) -> None:
         # the plate draws the tool's first record until the reviewer picks another one
         self.plate.result = result
-        self.plate.show_finding(result.findings[0] if result.findings else None, result)
+        from hrflow.ui.plates import draw, from_finding
+
+        # the plate draws the first finding that has a shape of its own (a status or file-level finding
+        # is told in words); the Issues list keeps its own order
+        first = next(
+            (f for f in result.findings[:200] if draw(from_finding(self.spec.id, f, result) or _NO_RECORD)),
+            result.findings[0] if result.findings else None,
+        )
+        self.plate.show_finding(first, result)
         errors, reviews = result.count(Severity.ERROR), result.count(Severity.REVIEW)
         if not result.complete:
             self.status_banner.set_tone("error")

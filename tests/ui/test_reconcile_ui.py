@@ -347,7 +347,13 @@ def test_review_one_case_at_a_time(qtbot, tmp_path: Path, monkeypatch) -> None:
         for lab in d.findChildren(QLabel)
         if lab.property("focus_value_text")
     }
-    assert values == {"s1": "12000", "s2": "12500"}
+    assert values == {
+        "s1": f"12,000 {tr('unit.sar')}",
+        "s2": f"12,500 {tr('unit.sar')}",
+    }  # as the design writes it
+    raw = {lab.property("focus_value_text"): lab.property("focus_value_raw") for lab in d.findChildren(QLabel)
+           if lab.property("focus_value_text")}  # fmt: skip
+    assert raw == {"s1": "12000", "s2": "12500"}  # the recorded values themselves, never rounded
     assert set(d.cards) == {"right:s1", "right:s2", "both", "ask"}
     # short answers that say what gets corrected: payroll right means the master file is corrected
     assert d.cards["right:s2"].radio.text() == tr("focus.opt.fix", source=ctl.role_label("s1"))

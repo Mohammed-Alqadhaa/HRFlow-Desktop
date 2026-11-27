@@ -52,6 +52,12 @@ BODY_PT = 12  # the smallest size for anything that must be read
 VALUE_CODES = MISMATCH_CODES - {"RECON_AMOUNT_RULE_MISMATCH", "RECON_STATUS_TIMING"}
 
 
+def amount_text(text: str) -> str:
+    """An amount as the prototype writes it (2,400 SAR): digits grouped, the value itself unchanged."""
+    d = parse_decimal(text)
+    return f"{d:,f} {tr('unit.sar')}" if d is not None else text
+
+
 AMOUNT_CODES = {"RECON_AMOUNT_MISMATCH", "RECON_AMOUNT_RULE_MISMATCH"}
 SOURCE_HUES = ("sec", "iris", "gold", "sec", "iris", "gold")  # employees, payroll, attendance threads
 
@@ -287,6 +293,7 @@ class FocusCase(ReconCaseDetails):
                 m.setProperty("focus_message", True)
                 self.lay.addWidget(m)
         sources: list[str] = []  # where each value comes from: in Details, not beside the value
+        money_case = field_kind(case.column) == "amount" or case.code in AMOUNT_CODES
         if lines:
             grid = QGridLayout()
             grid.setSpacing(0)
@@ -314,10 +321,19 @@ class FocusCase(ReconCaseDetails):
                 tone = None
                 if group is not None:
                     tone = tones.setdefault(group, VALUE_TONES[len(tones) % len(VALUE_TONES)])
-                big = label(value if value != "" else "—", wrap=True)
+                written = amount_text(value) if money_case else value  # 12,000 SAR, never rounded
+                big = label(written if written != "" else "—", wrap=True)
+                big.setProperty("focus_value_raw", value)
                 big.setFont(
                     theme.ui_font(
-                        48 if len(value) <= 9 else 32 if len(value) <= 14 else 20, QFont.Weight(460)
+                        48
+                        if len(written) <= 9
+                        else 36
+                        if len(written) <= 12
+                        else 26
+                        if len(written) <= 16
+                        else 20,
+                        QFont.Weight(460),
                     )
                 )
                 if tone:
@@ -382,10 +398,15 @@ class FocusCase(ReconCaseDetails):
                 self.preview = DecisionPreview(self._preview_evidence)
                 self.preview.setProperty("focus_preview", True)
                 self._preview_roles = roles
-                written = {line[0]: line[3] for line in lines}
+                raw = {line[0]: line[3] for line in lines}
+                kind_money = field_kind(case.column) == "amount" or case.code in AMOUNT_CODES
                 self.preview.set_sources(
-                    [Source(r, specs[r].name, source_tone(r), written.get(r, "")) for r in roles]
-                )
+                    [
+                        Source(r, specs[r].name, source_tone(r), raw.get(r, ""),
+                               amount_text(raw.get(r, "")) if kind_money else "")
+                        for r in roles
+                    ]
+                )  # fmt: skip
                 self.lay.addWidget(self.preview)
 
         self.lay = right
@@ -538,7 +559,7 @@ class FocusCase(ReconCaseDetails):
         if pv is None or case is None or j >= len(pv.sources):
             return None
         src = pv.sources[j]
-        facts = [(tr("decision.ev.source"), src.name), (tr("decision.ev.value"), src.value or "—")]
+        facts = [(tr("decision.ev.source"), src.name), (tr("decision.ev.value"), src.text or "—")]
         if field_kind(case.column) == "amount" and len(pv.sources) == 2:
             a, b = parse_decimal(pv.sources[j].value), parse_decimal(pv.sources[1 - j].value)
             if a is not None and b is not None:
@@ -550,7 +571,7 @@ class FocusCase(ReconCaseDetails):
         else:
             word = tr("decision.ev.none")
         facts.append((tr("decision.ev.state"), word))
-        return probe.Evidence(title=tr("decision.preview"), lead=src.value or "—", facts=facts)
+        return probe.Evidence(title=tr("decision.preview"), lead=src.text or "—", facts=facts)
 
     def _meaning(self, case: Case, column: str) -> str:
         """What the value is, in the user's words (under each value; review finding UX-06)."""

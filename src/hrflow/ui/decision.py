@@ -32,7 +32,12 @@ class Source:
     role: str
     name: str
     tone: str
-    value: str
+    value: str  # as recorded (compared with typed corrections)
+    shown: str = ""  # as written on screen (2,400 SAR); the recorded value when empty
+
+    @property
+    def text(self) -> str:
+        return self.shown or self.value
 
 
 def _lanes(n: int) -> list[float]:
@@ -167,7 +172,7 @@ class DecisionPreview(QFrame):
         elif self.chosen:
             first = min(self.chosen)
             self.value_from.setText(", ".join(self.sources[j].name for j in sorted(self.chosen)))
-            self.value.setText(self.sources[first].value or "—")
+            self.value.setText(self.sources[first].text or "—")
         else:
             self.value_from.setText("")
             self.value.setText(tr("decision.no_value"))
