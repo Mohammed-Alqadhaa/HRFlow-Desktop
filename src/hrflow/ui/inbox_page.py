@@ -1,4 +1,9 @@
-"""Operations Inbox: one work queue for the cases of every operation (payroll, attendance, reconciliation).
+"""Operations Inbox (the prototype's ``inbox()``): one work queue for the cases of every operation.
+
+Selvedge layout: the month eyeline and the Georgia title with the open-decision count; a queue index
+of the jobs (each in its thread colour, with its open count, a click filters the list); the view tabs
+and search; the roster (employee with keyline and number, field, finding, the engine's difference,
+the decision diamond); and the selected case beside it with its values and the one Review action.
 
 The inbox reads the same case table every operation writes to. It is for finding, sorting, following up
 and safely batching; corrections are made in the operation itself (one click away), where the files
@@ -13,12 +18,14 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, QTimer, Signal
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QFrame,
     QHBoxLayout,
+    QLabel,
     QLineEdit,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
@@ -38,11 +45,12 @@ from hrflow.ui.components import (
     button,
     facts_grid,
     label,
-    page_header,
     toast,
 )
 from hrflow.ui.guards import RingCheckBox
+from hrflow.ui.ledger import STATE_ROLE, SUB_ROLE, TONE_ROLE, RosterDelegate
 from hrflow.ui.ops_resolve import STATE_TONE
+from hrflow.ui.page import Knot, PageFooter, PageHeader, month_label, page_margins
 from hrflow.ui.tables import DataTable
 from hrflow.ui.widgets import OptDate, compact_combo
 from hrflow.utils.paths import atomic_write
@@ -68,7 +76,40 @@ VIEWS: list[tuple[str, tuple[str, ...] | None]] = [
 ]
 # what needs doing first; the case number, needed least while scanning, comes last
 TABS = ("needs_action", "proposed", "under_review", "resolved", "all")
-COLS = ("issue", "employee", "field", "state", "operation", "assignee", "due", "updated", "case")
+COLS = (
+    "employee",
+    "field",
+    "issue",
+    "difference",
+    "state",
+    "operation",
+    "assignee",
+    "due",
+    "updated",
+    "case",
+)
+KIND_TONE = {"reconcile": "sec", "payroll": "iris", "attendance": "gold"}
+
+
+def case_difference(row: dict[str, Any]) -> str:
+    """The engine's recorded difference for amount cases ("" for the rest)."""
+    import json
+    from decimal import Decimal, InvalidOperation
+
+    if row["code"] not in ("RECON_AMOUNT_MISMATCH", "PAYROLL_UNEXPECTED_CHANGE"):
+        return ""
+    try:
+        d = Decimal(str(json.loads(row["params_json"] or "{}").get("difference")))
+    except (InvalidOperation, ValueError, TypeError):
+        return ""
+    if not d.is_finite():
+        return ""
+    from hrflow.ui.dashboard import money
+
+    sign = ""
+    if row["code"] == "PAYROLL_UNEXPECTED_CHANGE":
+        sign = "+" if d > 0 else "\u2212" if d < 0 else ""
+    return f"{sign}{money(abs(d))} {tr('unit.sar')}"
 
 
 def where_label(row: dict[str, Any]) -> str:
@@ -143,6 +184,14 @@ class InboxModel(QAbstractTableModel):
             return None
         r = self.rows[index.row()]
         col = COLS[index.column()]
+        if role == SUB_ROLE and col == "employee":
+            return r["employee_key"] or ""
+        if role == TONE_ROLE:
+            return KIND_TONE.get(r["op_kind"], "sec")
+        if role == STATE_ROLE:
+            return "open" if r["state"] in OPEN_STATES else "done"
+        if role == Qt.ItemDataRole.TextAlignmentRole and col == "difference":
+            return int(Qt.AlignmentFlag.AlignTrailing | Qt.AlignmentFlag.AlignVCenter)
         if role == Qt.ItemDataRole.DisplayRole:
             if col == "case":
                 return r["id"]
@@ -151,9 +200,15 @@ class InboxModel(QAbstractTableModel):
             if col == "issue":
                 return tr(f"code.{r['code']}")
             if col == "employee":
-                if r.get("employee_name") and r["employee_key"]:
-                    return f"{r['employee_name']} · {r['employee_key']}"
-                return r["employee_key"] or (tr("ops.res.row", row=r["row"]) if r["row"] is not None else "—")
+                if r.get("employee_name"):
+                    return r["employee_name"]
+                return (
+                    tr("case.employee", ref=r["employee_key"])
+                    if r["employee_key"]
+                    else (tr("ops.res.row", row=r["row"]) if r["row"] is not None else "—")
+                )
+            if col == "difference":
+                return case_difference(r)
             if col == "field":
                 return where_label(r) or "—"
             if col == "state":
@@ -165,6 +220,8 @@ class InboxModel(QAbstractTableModel):
             if col == "updated":
                 return (r["updated_at"] or "").replace("T", " ")
         if role == Qt.ItemDataRole.ForegroundRole:
+            if col == "difference":
+                return QColor(theme.color("key"))
             if col == "state":
                 return QColor(theme.color(STATE_TONE.get(CaseState(r["state"]), "text2")))
             if col == "due" and r["due_date"] and r["due_date"] < self.today and r["state"] in OPEN_STATES:
@@ -187,13 +244,29 @@ class InboxPage(QWidget):
         self.settings = settings
         self._store_provider = store_provider
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(48, 36, 48, 20)
-        lay.setSpacing(16)
-        head, _t, _s = page_header(tr("inbox.title"), "")
-        _s.hide()  # the title says it; no description under it
+        lay.setContentsMargins(48, 24, 48, 0)
+        lay.setSpacing(0)
+        self.outer = lay
         self.export_btn = button(tr("inbox.export"), "subtle", "export", on_click=self.export)
-        head.addWidget(self.export_btn, 0, Qt.AlignmentFlag.AlignVCenter)
-        lay.addLayout(head)
+        self.open_count = label("", "caption")
+        acts = QWidget()
+        al = QHBoxLayout(acts)
+        al.setContentsMargins(0, 0, 0, 0)
+        al.setSpacing(14)
+        al.addWidget(self.open_count)
+        al.addWidget(self.export_btn)
+        self.header = PageHeader(tr("inbox.title"), month_label(), acts)
+        lay.addWidget(self.header)
+        lay.addSpacing(18)
+        # the queue index: one entry per job, in its thread colour (a click filters the list)
+        self.queue = QFrame()
+        self.queue.setObjectName("QueueIndex")
+        self.queue_lay = QHBoxLayout(self.queue)
+        self.queue_lay.setContentsMargins(4, 0, 4, 0)
+        self.queue_lay.setSpacing(25)
+        self.queue_buttons: dict[str | None, QPushButton] = {}
+        lay.addWidget(self.queue)
+        lay.addSpacing(12)
 
         # search and filters open on request; the tabs are enough to start
         self.filters_box = QWidget()
@@ -212,16 +285,20 @@ class InboxPage(QWidget):
         for b in self.tabs.buttons.values():
             b.setStyleSheet("min-height: 26px;")
         tab_row = QHBoxLayout()
+        tab_row.setSpacing(12)
         tab_row.addWidget(self.tabs)
-        tab_row.addStretch(1)
         self.filter_btn = button(tr("inbox.filter"), "subtle", "search", on_click=self.toggle_filters)
         self.filter_btn.setCheckable(True)
-        tab_row.addWidget(self.filter_btn)
+        self.filter_btn.hide()  # the toolbar shows search and filters in place (prototype .toolBar)
+        tab_row.addSpacing(12)
+        tab_row.addWidget(self.filters_box, 1)
         lay.addLayout(tab_row)
+        lay.addSpacing(12)
         self.operation = compact_combo()
         self.operation.setMinimumWidth(220)
         self.operation.currentIndexChanged.connect(lambda _i: self.reload())
         bar.addWidget(self.operation)
+        self.operation.hide()  # the queue index above filters by job
         self.critical = RingCheckBox(tr("inbox.critical_only"))
         self.critical.toggled.connect(lambda _on: self.reload())
         bar.addWidget(self.critical)
@@ -237,7 +314,6 @@ class InboxPage(QWidget):
         bar.addWidget(self.search, 1)
         self.summary = label("", "caption")
         bar.addWidget(self.summary)
-        lay.addWidget(self.filters_box)
 
         self.batch = QFrame()
         self.batch.setProperty("surface", "banner")
@@ -265,22 +341,39 @@ class InboxPage(QWidget):
         body.setSpacing(12)
         self.model = InboxModel()
         self.table = DataTable(self.model)
-        self.table.verticalHeader().setDefaultSectionSize(40)
+        self.table.verticalHeader().setDefaultSectionSize(64)
+        self.table.setMouseTracking(True)
+        self.table.setItemDelegate(RosterDelegate(self.table, COLS.index("employee"), COLS.index("state")))
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.selectionModel().selectionChanged.connect(lambda *_a: self._selected())
         self.table.doubleClicked.connect(lambda _i: self._open())
         # the list answers "what and who"; state, follow-up and dates are in the panel beside it
-        for col in ("state", "assignee", "due", "updated", "case"):
+        for col in ("assignee", "due", "updated", "case"):
             self.table.setColumnHidden(COLS.index(col), True)
         body.addWidget(self.table, 5)
 
-        self.side = Card(padding=14, spacing=8)
-        self.side.setMinimumWidth(320)
+        # .queueprofile: the selected case, its values and the one Review action
+        self.side = Card(padding=13, spacing=6)
+        self.side.setProperty("surface", "profile")
+        self.side.setMinimumWidth(300)
         self.side.setMaximumWidth(380)
-        self.s_title = label("", "subtitle", wrap=True)
+        self.s_overline = label(tr("inbox.selected_case"), "small")
+        self.s_who = QLabel("")
+        self.s_who.setProperty("role", "serif_sm")
+        self.s_who.setWordWrap(True)
+        self.s_ref = label("", "mono")
+        self.s_title = label("", "caption", wrap=True)
+        self.s_diff = QLabel("")
+        self.s_diff.setFont(theme.ui_font(25, QFont.Weight.Medium))
+        self.s_diff.setStyleSheet(f"color: {theme.color('key')};")
         self.s_state = Badge("", "info")
         self.s_text = label("", "body", wrap=True)
+        self.side.lay.addWidget(self.s_overline)
+        self.side.lay.addWidget(self.s_who)
+        self.side.lay.addWidget(self.s_ref)
+        self.side.lay.addSpacing(8)
         self.side.lay.addWidget(self.s_title)
+        self.side.lay.addWidget(self.s_diff)
         self.side.lay.addWidget(self.s_state, 0, Qt.AlignmentFlag.AlignLeft)
         self.side.lay.addWidget(self.s_text)
         # the facts as label / value pairs (a run-on block of "Employee: ... Updated ..." lines before)
@@ -288,8 +381,8 @@ class InboxPage(QWidget):
         self.s_facts_host.setContentsMargins(0, 6, 0, 6)
         self.side.lay.addLayout(self.s_facts_host)
         self.s_facts: QWidget | None = None
-        self.open_btn = button(tr("inbox.open"), "primary", "chevron_right", on_click=self._open)
-        self.side.lay.addWidget(self.open_btn, 0, Qt.AlignmentFlag.AlignLeft)
+        self.open_btn = button(tr("inbox.review_case"), "primary", on_click=self._open)
+        self.side.lay.addWidget(self.open_btn)
         self.open_btn.setToolTip(tr("inbox.local_note"))
         follow = QWidget()
         fl = QVBoxLayout(follow)
@@ -313,6 +406,8 @@ class InboxPage(QWidget):
         self.empty = label("", "muted", wrap=True)
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(self.empty, 1)
+        lay.addSpacing(16)
+        lay.addWidget(PageFooter())
         self._total = 0
         self._show_side(None)
 
@@ -330,6 +425,43 @@ class InboxPage(QWidget):
         super().showEvent(e)
         self.reload()
 
+    def resizeEvent(self, e: Any) -> None:
+        super().resizeEvent(e)
+        m = page_margins(self.width())
+        self.outer.setContentsMargins(m, 24, m, 0)
+
+    def _fill_queue(self, store: OperationStore) -> None:
+        """One entry per job with open cases (and "All"), like the prototype's queue index."""
+        while self.queue_lay.count():
+            item = self.queue_lay.takeAt(0)
+            old = item.widget() if item is not None else None
+            if old is not None:
+                old.deleteLater()
+        self.queue_buttons = {}
+        current = self.operation.currentData()
+        entries: list[tuple[str | None, str, str, int]] = []
+        for op in store.operations():
+            n = store.inbox(OPEN_STATES, op.id, limit=1)[1]
+            if n:
+                entries.append((op.id, op.name, KIND_TONE.get(str(op.kind), "sec"), n))
+        if len(entries) > 1:
+            total = sum(e[3] for e in entries)
+            entries.insert(0, (None, tr("inbox.all_operations"), "muted", total))
+        for op_id, name, tone, n in entries:
+            b = QueueEntry(name, n, tone, op_id == current)
+            b.clicked.connect(partial(self._pick_queue, op_id))
+            self.queue_lay.addWidget(b)
+            self.queue_buttons[op_id] = b
+        self.queue_lay.addStretch(1)
+        self.queue.setVisible(bool(entries))
+        t = theme.TOKENS[theme.current()]
+        self.queue.setStyleSheet(
+            f"QFrame#QueueIndex {{ border: none; border-top: 1px solid {t['line']}; border-bottom: 1px solid {t['line']}; }}"
+        )
+
+    def _pick_queue(self, op_id: str | None) -> None:
+        self.operation.setCurrentIndex(max(self.operation.findData(op_id), 0))
+
     # ------------------------------------------------------------------ data
     def reload(self) -> None:
         store = self.store()
@@ -341,6 +473,9 @@ class InboxPage(QWidget):
             self.operation.addItem(op.name, op.id)
         self.operation.setCurrentIndex(max(self.operation.findData(current_op), 0))
         self.operation.blockSignals(False)
+        self._fill_queue(store)
+        open_n = store.inbox(OPEN_STATES, limit=1)[1]
+        self.open_count.setText(tr("inbox.open_decisions", n=f"{open_n:,}"))
         current = self.view.currentData() or "needs_action"
         states = dict(VIEWS).get(current)
         if current in self.tabs.buttons:
@@ -358,6 +493,10 @@ class InboxPage(QWidget):
         self.model.set_rows(rows)
         self.table.setColumnHidden(COLS.index("operation"), len({r["operation_id"] for r in rows}) <= 1)
         self.table.fit_columns(sample=40, max_w=230)
+        hdr = self.table.horizontalHeader()
+        hdr.resizeSection(COLS.index("employee"), 230)  # name in 16 px semibold over the number
+        hdr.resizeSection(COLS.index("field"), max(hdr.sectionSize(COLS.index("field")), 170))
+        hdr.resizeSection(COLS.index("difference"), 130)
         critical = sum(1 for r in rows if r["critical"] and r["state"] in OPEN_STATES)
         text = tr("inbox.summary", n=f"{total:,}", critical=critical)
         if total > len(rows):
@@ -404,7 +543,18 @@ class InboxPage(QWidget):
             self.s_title.setText(tr("ops.res.pick"))
             self.s_state.hide()
             self.s_text.setText("")
+            self.s_who.setText("")
+            self.s_ref.setText("")
+            self.s_diff.hide()
             return
+        self.s_who.setText(
+            r.get("employee_name")
+            or (tr("case.employee", ref=r["employee_key"]) if r["employee_key"] else tr(f"code.{r['code']}"))
+        )
+        self.s_ref.setText(" · ".join(x for x in (r["employee_key"] or "", where_label(r)) if x))
+        diff = case_difference(r)
+        self.s_diff.setText(diff)
+        self.s_diff.setVisible(bool(diff))
         import json
 
         params = json.loads(r["params_json"] or "{}")
@@ -503,3 +653,34 @@ class InboxPage(QWidget):
             toast(self, error_text(exc), "error")
             return
         toast(self, tr("inbox.exported", n=n, file=Path(path).name), "success")
+
+
+class QueueEntry(QPushButton):
+    """◆ name  N  open: one job in the queue index; the chosen one is underlined in the key colour."""
+
+    def __init__(self, name: str, n: int, tone: str, chosen: bool) -> None:
+        super().__init__()
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setCheckable(True)
+        self.setChecked(chosen)
+        self.setAccessibleName(f"{name}: {n}")
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(2, 9, 2, 9)
+        lay.setSpacing(10)
+        lay.addWidget(Knot(tone, 8))
+        a = QLabel(name)
+        a.setFont(theme.ui_font(16))
+        lay.addWidget(a)
+        b = QLabel(f"{n:,}")
+        b.setFont(theme.ui_font(18, QFont.Weight.Medium))
+        lay.addWidget(b)
+        c = QLabel(tr("dash.open_word"))
+        c.setProperty("role", "caption")
+        lay.addWidget(c)
+        t = theme.TOKENS[theme.current()]
+        edge = t["key"] if chosen else "transparent"
+        self.setStyleSheet(
+            f"QPushButton {{ background: transparent; border: none; border-bottom: 2px solid {edge};"
+            f" border-radius: 0; padding: 0; min-height: 40px; }} QPushButton:hover {{ background: {t['band']}; }}"
+        )
+        self.setMinimumWidth(lay.sizeHint().width() + 8)

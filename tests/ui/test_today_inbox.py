@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QFrame, QLabel, QMessageBox
+from PySide6.QtWidgets import QApplication, QFrame, QMessageBox
 
-from hrflow.i18n import set_language, tr
+from hrflow.i18n import set_language
 from hrflow.operations.names import collect
 from hrflow.operations.store import OperationStore
 from hrflow.ui import motion
@@ -65,8 +65,15 @@ def test_names_are_kept_shown_searched_and_forgotten(qtbot, tmp_path, monkeypatc
     QApplication.processEvents()
     inbox = w.inbox
     assert inbox.filters_box.isVisibleTo(inbox)  # search in view
-    shown = [inbox.model.data(inbox.model.index(i, 1)) for i in range(inbox.model.rowCount())]
-    assert any(t == "Omar Saleh · 000102" for t in shown)
+    from hrflow.ui.inbox_page import COLS as _COLS
+    from hrflow.ui.ledger import SUB_ROLE
+
+    col = _COLS.index("employee")
+    shown = [
+        (inbox.model.data(inbox.model.index(i, col)), inbox.model.data(inbox.model.index(i, col), SUB_ROLE))
+        for i in range(inbox.model.rowCount())
+    ]
+    assert ("Omar Saleh", "000102") in shown  # the name, with the number on the line under it
     inbox.search.setText("Omar")
     inbox.reload()
     assert inbox.model.rowCount() >= 1 and all(r["employee_key"] == "000102" for r in inbox.model.rows)
@@ -119,7 +126,6 @@ def test_today_lists_every_job_with_one_main_button(qtbot, tmp_path, monkeypatch
         for b in w.dashboard.findChildren(RingButton)
         if b.property("dash_action") in ("continue", "continue_other") and b.property("variant") == "primary"
     ]
-    assert len(primaries) == 1
-    status = [lab for lab in w.dashboard.findChildren(QLabel) if lab.property("dash_status")]
-    assert status and tr("dash.status_line", jobs=2, waiting=w.dashboard.work["waiting"]) == status[0].text()
+    assert len(primaries) == 1  # the header's next step; the job rows are plain
+    assert w.dashboard.title_label.text() == w.dashboard.summary.op.name  # the job in hand names the page
     w.close()

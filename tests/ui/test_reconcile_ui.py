@@ -443,13 +443,10 @@ def test_simplified_navigation_trail_and_start_screen(qtbot, tmp_path: Path, mon
     """Work first in the sidebar, tools folded; the trail, file summary, inbox tabs and Continue card."""
     w, page, ctl, _files = _setup(qtbot, tmp_path, monkeypatch)
     side = w.sidebar
-    assert side.buttons["reconcile"].text() == "Compare files" and side.buttons["home"].text() == "Today"
-    assert not side.tools_open and not side.buttons["payroll"].isVisible()
-    side.tools_btn.click()
-    assert side.tools_open and side.buttons["payroll"].isVisible()
-    side.tools_btn.click()
-    w.navigate("payroll")  # reaching a tool another way opens the group
-    assert side.tools_open and side.buttons["payroll"].isChecked()
+    assert side.buttons["reconcile"].text() == "Compare files" and side.buttons["home"].text() == "Dashboard"
+    assert "payroll" not in side.buttons  # the tools live in one directory page
+    w.navigate("payroll")  # reaching a tool desk keeps Tools selected
+    assert side.buttons["tools"].isChecked()
     w.navigate("reconcile")
 
     # how the columns were read: meaning, column, first values — national IDs masked

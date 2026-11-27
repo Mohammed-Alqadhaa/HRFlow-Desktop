@@ -3,7 +3,7 @@
 import os
 import sys
 
-__version__ = "1.3.0.dev3"
+__version__ = "1.3.0.dev4"
 APP_NAME = "HRFlow Desktop"
 
 

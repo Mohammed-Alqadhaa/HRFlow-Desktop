@@ -1,17 +1,20 @@
-"""Design tokens and the application style sheet (dark and light themes).
+"""Design tokens and the application style sheet: the approved Selvedge / النسيج design.
 
-Widgets never hard-code colours: they set semantic properties such as
-``variant="primary"``, ``role="title"`` or ``surface="card"`` and the style sheet
-below maps those to the active theme.
+The binding reference is the owner-approved interactive prototype ``HRFlow-Selvedge-Studio.html``
+(docs/ux/SELVEDGE_IMPLEMENTATION.md). Its values are reproduced here, not reinterpreted:
 
-The values follow three references (docs/ux/REFERENCE_REFINEMENT.md):
+- six finishes (Selvedge, Obsidian, Sapphire, Amethyst, Emerald, Copper), each dark and light, with
+  the prototype's fourteen surface keys (bg, surface, paper, side, text, muted, line, key, sec, iris,
+  gold, tint, band, faint);
+- the thread colours keep one meaning everywhere: ``sec`` employees, ``iris`` payroll, ``gold``
+  attendance, ``key`` exceptions and the one filled action of a screen;
+- Georgia / Traditional Arabic for page titles, Segoe UI for reading, Consolas for IDs and file names;
+- 4-5 px corners, hairline rules, ledger tables with a tinted header row.
 
-- Linear: warm, low-chroma greys; the sidebar a step quieter than the content; hairlines that
-  give structure without boxes; one accent, used only where it is earned.
-- Windows (Fluent): a semibold/regular type ramp, 4-8 px corners (controls 6, containers 8),
-  sentence case, and short decelerating motion.
-- PowerToys settings: a heading above a group of rows, each row a label, a description and
-  its control.
+Widgets never hard-code colours: they set semantic properties (``variant="primary"``, ``role="title"``,
+``surface="card"``) that the style sheet maps to the active finish, or read tokens by name. The older
+token names (``card``, ``accent``, ``text2`` ...) are kept as aliases of the Selvedge keys so every screen
+reads from one table.
 """
 
 from __future__ import annotations
@@ -21,15 +24,17 @@ import re
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PySide6.QtWidgets import QApplication, QWidget
 
-# Spacing scale (px), radii and fixed sizes.
-SIDEBAR_EXPANDED = 244
-SIDEBAR_COLLAPSED = 64
-DESIGN_PT = 12.5  # the size every role below was drawn against
-# Body text: 16 px at 100% Windows scaling. Larger than Fluent's 14 px for older eyes, without the
-# padded look of 18 px; Settings > Text size 115% gives 18 px back to whoever wants it.
+# Fixed sizes from the prototype (px).
+SIDEBAR_EXPANDED = 224  # .desktop grid column
+SIDEBAR_COLLAPSED = 75  # .desktop.fold
+CHROME_HEIGHT = 45  # .chrome
+CONTENT_MAX = 1620  # .content max-width
+DESIGN_PT = 12.0  # sizes below are the prototype's px x 0.75 (16 px body = 12 pt)
 BASE_PT = 12.0
-READING_WIDTH = 920  # one column of work: Today, Review, forms
-_user_scale = 1.0  # the text size chosen in Settings (1.0, 1.15, 1.3, 1.5)
+READING_WIDTH = 920
+INSPECTOR_WIDTH = 320
+CONFIG_WIDTH = 330
+_user_scale = 1.0  # Settings > Text size (1.0, 1.15, 1.3, 1.5)
 
 
 def set_text_scale(percent: int) -> None:
@@ -47,147 +52,200 @@ def pt(size: float) -> float:
     return round(size * text_factor(), 1)
 
 
+def px(size: float) -> float:
+    """A prototype pixel size as a scaled point size (16 px -> 12 pt at 100 %)."""
+    return pt(size * 0.75)
+
+
 def scaled_sheet(css: str) -> str:
     """Scale every ``font-size: Npt`` of a style sheet to the current text size."""
     return re.sub(r"font-size:\s*([0-9.]+)pt", lambda m: f"font-size: {pt(float(m.group(1)))}pt", css)
 
 
-INSPECTOR_WIDTH = 320
-CONFIG_WIDTH = 330
-
-# Warm, low-chroma greys (Linear's 2026 palette moved from cool blue-grey to a crisp warm grey); the
-# sidebar sits a step below the content so the work area leads. One violet accent, filled only on the
-# main button of a screen and on selection marks; counts, tags and filters stay neutral. Status
-# colours are always paired with an icon and a word. Contrast (WCAG): text >= 15:1, text2 >= 7.5:1,
-# text3 >= 4.8:1, white on the accent >= 5:1, in both themes; control outlines >= 2:1 (they were 1.6-1.8).
-#
-# Two kinds of line: ``stroke`` outlines controls (fields, buttons, check boxes), which must stay
-# findable for older eyes; ``line`` is the hairline that separates rows and groups ("structure should
-# be felt, not seen").
-TOKENS: dict[str, dict[str, str]] = {
-    "dark": {
-        "hue_violet": "#9D90FA",
-        "hue_teal": "#4FC3D3",
-        "hue_blue": "#7FA5F5",
-        "hue_amber": "#E5B45E",
-        "hue_green": "#5FC79C",
-        "hue_pink": "#E68AB8",
-        "hue_orange": "#EE9A6A",
-        "base": "#141416",
-        "sidebar": "#0F0F11",
-        "layer": "#141416",
-        "card": "#1A1A1D",
-        "card2": "#1A1A1D",
-        "card_hover": "#202024",
-        "card_pressed": "#1A1A1D",
-        "input": "#18181B",
-        "stroke": "#4C4C54",
-        "stroke_strong": "#5E5E67",
-        "line": "#26262B",
-        "highlight": "#FFFFFF",
-        "row_stroke": "#232327",
-        "row_hover": "#1A1A1D",
-        "row_alt": "#1A1A1D",
-        "text": "#ECECEE",
-        "text2": "#AEAEB6",
-        "text3": "#8E8E97",
-        "accent": "#635AE0",
-        "accent_hover": "#6E66E8",
-        "accent_pressed": "#5A51D4",
-        "accent_text": "#FFFFFF",
-        "accent_tint": "#1E1C2E",
-        "accent_fg": "#A79EFF",
-        "teal": "#A79EFF",
-        "violet": "#A79EFF",
-        "subtle_hover": "#1C1C20",
-        "nav_selected": "#1F1F23",
-        "seg_bg": "#1A1A1D",
-        "seg_on": "#2A2A30",
-        "chip_on": "#26262B",
-        "sel": "#232136",
-        "focus": "#8C84F2",
-        "disabled_bg": "#1E1E22",
-        "disabled_text": "#8E8E97",
-        "error": "#F2877D",
-        "error_tint": "#2A1C1C",
-        "review": "#E5B45E",
-        "review_tint": "#282317",
-        "amber": "#E5B45E",
-        "warning": "#93A8F5",
-        "warning_tint": "#1B1F31",
-        "info": "#9A9AA6",
-        "info_tint": "#1C1C20",
-        "success": "#5FC79C",
-        "success_tint": "#17241E",
-        "tooltip": "#202024",
-        "scroll": "#2C2C32",
-        "scroll_hover": "#3B3B42",
-        "shadow": "#000000",
-    },
-    "light": {
-        "hue_violet": "#6A4FE8",
-        "hue_teal": "#0E8FA2",
-        "hue_blue": "#2F66D0",
-        "hue_amber": "#B87400",
-        "hue_green": "#168455",
-        "hue_pink": "#C23E80",
-        "hue_orange": "#CC5E1C",
-        "base": "#FBFBFA",
-        "sidebar": "#F3F3F1",
-        "layer": "#FBFBFA",
-        "card": "#FFFFFF",
-        "card2": "#FFFFFF",
-        "card_hover": "#F6F6F4",
-        "card_pressed": "#F0F0ED",
-        "input": "#FFFFFF",
-        "stroke": "#AFAFA8",
-        "stroke_strong": "#8F8F88",
-        "line": "#E4E4E0",
-        "highlight": "#FFFFFF",
-        "row_stroke": "#ECECE8",
-        "row_hover": "#F6F6F4",
-        "row_alt": "#FFFFFF",
-        "text": "#19191D",
-        "text2": "#54545C",
-        "text3": "#6A6A72",
-        "accent": "#5546D6",
-        "accent_hover": "#5F51DE",
-        "accent_pressed": "#4A3CC4",
-        "accent_text": "#FFFFFF",
-        "accent_tint": "#F0EEFC",
-        "accent_fg": "#5546D6",
-        "teal": "#5546D6",
-        "violet": "#5546D6",
-        "subtle_hover": "#EFEFEC",
-        "nav_selected": "#E6E6E2",
-        "seg_bg": "#EEEEEB",
-        "seg_on": "#FFFFFF",
-        "chip_on": "#E9E9E5",
-        "sel": "#ECEAFB",
-        "focus": "#5546D6",
-        "disabled_bg": "#F0F0ED",
-        "disabled_text": "#6A6A72",
-        "error": "#B3261E",
-        "error_tint": "#FBEEED",
-        "review": "#8A5A00",
-        "review_tint": "#F7F1E4",
-        "amber": "#8A5A00",
-        "warning": "#4762D8",
-        "warning_tint": "#EEF1FD",
-        "info": "#5E5E6E",
-        "info_tint": "#F2F2F4",
-        "success": "#17794E",
-        "success_tint": "#EAF4EF",
-        "tooltip": "#FFFFFF",
-        "scroll": "#D2D2CB",
-        "scroll_hover": "#B6B6AE",
-        "shadow": "#1E1640",
-    },
+# ---------------------------------------------------------------------------------------------- finishes
+# The prototype's ``finishes`` table, key order: bg surface paper side text muted line key sec iris gold
+# tint band faint. Selvedge is the prototype's :root (dark) and :root[data-light] (light).
+SURFACE_KEYS = (
+    "bg",
+    "surface",
+    "paper",
+    "side",
+    "text",
+    "muted",
+    "line",
+    "key",
+    "sec",
+    "iris",
+    "gold",
+    "tint",
+    "band",
+    "faint",
+)
+FINISHES: dict[str, tuple[str, str, str, str]] = {
+    "selvedge": (
+        "Selvedge",
+        "النسيج",
+        "#171719 #201f22 #252428 #171f21 #f2efe7 #b4b2b5 #39383c #f0a67e #93c9bf #bbb4db #d2c18e #3a2d29 #2c2b30 #232427",
+        "#f6f2e9 #fbf8f0 #fffdf6 #e6ece6 #292725 #5f5e61 #ccc9c0 #984521 #26695e #635785 #796030 #efdfd2 #e8e6df #f1eee6",
+    ),
+    "obsidian": (
+        "Obsidian",
+        "سبج",
+        "#101113 #191b1d #232528 #17191b #f4f3ee #b8b9bb #393d40 #e5a381 #9fc9c0 #beb5ce #cec092 #3c2c25 #26282a #1b1d20",
+        "#f4f4ef #fbfbf8 #ffffff #e6e7e3 #272a2a #53595a #c9cdcb #854322 #30685d #695a86 #725e30 #ebded5 #e6e8e5 #eceeeb",
+    ),
+    "sapphire": (
+        "Sapphire",
+        "ياقوت أزرق",
+        "#101924 #172534 #203141 #101f2c #ecf2f5 #acbdca #324659 #f0ae88 #92d4c9 #c0bce8 #dec994 #3a2c2b #243545 #162332",
+        "#edf2f5 #f7fafb #ffffff #e0e9ef #1d2c39 #4a6172 #c3d0d8 #90421d #216459 #61528c #745c25 #f2e0d4 #e0e9ef #e6edf2",
+    ),
+    "amethyst": (
+        "Amethyst",
+        "جمشت",
+        "#1b1820 #251f2c #302a38 #201d28 #f3edf3 #bdb1c2 #44394b #efad89 #9bcac0 #c8b3ec #d9c397 #423029 #332938 #211c26",
+        "#f3eff4 #fbf8fc #ffffff #e9e2ed #302837 #655a69 #d3c8d6 #90431f #26665b #6e4f8e #785d28 #f0dfd6 #eae1ed #f0eaf2",
+    ),
+    "emerald": (
+        "Emerald",
+        "زمرد",
+        "#121c19 #192923 #24342e #10221c #eaf2ea #afc0b5 #35483d #efac85 #91d7bb #c5b9de #dbc58f #3c3026 #263a30 #17241e",
+        "#edf3ec #f6faf4 #fcfff9 #dfe9df #203329 #4c6154 #c2d2c2 #934521 #196448 #635586 #735d28 #efe0d2 #dfeadf #e8f0e7",
+    ),
+    "copper": (
+        "Copper",
+        "نحاس",
+        "#211b18 #2b221d #382f29 #211e1c #f5ece0 #c3b3a6 #4e3e33 #f2a67b #a0cec1 #c9b8dc #dfc48a #463027 #372b24 #27201c",
+        "#f6efe5 #fff8ed #fffdf7 #eae1d5 #382a22 #695b50 #d8c8b8 #91401d #28665b #6c557e #785c25 #f0dbcd #eaded1 #f2e9dd",
+    ),
+}
+FINISH_ORDER = tuple(FINISHES)
+# :root values the finishes do not override
+_ROOT_EXTRA = {
+    "dark": {"ink": "#291810", "hdr": "#1e2425", "shadow_c": "#080808"},
+    "light": {"ink": "#ffffff", "hdr": "#e8eae3", "shadow_c": "#413a25"},
 }
 
-SEVERITY_TOKEN = {"error": "error", "review": "review", "warning": "warning", "info": "info"}
 
+def mix(a: str, b: str, t: float) -> str:
+    """CSS ``color-mix(in srgb, a t*100%, b)``."""
+    ca, cb = QColor(a), QColor(b)
+    r = round(ca.red() * t + cb.red() * (1 - t))
+    g = round(ca.green() * t + cb.green() * (1 - t))
+    bl = round(ca.blue() * t + cb.blue() * (1 - t))
+    return f"#{r:02x}{g:02x}{bl:02x}"
+
+
+def _lighter(c: str, f: float) -> str:
+    q = QColor(c)
+    return q.lighter(int(f * 100)).name() if f >= 1 else q.darker(int(100 / f)).name()
+
+
+def build_tokens(finish_name: str, mode: str) -> dict[str, str]:
+    """Every token for one finish and mode: the Selvedge keys, derived keys and the older aliases."""
+    entry = FINISHES.get(finish_name, FINISHES["selvedge"])
+    vals = (entry[2] if mode == "dark" else entry[3]).split()
+    s = dict(zip(SURFACE_KEYS, vals, strict=True))
+    s.update(_ROOT_EXTRA[mode])
+    s["warn"] = s["key"]
+    dark = mode == "dark"
+    s["line_hi"] = mix(s["muted"], s["line"], 0.55)
+    s["wash"] = mix(s["side"], s["bg"], 0.60)
+    s["nav_sel"] = mix(s["sec"], s["side"], 0.08)
+    s["key_hover"] = _lighter(s["key"], 1.1) if dark else _lighter(s["key"], 0.9)
+    s["key_pressed"] = _lighter(s["key"], 0.92) if dark else _lighter(s["key"], 0.82)
+    s["gold_tint"] = mix(s["gold"], s["surface"], 0.12)
+    s["sec_tint"] = mix(s["sec"], s["surface"], 0.12)
+    s["iris_tint"] = mix(s["iris"], s["surface"], 0.12)
+    aliases = {
+        # surfaces
+        "base": s["bg"],
+        "sidebar": s["side"],
+        "layer": s["bg"],
+        "card": s["surface"],
+        "card2": s["surface"],
+        "card_hover": s["band"],
+        "card_pressed": s["surface"],
+        "input": s["surface"],
+        "stroke": s["line_hi"],
+        "stroke_strong": s["line_hi"],
+        "highlight": s["paper"],
+        "row_stroke": s["line"],
+        "row_hover": s["wash"],
+        "row_alt": s["bg"],
+        "text2": s["muted"],
+        "text3": s["muted"],
+        # the one filled action, selection marks and exceptions
+        "accent": s["key"],
+        "accent_hover": s["key_hover"],
+        "accent_pressed": s["key_pressed"],
+        "accent_text": s["ink"],
+        "accent_tint": s["tint"],
+        "accent_fg": s["key"],
+        "subtle_hover": s["band"],
+        "nav_selected": s["nav_sel"],
+        "seg_bg": s["surface"],
+        "seg_on": s["band"],
+        "chip_on": s["band"],
+        "sel": s["tint"],
+        "focus": s["key"],
+        "disabled_bg": s["faint"],
+        "disabled_text": s["muted"],
+        # status: discrepancies keep the exception colour, the threads keep their meaning
+        "error": s["warn"],
+        "error_tint": s["tint"],
+        "review": s["gold"],
+        "review_tint": s["gold_tint"],
+        "amber": s["gold"],
+        "warning": s["iris"],
+        "warning_tint": s["iris_tint"],
+        "info": s["muted"],
+        "info_tint": s["faint"],
+        "success": s["sec"],
+        "success_tint": s["sec_tint"],
+        "teal": s["sec"],
+        "violet": s["iris"],
+        "tooltip": s["paper"],
+        "scroll": s["line"],
+        "scroll_hover": s["line_hi"],
+        "shadow": "#000000" if dark else s["shadow_c"],
+        "hue_violet": s["iris"],
+        "hue_teal": s["sec"],
+        "hue_blue": s["iris"],
+        "hue_amber": s["gold"],
+        "hue_green": s["sec"],
+        "hue_pink": s["key"],
+        "hue_orange": s["key"],
+    }
+    s.update(aliases)
+    return s
+
+
+_finish = "selvedge"
+TOKENS: dict[str, dict[str, str]] = {
+    "dark": build_tokens(_finish, "dark"),
+    "light": build_tokens(_finish, "light"),
+}
+SEVERITY_TOKEN = {"error": "error", "review": "review", "warning": "warning", "info": "info"}
 _current = "dark"
+
+
+def set_finish(name: str) -> None:
+    """Switch the finish; the token table is updated in place so every holder sees the change."""
+    global _finish
+    _finish = name if name in FINISHES else "selvedge"
+    for mode in ("dark", "light"):
+        TOKENS[mode].clear()
+        TOKENS[mode].update(build_tokens(_finish, mode))
+
+
+def finish() -> str:
+    return _finish
+
+
+def finish_label(name: str, lang: str) -> str:
+    entry = FINISHES.get(name, FINISHES["selvedge"])
+    return entry[1] if lang == "ar" else entry[0]
 
 
 def current() -> str:
@@ -199,20 +257,17 @@ def color(name: str) -> str:
 
 
 def qcolor(name: str, alpha: int | None = None) -> QColor:
-    c = QColor(TOKENS[_current][name])
+    c = QColor(TOKENS[_current][name] if not name.startswith("#") else name)
     if alpha is not None:
         c.setAlpha(alpha)
     return c
 
 
-INK = {"accent": "accent_fg"}  # the accent fills buttons; text and line icons use its lighter shade
+INK = {"accent": "accent_fg"}  # kept for callers that ask for "the accent as text"
 
 
 def ink(tone: str) -> str:
-    """The colour for text or a line icon in ``tone`` on a page or card.
-
-    In the dark theme the accent is a deep violet made for filled buttons (white words on it);
-    as text on the dark page it would fall to 3.3:1, so words and icons take ``accent_fg``."""
+    """The colour for text or a line icon in ``tone`` on a page or card."""
     if tone.startswith("#"):
         return tone
     return TOKENS[_current].get(INK.get(tone, tone), TOKENS[_current]["text"])
@@ -222,11 +277,13 @@ def severity_color(sev: str) -> str:
     return TOKENS[_current].get(SEVERITY_TOKEN.get(sev, sev), TOKENS[_current]["text"])
 
 
+# ------------------------------------------------------------------------------------------------- fonts
 _fonts_loaded = False
 
 
 def load_bundled_fonts() -> None:
-    """Register the fonts shipped with the app (resources/fonts). Nothing is downloaded at run time."""
+    """Register the fonts shipped with the app (resources/fonts): the fallback where the Windows faces
+    the design names are missing. Nothing is downloaded at run time."""
     global _fonts_loaded
     if _fonts_loaded:
         return
@@ -239,27 +296,81 @@ def load_bundled_fonts() -> None:
             QFontDatabase.addApplicationFont(str(f))
 
 
-def ui_font_family(lang: str) -> str:
+def _first(families: tuple[str, ...]) -> str:
     load_bundled_fonts()
-    families = set(QFontDatabase.families())
-    want = "IBM Plex Sans Arabic" if lang == "ar" else "IBM Plex Sans"
-    if want in families:
-        return want
-    # Segoe UI Variable has no Arabic glyphs; Segoe UI renders Arabic cleanly on Windows.
-    if lang != "ar" and "Segoe UI Variable Text" in families:
-        return "Segoe UI Variable Text"
-    return "Segoe UI" if "Segoe UI" in families else QFont().defaultFamily()
+    have = set(QFontDatabase.families())
+    return next((f for f in families if f in have), QFont().defaultFamily())
+
+
+def ui_font_family(lang: str) -> str:
+    """Reading text: Segoe UI Variable Text (Latin) / Segoe UI (Arabic), as in the prototype."""
+    if lang == "ar":
+        return _first(("Segoe UI", "IBM Plex Sans Arabic", "Tahoma"))
+    return _first(("Segoe UI Variable Text", "Segoe UI", "IBM Plex Sans", "Tahoma"))
 
 
 def ui_font_families(lang: str) -> list[str]:
-    """The UI font, then fonts for the other script: Arabic words in the English UI (the language
-    button, an employee name) use the matching Arabic face instead of whatever font comes first."""
-    families = set(QFontDatabase.families())
+    """The UI font, then the faces for the other script (an Arabic name in the English UI)."""
+    have = set(QFontDatabase.families())
     chain = [ui_font_family(lang)]
-    for f in ("IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI"):
-        if f in families and f not in chain:
+    for f in ("Segoe UI", "IBM Plex Sans Arabic", "IBM Plex Sans", "Tahoma"):
+        if f in have and f not in chain:
             chain.append(f)
     return chain
+
+
+def display_family(lang: str) -> str:
+    """Page and record titles: Georgia, or Traditional Arabic in the Arabic interface."""
+    if lang == "ar":
+        return _first(("Traditional Arabic", "Segoe UI", "IBM Plex Sans Arabic"))
+    return _first(("Georgia", "Times New Roman", "IBM Plex Sans"))
+
+
+def display_families(lang: str) -> list[str]:
+    have = set(QFontDatabase.families())
+    chain = [display_family(lang)]
+    for f in ("Georgia", "Traditional Arabic", "Segoe UI"):
+        if f in have and f not in chain:
+            chain.append(f)
+    return chain
+
+
+def mono_family() -> str:
+    """Employee IDs, file names and column names."""
+    return _first(("Consolas", "Cascadia Mono", "Courier New"))
+
+
+def display_font(size_px: float, lang: str | None = None, weight: QFont.Weight | None = None) -> QFont:
+    """A Georgia / Traditional Arabic font at a prototype pixel size (scaled with Settings)."""
+    if lang is None:
+        from hrflow.i18n import language
+
+        lang = language()
+    f = QFont(display_family(lang))
+    f.setFamilies(display_families(lang))
+    f.setPointSizeF(px(size_px * (1.13 if lang == "ar" else 1.0)))
+    if weight is not None:
+        f.setWeight(weight)
+    elif lang == "ar":
+        f.setWeight(QFont.Weight.Bold)  # html[dir=rtl] h1: Traditional Arabic 700
+    return f
+
+
+def ui_font(size_px: float, weight: QFont.Weight = QFont.Weight.Normal) -> QFont:
+    from hrflow.i18n import language
+
+    lang = language()
+    f = QFont(ui_font_family(lang))
+    f.setFamilies(ui_font_families(lang))
+    f.setPointSizeF(px(size_px))
+    f.setWeight(weight)
+    return f
+
+
+def mono_font(size_px: float) -> QFont:
+    f = QFont(mono_family())
+    f.setPointSizeF(px(size_px))
+    return f
 
 
 def _resource(name: str) -> str:
@@ -275,228 +386,227 @@ def rgba(theme: str, token: str, alpha: float) -> str:
 
 def stylesheet(theme: str, rtl: bool = False) -> str:
     t = TOKENS[theme]
-    soft = {
-        k: rgba(theme, k, 0.42 if theme == "dark" else 0.5) for k in ("error", "review", "success", "accent")
-    }
-    wash = {
-        k: rgba(theme, k, 0.10 if theme == "dark" else 0.07) for k in ("error", "review", "success", "accent")
-    }
     check = _resource("check-dark.svg" if theme == "dark" else "check.svg")
     chevron = _resource("chevron-down-dark.svg" if theme == "dark" else "chevron-down-light.svg")
     lead = "right" if rtl else "left"
     trail = "left" if rtl else "right"
-    return scaled_sheet(_sheet(t, theme, soft, wash, check, chevron, lead, trail))
+    lang = "ar" if rtl else "en"
+    fonts = {
+        "display": ", ".join(f'"{f}"' for f in display_families(lang)),
+        "mono": f'"{mono_family()}"',
+        "h1": 37.0 if rtl else 31.5,  # h1 clamp(32px,2.8vw,44px) at the reference width; rtl 700
+        "h1w": 700 if rtl else 400,
+    }
+    return scaled_sheet(_sheet(t, theme, check, chevron, lead, trail, fonts))
 
 
-def _sheet(
-    t: dict[str, str],
-    theme: str,
-    soft: dict[str, str],
-    wash: dict[str, str],
-    check: str,
-    chevron: str,
-    lead: str,
-    trail: str,
-) -> str:
+def _sheet(t: dict[str, str], theme: str, check: str, chevron: str, lead: str, trail: str, f: dict) -> str:
     return f"""
-    QMainWindow, QWidget#AppRoot {{ background: {t["base"]}; }}
-    QWidget#Sidebar {{ background: {t["sidebar"]}; }}
-    QDialog {{ background: {t["layer"]}; }}
-    QWidget#ContentLayer {{ background: {t["layer"]}; border: none; border-{lead}: 1px solid {t["line"]}; }}
+    QMainWindow, QWidget#AppRoot {{ background: {t["bg"]}; }}
+    QWidget#Sidebar {{ background: {t["side"]}; border: none; border-{trail}: 1px solid {t["line"]}; }}
+    QDialog {{ background: {t["paper"]}; }}
+    QWidget#ContentLayer {{ background: {t["bg"]}; border: none; }}
+    QWidget#Chrome {{ background: {t["bg"]}; border: none; border-bottom: 1px solid {t["line"]}; }}
     QWidget#TopBar {{ background: transparent; }}
     QWidget#Transparent, QScrollArea > QWidget > QWidget#Transparent {{ background: transparent; }}
     QScrollArea {{ background: transparent; border: none; }}
     QScrollArea > QWidget > QWidget {{ background: transparent; }}
 
     QLabel {{ background: transparent; }}
-    QLabel[role="hero"] {{ font-size: 24pt; font-weight: 600; }}
-    QLabel[role="display"] {{ font-size: 20pt; font-weight: 600; }}
+    QLabel[role="hero"], QLabel[role="display"], QLabel[role="h1"] {{ font-family: {f["display"]};
+        font-size: {f["h1"]}pt; font-weight: {f["h1w"]}; }}
+    QLabel[role="record"] {{ font-family: {f["display"]}; font-size: {f["h1"]}pt; font-weight: {f["h1w"]}; }}
+    QLabel[role="serif"] {{ font-family: {f["display"]}; font-size: 22pt; font-weight: {f["h1w"]}; }}
+    QLabel[role="serif_sm"] {{ font-family: {f["display"]}; font-size: 18.75pt; font-weight: {f["h1w"]}; }}
     QLabel[role="title"] {{ font-size: 15pt; font-weight: 600; }}
-    QLabel[role="lead"] {{ font-size: 12.5pt; color: {t["text2"]}; }}
+    QLabel[role="strip"] {{ font-size: 12.75pt; font-weight: 600; }}
+    QLabel[role="lead"] {{ font-size: 11.25pt; color: {t["muted"]}; }}
     QLabel[role="say"] {{ font-size: 15pt; }}
-    QLabel[role="rowtitle"] {{ font-size: 12.5pt; font-weight: 500; }}
-    QLabel[role="subtitle"] {{ font-size: 12.5pt; font-weight: 600; }}
-    QLabel[role="section"] {{ font-size: 11pt; font-weight: 600; color: {t["text2"]}; }}
+    QLabel[role="rowtitle"] {{ font-size: 12pt; font-weight: 600; }}
+    QLabel[role="subtitle"] {{ font-size: 12pt; font-weight: 600; }}
+    QLabel[role="section"] {{ font-size: 9pt; font-weight: 600; color: {t["muted"]}; }}
     QLabel[role="body"] {{ color: {t["text"]}; }}
-    QLabel[role="caption"] {{ color: {t["text2"]}; font-size: 11pt; }}
-    QLabel[role="overline"] {{ color: {t["text3"]}; font-size: 10.5pt; font-weight: 500; }}
-    QLabel[role="muted"] {{ color: {t["text2"]}; }}
-    QLabel[role="metric"] {{ font-size: 20pt; font-weight: 600; }}
-    QLabel[role="stat"] {{ font-size: 18pt; font-weight: 600; }}
-    QLabel[role="th"] {{ color: {t["text2"]}; font-size: 10.5pt; font-weight: 500; }}
-    QLabel[role="brand"] {{ font-size: 12.5pt; font-weight: 600; }}
-    QLabel[tone="error"] {{ color: {t["error"]}; }}
-    QLabel[tone="review"] {{ color: {t["review"]}; }}
-    QLabel[tone="warning"] {{ color: {t["warning"]}; }}
-    QLabel[tone="success"] {{ color: {t["success"]}; }}
-    QLabel[tone="accent"] {{ color: {t["accent_fg"]}; }}
-    QLabel[tone="teal"] {{ color: {t["teal"]}; }}
-    QLabel[tone="amber"] {{ color: {t["amber"]}; }}
+    QLabel[role="caption"] {{ color: {t["muted"]}; font-size: 9.75pt; }}
+    QLabel[role="small"] {{ color: {t["muted"]}; font-size: 9pt; }}
+    QLabel[role="overline"] {{ color: {t["muted"]}; font-size: 9.75pt; }}
+    QLabel[role="muted"] {{ color: {t["muted"]}; }}
+    QLabel[role="metric"] {{ font-size: 23.25pt; font-weight: 400; }}
+    QLabel[role="stat"] {{ font-size: 20pt; font-weight: 400; }}
+    QLabel[role="th"] {{ color: {t["muted"]}; font-size: 9pt; font-weight: 600; }}
+    QLabel[role="brand"] {{ font-family: {f["display"]}; font-size: 19.5pt; font-weight: 600; }}
+    QLabel[role="mono"] {{ font-family: {f["mono"]}; font-size: 9pt; color: {t["muted"]}; }}
+    QLabel[role="filecode"] {{ font-family: {f["mono"]}; font-size: 10.5pt; }}
+    QLabel[tone="error"], QLabel[tone="warn"], QLabel[tone="key"] {{ color: {t["key"]}; }}
+    QLabel[tone="review"], QLabel[tone="gold"], QLabel[tone="amber"] {{ color: {t["gold"]}; }}
+    QLabel[tone="warning"], QLabel[tone="iris"] {{ color: {t["iris"]}; }}
+    QLabel[tone="success"], QLabel[tone="sec"], QLabel[tone="teal"] {{ color: {t["sec"]}; }}
+    QLabel[tone="accent"] {{ color: {t["key"]}; }}
+    QLabel[tone="muted"] {{ color: {t["muted"]}; }}
 
-    QFrame[surface="card"] {{ background: {t["card"]}; border: 1px solid {t["line"]}; border-radius: 8px; }}
-    QFrame[surface="card"][clickable="true"]:hover {{ background: {t["card_hover"]};
-        border-color: {t["stroke"]}; }}
+    QFrame[surface="card"] {{ background: {t["surface"]}; border: 1px solid {t["line"]}; border-radius: 4px; }}
+    QFrame[surface="card"][clickable="true"]:hover {{ background: {t["band"]}; }}
     QFrame[surface="flat"] {{ background: transparent; border: none; }}
-    QFrame[surface="inspector"] {{ background: {t["card"]}; border: 1px solid {t["line"]}; border-radius: 8px; }}
-    QFrame[surface="setup"] {{ background: {t["card"]}; border: 1px solid {t["line"]}; border-radius: 8px; }}
-    QFrame[surface="group"] {{ background: {t["card"]}; border: 1px solid {t["line"]}; border-radius: 8px; }}
+    QFrame[surface="wash"] {{ background: {t["wash"]}; border: none; border-top: 1px solid {t["line"]};
+        border-bottom: 1px solid {t["line"]}; }}
+    QFrame[surface="band"] {{ background: {t["wash"]}; border: none; border-top: 1px solid {t["line"]};
+        border-bottom: 1px solid {t["line"]}; }}
+    QFrame[surface="paper"] {{ background: {t["surface"]}; border: none; }}
+    QFrame[surface="decision"] {{ background: {t["surface"]}; border: none; border-{lead}: 2px solid {t["key"]}; }}
+    QFrame[surface="profile"] {{ background: {t["wash"]}; border: none; border-top: 2px solid {t["key"]}; }}
+    QFrame[surface="inspector"] {{ background: {t["surface"]}; border: 1px solid {t["line"]}; border-radius: 4px; }}
+    QFrame[surface="setup"] {{ background: {t["surface"]}; border: 1px solid {t["line"]}; border-radius: 4px; }}
+    QFrame[surface="group"] {{ background: transparent; border: none; border-top: 1px solid {t["line"]};
+        border-bottom: 1px solid {t["line"]}; }}
     QFrame[surface="grouprow"] {{ background: transparent; border: none; border-top: 1px solid {t["line"]}; }}
-    QFrame[surface="grouprow"][first="true"] {{ border-top: none; border-top-left-radius: 7px;
-        border-top-right-radius: 7px; }}
-    QFrame[surface="grouprow"][last="true"] {{ border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }}
-    QFrame[surface="grouprow"][clickable="true"]:hover {{ background: {t["subtle_hover"]}; }}
-    QFrame[surface="config"] {{ background: transparent; border: none;
-        border-{trail}: 1px solid {t["line"]}; }}
-    QFrame[surface="banner"] {{ border-radius: 8px; border: 1px solid {t["line"]}; background: {t["card"]}; }}
+    QFrame[surface="grouprow"][first="true"] {{ border-top: none; }}
+    QFrame[surface="grouprow"][clickable="true"]:hover {{ background: {t["wash"]}; }}
+    QFrame[surface="config"] {{ background: transparent; border: none; border-{trail}: 1px solid {t["line"]}; }}
+    QFrame[surface="banner"] {{ border-radius: 4px; border: 1px solid {t["line"]}; background: {t["surface"]}; }}
     QFrame[surface="hairrow"] {{ background: transparent; border: none; border-top: 1px solid {t["line"]}; }}
-    QFrame[surface="hairrow"][clickable="true"]:hover {{ background: {t["subtle_hover"]}; }}
-    QFrame[surface="actionbar"] {{ background: {t["base"]}; border: none; border-top: 1px solid {t["line"]}; }}
-    QFrame[surface="choice"] {{ background: transparent; border: 1px solid {t["stroke"]}; border-radius: 8px; }}
-    QFrame[surface="choice"]:hover {{ border-color: {t["stroke_strong"]}; }}
-    QFrame[surface="choice"][on="true"] {{ background: {t["accent_tint"]}; border-color: {t["accent"]}; }}
-    QFrame[surface="valuecell"] {{ background: {t["card"]}; border: 1px solid {t["line"]}; border-radius: 8px; }}
-    QFrame[surface="note"] {{ background: {t["card"]}; border: 1px solid {t["line"]}; border-radius: 8px; }}
-    QFrame[surface="banner"][tone="error"] {{ background: {wash["error"]}; border-color: {soft["error"]}; }}
-    QFrame[surface="banner"][tone="review"] {{ background: {wash["review"]}; border-color: {soft["review"]}; }}
-    QFrame[surface="banner"][tone="success"] {{ background: {wash["success"]}; border-color: {soft["success"]}; }}
-    QFrame[surface="banner"][tone="info"] {{ background: {t["card"]}; border-color: {t["line"]}; }}
-    QFrame[surface="drop"] {{ background: {t["card2"]}; border: 1px dashed {t["stroke_strong"]};
-        border-radius: 8px; }}
-    QFrame[surface="drop"]:hover {{ border-color: {t["accent"]}; }}
-    QFrame[surface="drop"][active="true"] {{ border: 1px solid {t["accent"]}; background: {t["accent_tint"]}; }}
+    QFrame[surface="hairrow"][clickable="true"]:hover {{ background: {t["wash"]}; }}
+    QFrame[surface="actionbar"] {{ background: {t["bg"]}; border: none; border-top: 1px solid {t["line"]}; }}
+    QFrame[surface="choice"] {{ background: transparent; border: none; border-bottom: 1px solid {t["line"]}; }}
+    QFrame[surface="choice"]:hover {{ background: {t["band"]}; }}
+    QFrame[surface="choice"][on="true"] {{ background: {t["tint"]}; }}
+    QFrame[surface="valuecell"] {{ background: {t["surface"]}; border: 1px solid {t["line"]}; border-radius: 4px; }}
+    QFrame[surface="note"] {{ background: {t["surface"]}; border: none; border-{lead}: 2px solid {t["iris"]}; }}
+    QFrame[surface="banner"][tone="error"] {{ background: {t["tint"]}; border-color: {t["key"]}; }}
+    QFrame[surface="banner"][tone="review"] {{ background: {t["gold_tint"]}; border-color: {t["gold"]}; }}
+    QFrame[surface="banner"][tone="success"] {{ background: {t["sec_tint"]}; border-color: {t["sec"]}; }}
+    QFrame[surface="banner"][tone="info"] {{ background: {t["surface"]}; border-color: {t["line"]}; }}
+    QFrame[surface="drop"] {{ background: {t["wash"]}; border: 1px dashed {t["line_hi"]}; border-radius: 4px; }}
+    QFrame[surface="drop"]:hover {{ border-color: {t["key"]}; }}
+    QFrame[surface="drop"][active="true"] {{ border: 1px solid {t["key"]}; background: {t["tint"]}; }}
     QFrame[surface="divider"] {{ background: {t["line"]}; border: none; }}
-    QFrame#Toast {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 8px; }}
-    QFrame#Palette {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 8px; }}
+    QFrame#Toast {{ background: {t["paper"]}; border: 1px solid {t["sec"]}; border-radius: 4px; }}
+    QFrame#Palette {{ background: {t["paper"]}; border: 1px solid {t["line"]}; border-radius: 4px; }}
 
-    QPushButton {{ background: transparent; color: {t["text"]}; border: 1px solid {t["stroke"]};
-        border-radius: 6px; padding: 7px 14px; min-height: 20px; font-weight: 500; }}
-    QPushButton:hover {{ background: {t["card_hover"]}; border-color: {t["stroke_strong"]}; }}
-    QPushButton:pressed {{ background: {t["card_pressed"]}; color: {t["text2"]}; }}
-    QPushButton:disabled {{ background: {t["disabled_bg"]}; color: {t["disabled_text"]};
-        border-color: {t["disabled_bg"]}; }}
+    QPushButton {{ background: {t["surface"]}; color: {t["text"]}; border: 1px solid {t["line"]};
+        border-radius: 5px; padding: 6px 12px; min-height: 18px; }}
+    QPushButton:hover {{ background: {t["band"]}; }}
+    QPushButton:pressed {{ background: {t["surface"]}; padding-top: 7px; padding-bottom: 5px; }}
+    QPushButton:disabled {{ color: {t["muted"]}; background: {t["faint"]}; border-color: {t["line"]}; }}
     QPushButton:focus {{ outline: none; }}
-    QPushButton[kbfocus="true"], QToolButton[kbfocus="true"] {{ border: 2px solid {t["focus"]}; }}
+    QPushButton[kbfocus="true"], QToolButton[kbfocus="true"] {{ border: 2px solid {t["key"]}; }}
     QPushButton::menu-indicator {{ subcontrol-origin: padding; subcontrol-position: center {trail};
         image: url({chevron}); width: 11px; height: 11px; }}
-    QPushButton[variant="primary"] {{ background: {t["accent"]}; color: {t["accent_text"]};
-        border: 1px solid {t["accent"]}; font-weight: 600; padding: 7px 16px; }}
-    QPushButton[variant="primary"]:hover {{ background: {t["accent_hover"]}; border-color: {t["accent_hover"]}; }}
-    QPushButton[variant="primary"]:pressed {{ background: {t["accent_pressed"]}; color: {t["accent_text"]}; }}
-    QPushButton[variant="primary"]:disabled {{ background: {t["disabled_bg"]}; color: {t["disabled_text"]};
-        border-color: {t["disabled_bg"]}; }}
-    QPushButton[variant="ghost"] {{ background: transparent; border: 1px solid {t["stroke"]}; }}
-    QPushButton[variant="ghost"]:hover {{ background: {t["subtle_hover"]}; border-color: {t["stroke_strong"]}; }}
-    QPushButton[variant="subtle"] {{ background: transparent; border: 1px solid transparent; color: {t["text2"]};
-        padding: 6px 10px; }}
-    QPushButton[variant="subtle"]:hover {{ background: {t["subtle_hover"]}; border-color: transparent;
+    QPushButton[variant="primary"] {{ background: {t["key"]}; color: {t["ink"]}; border: 1px solid transparent;
+        font-weight: 600; padding: 8px 14px; min-height: 19px; }}
+    QPushButton[variant="primary"]:hover {{ background: {t["key_hover"]}; }}
+    QPushButton[variant="primary"]:pressed {{ background: {t["key_pressed"]}; color: {t["ink"]}; }}
+    QPushButton[variant="primary"]:disabled {{ background: {t["key"]}; color: {t["ink"]}; }}
+    QPushButton[variant="ghost"] {{ background: {t["surface"]}; border: 1px solid {t["line"]}; }}
+    QPushButton[variant="ghost"]:hover {{ background: {t["band"]}; }}
+    QPushButton[variant="subtle"] {{ background: transparent; border: 1px solid transparent; color: {t["muted"]};
+        padding: 5px 10px; }}
+    QPushButton[variant="subtle"]:hover {{ background: {t["band"]}; color: {t["text"]}; }}
+    QPushButton[variant="subtle"]:checked {{ background: {t["nav_sel"]}; color: {t["text"]}; }}
+    QPushButton[variant="link"] {{ background: transparent; border: none; color: {t["sec"]};
+        padding: 4px 6px; font-size: 10.5pt; border-radius: 4px; min-height: 0; }}
+    QPushButton[variant="link"]:hover {{ background: {t["band"]}; }}
+    QPushButton[variant="quiet"] {{ background: transparent; border: none; color: {t["muted"]};
+        padding: 5px 0; min-height: 0; }}
+    QPushButton[variant="quiet"]:hover {{ color: {t["text"]}; }}
+    QPushButton[variant="danger"] {{ color: {t["key"]}; }}
+    QPushButton[variant="nav"] {{ background: transparent; border: none; border-radius: 3px;
+        padding: 8px 12px; text-align: {lead}; color: {t["muted"]}; }}
+    QPushButton[variant="nav"]:hover {{ color: {t["text"]}; background: {t["band"]}; }}
+    QPushButton[variant="nav"]:checked {{ color: {t["text"]}; font-weight: 600; background: {t["nav_sel"]}; }}
+    QPushButton[variant="chip"], QPushButton[variant="segment"] {{ background: transparent; border: none;
+        border-radius: 3px; padding: 5px 10px; min-height: 0; color: {t["muted"]}; font-size: 10.5pt; }}
+    QPushButton[variant="chip"]:hover, QPushButton[variant="segment"]:hover {{ background: {t["band"]};
         color: {t["text"]}; }}
-    QPushButton[variant="subtle"]:pressed {{ background: {t["card_pressed"]}; }}
-    QPushButton[variant="subtle"]:checked {{ background: {t["nav_selected"]}; color: {t["text"]}; }}
-    QPushButton[variant="link"] {{ background: transparent; border: none; color: {t["accent_fg"]};
-        padding: 2px 4px; font-weight: 500; }}
-    QPushButton[variant="link"]:hover {{ text-decoration: underline; }}
-    QPushButton[variant="danger"] {{ color: {t["error"]}; }}
-    QPushButton[variant="nav"] {{ background: transparent; border: none; border-radius: 6px;
-        padding: 8px 10px; text-align: {lead}; color: {t["text2"]}; font-weight: 400; }}
-    QPushButton[variant="nav"]:hover {{ color: {t["text"]}; }}
-    QPushButton[variant="nav"]:checked {{ color: {t["text"]}; font-weight: 500; background: {t["nav_selected"]}; }}
-    QPushButton[variant="chip"] {{ background: transparent; border: 1px solid {t["line"]}; border-radius: 6px;
-        padding: 5px 12px; min-height: 20px; color: {t["text2"]}; }}
-    QPushButton[variant="chip"]:hover {{ background: {t["subtle_hover"]}; color: {t["text"]};
-        border-color: {t["stroke"]}; }}
-    QPushButton[variant="chip"]:checked {{ background: {t["chip_on"]}; border-color: {t["stroke"]};
-        color: {t["text"]}; font-weight: 600; }}
-    QPushButton[variant="segment"] {{ background: transparent; border: 1px solid transparent; border-radius: 6px;
-        padding: 6px 14px; color: {t["text2"]}; }}
-    QPushButton[variant="segment"]:hover {{ color: {t["text"]}; }}
-    QPushButton[variant="segment"]:checked {{ background: {t["seg_on"]}; color: {t["text"]}; font-weight: 500;
-        border: 1px solid {t["line"]}; }}
-    QFrame[surface="segmented"] {{ background: {t["seg_bg"]}; border: 1px solid {t["seg_bg"]}; border-radius: 8px; }}
-    QPushButton[variant="tile"] {{ background: {t["card"]}; border: 1px solid {t["line"]}; border-radius: 8px;
+    QPushButton[variant="chip"]:checked, QPushButton[variant="segment"]:checked {{ background: {t["band"]};
+        color: {t["text"]}; }}
+    QFrame[surface="segmented"] {{ background: {t["surface"]}; border: 1px solid {t["line"]}; border-radius: 6px; }}
+    QPushButton[variant="tab"] {{ background: transparent; border: none; border-bottom: 2px solid transparent;
+        border-radius: 0; padding: 9px 2px; min-height: 0; color: {t["text"]}; }}
+    QPushButton[variant="tab"]:hover {{ background: transparent; color: {t["text"]}; }}
+    QPushButton[variant="tab"]:checked {{ border-bottom: 2px solid {t["key"]}; font-weight: 600; }}
+    QPushButton[variant="tile"] {{ background: {t["surface"]}; border: 1px solid {t["line"]}; border-radius: 4px;
         min-height: 40px; padding: 8px 10px; text-align: {lead}; }}
-    QPushButton[variant="tile"]:hover {{ background: {t["card_hover"]}; border-color: {t["stroke"]}; }}
-    QPushButton[variant="tile"]:checked {{ border: 2px solid {t["accent"]}; background: {t["accent_tint"]}; }}
+    QPushButton[variant="tile"]:hover {{ background: {t["band"]}; }}
+    QPushButton[variant="tile"]:checked {{ border: 2px solid {t["key"]}; background: {t["surface"]}; }}
 
     QLineEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QDateEdit, QComboBox {{
-        background: {t["input"]}; color: {t["text"]}; border: 1px solid {t["stroke"]};
-        border-radius: 6px; padding: 7px 10px;
-        selection-background-color: {t["accent"]}; selection-color: {t["accent_text"]}; }}
-    QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDateEdit:hover, QPlainTextEdit:hover {{
-        border-color: {t["stroke_strong"]}; }}
+        background: {t["surface"]}; color: {t["text"]}; border: 1px solid {t["line_hi"]};
+        border-radius: 5px; padding: 6px 12px;
+        selection-background-color: {t["key"]}; selection-color: {t["ink"]}; }}
     QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDateEdit:focus, QPlainTextEdit:focus {{
-        border: 2px solid {t["focus"]}; padding: 6px 9px; background: {t["input"]}; }}
+        border: 2px solid {t["key"]}; padding: 5px 11px; }}
     QLineEdit[error="true"], QPlainTextEdit[error="true"], QComboBox[error="true"] {{
-        border: 2px solid {t["error"]}; padding: 6px 9px; }}
+        border: 2px solid {t["key"]}; padding: 5px 11px; }}
     QFrame[surface="fieldmsg"] {{ background: transparent; border: none; }}
     QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDateEdit:disabled {{
-        color: {t["disabled_text"]}; background: {t["disabled_bg"]}; }}
-    QComboBox[variant="pill"] {{ background: {t["card2"]}; border: 1px solid {t["stroke"]};
-        border-radius: 6px; padding: 4px 10px; min-height: 18px; color: {t["text"]}; }}
-    QFrame[surface="chip"] {{ background: {t["card2"]}; border: 1px solid {t["line"]}; border-radius: 6px; }}
-    QFrame[surface="row"] {{ background: transparent; border: none; border-radius: 6px; }}
-    QFrame[surface="row"]:hover {{ background: {t["row_hover"]}; }}
-    QLineEdit[role="search"] {{ padding-{lead}: 30px; border-radius: 6px; }}
+        color: {t["muted"]}; background: {t["faint"]}; }}
+    QComboBox[variant="pill"] {{ background: {t["surface"]}; border: 1px solid {t["line"]};
+        border-radius: 5px; padding: 4px 10px; min-height: 18px; color: {t["text"]}; }}
+    QFrame[surface="chip"] {{ background: {t["surface"]}; border: 1px solid {t["line"]}; border-radius: 4px; }}
+    QFrame[surface="row"] {{ background: transparent; border: none; border-radius: 3px; }}
+    QFrame[surface="row"]:hover {{ background: {t["wash"]}; }}
+    QLineEdit[role="search"] {{ padding-{lead}: 30px; }}
     QComboBox::drop-down, QDateEdit::drop-down {{ border: none; width: 26px; }}
     QComboBox::down-arrow, QDateEdit::down-arrow {{ image: url({chevron}); width: 12px; height: 12px; }}
-    QComboBox QAbstractItemView {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; padding: 4px;
-        selection-background-color: {t["sel"]}; selection-color: {t["text"]}; outline: none; }}
+    QComboBox QAbstractItemView {{ background: {t["paper"]}; border: 1px solid {t["line"]}; padding: 4px;
+        selection-background-color: {t["tint"]}; selection-color: {t["text"]}; outline: none; }}
     QSpinBox::up-button, QSpinBox::down-button {{ width: 0; border: none; }}
 
-    QCheckBox {{ spacing: 8px; background: transparent; }}
-    QCheckBox::indicator, QListView::indicator {{ width: 18px; height: 18px; border-radius: 4px;
-        border: 1px solid {t["text3"]}; background: {t["input"]}; }}
-    QCheckBox::indicator:hover {{ border-color: {t["text2"]}; }}
-    QCheckBox::indicator:checked, QListView::indicator:checked {{ background: {t["accent"]};
-        border-color: {t["accent"]}; image: url({check}); }}
+    QCheckBox {{ spacing: 9px; background: transparent; }}
+    QCheckBox::indicator, QListView::indicator {{ width: 16px; height: 16px; border-radius: 3px;
+        border: 1px solid {t["line_hi"]}; background: {t["surface"]}; }}
+    QCheckBox::indicator:hover {{ border-color: {t["muted"]}; }}
+    QCheckBox::indicator:checked, QListView::indicator:checked {{ background: {t["key"]};
+        border-color: {t["key"]}; image: url({check}); }}
     QCheckBox:focus {{ outline: none; }}
-    QCheckBox[kbfocus="true"], QRadioButton[kbfocus="true"] {{ border: 2px solid {t["focus"]};
-        border-radius: 6px; padding: 2px 6px; }}
-    QRadioButton {{ spacing: 12px; background: transparent; }}
-    QRadioButton::indicator {{ width: 16px; height: 16px; border-radius: 9px; border: 1px solid {t["text3"]};
-        background: {t["input"]}; }}
-    QRadioButton::indicator:checked {{ background: {t["accent"]}; border: 4px solid {t["input"]}; }}
+    QCheckBox[kbfocus="true"], QRadioButton[kbfocus="true"] {{ border: 2px solid {t["key"]};
+        border-radius: 4px; padding: 2px 6px; }}
+    QRadioButton {{ spacing: 9px; background: transparent; }}
+    QRadioButton::indicator {{ width: 14px; height: 14px; border-radius: 8px; border: 1px solid {t["line_hi"]};
+        background: {t["surface"]}; }}
+    QRadioButton::indicator:checked {{ background: {t["key"]}; border: 3px solid {t["surface"]};
+        outline: 1px solid {t["key"]}; }}
 
-    QListWidget {{ background: {t["input"]}; border: 1px solid {t["line"]}; border-radius: 8px; padding: 3px;
+    QListWidget {{ background: {t["surface"]}; border: 1px solid {t["line"]}; border-radius: 4px; padding: 3px;
         outline: none; }}
-    QListWidget::item {{ padding: 7px 10px; border-radius: 4px; }}
-    QListWidget::item:hover {{ background: {t["row_hover"]}; }}
-    QListWidget::item:selected {{ background: {t["sel"]}; color: {t["text"]}; }}
+    QListWidget::item {{ padding: 7px 10px; border-radius: 3px; }}
+    QListWidget::item:hover {{ background: {t["band"]}; }}
+    QListWidget::item:selected {{ background: {t["tint"]}; color: {t["text"]}; }}
     QListWidget[surface="plain"] {{ background: transparent; border: none; }}
 
-    QTableView {{ background: {t["card"]}; alternate-background-color: {t["row_alt"]}; border: none;
-        gridline-color: transparent; selection-background-color: {t["sel"]}; selection-color: {t["text"]};
+    QTableView {{ background: {t["bg"]}; alternate-background-color: {t["bg"]}; border: none;
+        gridline-color: transparent; selection-background-color: {t["surface"]}; selection-color: {t["text"]};
         outline: none; }}
-    QTableView::item {{ padding: 0 10px; border-bottom: 1px solid {t["row_stroke"]}; }}
-    QTableView::item:hover {{ background: {t["row_hover"]}; }}
-    QTableView::item:selected {{ background: {t["sel"]}; color: {t["text"]}; }}
-    QTableView QTableCornerButton::section {{ background: {t["card"]}; border: none; }}
-    QHeaderView {{ background: {t["card"]}; }}
-    QHeaderView::section {{ background: {t["card"]}; color: {t["text2"]}; font-weight: 500; font-size: 10.5pt;
-        border: none; border-bottom: 1px solid {t["line"]}; padding: 8px 10px; }}
-    QHeaderView::section:hover {{ color: {t["text"]}; background: {t["card_hover"]}; }}
-    QFrame[surface="table"] {{ background: {t["card"]}; border: 1px solid {t["line"]}; border-radius: 8px; }}
-    QFrame[surface="table"][active="true"] {{ border: 1px solid {t["accent"]}; }}
+    QTableView::item {{ padding: 0 12px; border-bottom: 1px solid {t["line"]}; }}
+    QTableView::item:hover {{ background: {t["wash"]}; }}
+    QTableView::item:selected {{ background: {t["surface"]}; color: {t["text"]}; }}
+    QTableView QTableCornerButton::section {{ background: {t["surface"]}; border: none; }}
+    QHeaderView {{ background: {t["surface"]}; }}
+    QHeaderView::section {{ background: {t["surface"]}; color: {t["muted"]}; font-weight: 600; font-size: 9pt;
+        border: none; border-top: 1px solid {t["line"]}; border-bottom: 1px solid {t["line"]}; padding: 8px 12px; }}
+    QHeaderView::section:hover {{ color: {t["text"]}; }}
+    QFrame[surface="table"] {{ background: {t["bg"]}; border: none; }}
+    QFrame[surface="table"][active="true"] {{ border-top: 2px solid {t["key"]}; }}
 
-    QProgressBar {{ background: {t["line"]}; border: none; border-radius: 2px; max-height: 4px;
+    QProgressBar {{ background: {t["line"]}; border: none; border-radius: 0; max-height: 4px;
         min-height: 4px; text-align: center; color: transparent; }}
-    QProgressBar::chunk {{ background: {t["accent"]}; border-radius: 2px; }}
-    QProgressBar[state="done"]::chunk {{ background: {t["success"]}; }}
+    QProgressBar::chunk {{ background: {t["sec"]}; border-radius: 0; }}
+    QProgressBar[state="done"]::chunk {{ background: {t["sec"]}; }}
 
     QScrollBar:vertical {{ background: transparent; width: 9px; margin: 3px 2px; }}
     QScrollBar:horizontal {{ background: transparent; height: 9px; margin: 2px 3px; }}
-    QScrollBar::handle {{ background: {t["scroll"]}; border-radius: 3px; min-height: 28px; min-width: 28px; }}
-    QScrollBar::handle:hover {{ background: {t["scroll_hover"]}; }}
+    QScrollBar::handle {{ background: {t["line"]}; border-radius: 3px; min-height: 28px; min-width: 28px; }}
+    QScrollBar::handle:hover {{ background: {t["line_hi"]}; }}
     QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
     QScrollBar::add-page, QScrollBar::sub-page {{ background: none; }}
 
     QSplitter::handle {{ background: transparent; }}
-    QSplitter::handle:hover {{ background: {t["stroke"]}; }}
+    QSplitter::handle:hover {{ background: {t["line"]}; }}
 
-    QMenu {{ background: {t["card"]}; border: 1px solid {t["stroke"]}; border-radius: 8px; padding: 4px; }}
-    QMenu::item {{ padding: 7px 24px 7px 10px; border-radius: 4px; }}
-    QMenu::item:selected {{ background: {t["subtle_hover"]}; }}
+    QMenu {{ background: {t["paper"]}; border: 1px solid {t["line"]}; border-radius: 4px; padding: 4px; }}
+    QMenu::item {{ padding: 7px 24px 7px 10px; border-radius: 3px; }}
+    QMenu::item:selected {{ background: {t["band"]}; }}
     QMenu::separator {{ height: 1px; background: {t["line"]}; margin: 4px 6px; }}
-    QToolTip {{ background: {t["tooltip"]}; color: {t["text"]}; border: 1px solid {t["stroke"]};
+    QToolTip {{ background: {t["paper"]}; color: {t["text"]}; border: 1px solid {t["line"]};
         padding: 5px 8px; border-radius: 4px; }}
     QMessageBox QLabel {{ color: {t["text"]}; }}
     """
@@ -516,25 +626,27 @@ INTERFACE_FONT_CLASSES = (
 )
 
 
-def apply_theme(app: QApplication, theme: str, lang: str = "en") -> None:
+def apply_theme(app: QApplication, theme: str, lang: str = "en", finish_name: str | None = None) -> None:
     global _current
+    if finish_name is not None:
+        set_finish(finish_name)
     _current = theme if theme in TOKENS else "dark"
     t = TOKENS[_current]
     pal = QPalette()
     for role, key in (
-        (QPalette.ColorRole.Window, "base"),
+        (QPalette.ColorRole.Window, "bg"),
         (QPalette.ColorRole.WindowText, "text"),
-        (QPalette.ColorRole.Base, "input"),
-        (QPalette.ColorRole.AlternateBase, "row_alt"),
+        (QPalette.ColorRole.Base, "surface"),
+        (QPalette.ColorRole.AlternateBase, "bg"),
         (QPalette.ColorRole.Text, "text"),
-        (QPalette.ColorRole.Button, "card"),
+        (QPalette.ColorRole.Button, "surface"),
         (QPalette.ColorRole.ButtonText, "text"),
-        (QPalette.ColorRole.Highlight, "sel"),
+        (QPalette.ColorRole.Highlight, "tint"),
         (QPalette.ColorRole.HighlightedText, "text"),
-        (QPalette.ColorRole.PlaceholderText, "text3"),
-        (QPalette.ColorRole.ToolTipBase, "tooltip"),
+        (QPalette.ColorRole.PlaceholderText, "muted"),
+        (QPalette.ColorRole.ToolTipBase, "paper"),
         (QPalette.ColorRole.ToolTipText, "text"),
-        (QPalette.ColorRole.Link, "accent_fg"),
+        (QPalette.ColorRole.Link, "sec"),
     ):
         pal.setColor(role, QColor(t[key]))
     app.setPalette(pal)
@@ -543,13 +655,12 @@ def apply_theme(app: QApplication, theme: str, lang: str = "en") -> None:
     font.setPointSizeF(BASE_PT * _user_scale)
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     app.setFont(font)
-    # Windows gives menus, lists, tables and tooltips their own small system font (9 pt Segoe UI),
-    # which the application font does not replace: a menu or a table row looked half the size of
-    # the text around it (hands-on test). Every class reads in the interface font.
+    # Windows gives menus, lists, tables and tooltips their own 9 pt system font, which the application
+    # font does not replace; every class reads in the interface font.
     for cls in INTERFACE_FONT_CLASSES:
         QApplication.setFont(font, cls)  # type: ignore[arg-type]  # the stubs say bytes; only str works
     data = QFont(font)
-    data.setPointSizeF(pt(11.5))  # tables are a step smaller than body text, never the system 9 pt
+    data.setPointSizeF(px(15))  # .ledger td: 15 px
     for cls in ("QTableView", "QTreeView"):
         QApplication.setFont(data, cls)  # type: ignore[arg-type]
     app.setStyleSheet(stylesheet(_current, rtl=lang == "ar"))

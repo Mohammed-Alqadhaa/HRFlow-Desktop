@@ -3,7 +3,28 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
-## [Unreleased] - development version 1.3.0.dev3 (branch `feature/ux-calm-ledger`)
+## [Unreleased] - development version 1.3.0.dev4 (branch `feature/ux-calm-ledger`)
+
+### Selvedge / النسيج design in the real application (1.3.0.dev4)
+
+The owner-approved Selvedge prototype (`HRFlow-Selvedge-Studio.html`) is reproduced on the existing
+PySide6 engine; see `docs/ux/SELVEDGE_IMPLEMENTATION.md`. No engine, calculation or stored-data change.
+
+- Six finishes (Selvedge, Obsidian, Sapphire, Amethyst, Emerald, Copper), each dark and light, with the
+  prototype's colours; Georgia / Traditional Arabic titles, Segoe UI text, Consolas IDs.
+- The Selvedge rail (groups, gliding woven thread, the job in hand, the local card), chrome bar with stars and
+  the language and light/dark switches, page footer; Employee review and Tools are pages of their own.
+- Dashboard: a living woven reconciliation flow drawn from the job's real sources, stages and open cases, with
+  legend, value cells, review priorities and activity. Every figure comes from one place
+  (`operations.summary`), and money from the engine's own Decimal differences.
+- Inbox queue index and roster; Employee review with value columns, the difference strip and a decision box;
+  Monthly closing as a period loom whose steps follow the job's real state; Settings with the finish shelf,
+  appearance preview, interaction motion (Full / Reduced / Off) and workspace stars (Soft / Static / Off).
+- Tools directory (four families, twelve emblems) and tool desks with their emblem, description and a woven
+  plate of the selected finding; evidence popovers (hover, pin, Escape, keyboard) on threads, cells and rows.
+- New settings `finish`, `motion`, `stars` (older settings files keep working: `reduce_motion` maps to motion).
+- Tests: `tests/ui/test_selvedge.py` (figures, ripple, probes, stars, popovers, six finishes, plates, screens);
+  UI tests updated for the new navigation. Gallery: `qa/ux/selvedge_gallery.py`.
 
 ### Interrupted motion and one main button (1.3.0.dev3)
 

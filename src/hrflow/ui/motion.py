@@ -26,11 +26,45 @@ NORMAL = 170  # fades, notifications
 SLOW = 220  # panels and page transitions
 
 _reduce = False
+_mode = "full"  # Settings > Interaction motion: "full" | "reduced" | "off"
+
+
+def set_mode(mode: str) -> None:
+    """Full: transitions and the living weave and stars; reduced: no travelling motion, instant
+    changes; off: nothing moves at all (the prototype's three interaction-motion modes)."""
+    global _mode, _reduce
+    _mode = mode if mode in ("full", "reduced", "off") else "full"
+    _reduce = _mode != "full"
+    _notify()
+
+
+def mode() -> str:
+    return _mode
+
+
+def living() -> bool:
+    """True when continuous motion (weave threads, drifting stars) may run."""
+    return _mode == "full"
+
+
+_listeners: list[Callable[[], None]] = []
+
+
+def on_change(fn: Callable[[], None]) -> None:
+    """Call ``fn`` whenever the motion mode changes (living widgets start or stop)."""
+    _listeners.append(fn)
+
+
+def _notify() -> None:
+    for fn in list(_listeners):
+        try:
+            fn()
+        except RuntimeError:  # a deleted widget
+            _listeners.remove(fn)
 
 
 def set_reduce_motion(on: bool) -> None:
-    global _reduce
-    _reduce = bool(on)
+    set_mode("reduced" if on else "full")
 
 
 def reduced() -> bool:

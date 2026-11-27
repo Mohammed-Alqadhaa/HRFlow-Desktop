@@ -61,7 +61,7 @@ def test_words_in_the_accent_stay_readable(name, monkeypatch) -> None:
         assert _contrast(theme.ink("accent"), t[surface]) >= 4.5
         for role in ("text", "text2", "error", "review", "success"):
             assert _contrast(t[role], t[surface]) >= 4.5, (role, surface)
-    assert _contrast("#FFFFFF", t["accent"]) >= 4.5  # the main button's words
+    assert _contrast(t["accent_text"], t["accent"]) >= 4.5  # the main button's words (ink on key)
     assert _contrast(t["stroke"], t["base"]) >= 2.0  # a field's outline can be found
 
 

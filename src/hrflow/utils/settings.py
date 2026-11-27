@@ -12,6 +12,9 @@ from hrflow.utils.paths import atomic_write
 
 log = logging.getLogger(__name__)
 TEXT_SCALES = (100, 115, 130, 150)
+FINISH_NAMES = ("selvedge", "obsidian", "sapphire", "amethyst", "emerald", "copper")
+MOTION_MODES = ("full", "reduced", "off")
+STAR_MODES = ("soft", "static", "off")
 
 
 @dataclass
@@ -30,6 +33,9 @@ class Settings:
     reviewer_label: str = ""  # optional name shown with locally recorded decisions (not an identity check)
     text_scale: int = 100  # interface text size in percent: 100, 115, 130 or 150
     remember_names: bool = True  # keep the names of matched employees in the local operations file
+    finish: str = "selvedge"  # appearance finish (Settings > Appearance)
+    motion: str = ""  # interaction motion: "full" | "reduced" | "off" ("" = from reduce_motion)
+    stars: str = "soft"  # workspace stars: "soft" (drifting) | "static" | "off"
 
     @property
     def max_file_bytes(self) -> int:
@@ -40,6 +46,13 @@ class Settings:
             self.language = "en"
         if self.theme not in ("dark", "light"):
             self.theme = "dark"
+        if self.finish not in FINISH_NAMES:
+            self.finish = "selvedge"
+        if self.motion not in MOTION_MODES:
+            self.motion = "reduced" if self.reduce_motion else "full"
+        self.reduce_motion = self.motion != "full"  # older code reads the boolean
+        if self.stars not in STAR_MODES:
+            self.stars = "soft"
         if self.report_language not in ("auto", "en", "ar"):
             self.report_language = "auto"
         try:

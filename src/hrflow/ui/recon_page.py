@@ -256,8 +256,9 @@ class ReconcilePage(QWidget):
         self._store_provider = store_provider
         self.ctl: ReconController | None = None
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(26, 18, 26, 18)
+        lay.setContentsMargins(48, 24, 48, 18)
         lay.setSpacing(14)
+        self._outer = lay
         self.views = QStackedWidget()
         lay.addWidget(self.views, 1)
         self.list_view = QWidget()
@@ -290,10 +291,13 @@ class ReconcilePage(QWidget):
         whead.addWidget(icon_button("chevron_left", tr("recon.back"), self.show_list, 34))
         tcol = QVBoxLayout()
         tcol.setSpacing(0)
-        self.w_title = label("", "display")
-        self.w_sub = label("", "muted")
-        tcol.addWidget(self.w_title)
+        from hrflow.ui.page import Eyeline
+
+        self.w_title = label("", "h1")
+        self.w_sub = Eyeline("")
+        tcol.setSpacing(4)
         tcol.addWidget(self.w_sub)
+        tcol.addWidget(self.w_title)
         whead.addLayout(tcol, 1)
         self.w_state = Badge("", "info")
         whead.addWidget(self.w_state, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -452,10 +456,21 @@ class ReconcilePage(QWidget):
         self.views.setCurrentWidget(self.list_view)
         self.reload()
 
+    def _page_title(self) -> str:
+        return tr("nav.review") if self.current_stage == "review" else tr("nav.reconcile")
+
+    def resizeEvent(self, e) -> None:
+        super().resizeEvent(e)
+        from hrflow.ui.page import page_margins
+
+        m = page_margins(self.width())
+        self._outer.setContentsMargins(m, 24, m, 18)
+
     def show_stage(self, key: str) -> None:
         if key not in self.stage_widgets:
             return
         self.current_stage = key
+        self.w_title.setText(self._page_title())
         self.stage_tabs.set_current(key)
         self.review.mode.setVisible(key == "review")
         w = self.stage_widgets[key]
@@ -481,10 +496,9 @@ class ReconcilePage(QWidget):
         if ctl is None or ctl.op is None:
             return
         op = ctl.op
-        self.w_title.setText(op.name)
-        self.w_sub.setText(
-            tr("ops.card.sub", kind=tr(f"ops.kind.{op.kind}"), start=op.period_start, end=op.period_end)
-        )
+        # the page keeps its own name as the title (prototype head()); the job is the eyeline above it
+        self.w_title.setText(self._page_title())
+        self.w_sub.setText(f"{op.name} · {op.period_start} – {op.period_end}")
         self.w_state.setText(tr(f"ops.state.{op.closing_state}"))
         self.w_state.set_tone(STATE_TONE[op.closing_state])
         self._trail()

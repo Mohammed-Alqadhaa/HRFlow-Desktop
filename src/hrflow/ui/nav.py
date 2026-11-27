@@ -1,33 +1,23 @@
-"""Sidebar navigation (design reset, concept A).
+"""The Selvedge rail (the prototype's ``.rail``).
 
-A plain list: one line icon and a label per page, a quiet filled row behind the selected page,
-and a small count where something is waiting. The status comes only from the user's own local
-run history (task, error and review counts - never cell values).
+Monogram and "HRFlow" in Georgia; the workspace line (the job you are working on, from the local
+operations store, never an invented office); three groups (Reconciliation, Period control,
+Workspace) on a thin vertical warp line; the selected page carries the woven two-strand thread that
+glides from item to item; a plain count on the Inbox; and at the foot the collapse control and the
+local-workspace card (the optional reviewer label from Settings, or the offline promise).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import (
-    QEasingCurve,
-    QPointF,
-    QPropertyAnimation,
-    QRect,
-    QRectF,
-    QSize,
-    Qt,
-    QTimer,
-    Signal,
-)
+from PySide6.QtCore import QEasingCurve, QPointF, QPropertyAnimation, QRect, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
-    QColor,
     QFont,
     QFontMetrics,
     QKeyEvent,
     QMouseEvent,
     QPainter,
-    QPainterPath,
     QPaintEvent,
     QPen,
     QResizeEvent,
@@ -36,6 +26,7 @@ from PySide6.QtWidgets import (
     QAbstractButton,
     QFrame,
     QHBoxLayout,
+    QLabel,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -46,35 +37,44 @@ from PySide6.QtWidgets import (
 from hrflow.app.history import History, RunRecord
 from hrflow.app.tasks import GROUPS
 from hrflow.i18n import is_rtl, tr
-from hrflow.ui import icons, motion, theme
-from hrflow.ui.components import icon_button, label
-from hrflow.ui.paint import mix
+from hrflow.ui import marks, motion, theme
 from hrflow.ui.theme import SIDEBAR_COLLAPSED, SIDEBAR_EXPANDED
 
-ITEM_HEIGHT = 38
+ITEM_HEIGHT = 40
 
-# Each page keeps one colour everywhere in the menu (icon tile, selection band, glow).
+# kept for callers that colour by page
 HUES = {
-    "home": "accent",
-    "operations": "hue_violet",
-    "inbox": "hue_amber",
-    "reconcile": "hue_teal",
-    "inspect": "hue_violet",
-    "attendance": "hue_teal",
-    "employees": "hue_blue",
-    "compare": "hue_amber",
-    "payroll": "hue_green",
-    "expiry": "hue_pink",
-    "reports": "hue_orange",
-    "settings": "text2",
+    "home": "sec",
+    "inbox": "key",
+    "reconcile": "iris",
+    "review": "sec",
+    "operations": "gold",
+    "tools": "sec",
+    "settings": "muted",
 }
 
-# Pages grouped by what they work on (order inside the menu).
+# Pages grouped by what they work on (the tool groups, reached from the Tools directory).
 CATEGORIES: list[tuple[str, tuple[str, ...]]] = [
     ("navcat.files", ("inspect", "compare")),
     ("navcat.people", ("employees", "attendance", "expiry")),
     ("navcat.pay", ("payroll", "reports")),
 ]
+
+# shell(): the seven pages and the groups they sit in
+RAIL = (
+    ("rail.group.reconciliation", ("home", "inbox", "reconcile", "review")),
+    ("rail.group.period", ("operations",)),
+    ("rail.group.workspace", ("tools", "settings")),
+)
+LABELS = {
+    "home": "nav.home",
+    "inbox": "nav.inbox",
+    "reconcile": "nav.reconcile",
+    "review": "nav.review",
+    "operations": "nav.operations",
+    "tools": "nav.tools",
+    "settings": "nav.settings",
+}
 
 
 @dataclass
@@ -85,7 +85,7 @@ class NavStatus:
 
 
 def group_status(records: list[RunRecord], task_ids: tuple[str, ...]) -> NavStatus | None:
-    """Status of a page from its most recent run (records are newest first)."""
+    """Status of a tool group from its most recent run (records are newest first)."""
     latest = next((r for r in records if r.task in task_ids), None)
     if latest is None:
         return None
@@ -99,16 +99,9 @@ def group_status(records: list[RunRecord], task_ids: tuple[str, ...]) -> NavStat
     return NavStatus(tr("navb.clean"), "success", 0)
 
 
-def _font(base: QFont, pt: float, weight: QFont.Weight = QFont.Weight.Normal) -> QFont:
-    f = QFont(base)
-    f.setPointSizeF(theme.pt(pt))
-    f.setWeight(weight)
-    return f
-
-
 # ---------------------------------------------------------------------------- items
 class NavItem(QAbstractButton):
-    """One page in the menu, fully painted; animates hover, press and selection."""
+    """One page: glyph, label, optional count; selected = tinted row, key glyph, weight 630."""
 
     def __init__(self, key: str, text: str, icon_name: str) -> None:
         super().__init__()
@@ -116,26 +109,21 @@ class NavItem(QAbstractButton):
         self.label_text = text
         self.full_text = text.replace("&", "&&")
         self.icon_name = icon_name
-        self.hue = HUES.get(key, "accent")
+        self.hue = HUES.get(key, "sec")
         self.status: NavStatus | None = None
-        self.badge_rect: QRectF | None = None  # where the collapsed count was drawn (tests)
-        self.disclosure: bool | None = None  # a folding item ("All tools"): a chevron says open or closed
+        self.badge_rect: QRectF | None = None
+        self.disclosure: bool | None = None
         self.collapsed = False
         self.setText(self.full_text)
         self.setCheckable(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        # may shrink to the collapsed width (the button default would keep sizeHint as minimum)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.setAccessibleName(text)
         self.setToolTip(text)
-        self.hover = motion.HoverProgress(self, 150)
-        self.on = 0.0
-        self.press = 0.0
+        self.hover = motion.HoverProgress(self, 160)
         self._kb_focus = False
-        self.toggled.connect(self._animate_check)
 
-    # state --------------------------------------------------------------------
     def set_collapsed(self, collapsed: bool) -> None:
         self.collapsed = collapsed
         self.setText("" if collapsed else self.full_text)
@@ -147,22 +135,12 @@ class NavItem(QAbstractButton):
         self.setAccessibleDescription(status.text if status else "")
         self.update()
 
-    def _animate_check(self, on: bool) -> None:
-        def step(v: object) -> None:
-            self.on = float(v)  # type: ignore[arg-type]
-            self.update()
-
-        motion.tween(self, self.on, 1.0 if on else 0.0, motion.SLOW, step, key="_nav_on")
-
     def sizeHint(self) -> QSize:
-        return QSize(200, ITEM_HEIGHT)
+        return QSize(190, ITEM_HEIGHT)
 
     def minimumSizeHint(self) -> QSize:
-        # the collapsed rail leaves 32 px between its margins; a wider item was cut off on one side
-        # (the right in English, the left in Arabic) and its icon sat off-centre
-        return QSize(SIDEBAR_COLLAPSED - 32, ITEM_HEIGHT)
+        return QSize(SIDEBAR_COLLAPSED - 24 - 6, ITEM_HEIGHT)  # fits between the folded rail's margins
 
-    # interaction ----------------------------------------------------------------
     def enterEvent(self, e) -> None:
         self.hover.to(1.0)
         super().enterEvent(e)
@@ -171,18 +149,8 @@ class NavItem(QAbstractButton):
         self.hover.to(0.0)
         super().leaveEvent(e)
 
-    def _set_press(self, v: object) -> None:
-        self.press = float(v)  # type: ignore[arg-type]
-        self.update()
-
     def mousePressEvent(self, e: QMouseEvent) -> None:
-        if e.button() == Qt.MouseButton.LeftButton:
-            motion.tween(self, self.press, 1.0, motion.FAST, self._set_press, key="_nav_press")
         super().mousePressEvent(e)
-
-    def mouseReleaseEvent(self, e: QMouseEvent) -> None:
-        motion.tween(self, self.press, 0.0, motion.NORMAL, self._set_press, key="_nav_press")
-        super().mouseReleaseEvent(e)
 
     def keyPressEvent(self, e: QKeyEvent) -> None:
         if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
@@ -198,187 +166,142 @@ class NavItem(QAbstractButton):
         self._kb_focus = False
         super().focusOutEvent(e)
 
-    # painting -------------------------------------------------------------------
-    def _glyph(self, p: QPainter, rect: QRectF) -> None:
-        """The page's line icon: muted when idle, full text colour when hovered or selected."""
-        tone = "text" if max(self.hover.value, self.on) > 0.5 else "text3"
-        px = 18
-        p.drawPixmap(
-            QPointF(rect.center().x() - px / 2, rect.center().y() - px / 2),
-            icons.pixmap(self.icon_name, tone, px),
-        )
-
-    def _pill(self, p: QPainter, edge: float, cy: float, rtl: bool) -> float:
-        """Count at the trailing edge (a quiet grey pill) or a short status word; returns its width.
-
-        Neutral, not accent: the menu supports orientation and should not compete with the page
-        (Linear's sidebar counts are plain numbers)."""
-        st = self.status
-        if st is None:
-            return 0.0
-        counted = st.count > 0
-        f = _font(self.font(), 9.5, QFont.Weight.Medium)
-        text = f"{st.count:,}" if counted else st.text
-        w = max(22, QFontMetrics(f).horizontalAdvance(text) + 12)
-        rect = QRectF(edge if rtl else edge - w, cy - 10, w, 20)
-        p.setPen(Qt.PenStyle.NoPen)
-        if counted:
-            p.setBrush(theme.qcolor("chip_on"))
-            p.drawRoundedRect(rect, 6, 6)
-        p.setFont(f)
-        p.setPen(theme.qcolor("text" if counted else "text3"))
-        p.drawText(rect, Qt.AlignmentFlag.AlignCenter, text)
-        return w
-
     def paintEvent(self, e: QPaintEvent) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         r = QRectF(self.rect())
         rtl = is_rtl()
-        h, on = self.hover.value, self.on
-        if h > 0.01 and on < 0.99:
+        on = self.isChecked()
+        h = self.hover.value
+        if on:
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(theme.qcolor("subtle_hover", int(255 * h * (1 - on))))
-            p.drawRoundedRect(r, 6, 6)
-        size = 22
-        if self.collapsed:
-            tile = QRectF((r.width() - size) / 2, (r.height() - size) / 2, size, size)
-        else:
-            x = r.right() - 10 - size if rtl else r.left() + 10
-            tile = QRectF(x, (r.height() - size) / 2, size, size)
-        self._glyph(p, tile)
-        if self.collapsed:
+            p.setBrush(theme.qcolor("nav_sel"))
+            p.drawRoundedRect(r, 3, 3)
+        elif h > 0.01:
+            c = theme.qcolor("band")
+            c.setAlphaF(h)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(c)
+            p.drawRoundedRect(r, 5, 5)
+        size = 20
+        edge = r.right() - 12 - size if rtl else r.left() + 12
+        gx = (r.width() - size) / 2 if self.collapsed else edge
+        tone = "key" if on else ("text" if h > 0.5 else "muted")
+        p.drawPixmap(QPointF(gx, (r.height() - size) / 2), marks.nav_glyph(self.icon_name, tone, size))
+        if not self.collapsed:
+            f = theme.ui_font(15, QFont.Weight.DemiBold if on else QFont.Weight.Normal)
+            count_w = 0.0
             if self.status is not None and self.status.count:
-                # the number itself, not an unlabelled dot (review finding UX-42)
-                f = _font(self.font(), 7.5, QFont.Weight.DemiBold)
-                text = str(self.status.count) if self.status.count < 100 else "99+"
-                while QFontMetrics(f).horizontalAdvance(text) + 6 > r.width() and f.pointSizeF() > 5:
-                    f.setPointSizeF(f.pointSizeF() - 0.5)  # a large count still fits inside the item
-                w = min(max(18.0, QFontMetrics(f).horizontalAdvance(text) + 8.0), r.width())
-                cx = tile.left() if rtl else tile.right()
-                # on the icon's corner, but never past the item's edge (it would be cut off)
-                bx = min(max(cx - w / 2, r.left()), r.right() - w)
-                badge = QRectF(bx, max(tile.top() - 9, r.top()), w, 16)
-                self.badge_rect = badge
-                p.setPen(QPen(theme.qcolor("sidebar"), 2))
-                p.setBrush(theme.qcolor("stroke_strong"))
-                p.drawRoundedRect(badge, 8, 8)
-                p.setFont(f)
-                p.setPen(theme.qcolor("text"))
-                p.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
-        else:
-            used = self._pill(p, r.left() + 10 if rtl else r.right() - 10, r.center().y(), rtl)
-            if self.disclosure is not None and not used:
-                # "All tools" opens a list in place: the chevron says so (it looked like a page)
-                pm = icons.pixmap("chevron_down" if self.disclosure else "chevron_right", "text3", 14)
-                cx = r.left() + 12 if rtl else r.right() - 12 - 14
-                p.drawPixmap(QPointF(cx, r.center().y() - 7), pm)
-                used = 14
-            f = _font(self.font(), 11.5, QFont.Weight.Medium if on > 0.5 else QFont.Weight.Normal)
+                cf = theme.ui_font(13)
+                text = f"{self.status.count:,}"
+                count_w = QFontMetrics(cf).horizontalAdvance(text) + 9
+                p.setFont(cf)
+                p.setPen(theme.qcolor("text" if on else "muted"))
+                cr = (
+                    QRectF(r.left() + 9, 0, count_w, r.height())
+                    if rtl
+                    else QRectF(r.right() - 9 - count_w, 0, count_w, r.height())
+                )
+                p.drawText(cr, Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignCenter, text)
             p.setFont(f)
-            # idle items a notch dimmer than the page text: the menu recedes once you have arrived
-            p.setPen(mix(theme.qcolor("text2"), theme.qcolor("text"), max(h, on)))
-            pad = used + (8 if used else 0)
+            p.setPen(theme.qcolor("text") if (on or h > 0.5) else theme.qcolor("muted"))
             if rtl:
-                left = r.left() + 10 + pad
-                text_r = QRectF(left, 0, tile.left() - 10 - left, r.height())
+                left = r.left() + 12 + count_w
+                text_r = QRectF(left, 0, gx - 12 - left, r.height())
                 side = Qt.AlignmentFlag.AlignRight
             else:
-                left = tile.right() + 10
-                text_r = QRectF(left, 0, r.right() - 10 - pad - left, r.height())
+                left = gx + size + 12
+                text_r = QRectF(left, 0, r.right() - 12 - count_w - left, r.height())
                 side = Qt.AlignmentFlag.AlignLeft
             txt = QFontMetrics(f).elidedText(
                 self.label_text, Qt.TextElideMode.ElideRight, int(text_r.width())
             )
-            # absolute alignment: Qt would otherwise mirror left/right again in Arabic
             p.drawText(text_r, Qt.AlignmentFlag.AlignAbsolute | side | Qt.AlignmentFlag.AlignVCenter, txt)
+        elif self.status is not None and self.status.count:
+            cf = theme.ui_font(10.5, QFont.Weight.DemiBold)
+            text = str(self.status.count) if self.status.count < 100 else "99+"
+            w = max(16.0, QFontMetrics(cf).horizontalAdvance(text) + 8.0)
+            bx = gx - w / 2 + 2 if rtl else gx + size - w / 2 - 2
+            badge = QRectF(min(max(bx, 0), r.width() - w), 2, w, 15)
+            self.badge_rect = badge
+            p.setPen(QPen(theme.qcolor("side"), 2))
+            p.setBrush(theme.qcolor("band"))
+            p.drawRoundedRect(badge, 7, 7)
+            p.setFont(cf)
+            p.setPen(theme.qcolor("text"))
+            p.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
         if self.hasFocus() and self._kb_focus:
-            p.setPen(QPen(theme.qcolor("focus"), 2))
+            p.setPen(QPen(theme.qcolor("key"), 2))
             p.setBrush(Qt.BrushStyle.NoBrush)
-            p.drawRoundedRect(r.adjusted(2, 2, -2, -2), 6, 6)
+            p.drawRoundedRect(r.adjusted(2, 2, -2, -2), 3, 3)
         p.end()
 
 
 class NavIndicator(QWidget):
-    """The selection band behind the menu items; glides and changes colour with the selection."""
+    """The woven thread beside the selected page; it glides to the next selection (.46 s)."""
+
+    W, H = 13, 32
 
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
-        self.color = theme.qcolor("accent")
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.resize(self.W, self.H)
 
-    def _set_color(self, c: object) -> None:
-        self.color = QColor(c)
-        self.update()
-
-    def glide_to(self, rect: QRect, color: QColor, animate: bool = True) -> None:
+    def glide_to(self, rect: QRect, color=None, animate: bool = True) -> None:
+        target = QRect(rect.x(), rect.center().y() - self.H // 2 + 1, self.W, self.H)
         if not animate or motion.reduced() or not self.isVisible() or self.geometry().isEmpty():
-            # a glide still under way would end on the item's old place (the menu folded or resized)
             motion._keep(self, None, "_glide")
-            motion._keep(self, None, "_hue")
-            self.setGeometry(rect)
-            self.color = color
+            self.setGeometry(target)
             self.show()
+            self.raise_()
             self.update()
             return
         anim = QPropertyAnimation(self, b"geometry", self)
         anim.setStartValue(self.geometry())
-        anim.setEndValue(rect)
-        anim.setDuration(motion.ENTRANCE)
+        anim.setEndValue(target)
+        anim.setDuration(460)
         anim.setEasingCurve(QEasingCurve.Type.OutCubic)
         motion._keep(self, anim, "_glide")
         anim.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
-        motion.tween(self, QColor(self.color), QColor(color), motion.ENTRANCE, self._set_color, key="_hue")
+        self.raise_()
 
     def paintEvent(self, e: QPaintEvent) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(theme.qcolor("nav_selected"))
-        p.drawRoundedRect(QRectF(self.rect()), 6, 6)
+        p.fillRect(self.rect(), theme.qcolor("side"))
+        marks.paint_nav_thread(p, QRectF(0.5, 1, self.W - 1, self.H - 2))
+        p.end()
+
+
+class _Warp(QWidget):
+    """The rail's thin vertical warp line (linear-gradient at inline-start 7 px)."""
+
+    def paintEvent(self, e: QPaintEvent) -> None:
+        p = QPainter(self)
+        x = self.width() - 8 if is_rtl() else 7
+        p.fillRect(QRectF(x, 0, 1, self.height()), theme.qcolor("line"))
         p.end()
 
 
 class BrandMark(QPushButton):
-    """The HRFlow mark: a flat accent tile with a checked-list glyph."""
+    """The HRFlow monogram (two woven chevrons)."""
 
-    def __init__(self, size: int = 32) -> None:
+    def __init__(self, size: int = 36) -> None:
         super().__init__()
-        self.setFixedSize(size, size)
+        self.setFixedSize(size, int(size * 38 / 36))
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFlat(True)
-        # pin the size in the style sheet too: the global QPushButton min-height would override it
         self.setStyleSheet(
-            f"border: none; background: transparent; padding: 0; min-height: {size}px; max-height: {size}px;"
+            f"border: none; background: transparent; padding: 0; min-height: {self.height()}px;"
+            f" max-height: {self.height()}px;"
         )
 
     def paintEvent(self, e: QPaintEvent) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(theme.qcolor("accent"))
-        p.drawRoundedRect(r, r.width() * 0.3, r.width() * 0.3)
-        p.setPen(
-            QPen(
-                theme.qcolor("accent_text"),
-                1.8,
-                Qt.PenStyle.SolidLine,
-                Qt.PenCapStyle.RoundCap,
-                Qt.PenJoinStyle.RoundJoin,
-            )
-        )
-        w = r.width()
-        x0, y0 = r.left() + w * 0.24, r.top() + w * 0.3
-        p.drawLine(QPointF(x0, y0), QPointF(x0 + w * 0.36, y0))
-        p.drawLine(QPointF(x0, y0 + w * 0.2), QPointF(x0 + w * 0.24, y0 + w * 0.2))
-        p.drawLine(QPointF(x0, y0 + w * 0.4), QPointF(x0 + w * 0.16, y0 + w * 0.4))
-        path = QPainterPath(QPointF(x0 + w * 0.34, y0 + w * 0.32))
-        path.lineTo(QPointF(x0 + w * 0.42, y0 + w * 0.4))
-        path.lineTo(QPointF(x0 + w * 0.56, y0 + w * 0.2))
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.drawPath(path)
+        w = self.width()
+        marks.paint_monogram(p, QRectF(0, (self.height() - w) / 2, w, w))
         p.end()
 
 
@@ -396,89 +319,135 @@ class Sidebar(QWidget):
         self.expanded_width = SIDEBAR_EXPANDED
         self.collapsed_width = SIDEBAR_COLLAPSED
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(14, 20, 14, 16)
-        lay.setSpacing(4)
+        lay.setContentsMargins(12, 26, 12, 16)
+        lay.setSpacing(0)
 
         brand = QHBoxLayout()
-        brand.setContentsMargins(10, 0, 0, 16)
+        brand.setContentsMargins(7, 0, 7, 0)
         brand.setSpacing(10)
-        self.logo = BrandMark(24)
+        self.logo = BrandMark(36)
         self.logo.setToolTip(tr("nav.toggle"))
         self.logo.clicked.connect(self._logo_clicked)
         brand.addWidget(self.logo)
-        self.brand = label("HRFlow", "brand")
+        self.brand = QLabel("HRFlow")
+        self.brand.setProperty("role", "brand")
+        self.brand.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         brand.addWidget(self.brand, 1)
-        self.toggle = icon_button("chevron_left", tr("nav.toggle"), self.toggle_collapsed, 30)
-        brand.addWidget(self.toggle)
         lay.addLayout(brand)
 
-        # the items scroll on very small screens; the indicator lives with them
+        self.firm = QFrame()
+        self.firm.setObjectName("RailFirm")
+        fl = QVBoxLayout(self.firm)
+        fl.setContentsMargins(9, 24, 9, 14)
+        fl.setSpacing(1)
+        self.firm_title = QLabel(tr("rail.firm_title"))
+        self.firm_title.setWordWrap(True)
+        self.firm_sub = QLabel(tr("rail.firm_sub"))
+        self.firm_sub.setProperty("role", "caption")
+        self.firm_sub.setWordWrap(True)
+        fl.addWidget(self.firm_title)
+        fl.addWidget(self.firm_sub)
+        lay.addWidget(self.firm)
+        self._firm_rule = QFrame()
+        self._firm_rule.setProperty("surface", "divider")
+        self._firm_rule.setFixedHeight(1)
+        self._firm_wrap = QHBoxLayout()
+        self._firm_wrap.setContentsMargins(9, 0, 9, 0)
+        self._firm_wrap.addWidget(self._firm_rule)
+        lay.addLayout(self._firm_wrap)
+        lay.addSpacing(12)
+
         self.nav_scroll = QScrollArea()
         self.nav_scroll.setWidgetResizable(True)
         self.nav_scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.nav_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.host = QWidget()
+        self.host = _Warp()
         self.host.setObjectName("Transparent")
         hl = QVBoxLayout(self.host)
-        hl.setContentsMargins(0, 0, 0, 0)
-        hl.setSpacing(2)
+        self.host_lay = hl
+        self._host_margins()
+        hl.setSpacing(1)
         self.nav_scroll.setWidget(self.host)
         lay.addWidget(self.nav_scroll, 1)
-        self.indicator = NavIndicator(self.host)
-        self.indicator.hide()
 
         self.buttons: dict[str, NavItem] = {}
         self.headers: list[QWidget] = []
-        groups = {g: (title, icon_name, tasks) for g, title, icon_name, tasks in GROUPS}
-        self._group_tasks = {g: tasks for g, (_t, _i, tasks) in groups.items()}
-        self._overline(hl, tr("nav.main_menu"), first=True)
-        self._add(hl, "home", tr("nav.home"), "home")
-        self._add(hl, "inbox", tr("nav.inbox"), "inbox")
-        self._add(hl, "reconcile", tr("nav.reconcile"), "compare")
-        self._add(hl, "operations", tr("nav.operations"), "calendar")
-        # single-file tools are one click away, not in the way: folded until asked for
-        self._overline(hl, tr("nav.tools"))
-        self.tools_btn = NavItem("tools", tr("nav.all_tools"), "dashboard")
-        self.tools_btn.setCheckable(False)
-        self.tools_btn.clicked.connect(lambda _c=False: self.set_tools_open(not self.tools_open))
-        hl.addWidget(self.tools_btn)
-        self.tool_keys = [k for _cat, keys in CATEGORIES for k in keys]
-        for k in self.tool_keys:
-            title, icon_name, _tasks = groups[k]
-            self._add(hl, k, tr(title), icon_name)
-        self.tools_open: bool = True
-        self.inbox_count = 0
-        self.set_tools_open(False)
+        self._group_tasks = {g: tasks for g, _t, _i, tasks in GROUPS}
+        self.tool_keys = [g for g, _t, _i, _tasks in GROUPS]
+        for gi, (title, keys) in enumerate(RAIL):
+            self._group(hl, tr(title), first=gi == 0)
+            for k in keys:
+                self._add(hl, k, tr(LABELS[k]), k)
         hl.addStretch(1)
-        self._add(hl, "settings", tr("nav.settings"), "settings")
+        self.indicator = NavIndicator(self.host)
+        self.indicator.hide()
+        self.tools_btn = self.buttons["tools"]  # compatibility
+        self.tools_open = False
 
-        # a plain sentence, not a badge: the promise matters more than the decoration
-        self.offline_pill = QFrame()
-        self.offline_pill.setProperty("surface", "flat")
-        self.offline_pill.setToolTip(tr("app.offline"))
-        off = QVBoxLayout(self.offline_pill)
-        off.setContentsMargins(12, 6, 12, 0)
-        off.setSpacing(0)
-        self.offline = label(tr("nav.offline_title"), "caption", wrap=True)
-        self.offline_sub = label(tr("nav.offline_sub"), "caption", wrap=True)
-        off.addWidget(self.offline)
-        off.addWidget(self.offline_sub)
-        lay.addSpacing(6)
-        lay.addWidget(self.offline_pill)
+        foot = QFrame()
+        foot.setObjectName("RailFoot")
+        self.foot = foot
+        ft = QVBoxLayout(foot)
+        ft.setContentsMargins(0, 10, 0, 0)
+        ft.setSpacing(6)
+        self.toggle = QPushButton()
+        self.toggle.setProperty("variant", "nav")
+        self.toggle.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.toggle.clicked.connect(self.toggle_collapsed)
+        self.toggle.setIconSize(QSize(20, 20))
+        ft.addWidget(self.toggle)
+        who = QHBoxLayout()
+        who.setContentsMargins(6, 6, 6, 0)
+        who.setSpacing(10)
+        self.badge = QLabel()
+        self.badge.setFixedSize(32, 32)
+        self.badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        who.addWidget(self.badge)
+        wl = QVBoxLayout()
+        wl.setSpacing(0)
+        self.offline = QLabel(tr("nav.offline_title"))
+        self.offline.setWordWrap(True)
+        self.offline_sub = QLabel(tr("nav.offline_sub"))
+        self.offline_sub.setProperty("role", "small")
+        self.offline_sub.setWordWrap(True)
+        wl.addWidget(self.offline)
+        wl.addWidget(self.offline_sub)
+        self.who_text = QWidget()
+        self.who_text.setLayout(wl)
+        who.addWidget(self.who_text, 1)
+        ft.addLayout(who)
+        self.offline_pill = foot  # compatibility: the offline promise lives in the foot card
+        lay.addWidget(foot)
 
         self.selected = ""
+        self.inbox_count = 0
+        self._reviewer = ""
         self.setFixedWidth(self.collapsed_width if collapsed else self.expanded_width)
+        self.restyle()
         self.refresh_badges()
         self._apply_collapsed()
 
     # building ---------------------------------------------------------------------
-    def _overline(self, lay: QVBoxLayout, text: str, first: bool = False) -> None:
+    def _group(self, lay: QVBoxLayout, text: str, first: bool = False) -> None:
+        box = QFrame()
+        bl = QVBoxLayout(box)
+        bl.setContentsMargins(12, 13 if first else 9, 12, 2)
+        bl.setSpacing(0)
         if not first:
-            lay.addSpacing(14)
-        lab = label(text, "overline")
-        lab.setContentsMargins(12, 2, 12, 6)
-        lay.addWidget(lab)
+            rule = QFrame()
+            rule.setProperty("surface", "divider")
+            rule.setFixedHeight(1)
+            bl.addWidget(rule)
+            bl.addSpacing(10)
+        lab = QLabel(text)
+        lab.setProperty("role", "small")
+        lab.setObjectName("NavGroup")
+        bl.addWidget(lab)
         self.headers.append(lab)
+        box.setProperty("navgroup", True)
+        self._groups = getattr(self, "_groups", [])
+        self._groups.append((box, lab, first))
+        lay.addWidget(box)
 
     def _add(self, lay: QVBoxLayout, key: str, text: str, icon_name: str) -> None:
         b = NavItem(key, text, icon_name)
@@ -486,36 +455,68 @@ class Sidebar(QWidget):
         self.buttons[key] = b
         lay.addWidget(b)
 
-    # state --------------------------------------------------------------------------
-    def refresh_badges(self) -> None:
-        records = self.history.load() if self.history is not None else []
-        for key, b in self.buttons.items():
-            tasks = self._group_tasks.get(key)
-            if key == "inbox":
-                continue  # set from the operations store, see set_inbox_count
-            b.set_status(group_status(records, tasks) if tasks else None)
+    def restyle(self) -> None:
+        t = theme.TOKENS[theme.current()]
+        self.firm_title.setStyleSheet(f"color: {t['text']}; font-weight: 600; font-size: {theme.px(15)}pt;")
+        self.firm_sub.setStyleSheet(f"color: {t['muted']}; font-size: {theme.px(14)}pt;")
+        self.foot.setStyleSheet(f"QFrame#RailFoot {{ border: none; border-top: 1px solid {t['line']}; }}")
+        self.badge.setStyleSheet(
+            f"background: {t['band']}; color: {t['sec']}; border: 1px solid {t['line']}; border-radius: 16px;"
+            f" font-size: {theme.px(12)}pt;"
+        )
+        self.offline.setStyleSheet(f"font-size: {theme.px(13)}pt;")
+        for lab in self.headers:
+            lab.setStyleSheet(f"color: {t['muted']}; font-size: {theme.px(12)}pt; letter-spacing: 0.4px;")
+        self._update_toggle()
+        self._update_badge()
 
-    def set_tools_open(self, on: bool) -> None:
-        if on == self.tools_open:
-            return
+    def _update_toggle(self) -> None:
+        self.toggle.setIcon(marks.nav_glyph("collapse", "muted", 20))
+        text = tr("rail.expand") if self.collapsed else tr("rail.collapse")
+        self.toggle.setText("" if self.collapsed else text)
+        self.toggle.setToolTip(text)
+        self.toggle.setAccessibleName(text)
+
+    def _update_badge(self) -> None:
+        name = self._reviewer.strip()
+        if name:
+            parts = [w for w in name.split() if w]
+            initials = "".join(w[0] for w in parts[:2]).upper()
+            self.badge.setText(initials)
+            self.offline.setText(name)
+            self.offline_sub.setText(tr("rail.reviewer"))
+        else:
+            self.badge.setText("◇")
+            self.offline.setText(tr("nav.offline_title"))
+            self.offline_sub.setText(tr("nav.offline_sub"))
+
+    # state --------------------------------------------------------------------------
+    def set_workspace(self, title: str, sub: str) -> None:
+        """The workspace line under the brand: the job in hand, or the plain local workspace."""
+        self.firm_title.setText(title or tr("rail.firm_title"))
+        self.firm_sub.setText(sub or tr("rail.firm_sub"))
+
+    def set_reviewer(self, name: str) -> None:
+        self._reviewer = name or ""
+        self._update_badge()
+
+    def refresh_badges(self) -> None:
+        """Tool statuses now live in the Tools directory; the rail shows only the Inbox count."""
+        return
+
+    def set_tools_open(self, on: bool) -> None:  # compatibility: the tools are one directory page
         self.tools_open = on
-        self.tools_btn.disclosure = on
-        self.tools_btn.update()
-        for k in self.tool_keys:
-            self.buttons[k].setVisible(on)
-        self.tools_btn.setToolTip(tr("nav.all_tools"))
-        QTimer.singleShot(0, lambda: self._place_indicator(animate=False))
 
     def set_inbox_count(self, n: int) -> None:
-        """Critical cases waiting for a decision, shown on the Inbox item."""
+        """Open cases waiting for a decision, shown on the Inbox item."""
         self.inbox_count = n
         b = self.buttons.get("inbox")
         if b is not None:
-            b.set_status(NavStatus(tr("navb.waiting", n=n), "error", n) if n else None)
+            b.set_status(NavStatus(tr("navb.waiting", n=n), "key", n) if n else None)
 
     def select(self, key: str) -> None:
         if key in self.tool_keys:
-            self.set_tools_open(True)
+            key = "tools"
         for k, b in self.buttons.items():
             b.setChecked(k == key)
         first = not self.selected
@@ -525,9 +526,13 @@ class Sidebar(QWidget):
     def _place_indicator(self, animate: bool = True) -> None:
         b = self.buttons.get(self.selected)
         if b is None or (not b.isVisible() and self.isVisible()):
+            self.indicator.hide()
             return
-        self.indicator.lower()
-        self.indicator.glide_to(b.geometry(), theme.qcolor(b.hue), animate)
+        g = b.geometry()
+        x = g.right() + 2 if is_rtl() else g.left() - 11
+        if self.collapsed:  # .fold .navthread sits at the item's own edge
+            x = self.host.width() - NavIndicator.W if is_rtl() else 0
+        self.indicator.glide_to(QRect(x, g.y(), NavIndicator.W, g.height()), None, animate)
 
     def resizeEvent(self, e: QResizeEvent) -> None:
         super().resizeEvent(e)
@@ -541,11 +546,23 @@ class Sidebar(QWidget):
         if self.collapsed:
             self.toggle_collapsed()
 
+    def _host_margins(self) -> None:
+        if getattr(self, "collapsed", False):
+            self.host_lay.setContentsMargins(3, 0, 3, 0)  # the folded rail keeps every item whole
+        elif is_rtl():
+            self.host_lay.setContentsMargins(2, 0, 12, 0)
+        else:
+            self.host_lay.setContentsMargins(12, 0, 2, 0)
+
     def _apply_collapsed(self) -> None:
-        for b in (*self.buttons.values(), self.tools_btn):
+        self._host_margins()
+        for b in self.buttons.values():
             b.set_collapsed(self.collapsed)
-        for w in (self.brand, self.toggle, self.offline, self.offline_sub, *self.headers):
+        for w in (self.brand, self.firm, self._firm_rule, self.who_text):
             w.setVisible(not self.collapsed)
+        for _box, lab, _first in getattr(self, "_groups", []):
+            lab.setVisible(not self.collapsed)
+        self._update_toggle()
         QTimer.singleShot(0, lambda: self._place_indicator(animate=False))
 
     def set_collapsed(self, collapsed: bool, animate: bool = True) -> None:
@@ -556,7 +573,7 @@ class Sidebar(QWidget):
         if collapsed:
             self._apply_collapsed()
         if animate:
-            motion.animate_width(self, target, motion.SLOW, self._apply_collapsed)
+            motion.animate_width(self, target, 360, self._apply_collapsed)
         else:
             self.setFixedWidth(target)
             self._apply_collapsed()

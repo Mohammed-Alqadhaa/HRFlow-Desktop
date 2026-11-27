@@ -59,7 +59,9 @@ def test_the_card_says_what_matters_without_opening_details(qtbot, tmp_path, mon
     QApplication.processEvents()
     assert not d.details_box.is_expanded()
     # each value: its source colour bar, the source name, the value and what it means
-    rules = [f for f in d.findChildren(QFrame) if f.property("source_rule")]
+    from PySide6.QtWidgets import QWidget
+
+    rules = [f for f in d.findChildren(QWidget) if f.property("source_rule")]  # the source's knot
     assert {f.property("source_rule") for f in rules} == {"s1", "s2"}
     meanings = _labels(d, "focus_meaning")
     assert meanings == {"s1": tr("rec.amount.basic"), "s2": tr("rec.amount.basic")}

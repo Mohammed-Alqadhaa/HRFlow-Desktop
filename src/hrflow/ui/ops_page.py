@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import contextlib
 import datetime as dt
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QDate, Qt, QTimer, Signal
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QFormLayout,
     QFrame,
@@ -27,7 +29,7 @@ from PySide6.QtWidgets import (
 )
 
 from hrflow.app.tasks import TASKS
-from hrflow.i18n import finding_message, tr
+from hrflow.i18n import finding_message, is_rtl, tr
 from hrflow.operations import cases as C
 from hrflow.operations.model import (
     MONTHLY_KINDS,
@@ -40,12 +42,11 @@ from hrflow.operations.model import (
 )
 from hrflow.operations.service import OPTION_IDS
 from hrflow.operations.store import OperationStore
-from hrflow.ui import dialogs, icons, motion
+from hrflow.ui import dialogs, icons, motion, theme
 from hrflow.ui.components import (
     ICON_GAP,
     Badge,
     Card,
-    MetricTile,
     Segmented,
     button,
     icon_button,
@@ -242,7 +243,74 @@ class CreateForm(Card):
 
 
 # ---------------------------------------------------------------------------- stages
+class StepBand(QWidget):
+    """.stepband: eight thin warp lines; bound (full, in the step's thread) when done, partly woven in
+    the key colour for the current step, loose (90 %) for the steps still ahead."""
+
+    def __init__(self, state: str, tone: str) -> None:
+        super().__init__()
+        self.state = state
+        self.tone = tone
+        self.setFixedHeight(28)
+        self.progress = 1.0 if state != "complete" or motion.reduced() else 0.0
+        if state == "complete" and not motion.reduced():
+            from PySide6.QtCore import QVariantAnimation
+
+            a = QVariantAnimation(self)
+            a.setStartValue(0.1)
+            a.setEndValue(1.0)
+            a.setDuration(400)
+            a.valueChanged.connect(self._step)
+            a.start()
+            self._anim = a
+
+    def _step(self, v) -> None:
+        self.progress = float(v)
+        self.update()
+
+    def paintEvent(self, e) -> None:
+        from PySide6.QtCore import QRectF
+        from PySide6.QtGui import QPainter
+
+        p = QPainter(self)
+        w = self.width()
+        rtl = is_rtl()
+        for i in range(8):
+            y = 2 + i * 3
+            if self.state == "complete":
+                length = w * min(1.0, max(0.0, self.progress * (1 + i * 0.035)))
+                color = theme.qcolor(self.tone)
+            elif self.state == "current":
+                length = w * (0.25 + i * 0.05)
+                color = theme.qcolor("key")
+            else:
+                length = w * 0.9
+                color = theme.qcolor("line")
+            x = w - length if rtl else 0
+            p.fillRect(QRectF(x, y, length, 2), color)
+        p.end()
+
+
+class PeriodStep(QWidget):
+    def __init__(self, name: str, note: str, state: str, tone: str) -> None:
+        super().__init__()
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(2)
+        lay.addWidget(StepBand(state, tone))
+        b = label(("✓ " if state == "complete" else "") + name)
+        b.setFont(theme.ui_font(14, QFont.Weight.DemiBold))
+        lay.addWidget(b)
+        s = label(note, "caption", wrap=True)
+        lay.addWidget(s)
+        self.setProperty("period_step", state)
+
+
 class OverviewStage(QScrollArea):
+    """The period loom (prototype ``periodEdition``): the period's status, four woven steps whose
+    completion comes from the job itself (files received, checks current, cases decided, package),
+    the cases still blocking the closing, and the closing balance with the next step."""
+
     open_stage = Signal(str)
 
     def __init__(self, ctl: OpsController) -> None:
@@ -255,27 +323,27 @@ class OverviewStage(QScrollArea):
         self.setWidget(host)
         self.lay = QVBoxLayout(host)
         self.lay.setContentsMargins(0, 0, 6, 0)
-        self.lay.setSpacing(14)
-        # progress is shown once, on the step buttons above (see OperationsPage._trail)
-        self.grid = QGridLayout()
-        self.grid.setSpacing(12)
-        self.lay.addLayout(self.grid)
-        self.next_card = Card(padding=16, spacing=6)
+        self.lay.setSpacing(0)
+        self.grid = QGridLayout()  # kept for callers that look for it
         self.next_title = label("", "subtitle")
         self.next_text = label("", "caption", wrap=True)
-        self.next_btn = button("", "primary", "chevron_right")
+        self.next_btn = button("", "primary")
         self.next_btn.clicked.connect(
             lambda: self.open_stage.emit(self.next_btn.property("target") or "files")
         )
-        self.next_card.lay.addWidget(self.next_title)
-        self.next_card.lay.addWidget(self.next_text)
-        self.next_card.lay.addWidget(self.next_btn, 0, Qt.AlignmentFlag.AlignLeft)
-        self.lay.addWidget(self.next_card)
-        self.activity = Card(padding=16, spacing=4)
-        self.lay.addWidget(self.activity)
+        self.activity = Card(padding=0, spacing=0)
+        self.body = QVBoxLayout()
+        self.body.setSpacing(0)
+        self.lay.addLayout(self.body)
         self.lay.addStretch(1)
 
     def refresh(self) -> None:
+        from hrflow.operations.summary import summarize
+        from hrflow.ui import probe
+        from hrflow.ui.dashboard import EventRow, case_field, empty_block, money, signed_money
+        from hrflow.ui.ledger import Ledger, cell_label
+        from hrflow.ui.page import identity, panel_head
+
         op = self.ctl.op
         if op is None:
             return
@@ -286,45 +354,176 @@ class OverviewStage(QScrollArea):
         k = svc.case_counts(op)
         pkgs = store.packages(op.id)
         current_run = run is not None and svc.run_is_current(op, run)
-        explained = sum(1 for c in svc.cases_for(op) if c.outstanding and c.exception_reason)
-        tiles = [
-            (
-                f"{sum(1 for r in needed if r in files)}/{len(needed)}",
-                tr("ops.ov.files", n=len(files)),
-                "upload",
-                "accent",
-                "files",
-            ),
-            (
-                "—" if run is None else f"{run.findings:,}",
-                tr("ops.ov.checks_stale") if run is not None and not current_run else tr("ops.ov.checks"),
-                "shield",
-                "review" if run is not None and not current_run else "teal",
-                "checks",
-            ),
-            (
-                f"{k.open:,}",
-                tr("ops.ov.open", critical=k.critical_open, explained=explained),
-                "review",
-                "error" if k.critical_open else "amber",
-                "resolve",
-            ),
-            (f"{k.resolved:,}", tr("ops.ov.resolved"), "success", "success", "resolve"),
-            (f"{k.pending_review:,}", tr("ops.ov.pending"), "history", "info", "resolve"),
-            (f"{len(pkgs)}", tr("ops.ov.packages"), "export", "accent", "closing"),
+        s = summarize(store, op)
+        self.summary = s
+        have = sum(1 for r in needed if r in files)
+        steps_done = [
+            have == len(needed),
+            current_run,
+            current_run and k.open == 0,
+            op.closing_state == ClosingState.PREPARED,
         ]
-        clear_layout(self.grid)
-        cols = 3
-        widgets: list[QWidget] = []
-        for i, (value, caption, icon, tone, target) in enumerate(tiles):
-            t = MetricTile(value, caption, icon, tone)
-            t.clicked.connect(lambda tg=target: self.open_stage.emit(tg))
-            t.setProperty("ops_tile", target)
-            self.grid.addWidget(t, i // cols, i % cols)
-            widgets.append(t)
-        motion.enter(widgets)
-        done = stages_done(self.ctl)
-        # next step
+        n_done = 0
+        for d in steps_done:
+            if not d:
+                break
+            n_done += 1
+        clear_layout(self.body)
+        loom = QFrame()
+        loom.setProperty("surface", "wash")
+        ll = QVBoxLayout(loom)
+        ll.setContentsMargins(19, 17, 19, 19)
+        ll.setSpacing(0)
+        head = QHBoxLayout()
+        ph = QVBoxLayout()
+        ph.setSpacing(2)
+        ph.addWidget(label(tr("period.status"), "small"))
+        status = label(tr(f"period.state.{n_done}"))
+        status.setProperty("role", "serif")
+        ph.addWidget(status)
+        head.addLayout(ph, 1)
+        count = label(tr("period.checks_of", n=n_done, total=4))
+        count.setFont(theme.ui_font(29, QFont.Weight(450)))
+        head.addWidget(count, 0, Qt.AlignmentFlag.AlignBottom)
+        ll.addLayout(head)
+        ll.addSpacing(17)
+        row = QHBoxLayout()
+        row.setSpacing(5)
+        tones = ("sec", "iris", "gold", "key")
+        notes = [
+            tr("period.note.files", have=have, need=len(needed)),
+            (
+                tr("ops.ov.checks_stale")
+                if run is not None and not current_run
+                else tr("period.note.findings", n=f"{run.findings:,}")
+                if run is not None
+                else tr("period.note.not_run")
+            ),
+            tr("period.note.decided", a=f"{k.resolved:,}", b=f"{k.resolved + k.open:,}"),
+            tr("period.note.prepared") if steps_done[3] else tr("period.note.after"),
+        ]
+        names = [
+            tr("period.step.files"),
+            tr("period.step.checks"),
+            tr("period.step.resolve"),
+            tr("period.step.signoff"),
+        ]
+        targets = ["files", "checks", "resolve", "closing"]
+        self.steps: list[PeriodStep] = []
+        for i in range(4):
+            state = "complete" if i < n_done else "current" if i == n_done else "ahead"
+            st = PeriodStep(names[i], notes[i], state, tones[i])
+            st.setCursor(Qt.CursorShape.PointingHandCursor)
+            probe.attach(st, partial(self._step_evidence, i, names[i], notes[i], state, targets[i]))
+            row.addWidget(st, 1)
+            self.steps.append(st)
+        ll.addLayout(row)
+        self.body.addWidget(loom)
+        self.body.addSpacing(21)
+
+        work = QHBoxLayout()
+        work.setSpacing(26)
+        left = QVBoxLayout()
+        left.setSpacing(0)
+        more = label(tr("period.open_n", n=f"{s.open_count:,}"), "caption")
+        left.addWidget(
+            panel_head(tr("period.blocking") if s.open_count else tr("period.review_complete"), more)
+        )
+        if s.open_count:
+            led = Ledger(
+                [
+                    (tr("th.employee"), 2, "start"),
+                    (tr("th.field"), 2, "start"),
+                    (tr("th.difference"), 1, "end"),
+                ]
+            )
+            order = sorted(
+                s.open_cases, key=lambda c: (not c.critical, c.difference is None, -(c.difference or 0))
+            )
+            for c in order[:8]:
+                name = c.employee_name or (
+                    tr("case.employee", ref=c.employee_key) if c.employee_key else tr(f"code.{c.code}")
+                )
+                who = identity(name, c.employee_key or "", "gold" if str(op.kind) == "attendance" else "iris")
+                diff = (
+                    cell_label(signed_money(c), "key")
+                    if c.difference is not None
+                    else cell_label(tr(f"code.{c.code}"), "muted", size=13)
+                )
+                led.add_row(
+                    [who, cell_label(case_field(c, str(op.kind))), diff],
+                    on_click=partial(self.open_stage.emit, "resolve"),
+                    accessible=name,
+                )
+            left.addWidget(led)
+            if s.open_count > 8:
+                rest = button(
+                    tr("period.see_all", n=f"{s.open_count:,}"),
+                    "link",
+                    on_click=partial(self.open_stage.emit, "resolve"),
+                )
+                left.addWidget(rest, 0, Qt.AlignmentFlag.AlignLeading)
+        else:
+            left.addWidget(
+                empty_block(
+                    tr("period.state.4") if steps_done[3] else tr("period.ready_title"),
+                    tr("period.ready_sub"),
+                )
+            )
+        left.addStretch(1)
+        work.addLayout(left, 17)
+        side = QFrame()
+        side.setObjectName("PeriodNext")
+        side.setStyleSheet(
+            f"QFrame#PeriodNext {{ border: none; border-top: 2px solid {theme.color('key')}; }}"
+        )
+        sl = QVBoxLayout(side)
+        sl.setContentsMargins(4, 12, 4, 12)
+        sl.setSpacing(0)
+        sh = label(tr("period.balance"))
+        sh.setFont(theme.ui_font(20, QFont.Weight.DemiBold))
+        sl.addWidget(sh)
+        sl.addSpacing(6)
+        rows = [
+            (tr("period.k.decided"), f"{k.resolved:,} / {k.resolved + k.open:,}"),
+            (tr("period.k.critical"), f"{k.critical_open:,}"),
+            (tr("period.k.pending"), f"{k.pending_review:,}"),
+            (tr("dash.v.changes"), f"{money(s.variance)} {tr('unit.sar')}"),
+            (tr("period.k.packages"), f"{len(pkgs):,}"),
+        ]
+        for a, b in rows:
+            r = QFrame()
+            r.setObjectName("KRow")
+            r.setStyleSheet(f"QFrame#KRow {{ border: none; border-top: 1px solid {theme.color('line')}; }}")
+            h = QHBoxLayout(r)
+            h.setContentsMargins(0, 8, 0, 8)
+            la = label(a)
+            la.setFont(theme.ui_font(14))
+            lb = label(b)
+            lb.setFont(theme.ui_font(14, QFont.Weight.DemiBold))
+            h.addWidget(la, 1)
+            h.addWidget(lb)
+            sl.addWidget(r)
+        self._next_step(n_done, k, files, needed, op)
+        sl.addSpacing(13)
+        sl.addWidget(self.next_text)
+        sl.addSpacing(6)
+        sl.addWidget(self.next_btn)
+        work.addWidget(side, 8, Qt.AlignmentFlag.AlignTop)
+        self.body.addLayout(work)
+        # activity: the audit log (never cell values)
+        events = [e for e in store.audit_events(op.id) if e["kind"] != "run.output_recheck"][-4:]
+        if events:
+            self.body.addSpacing(22)
+            self.body.addWidget(panel_head(tr("ops.ov.activity")))
+            tones_ = ("sec", "iris", "gold")
+            for i, e in enumerate(reversed(events)):
+                when_ = (e["at"] or "").replace("T", " ")[11:16]
+                self.body.addWidget(
+                    EventRow(when_, tr(f"ops.ev.{e['kind']}"), e["entered_by"] or "—", tones_[i % 3])
+                )
+
+    def _next_step(self, done, k, files, needed, op) -> None:
         if done == 0:
             missing = [r for r in needed if r not in files]
             self._next(
@@ -338,26 +537,21 @@ class OverviewStage(QScrollArea):
             self._next(
                 "ops.next.resolve", tr("ops.next.resolve_text", n=k.critical_open, p=k.proposed), "resolve"
             )
-        elif done in (3, 4) and op.closing_state != ClosingState.PREPARED:
+        elif done == 3 and op.closing_state != ClosingState.PREPARED:
             self._next("ops.next.closing", tr("ops.next.closing_text"), "closing")
         else:
             self._next("ops.next.prepared", tr("ops.next.prepared_text"), "closing")
-        # recent activity (audit log, newest first; never cell values)
-        clear_layout(self.activity.lay)
-        self.activity.lay.addWidget(label(tr("ops.ov.activity"), "subtitle"))
-        events = [e for e in store.audit_events(op.id) if e["kind"] != "run.output_recheck"][-8:]
-        for e in reversed(events):
-            self.activity.lay.addWidget(
-                label(
-                    tr(
-                        "ops.ev.line",
-                        when=e["at"].replace("T", " "),
-                        what=tr(f"ops.ev.{e['kind']}"),
-                        who=e["entered_by"] or "—",
-                    ),
-                    "caption",
-                )
-            )
+
+    def _step_evidence(self, i, name, note, state, target):
+        from hrflow.ui.probe import Evidence
+
+        word = tr(f"period.word.{state}")
+        return Evidence(
+            title=name,
+            lead=word,
+            facts=[(tr("period.where"), note)],
+            action=(tr(f"ops.go.{target}"), partial(self.open_stage.emit, target)),
+        )
 
     def _next(self, title: str, text: str, target: str) -> None:
         self.next_title.setText(tr(title))
@@ -538,6 +732,7 @@ class OperationsPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(26, 18, 26, 18)
         lay.setSpacing(14)
+        self._outer = lay
         self.views = QStackedWidget()
         lay.addWidget(self.views, 1)
         # list
@@ -571,10 +766,13 @@ class OperationsPage(QWidget):
         whead.addWidget(icon_button("chevron_left", tr("ops.back"), self.show_list, 34))
         tcol = QVBoxLayout()
         tcol.setSpacing(0)
-        self.w_title = label("", "display")
-        self.w_sub = label("", "muted")
-        tcol.addWidget(self.w_title)
+        from hrflow.ui.page import Eyeline
+
+        self.w_title = label("", "h1")
+        self.w_sub = Eyeline("")
+        tcol.setSpacing(4)
         tcol.addWidget(self.w_sub)
+        tcol.addWidget(self.w_title)
         whead.addLayout(tcol, 1)
         self.w_state = Badge("", "info")
         whead.addWidget(self.w_state, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -772,15 +970,24 @@ class OperationsPage(QWidget):
         if self.current_stage == "overview":
             self.overview.refresh()
 
+    def _page_title(self) -> str:
+        return tr("nav.operations")
+
+    def resizeEvent(self, e) -> None:
+        super().resizeEvent(e)
+        from hrflow.ui.page import page_margins
+
+        m = page_margins(self.width())
+        self._outer.setContentsMargins(m, 24, m, 18)
+
     def _header(self) -> None:
         ctl = self.ctl
         if ctl is None or ctl.op is None:
             return
         op = ctl.op
-        self.w_title.setText(op.name)
-        self.w_sub.setText(
-            tr("ops.card.sub", kind=tr(f"ops.kind.{op.kind}"), start=op.period_start, end=op.period_end)
-        )
+        # the page keeps its own name as the title (prototype head()); the job is the eyeline above it
+        self.w_title.setText(self._page_title())
+        self.w_sub.setText(f"{op.name} · {op.period_start} – {op.period_end}")
         self.w_state.setText(tr(f"ops.state.{op.closing_state}"))
         self.w_state.set_tone(STATE_TONE[op.closing_state])
         self._trail()

@@ -8,10 +8,10 @@ from hrflow.app.history import History, InputRef, RunRecord
 from hrflow.core.models import Severity
 from hrflow.i18n import set_language, tr
 from hrflow.profiles.store import ProfileStore
-from hrflow.ui import motion, theme
+from hrflow.ui import motion
 from hrflow.ui.charts import BarChart, Donut, Segment, StackBar
 from hrflow.ui.components import ElideLabel
-from hrflow.ui.dashboard import Dashboard, KpiCard, _runs_by_day, friendly_date, n_errors
+from hrflow.ui.dashboard import Dashboard, KpiCard, _runs_by_day, n_errors
 from hrflow.ui.main_window import MainWindow
 from hrflow.utils.settings import Settings
 from hrflow.utils.text import rtl_paragraph
@@ -55,7 +55,11 @@ def dashboard(qtbot, tmp_path, records):
 def test_first_run_dashboard_has_no_figures(qtbot, tmp_path):
     d = dashboard(qtbot, tmp_path, [])
     # Today opens with its name and the date (no greeting); the figures of file checks are folded away
-    assert d.title_label.text() == tr("nav.home") and d.subtitle.text() == friendly_date()
+    from hrflow.ui.page import long_date
+
+    assert d.title_label.text() == tr("nav.home") and d.subtitle.text() == long_date()
+    # no job yet: the flow says so plainly and its figures are dashes, never samples
+    assert d.loom is None and [c.value.text() for c in d.kpi_cells.values()] == ["—", "—", "—"]
     assert d.history_box.isHidden() and not d.history_box.is_expanded()
     # same simple layout, but only zeros and "no runs yet" - never sample figures
     assert [k.value.text() for k in d.metric_tiles] == ["0", "0", "—", "0"]
@@ -153,14 +157,17 @@ def test_sidebar_indicator_follows_selection(qtbot, tmp_path):
     w.resize(1440, 900)
     w.show()
     qtbot.waitUntil(lambda: w.sidebar.indicator.isVisible(), timeout=3000)
-    w.navigate("payroll")
-    qtbot.waitUntil(
-        lambda: w.sidebar.indicator.geometry() == w.sidebar.buttons["payroll"].geometry(), timeout=3000
-    )
+    w.navigate("payroll")  # a tool desk lives under Tools
+    qtbot.waitUntil(lambda: thread_on(w.sidebar, "tools"), timeout=3000)
     w.sidebar.set_collapsed(True, animate=False)
-    qtbot.waitUntil(
-        lambda: w.sidebar.indicator.geometry() == w.sidebar.buttons["payroll"].geometry(), timeout=3000
-    )
+    qtbot.waitUntil(lambda: thread_on(w.sidebar, "tools"), timeout=3000)
+
+
+def thread_on(sidebar, key: str) -> bool:
+    """The woven thread sits beside the selected rail item (Selvedge: it marks, it does not cover)."""
+    b = sidebar.buttons[key]
+    g, t = b.geometry(), sidebar.indicator.geometry()
+    return b.isChecked() and sidebar.indicator.isVisible() and abs(g.center().y() - t.center().y()) <= 2
 
 
 def test_elide_label_and_rtl_paragraph(qtbot):
@@ -198,7 +205,9 @@ def test_workspace_result_cards_filter_issues(qtbot, tmp_path, examples):
     qtbot.addWidget(w)
     w.show()
     p = w.open_task("clean")
-    assert w.pages["employees"].title.text() == tr("nav.employee_data")
+    from hrflow.app.tasks import TASKS
+
+    assert w.pages["employees"].title.text() == tr(TASKS["clean"].title)  # the desk wears its tool
     assert p.stats_row.isHidden() and p.stepper.isHidden()
     assert w.pages["employees"].action_stack.currentWidget() is p.action_bar  # Run sits in the header
     assert p.config_open
@@ -241,18 +250,21 @@ def test_nav_builds_selects_and_badges(qtbot, tmp_path):
     sb.resize(sb.width(), 900)
     sb.show()
     assert sb.width() == SIDEBAR_EXPANDED
-    assert len({HUES[k] for k in sb.buttons if k not in ("home", "settings")}) == 7  # one colour per page
-    assert sb.buttons["payroll"].status is not None and sb.buttons["payroll"].status.count == 14
-    assert sb.buttons["reports"].status is None
+    # the prototype's seven pages in three groups
+    assert list(sb.buttons) == ["home", "inbox", "reconcile", "review", "operations", "tools", "settings"]
+    assert set(HUES) >= set(sb.buttons)
+    sb.set_inbox_count(14)
+    assert sb.buttons["inbox"].status is not None and sb.buttons["inbox"].status.count == 14
+    assert sb.buttons["tools"].status is None
     with qtbot.waitSignal(sb.navigate) as sig:
-        sb.buttons["expiry"].click()
-    assert sig.args == ["expiry"]
-    sb.select("expiry")
-    qtbot.waitUntil(lambda: sb.indicator.geometry() == sb.buttons["expiry"].geometry(), timeout=3000)
-    assert sb.indicator.color == theme.qcolor("hue_pink")  # the band takes the page colour
-    h.add(rec("payroll"))
-    sb.refresh_badges()
-    assert sb.buttons["payroll"].status.text == tr("navb.clean")
+        sb.buttons["operations"].click()
+    assert sig.args == ["operations"]
+    sb.select("operations")
+    qtbot.waitUntil(lambda: thread_on(sb, "operations"), timeout=3000)
+    sb.select("expiry")  # a tool group selects Tools
+    qtbot.waitUntil(lambda: thread_on(sb, "tools"), timeout=3000)
+    sb.set_inbox_count(0)
+    assert sb.buttons["inbox"].status is None
     sb.set_collapsed(True, animate=False)
     assert sb.width() == sb.collapsed_width and sb.buttons["home"].text() == ""
     qtbot.waitUntil(lambda: sb.host.width() <= sb.collapsed_width, timeout=3000)  # items fit, not pushed out

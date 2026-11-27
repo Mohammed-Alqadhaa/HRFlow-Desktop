@@ -30,7 +30,7 @@ def test_a_glide_to_the_reason_does_not_scroll_the_next_case(qtbot, tmp_path, mo
     from tests.ui.test_review_card import _review
 
     w, page, ctl = _review(qtbot, tmp_path, monkeypatch)
-    w.resize(1280, 720)
+    w.resize(1100, 560)  # small enough that the case scrolls (the decision box sits beside the values)
     focus = page.review.focus
     d = focus.details
     case = next(c for c in ctl.recon.cases_for(ctl.op) if c.outstanding)
@@ -102,8 +102,9 @@ def test_the_sidebar_marker_stays_on_its_item_when_the_menu_folds_mid_glide(qtbo
     w.show()
     qtbot.waitUntil(lambda: w.sidebar.indicator.isVisible(), timeout=3000)
     assert not motion.reduced()
-    w.navigate("payroll")  # the marker glides to the new item
+    w.navigate("payroll")  # the thread glides to Tools
     qtbot.wait(30)
     w.sidebar.set_collapsed(True, animate=False)  # the menu folds while it is still gliding
-    qtbot.wait(motion.ENTRANCE + 300)
-    assert w.sidebar.indicator.geometry() == w.sidebar.buttons["payroll"].geometry()
+    qtbot.wait(600)
+    b, t = w.sidebar.buttons["tools"].geometry(), w.sidebar.indicator.geometry()
+    assert abs(b.center().y() - t.center().y()) <= 2

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, Signal
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
@@ -132,6 +132,35 @@ class MatchingStage(QScrollArea):
         lay.setContentsMargins(0, 0, 6, 0)
         lay.setSpacing(12)
 
+        # .matchsheet: the sources in hand, the woven bridge, and the matching state (prototype newCompare)
+        self.sheet = QFrame()
+        self.sheet.setProperty("surface", "wash")
+        sl = QHBoxLayout(self.sheet)
+        sl.setContentsMargins(16, 6, 20, 6)
+        sl.setSpacing(0)
+        self.manifest = QVBoxLayout()
+        self.manifest.setSpacing(0)
+        sl.addLayout(self.manifest, 125)
+        from hrflow.ui import looms
+        from hrflow.ui.weave import Weave
+
+        self.bridge = Weave((100, 50), height=80)
+        fibers, _m, _p = looms.source_ribbon()
+        self.bridge.set_content(fibers, [])
+        self.bridge.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        sl.addWidget(self.bridge, 30)
+        state = QVBoxLayout()
+        state.setSpacing(4)
+        state.setContentsMargins(20, 14, 0, 14)
+        state.addWidget(label(tr("match.key_title"), "small"))
+        self.state_title = label("")
+        self.state_title.setFont(theme.ui_font(26, QFont.Weight.DemiBold))
+        state.addWidget(self.state_title)
+        self.state_text = label("", "muted", wrap=True)
+        state.addWidget(self.state_text)
+        sl.addLayout(state, 100)
+        lay.addWidget(self.sheet)
+
         self.rules = Card(padding=18, spacing=10)
         self.rules.lay.addWidget(label(tr("recon.match.rules_title"), "subtitle"))
         # the one choice most people need, first; the technical options are folded (review finding UX-18)
@@ -254,7 +283,42 @@ class MatchingStage(QScrollArea):
         }
 
     # ------------------------------------------------------------------ display
+    def _fill_sheet(self) -> None:
+        """The manifest lines: one per active source, its file and rows, in its thread colour."""
+        from hrflow.ui.ops_common import clear_layout
+        from hrflow.ui.page import KeyLine
+
+        clear_layout(self.manifest)
+        ctl = self.ctl
+        files = ctl.store.active_files(ctl.op.id) if ctl.op is not None else {}
+        specs = ctl.specs() if ctl.op is not None else {}
+        tones = ("sec", "iris", "gold")
+        for i, (role, f) in enumerate(files.items()):
+            row = QFrame()
+            row.setObjectName("ManifestLine")
+            if i:
+                row.setStyleSheet(
+                    f"QFrame#ManifestLine {{ border: none; border-top: 1px solid {theme.color('line')}; }}"
+                )
+            h = QHBoxLayout(row)
+            h.setContentsMargins(0, 14, 0, 14)
+            h.setSpacing(12)
+            h.addWidget(KeyLine(tones[i % 3]))
+            col = QVBoxLayout()
+            col.setSpacing(0)
+            spec = specs.get(role)
+            col.addWidget(label(spec.name if spec else role, "caption"))
+            name = label(f.file_name, "filecode")
+            col.addWidget(name)
+            h.addLayout(col, 1)
+            h.addWidget(label(tr("match.rows", n=f"{int(f.rows or 0):,}"), "caption"))
+            self.manifest.addWidget(row)
+        ready = len(files) >= 2
+        self.state_title.setText(tr("match.ready") if ready else tr("match.need_two"))
+        self.state_text.setText(tr("match.ready_text") if ready else tr("match.need_two_text"))
+
     def refresh(self) -> None:
+        self._fill_sheet()
         op = self.ctl.op
         if op is None:
             return

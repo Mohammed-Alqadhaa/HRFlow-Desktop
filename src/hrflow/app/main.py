@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         # Build the window before the style sheet is applied: one polish pass instead of
         # re-polishing every widget as it is added (roughly halves start-up time).
         set_text_scale(settings.text_scale)
-        apply_theme(app, settings.theme, settings.language)  # tokens, palette and font first
+        apply_theme(app, settings.theme, settings.language, settings.finish)  # tokens, palette, font
         app.setStyleSheet("")
         old = holder.get("w")
         win = MainWindow(settings, profiles)
@@ -91,6 +91,7 @@ def main(argv: list[str] | None = None) -> int:
             new.language != settings.language
             or new.theme != settings.theme
             or new.text_scale != settings.text_scale
+            or new.finish != settings.finish
         )
         if rebuild and win is not None and win.busy():
             QMessageBox.information(win, APP_NAME, tr("settings.wait_busy"))
@@ -106,10 +107,14 @@ def main(argv: list[str] | None = None) -> int:
             "keep_history",
             "text_scale",
             "remember_names",
+            "finish",
+            "motion",
+            "stars",
         ):
             setattr(settings, f, getattr(new, f))
         save_settings(settings)
-        motion.set_reduce_motion(settings.reduce_motion)
+        settings.validate()
+        motion.set_mode(settings.motion)
         log.info("settings saved")
         if rebuild:
             build(getattr(win, "current", "") or "nav.settings")  # stay on the same page

@@ -14,6 +14,7 @@ from typing import Any
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QAction
+from PySide6.QtGui import QFont as QFont
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QMessageBox,
     QProgressBar,
+    QPushButton,
     QScrollArea,
     QSizePolicy,
     QStackedWidget,
@@ -37,7 +39,7 @@ from hrflow.payroll.mapping_review import BLOCK, MappingIssue
 from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.reports.excel import changes_frame
 from hrflow.reports.localize import table_title
-from hrflow.ui import icons, motion
+from hrflow.ui import icons, motion, theme
 from hrflow.ui.components import (
     Banner,
     Card,
@@ -51,7 +53,6 @@ from hrflow.ui.components import (
     icon_button,
     icon_label,
     label,
-    page_header,
     set_variant,
     toast,
 )
@@ -291,6 +292,10 @@ class TaskPanel(QWidget):
             self.stats[key] = card
             sr.addWidget(card, 1)
         self.stats_row.setVisible(False)
+        from hrflow.ui.plates import ToolPlate
+
+        self.plate = ToolPlate(self.spec.id)  # the selected finding, drawn (prototype .plate)
+        centre_lay.addWidget(self.plate)
         centre_lay.addWidget(self.stats_row)
         self.table_frame = DropFrame("table")
         self.table_frame.files_dropped.connect(self._drop_files)
@@ -914,6 +919,7 @@ class TaskPanel(QWidget):
 
     # ------------------------------------------------------------------ results
     def _reset_result(self) -> None:
+        self.plate.show_finding(None)
         self.result = None
         self.record_id = None
         self._marks, self._tips = {}, {}
@@ -947,6 +953,8 @@ class TaskPanel(QWidget):
         self._marks, self._tips = marks, tips
 
     def _show_result(self, result: TaskResult) -> None:
+        # the plate draws the first finding until the reviewer picks another one
+        self.plate.show_finding(result.findings[0] if result.findings else None)
         errors, reviews = result.count(Severity.ERROR), result.count(Severity.REVIEW)
         if not result.complete:
             self.status_banner.set_tone("error")
@@ -1212,6 +1220,7 @@ class TaskPanel(QWidget):
         if not idx.isValid():
             return
         f = self.findings_model.finding(idx.row())
+        self.plate.show_finding(f)
         rec = Inspector.record(self._dataset_by_label(f.source), f.row)
         related = [
             o
@@ -1354,9 +1363,11 @@ def _lang() -> str:
 
 
 class GroupPage(QWidget):
-    """A navigation group: page header plus one workspace per task (switched with a segmented control)."""
+    """A tool desk (prototype ``instrumentDesk``): return link, the tool's emblem and description, the
+    run bar, and the tool's workspace with its plate, figures and results."""
 
     panel_created = Signal(object)
+    back_requested = Signal()
 
     def __init__(
         self,
@@ -1371,9 +1382,47 @@ class GroupPage(QWidget):
         super().__init__()
         self.key = key
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(26, 18, 26, 18)
-        lay.setSpacing(16)
-        head, self.title, self.subtitle = page_header(tr(title_key))
+        lay.setContentsMargins(48, 22, 48, 18)
+        lay.setSpacing(0)
+        self._outer = lay
+        from hrflow.ui.tools_page import EmblemView
+
+        # .returnlink, then .deskheader: the tool's emblem, family, name and what it does
+        self.back_btn = QPushButton(("› " if is_rtl() else "‹ ") + tr("tools.directory"))
+        self.back_btn.setProperty("variant", "quiet")
+        self.back_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.back_btn.clicked.connect(self.back_requested.emit)
+        lay.addWidget(self.back_btn, 0, Qt.AlignmentFlag.AlignLeading)
+        lay.addSpacing(6)
+        self.desk = QFrame()
+        self.desk.setObjectName("DeskHeader")
+        dl = QHBoxLayout(self.desk)
+        dl.setContentsMargins(0, 12, 0, 22)
+        dl.setSpacing(22)
+        self.emblem = EmblemView(task_ids[0], 66)
+        dl.addWidget(self.emblem, 0, Qt.AlignmentFlag.AlignVCenter)
+        dcol = QVBoxLayout()
+        dcol.setSpacing(2)
+        self.family = label("", "small")
+        dcol.addWidget(self.family)
+        self.title = label(tr(TASKS[task_ids[0]].title), "h1")
+        dcol.addWidget(self.title)
+        self.subtitle = label("", "muted", wrap=True)
+        self.subtitle.setMaximumWidth(860)
+        dcol.addWidget(self.subtitle)
+        dl.addLayout(dcol, 1)
+        dl.addStretch(1)  # the description keeps its reading width; the rest stays empty
+        lay.addWidget(self.desk)
+        head = QHBoxLayout()
+        head.setContentsMargins(0, 14, 0, 14)
+        head.setSpacing(16)
+        bar_col = QVBoxLayout()
+        bar_col.setSpacing(0)
+        bar_title = label(tr("desk.your_files"))
+        bar_title.setFont(theme.ui_font(16, QFont.Weight.DemiBold))
+        bar_col.addWidget(bar_title)
+        bar_col.addWidget(label(tr("desk.local_note"), "caption"))
+        head.addLayout(bar_col, 1)
         self.icon_name = icon_name
         self.action_stack = QStackedWidget()
         self.action_stack.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Maximum)
@@ -1382,20 +1431,21 @@ class GroupPage(QWidget):
             self.tabs.add(tid, tr(TASKS[tid].title), TASK_ICONS[tid])
         self.tabs.setVisible(len(task_ids) > 1)
         self.tabs.changed.connect(self.show_task)
+        head.addWidget(self.tabs, 0, Qt.AlignmentFlag.AlignVCenter)
         head.addWidget(self.action_stack, 0, Qt.AlignmentFlag.AlignVCenter)
-        lay.addLayout(head)
-        if len(task_ids) > 1:
-            tabs_row = QHBoxLayout()
-            tabs_row.addWidget(self.tabs)
-            tabs_row.addStretch(1)
-            lay.addLayout(tabs_row)
+        self.samplebar = QFrame()
+        self.samplebar.setObjectName("SampleBar")
+        self.samplebar.setLayout(head)
+        lay.addWidget(self.samplebar)
+        lay.addSpacing(14)
+        self.tabs.setVisible(False)  # each tool is opened from the Tools directory
         self.stack = QStackedWidget()
         self.panels: list[TaskPanel] = []
         self.task_ids = task_ids
         self.active_task = task_ids[0]
         self._args = (settings, profiles, history)
         lay.addWidget(self.stack, 1)
-        self.subtitle.setText(tr("short." + task_ids[0]))
+        self._dress(task_ids[0])
 
     def panel(self, task_id: str) -> TaskPanel:
         """Workspaces are built on first use, which keeps start-up fast on modest PCs."""
@@ -1409,11 +1459,36 @@ class GroupPage(QWidget):
             self.panel_created.emit(p)
         return p
 
+    def _dress(self, task_id: str) -> None:
+        """The desk wears its tool: emblem, family colour, name and description."""
+        from hrflow.ui import marks
+
+        fam, tone = marks.family_of(task_id)
+        spec = TASKS[task_id]
+        self.emblem.task_id = task_id
+        self.emblem.update()
+        self.family.setText(tr(fam))
+        self.title.setText(tr(spec.title))
+        self.subtitle.setText(tr(spec.description))
+        t = theme.TOKENS[theme.current()]
+        self.desk.setStyleSheet(f"QFrame#DeskHeader {{ border: none; border-bottom: 2px solid {t[tone]}; }}")
+        self.samplebar.setStyleSheet(
+            f"QFrame#SampleBar {{ border: none; border-bottom: 1px solid {t['line']}; }}"
+        )
+        self.emblem.seat()
+
+    def resizeEvent(self, e) -> None:
+        super().resizeEvent(e)
+        from hrflow.ui.page import page_margins
+
+        m = page_margins(self.width())
+        self._outer.setContentsMargins(m, 22, m, 18)
+
     def show_task(self, task_id: str) -> None:
         p = self.panel(task_id)
         self.active_task = task_id
         self.tabs.set_current(task_id)
-        self.subtitle.setText(tr("short." + task_id))
+        self._dress(task_id)
         self.action_stack.setCurrentWidget(p.action_bar)
         if self.stack.currentWidget() is not p:
             self.stack.setCurrentWidget(p)

@@ -88,9 +88,9 @@ def test_main_window_builds_and_navigates(qtbot, qapp, tmp_path, lang):
         assert len(w.task_panels) == 0  # workspaces are built on first use
         assert w.sidebar.buttons["home"].text() == tr("nav.home", lang)
         for key, _title, _icon, tasks in GROUPS:
-            w.sidebar.buttons[key].click()
+            w.navigate(key)  # every desk is reached from the Tools directory
             assert w.current == key and w.stack.currentWidget() is w.pages[key]
-            assert w.sidebar.buttons[key].isChecked()
+            assert w.sidebar.buttons["tools"].isChecked()
             for tid in tasks:  # every workflow within two navigation actions
                 w.pages[key].show_task(tid)
                 assert w.current_panel().spec.id == tid
@@ -339,5 +339,6 @@ def test_settings_page_emits_new_settings(qtbot, tmp_path):
     w.settings_changed.connect(got.append)
     w.settings_page.lang.setCurrentIndex(1)
     w.settings_page.theme.setCurrentIndex(1)
-    w.settings_page.motion.setChecked(True)
+    m = w.settings_page.motion
+    m.setCurrentIndex(m.findData("reduced"))
     assert got[-1].language == "ar" and got[-1].theme == "light" and got[-1].reduce_motion

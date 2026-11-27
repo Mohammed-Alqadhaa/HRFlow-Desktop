@@ -51,6 +51,7 @@ from hrflow.app.tasks import GROUPS, TASK_ICONS, TASKS, group_of
 from hrflow.i18n import is_rtl, tr
 from hrflow.profiles.store import Profile, ProfileStore
 from hrflow.ui import dialogs, icons, motion, theme
+from hrflow.ui.chrome import Chrome
 from hrflow.ui.components import button, icon_button
 from hrflow.ui.dashboard import Dashboard
 from hrflow.ui.guards import RingButton
@@ -60,10 +61,11 @@ from hrflow.ui.ops_page import OperationsPage
 from hrflow.ui.pages import SettingsPage
 from hrflow.ui.recon_page import ReconcilePage
 from hrflow.ui.task_panel import GroupPage, TaskPanel
+from hrflow.ui.tools_page import ToolsPage
 from hrflow.ui.widgets import FILE_FILTER
 from hrflow.utils.settings import Settings
 
-AUTO_COLLAPSE_WIDTH = 1340
+AUTO_COLLAPSE_WIDTH = 1100  # the prototype keeps the rail open down to 1100 px
 
 
 def resource_dir() -> Path:
@@ -290,7 +292,10 @@ class MainWindow(QMainWindow):
         self.settings = settings
         self.profiles = profiles
         self.history = history or History()
-        motion.set_reduce_motion(settings.reduce_motion)
+        motion.set_mode(settings.motion or ("reduced" if settings.reduce_motion else "full"))
+        from hrflow.ui import stars as _stars
+
+        _stars.set_mode(settings.stars)
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         icon = resource_dir() / "hrflow.ico"
         if icon.exists():
@@ -313,6 +318,10 @@ class MainWindow(QMainWindow):
         cl = QVBoxLayout(self.content)
         cl.setContentsMargins(0, 0, 0, 0)
         cl.setSpacing(0)
+        self.chrome = Chrome()
+        self.chrome.language_toggled.connect(self._toggle_language)
+        self.chrome.theme_toggled.connect(self._toggle_theme)
+        cl.addWidget(self.chrome)
         self.topbar = TopBar()
         self.topbar.search.connect(self.open_palette)
         self.topbar.settings.connect(lambda: self.open_settings())
@@ -356,8 +365,12 @@ class MainWindow(QMainWindow):
         for key, title, icon_name, tasks in GROUPS:
             page = GroupPage(key, title, icon_name, tasks, settings, profiles, self.history)
             page.panel_created.connect(self._panel_created)
+            page.back_requested.connect(lambda: self.navigate("tools"))
             self._add_page(key, page)
-        self.settings_page = SettingsPage(settings, profiles, self.history)
+        self.tools = ToolsPage()
+        self.tools.open_tool.connect(self.open_task)
+        self._add_page("tools", self.tools)
+        self.settings_page = SettingsPage(settings, profiles, self.history, self._summary)
         self.settings_page.apply_requested.connect(self.settings_changed)
         self.settings_page.history_cleared.connect(self._history_changed)
         self.settings_page.names_cleared.connect(self._clear_names)
@@ -368,11 +381,13 @@ class MainWindow(QMainWindow):
         self.command_palette.chosen.connect(self._palette_chosen)
         self.current = ""
         self.dashboard.work_provider = self._work_summary
+        self.dashboard.summary_provider = self._summary
         self.dashboard.continue_work.connect(self._continue_work)
         self.dashboard.open_inbox.connect(lambda: self.navigate("inbox"))
         self.dashboard.open_case.connect(self.open_case)
         self.dashboard.open_reconcile.connect(lambda: self._start_new("reconcile"))
         self._dashboard_stale = self._store_available()
+        self.sidebar.set_reviewer(settings.reviewer_label)
         self.navigate("home")
         self._shortcuts()
 
@@ -382,11 +397,15 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(widget)
 
     def navigate(self, key: str) -> None:
+        if key == "review":
+            self._open_review()
+            return
         if key not in self.pages:
             return
         if not getattr(self, "_opening_case", False):
             self.back_bar.hide()
         self.sidebar.select(key)
+        self._set_chrome(key)
         if key == self.current:
             return
         previous, self.current = self.current, key
@@ -400,9 +419,61 @@ class MainWindow(QMainWindow):
             self._dashboard_stale = False
             self.dashboard.refresh()
         self.stack.setCurrentWidget(page)
-        motion.slide_fade_in(page, 0, 6, motion.SLOW)
+        motion.slide_fade_in(page, 0, 8, 360)  # pageIn: .36 s, 8 px
         if key == "settings":
             self.settings_page.profiles_page.reload()
+            self.settings_page.refresh_preview()
+
+    def _set_chrome(self, key: str) -> None:
+        from hrflow.app.tasks import GROUPS as _G
+
+        names = {
+            "home": "nav.home",
+            "inbox": "nav.inbox",
+            "reconcile": "nav.reconcile",
+            "review": "nav.review",
+            "operations": "nav.operations",
+            "tools": "nav.tools",
+            "settings": "nav.settings",
+        }
+        if key in names:
+            title = tr(names[key])
+        elif any(key == g for g, *_r in _G):
+            title = tr("nav.tools")
+        else:
+            title = ""
+        # the dashboard keeps its stars in the chart strip; Settings has two, other pages four
+        self.chrome.set_page(title, 0 if key == "home" else 2 if key == "settings" else 4)
+
+    def _open_review(self) -> None:
+        """Employee review: the newest comparison's review, or the plain explanation that none exists."""
+        op_id = self._latest_reconcile()
+        self.navigate("reconcile")
+        if op_id:
+            self.reconcile.open_operation(op_id, "review")
+        self.sidebar.select("review")
+        self._set_chrome("review")
+
+    def _latest_reconcile(self) -> str:
+        if not self._store_available():
+            return ""
+        try:
+            ops = [o for o in self.operations.store().operations() if str(o.kind) == "reconcile"]
+        except Exception:
+            return ""
+        if not ops:
+            return ""
+        return max(ops, key=lambda o: o.updated_at).id
+
+    def _toggle_language(self) -> None:
+        import dataclasses
+
+        self.settings_changed.emit(
+            dataclasses.replace(self.settings, language="en" if self.settings.language == "ar" else "ar")
+        )
+
+    def _toggle_theme(self) -> None:
+        self.set_theme("light" if theme.current() == "dark" else "dark")
 
     # ------------------------------------------------------------------ work summary
     def _store_available(self) -> bool:
@@ -421,6 +492,26 @@ class MainWindow(QMainWindow):
         except Exception:  # a closed or unreadable store must never block navigation
             return
         self.sidebar.set_inbox_count(n)
+        try:
+            ops = [
+                o for o in self.operations.store().operations() if str(o.closing_state) != "package_prepared"
+            ]
+        except Exception:
+            ops = []
+        if ops:
+            latest = max(ops, key=lambda o: o.updated_at)
+            kind = tr(f"ops.kind.{latest.kind}") if latest.kind else ""
+            if kind and kind.lower() in latest.name.lower():
+                try:  # this job's own open cases, not the whole inbox
+                    own = self.operations.store().inbox(states=OPEN_STATES, operation_id=latest.id, limit=1)[
+                        1
+                    ]
+                except Exception:
+                    own = 0
+                kind = tr("rail.open_cases", n=own) if own else tr("rail.no_open_cases")
+            self.sidebar.set_workspace(latest.name, kind)
+        else:
+            self.sidebar.set_workspace("", "")
 
     def _work_summary(self) -> dict[str, Any] | None:
         """The operation to continue and what waits in the inbox (None before any operation exists)."""
@@ -450,6 +541,18 @@ class MainWindow(QMainWindow):
                 )
             return {**jobs[0], "jobs": jobs, "waiting": waiting, "critical": critical, "top": top}
         except Exception:
+            return None
+
+    def _summary(self):
+        """The job in hand, summarised once for the dashboard (operations.summary)."""
+        if not self._store_available():
+            return None
+        try:
+            from hrflow.operations.summary import latest_operation, summarize
+
+            store = self.operations.store()
+            return summarize(store, latest_operation(store))
+        except Exception:  # an unreadable store must never block the dashboard
             return None
 
     def _start_new(self, key: str) -> None:
@@ -599,6 +702,7 @@ class MainWindow(QMainWindow):
         items.append(("page", tr("nav.inbox"), "check", "inbox"))
         items.append(("page", tr("nav.reconcile"), "merge", "reconcile"))
         items.append(("page", tr("nav.operations"), "calendar", "operations"))
+        items.append(("page", tr("nav.tools"), "dashboard", "tools"))
         items.append(("page", tr("nav.settings"), "settings", "settings"))
         return items
 
@@ -671,6 +775,11 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------ window
     def resizeEvent(self, e: QResizeEvent) -> None:
         super().resizeEvent(e)
+        from hrflow.ui.page import page_margins
+
+        self.chrome.set_margin(
+            page_margins(self.content.width() or (e.size().width() - self.sidebar.width()))
+        )
         if not self.property("sidebar_user"):
             narrow = e.size().width() < AUTO_COLLAPSE_WIDTH
             self.sidebar.set_collapsed(narrow or self.settings.sidebar_collapsed, animate=False)

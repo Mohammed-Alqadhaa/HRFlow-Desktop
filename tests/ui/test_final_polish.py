@@ -255,9 +255,10 @@ def test_all_tools_says_it_opens_a_list(qtbot) -> None:
 
     bar = Sidebar(collapsed=False)
     qtbot.addWidget(bar)
-    assert bar.tools_btn.disclosure is False
-    bar.tools_btn.click()
-    assert bar.tools_btn.disclosure is True and bar.tools_open
+    # Selvedge: Tools is one page (the directory of the twelve tools), not a folding list
+    with qtbot.waitSignal(bar.navigate) as sig:
+        bar.tools_btn.click()
+    assert sig.args == ["tools"] and bar.tools_btn is bar.buttons["tools"]
 
 
 def test_file_pickers_open_where_the_last_file_was_chosen(qtbot, monkeypatch, tmp_path) -> None:

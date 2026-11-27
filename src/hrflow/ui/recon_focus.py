@@ -14,6 +14,7 @@ from functools import partial
 from typing import Any
 
 from PySide6.QtCore import QPoint, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -40,7 +41,7 @@ from hrflow.ui import motion, theme
 from hrflow.ui.components import Card, Expander, FieldMessage, Segmented, StatusChip, button, label, toast
 from hrflow.ui.guards import RingRadio
 from hrflow.ui.ops_common import clear_layout, error_text
-from hrflow.ui.ops_resolve import STATE_TONE, VALUE_ERRORS
+from hrflow.ui.ops_resolve import VALUE_ERRORS
 from hrflow.ui.recon_common import VALUE_TONES, ReconController
 from hrflow.ui.recon_review import EQUIVALENCE_CODES, MISMATCH_CODES, ListReview, ReconCaseDetails
 from hrflow.validation.values import parse_decimal
@@ -50,17 +51,20 @@ VALUE_CODES = MISMATCH_CODES - {"RECON_AMOUNT_RULE_MISMATCH", "RECON_STATUS_TIMI
 
 
 AMOUNT_CODES = {"RECON_AMOUNT_MISMATCH", "RECON_AMOUNT_RULE_MISMATCH"}
-SOURCE_HUES = ("hue_teal", "hue_blue", "hue_pink", "hue_amber", "hue_green", "hue_orange")
+SOURCE_HUES = ("sec", "iris", "gold", "sec", "iris", "gold")  # employees, payroll, attendance threads
 
 
-def source_rule(role: str) -> QFrame:
-    """A small dot in the source's colour before its name: the same colour for the same file
-    everywhere. A dot, not a full-width coloured bar across the top of the tile (decoration that
-    drew the eye away from the value)."""
-    dot = QFrame()
-    dot.setFixedSize(8, 8)
+def source_tone(role: str) -> str:
     n = int(role[1:]) - 1 if role[1:].isdigit() else 0
-    dot.setStyleSheet(f"background: {theme.color(SOURCE_HUES[n % len(SOURCE_HUES)])}; border-radius: 4px;")
+    return SOURCE_HUES[n % len(SOURCE_HUES)]
+
+
+def source_rule(role: str) -> QWidget:
+    """The source's knot (a small diamond in its thread colour) before its name: the same colour for
+    the same file everywhere (prototype .comparevals)."""
+    from hrflow.ui.page import Knot
+
+    dot = Knot(source_tone(role), 8)
     dot.setProperty("source_rule", role)
     return dot
 
@@ -107,7 +111,7 @@ class ChoiceCard(QFrame):
         self.setProperty("focus_choice", key)
         lay = QVBoxLayout(self)
         self._lay = lay
-        lay.setContentsMargins(18, 10, 18, 10)
+        lay.setContentsMargins(8, 8, 8, 8)
         lay.setSpacing(4)
         self.radio = RingRadio(text)
         self.radio.setStyleSheet(f"font-size: {theme.pt(BODY_PT + 0.5)}pt; min-height: 34px;")
@@ -142,10 +146,10 @@ class ChoiceCard(QFrame):
             self.extra.setVisible(on)
         if not on:
             self.message.hide_message()
-        border = theme.color("accent") if on else theme.color("stroke")
-        bg = theme.color("accent_tint") if on else "transparent"
+        bg = theme.color("tint") if on else "transparent"
         self.setStyleSheet(
-            f"ChoiceCard {{ border: 1px solid {border}; border-radius: 8px; background: {bg}; }}"
+            f"ChoiceCard {{ border: none; border-bottom: 1px solid {theme.color('line')}; border-radius: 0;"
+            f" background: {bg}; }}"
         )
 
 
@@ -214,6 +218,12 @@ class FocusCase(ReconCaseDetails):
         rows = self._rows_of(case)
         who = case.employee_key or (tr("ops.res.row", row=case.row) if case.row is not None else "")
         person = self._person(rows, specs)
+        from hrflow.ui.page import Eyeline
+
+        root = self.lay
+        eyebrow = [who] if who else []
+        self.eyeline = Eyeline(" · ".join(eyebrow), "key" if case.critical and case.outstanding else "sec")
+        root.addWidget(self.eyeline)
         if case.critical and case.outstanding:
             # said first, not hidden in Details (review finding UX-05)
             crit = StatusChip(tr("focus.critical_tag"), "error")
@@ -221,21 +231,43 @@ class FocusCase(ReconCaseDetails):
             row0 = QHBoxLayout()
             row0.addWidget(crit)
             row0.addStretch(1)
-            self.lay.addLayout(row0)
-        top = QHBoxLayout()
-        top.setSpacing(12)
+            root.addLayout(row0)
         title = person or (tr("focus.employee", ref=who) if who else tr(case.category))
-        self.title = sized(label(title, "display"), 20, True)
-        top.addWidget(self.title)
-        if case.state != CaseState.OPEN:
-            # only a state other than "needs a decision" is worth saying here
-            self.state_chip = StatusChip(tr(f"focus.state.{case.state}"), STATE_TONE.get(case.state, "info"))
-            top.addWidget(self.state_chip, 0, Qt.AlignmentFlag.AlignVCenter)
-        top.addStretch(1)
-        self.lay.addLayout(top)
+        self.title = label(title)
+        self.title.setProperty("role", "record")
+        self.title.setWordWrap(True)
+        root.addWidget(self.title)
         if person and case.employee_key:
-            self.lay.addWidget(sized(label(tr("focus.emp_no", ref=case.employee_key), "muted"), BODY_PT))
-        self.lay.addWidget(sized(label(self._headline(case), wrap=True), 15.5))
+            emp = label(tr("focus.emp_no", ref=case.employee_key), "mono")
+            emp.hide()  # the number is on the eyeline
+            root.addWidget(emp)
+        root.addSpacing(6)
+        split = QHBoxLayout()
+        split.setSpacing(24)
+        left_w = QWidget()
+        left = QVBoxLayout(left_w)
+        left.setContentsMargins(0, 0, 0, 0)
+        left.setSpacing(0)
+        self.decision_box = QFrame()
+        self.decision_box.setProperty("surface", "decision")
+        self.decision_box.setProperty("focus_decision_box", True)
+        right = QVBoxLayout(self.decision_box)
+        right.setContentsMargins(20, 17, 20, 17)
+        right.setSpacing(8)
+        split.addWidget(left_w, 17)
+        split.addWidget(self.decision_box, 9, Qt.AlignmentFlag.AlignTop)
+        root.addLayout(split)
+        self.lay = left
+        head = QHBoxLayout()
+        head.setSpacing(12)
+        h2 = label(self._headline(case), wrap=True)
+        h2.setFont(theme.ui_font(20, QFont.Weight.DemiBold))
+        head.addWidget(h2, 1)
+        state_word = tr(f"focus.state.{case.state}") if case.state != CaseState.OPEN else tr("state.open")
+        self.state_chip = label(state_word, "caption")
+        head.addWidget(self.state_chip, 0, Qt.AlignmentFlag.AlignBottom)
+        left.addLayout(head)
+        left.addSpacing(10)
 
         lines = self._lines(case, specs)
         # with no values to show, what HRFlow noticed is said on the card, not hidden in Details
@@ -251,13 +283,22 @@ class FocusCase(ReconCaseDetails):
         sources: list[str] = []  # where each value comes from: in Details, not beside the value
         if lines:
             grid = QGridLayout()
-            grid.setSpacing(12)
+            grid.setSpacing(0)
             tones: dict[str, str] = {}
             cols = 2 if len(lines) != 3 else 3
+            lead_side = "right" if is_rtl() else "left"
             for i, (role, column, row, value, group) in enumerate(lines):
                 spec = specs.get(role)
-                card = Card(padding=16, spacing=4)
+                card = Card(padding=13, spacing=4)
                 card.setProperty("focus_value", role)
+                card.setProperty("surface", "flat")
+                rule = f"border-{lead_side}: 1px solid {theme.color('line')};" if i % cols else ""
+                card.setObjectName("CompareVal")
+                card.setStyleSheet(
+                    f"QFrame#CompareVal {{ background: transparent; border: none;"
+                    f" border-top: 2px solid {theme.color(source_tone(role))};"
+                    f" border-bottom: 1px solid {theme.color('line_hi')}; {rule} border-radius: 0; }}"
+                )
                 source_name = spec.name if spec else role
                 head = QHBoxLayout()
                 head.setSpacing(8)
@@ -267,12 +308,14 @@ class FocusCase(ReconCaseDetails):
                 tone = None
                 if group is not None:
                     tone = tones.setdefault(group, VALUE_TONES[len(tones) % len(VALUE_TONES)])
-                big = sized(
-                    label(value if value != "" else "—", wrap=True),
-                    20 if len(value) <= 14 else 14,
-                    True,
-                    tone,
+                big = label(value if value != "" else "—", wrap=True)
+                big.setFont(
+                    theme.ui_font(
+                        48 if len(value) <= 9 else 32 if len(value) <= 14 else 20, QFont.Weight(460)
+                    )
                 )
+                if tone:
+                    big.setStyleSheet(f"color: {theme.ink(tone)};")
                 big.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                 big.setProperty("focus_value_text", role)
                 card.lay.addWidget(big)
@@ -297,11 +340,43 @@ class FocusCase(ReconCaseDetails):
             money = field_kind(case.column) == "amount" or case.code in AMOUNT_CODES
             diff = difference_sentence(lines, specs) if money else ""
             if diff:
-                d = sized(label(diff, wrap=True), BODY_PT + 0.5, True)
-                d.setProperty("focus_difference", True)
-                self.lay.addWidget(d)
+                # .reviewimpact: the size of the difference in the exception colour, then the plain sentence
+                impact = QFrame()
+                impact.setObjectName("ReviewImpact")
+                impact.setStyleSheet(
+                    f"QFrame#ReviewImpact {{ background: {theme.color('wash')}; border: none;"
+                    f" border-bottom: 1px solid {theme.color('line')}; }}"
+                )
+                il = QHBoxLayout(impact)
+                il.setContentsMargins(12, 12, 12, 12)
+                il.setSpacing(12)
+                amount = case.params.get("difference")
+                if amount:
+                    from hrflow.ui.dashboard import money as _money
 
-        self._question(case, specs)
+                    try:
+                        shown = _money(Decimal(str(amount)))
+                    except ArithmeticError:
+                        shown = str(amount)
+                    big_d = label(f"{shown} {tr('unit.sar')}")
+                    big_d.setFont(theme.ui_font(26, QFont.Weight.DemiBold))
+                    big_d.setStyleSheet(f"color: {theme.color('key')};")
+                    il.addWidget(big_d, 0, Qt.AlignmentFlag.AlignBaseline)
+                d = label(diff, "muted", wrap=True)
+                d.setProperty("focus_difference", True)
+                il.addWidget(d, 1)
+                self.lay.addWidget(impact)
+
+        self.lay = right
+        try:
+            rh = label(tr("focus.decision_head"))
+            rh.setFont(theme.ui_font(20, QFont.Weight.DemiBold))
+            right.addWidget(rh)
+            self._question(case, specs)
+        finally:
+            self.lay = left
+        if not self.options and case.state != CaseState.CLOSED:
+            self.decision_box.hide()
 
         # ---------------------------------------------------------- Details: everything else, closed by default
         more = QWidget()
@@ -357,7 +432,10 @@ class FocusCase(ReconCaseDetails):
             self.lay = outer
         self.details_box = Expander(tr("focus.details"), more, expanded=keep and self._details_open)
         self.details_box.setProperty("focus_details", True)
+        self.lay.addSpacing(10)
         self.lay.addWidget(self.details_box)
+        self.lay.addStretch(1)
+        self.lay = root
         self.lay.addStretch(1)
         if keep:
             motion.stop_scroll(self)
@@ -486,18 +564,13 @@ class FocusCase(ReconCaseDetails):
         elif case.resolved:
             done = conclusion_label(case) or tr(f"state.{case.state}")
             self.lay.addWidget(sized(label(tr("focus.decided", what=done), wrap=True), BODY_PT, True))
-        self.lay.addWidget(sized(label(self._ask(case), "section"), 12.5, True))
+        self.lay.addWidget(label(self._ask(case), "caption", wrap=True))
         wide = [o for o in self.options if o.get("wide")]
         narrow = [o for o in self.options if not o.get("wide")]
         for o in wide:
             self.lay.addWidget(self._card(o))
-        if narrow:
-            grid = QGridLayout()
-            grid.setSpacing(8)
-            cols = min(len(narrow), 3)
-            for i, o in enumerate(narrow):
-                grid.addWidget(self._card(o), i // cols, i % cols)
-            self.lay.addLayout(grid)
+        for o in narrow:  # one answer per row in the decision box (prototype .choice)
+            self.lay.addWidget(self._card(o))
         # nothing is chosen in advance: the reviewer decides, the software does not
         box = QWidget()
         box.setProperty("focus_reason_box", True)

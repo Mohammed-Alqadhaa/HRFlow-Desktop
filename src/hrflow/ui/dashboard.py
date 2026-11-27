@@ -1,10 +1,10 @@
-"""Today: where to pick up, what is waiting, and how to start something new.
+"""The Selvedge dashboard (the prototype's ``dashboard()``).
 
-One calm column: the page name and the date, the jobs in progress (the latest with the page's one
-Continue button), the first few cases waiting for a decision, and rows to start new work, each list
-one bordered group with hairlines between its rows. The figures and charts of single-file checks
-are still here, folded under "Your file checks". Every figure comes from the user's own local
-history and store; nothing is invented.
+Today's date and the job in hand as the title, with the next step as the page's one filled action;
+the reconciliation flow (a living woven chart of the job's real sources, stages and open cases), its
+legend and three value cells; review priorities (the largest open differences) beside the activity
+of the workspace. Every figure comes from ``operations.summary`` (one definition per figure); with
+no job yet, the same places say so plainly. Single-file checks stay folded under "Your file checks".
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from functools import partial
 from typing import Any
 
 from PySide6.QtCore import QLocale, Qt, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QMouseEvent
+from PySide6.QtGui import QDesktopServices, QFont, QMouseEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -33,7 +33,7 @@ from hrflow.app.history import History, RunRecord
 from hrflow.app.tasks import TASK_ICONS
 from hrflow.i18n import is_rtl, tr
 from hrflow.profiles.store import Profile, ProfileStore
-from hrflow.ui import motion
+from hrflow.ui import theme
 from hrflow.ui.charts import BarChart, Donut, Segment
 from hrflow.ui.components import (
     Expander,
@@ -46,6 +46,20 @@ from hrflow.ui.components import (
     label,
 )
 from hrflow.ui.guards import SafeComboBox
+from hrflow.ui.looms import fmt_int
+from hrflow.ui.page import (
+    HeadStrip,
+    KeyLine,
+    PageFooter,
+    PageHeader,
+    ValueCell,
+    identity,
+    legend,
+    long_date,
+    page_margins,
+    panel_head,
+    value_row,
+)
 from hrflow.ui.paint import IconChip, Surface
 from hrflow.utils.text import isolate
 
@@ -193,7 +207,11 @@ class Dashboard(QWidget):
     def __init__(self, history: History, profiles: ProfileStore) -> None:
         super().__init__()
         self.work_provider: Any = None
+        self.summary_provider: Any = None
+        self.loom: Any = None
+        self._seen = ""
         self.continue_card: QWidget | None = None
+        self.waiting_rows: list[Any] = []
         self.history = history
         self.profiles = profiles
         outer = QVBoxLayout(self)
@@ -249,7 +267,7 @@ class Dashboard(QWidget):
         row.addLayout(col, 1)
         go = button(
             tr("dash.continue_review" if work["open"] else "dash.continue_open_it"),
-            "primary" if primary else "ghost",  # one main button on the page
+            "ghost",  # the page's one main button is the header's next step
             "arrow_right",
             on_click=lambda: self.continue_work.emit(work["op_id"], work["kind"], bool(work["open"])),
         )
@@ -282,7 +300,7 @@ class Dashboard(QWidget):
         link.setProperty("dash_action", "inbox")
         lay.addLayout(self._section(tr("dash.waiting_head"), link))
         rows: list[QWidget] = []
-        self.waiting_rows: list[HairRow] = []
+        self.waiting_rows.clear()
         for r in work.get("top") or []:
             row = HairRow(clickable=True)
             text, tone = case_chip(r)
@@ -329,22 +347,20 @@ class Dashboard(QWidget):
 
     # ------------------------------------------------------------------ build
     def refresh(self) -> None:
+        from hrflow.operations.summary import WorkSummary
+
         records = self.history.load()
         profiles = self.profiles.profiles()
         self.records = records
+        summary = self.summary_provider() if callable(self.summary_provider) else None
+        self.summary: WorkSummary = summary if summary is not None else WorkSummary(op=None)
         body = QWidget()
         body.setObjectName("Transparent")
-        center = QHBoxLayout(body)
-        center.setContentsMargins(40, 32, 40, 28)
-        center.addStretch(1)
-        inner = QWidget()
-        inner.setMaximumWidth(MAX_WIDTH)
-        inner.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        center.addWidget(inner, 100)
-        center.addStretch(1)
-        lay = QVBoxLayout(inner)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(28)
+        self.body_lay = QVBoxLayout(body)
+        m = page_margins(max(self.width(), 1100))
+        self.body_lay.setContentsMargins(m, 24, m, 0)
+        self.body_lay.setSpacing(0)
+        lay = self.body_lay
         self.attention_rows: list[QPushButton] = []
         self.recent_rows: list[QPushButton] = []
         self.metric_tiles: list[KpiCard] = []
@@ -354,25 +370,27 @@ class Dashboard(QWidget):
         jobs = self._jobs_group()
         header = self._header(records)
         lay.addWidget(header)
-        sections: list[QWidget] = [header]
-        if jobs is not None:
+        lay.addSpacing(20)
+        hero = self._hero()
+        lay.addWidget(hero)
+        lay.addSpacing(22)
+        under = self._under()
+        lay.addWidget(under)
+        sections: list[QWidget] = [header, hero, under]
+        if jobs is not None and len(getattr(self, "work", {}).get("jobs") or []) > 1:
             box = QWidget()
             bl = QVBoxLayout(box)
-            bl.setContentsMargins(0, 0, 0, 0)
-            bl.setSpacing(10)
-            bl.addLayout(self._section(tr("dash.jobs_head")))
+            bl.setContentsMargins(0, 26, 0, 0)
+            bl.setSpacing(0)
+            bl.addWidget(panel_head(tr("dash.jobs_head")))
             bl.addWidget(jobs)
             lay.addWidget(box)
             sections.append(box)
-        waiting = self._waiting_section()
-        if waiting is not None:
-            lay.addWidget(waiting)
-            sections.append(waiting)
-        start = self._start_section()
-        lay.addWidget(start)
-        sections.append(start)
+        elif jobs is not None:
+            jobs.hide()  # the one job is the page itself: its button is the header action
+            jobs.setParent(body)
 
-        # single-file checks: figures, chart and the list of runs, folded unless that is all there is
+        # single-file checks: figures, chart and the list of runs, folded unless asked for
         hist = QWidget()
         hl = QVBoxLayout(hist)
         hl.setContentsMargins(0, 8, 0, 0)
@@ -389,47 +407,367 @@ class Dashboard(QWidget):
         hl.addLayout(row)
         table = self._runs_card(records)
         hl.addWidget(table)
-        # no standing statistics: the figures open only when asked for
         self.history_box = Expander(tr("dash.history_head"), hist, expanded=False)
         self.history_box.setVisible(bool(records) or bool(profiles))
+        lay.addSpacing(26)
         lay.addWidget(self.history_box)
         lay.addStretch(1)
+        lay.addSpacing(24)
+        lay.addWidget(PageFooter())
         old = self.scroll_area.takeWidget()
         self.scroll_area.setWidget(body)
         if old is not None:
             old.deleteLater()
         self._sections = sections
-        motion.enter(self._sections)
+        fp = self.summary.fingerprint()
+        if self.loom is not None:
+            # the chart draws itself in the first time it shows these figures; when only the open
+            # cases changed, only the exception threads re-enter (prototype: chartDelta)
+            if self._seen and self._seen != fp and self._seen.split("|")[0] == fp.split("|")[0]:
+                self.loom.reveal(keys_only=True)
+            elif self._seen != fp:
+                self.loom.reveal()
+        self._seen = fp
+
+    def resizeEvent(self, e) -> None:
+        super().resizeEvent(e)
+        lay = getattr(self, "body_lay", None)
+        if lay is not None:
+            m = page_margins(self.width())
+            lay.setContentsMargins(m, 24, m, 0)
 
     # header ------------------------------------------------------------------
     def _header(self, records: list[RunRecord]) -> QWidget:
-        """The page's name, as on every other page, and one quiet line: the date and what waits.
+        """head(): today's date as the eyeline, the job in hand as the title, the next step."""
+        s = self.summary
+        title = s.op.name if s.op is not None else tr("nav.home")
+        self.header = PageHeader(title, long_date())
+        self.title_label = self.header.title
+        self.subtitle = self.header.eyeline
+        nxt = self._priority()
+        if nxt:
+            first = nxt[0]
+            act = button(tr("dash.review_next"), "primary")
+            act.clicked.connect(partial(self.open_case.emit, s.op.id, str(s.op.kind), first.id))  # type: ignore[union-attr]
+            act.setProperty("dash_action", "continue")
+        elif s.op is not None:
+            act = button(
+                tr("nav.operations") if str(s.op.kind) != "reconcile" else tr("dash.continue_open_it"),
+                "primary",
+            )
+            op = s.op
+            act.clicked.connect(lambda: self.continue_work.emit(op.id, str(op.kind), False))
+            act.setProperty("dash_action", "continue")
+        else:
+            act = button(tr("nav.reconcile"), "primary")
+            act.clicked.connect(self.open_reconcile.emit)
+            act.setProperty("dash_action", "start")
+        self.header.set_action(act)
+        self.next_button = act
+        return self.header
 
-        No greeting: "Good evening" in display type was a welcome heading, not information."""
+    def _priority(self):
+        """Open cases in review order: amount differences first, largest first, then the rest."""
+        cases = list(self.summary.open_cases)
+        cases.sort(key=lambda c: (c.difference is None, -(c.difference or 0), not c.critical))
+        return cases
+
+    # hero: the reconciliation flow -------------------------------------------------
+    def _hero(self) -> QWidget:
+        from hrflow.ui import looms, probe
+        from hrflow.ui.weave import Weave
+
+        s = self.summary
+        card = QFrame()
+        card.setObjectName("Hero")
+        t = theme.TOKENS[theme.current()]
+        card.setStyleSheet(
+            f"QFrame#Hero {{ background: {t['surface']}; border: 1px solid {t['line']}; border-radius: 4px; }}"
+        )
+        lay = QVBoxLayout(card)
+        lay.setContentsMargins(1, 1, 1, 1)
+        lay.setSpacing(0)
+        lay.addWidget(HeadStrip(tr("dash.flow_title"), 8))
+        wrap = QFrame()
+        wrap.setObjectName("LoomWrap")
+        wrap.setStyleSheet(f"QFrame#LoomWrap {{ background: {t['faint']}; border: none; }}")
+        wl = QVBoxLayout(wrap)
+        wl.setContentsMargins(0, 0, 0, 0)
+        self.loom = None
+        if s.op is not None and s.sources:
+            loom = Weave(looms.LOOM_VIEW, height=238, mirror=is_rtl())
+            fibers, marks_, probes_ = looms.reconciliation_flow(s)
+            loom.set_content(fibers, marks_, probes_)
+            loom.setAccessibleName(tr("dash.flow_title"))
+            loom.setAccessibleDescription(tr("dash.flow_aria"))
+            probe.wire_weave(loom, self._loom_evidence)
+            wl.addWidget(loom)
+            self.loom = loom
+        else:
+            wl.addWidget(self._empty_flow())
+        lay.addWidget(wrap)
+        items = [(src.tone, src.name) for src in s.sources[:3]] + [("key", tr("dash.legend.exceptions"))]
+        employees = s.counts_employees or s.op is None
+        lay.addWidget(legend(items, tr("dash.endpoints" if employees else "dash.endpoints_cases")))
+        cleared = ValueCell(tr("dash.v.cleared" if employees else "dash.v.decided"), "sec")
+        waiting = ValueCell(tr("dash.v.open"), "text", "faint")
+        money_cell = ValueCell(tr("dash.v.variance" if s.kind in ("reconcile", "") else "dash.v.changes"))
+        if s.op is not None:
+            if employees:
+                cleared.set(fmt_int(s.cleared), tr("dash.of_n", n=fmt_int(s.entities)))
+            else:
+                cleared.set(f"{s.resolved:,}", tr("dash.of_n", n=f"{s.cases_total:,}"))
+            waiting.set(f"{s.open_count:,}")
+            money_cell.set(money(s.variance), tr("unit.sar"))
+        else:
+            for c in (cleared, waiting, money_cell):
+                c.set("—")
+        for key, cell in (("ready", cleared), ("pending", waiting), ("variance", money_cell)):
+            probe.attach(cell, partial(self._cell_evidence, key))
+        self.kpi_cells = {"ready": cleared, "pending": waiting, "variance": money_cell}
+        lay.addWidget(value_row([cleared, waiting, money_cell], [125, 75, 100]))
+        return card
+
+    def _empty_flow(self) -> QWidget:
+        """No comparison yet: a still ribbon and the way to start one (nothing invented)."""
+        from hrflow.ui import looms
+        from hrflow.ui.weave import Weave
+
         w = QWidget()
         col = QVBoxLayout(w)
-        col.setContentsMargins(0, 0, 0, 0)
-        col.setSpacing(4)
-        self.title_label = leading(label(tr("nav.home"), "display"))
-        col.addWidget(self.title_label)
-        line = QHBoxLayout()
-        line.setSpacing(8)
-        self.subtitle = leading(label(friendly_date(), "muted"))
-        line.addWidget(self.subtitle)
-        work = getattr(self, "work", None) or {}
-        jobs = len(work.get("jobs") or ([work] if work.get("op_id") else []))
-        if jobs or work.get("waiting"):
-            # one sentence: what is in progress and what waits for a decision
-            line.addWidget(label("·", "muted"))
-            self.status_line = leading(
-                label(tr("dash.status_line", jobs=jobs, waiting=work.get("waiting", 0)), "muted", wrap=True)
+        col.setContentsMargins(30, 30, 30, 30)
+        col.setSpacing(6)
+        rib = Weave((100, 40), height=38)
+        rib.setFixedWidth(100)
+        fibers = [
+            looms.Fiber(d, "sec", 1.0, 1.0)
+            for d in (
+                "M2 12C31 12 32 34 51 21S78 9 98 14",
+                "M2 17C31 17 32 39 51 26S78 14 98 19",
+                "M2 8C31 8 32 30 51 17S78 5 98 10",
             )
-            self.status_line.setProperty("dash_status", True)
-            line.addWidget(self.status_line, 1)
-        else:
-            line.addStretch(1)
-        col.addLayout(line)
+        ]
+        rib.set_content(fibers, [])
+        rib.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        col.addWidget(rib, 0, Qt.AlignmentFlag.AlignHCenter)
+        h = QLabel(tr("dash.empty_flow_title"))
+        h.setFont(theme.ui_font(16, QFont.Weight.DemiBold))
+        h.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        col.addWidget(h)
+        p = QLabel(tr("dash.empty_flow_sub"))
+        p.setProperty("role", "muted")
+        p.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        p.setWordWrap(True)
+        col.addWidget(p)
+        w.setMinimumHeight(238)
         return w
+
+    # under: priorities and activity -------------------------------------------------
+    def _under(self) -> QWidget:
+        w = QWidget()
+        row = QHBoxLayout(w)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(26)
+        left = QWidget()
+        ll = QVBoxLayout(left)
+        ll.setContentsMargins(0, 0, 0, 0)
+        ll.setSpacing(0)
+        if self.summary.op is not None:
+            link = button(tr("dash.all_cases"), "link", on_click=self.open_inbox.emit)
+            link.setProperty("dash_action", "inbox")
+            ll.addWidget(panel_head(tr("dash.priorities"), link))
+            ll.addWidget(self._priorities())
+        else:
+            ll.addWidget(panel_head(tr("dash.start_head")))
+            ll.addWidget(self._start_section())
+        ll.addStretch(1)
+        right = QWidget()
+        rl = QVBoxLayout(right)
+        rl.setContentsMargins(0, 0, 0, 0)
+        rl.setSpacing(0)
+        rl.addWidget(panel_head(tr("dash.activity")))
+        rl.addWidget(self._activity_list())
+        rl.addStretch(1)
+        row.addWidget(left, 168)
+        row.addWidget(right, 100)
+        return w
+
+    def _priorities(self) -> QWidget:
+        from hrflow.ui.ledger import Ledger, cell_label
+
+        cases = self._priority()[:3]
+        if not cases:
+            return empty_block(tr("dash.queue_clear"), tr("dash.queue_clear_sub"))
+        led = Ledger(
+            [(tr("th.employee"), 2, "start"), (tr("th.field"), 2, "start"), (tr("th.difference"), 1, "end")]
+        )
+        s = self.summary
+        for c in cases:
+            name = c.employee_name or (
+                tr("case.employee", ref=c.employee_key) if c.employee_key else tr(f"code.{c.code}")
+            )
+            sub = c.employee_key or ""
+            who = identity(name, sub, self._case_tone(c))
+            opener = partial(self.open_case.emit, s.op.id, str(s.op.kind), c.id)  # type: ignore[union-attr]
+            who.name_button.clicked.connect(opener)  # type: ignore[attr-defined]
+            diff = (
+                cell_label(signed_money(c), "key")
+                if c.difference is not None
+                else cell_label(tr(f"code.{c.code}"), "muted", size=13)
+            )
+            diff.setToolTip(diff.text())
+            row = led.add_row(
+                [who, cell_label(case_field(c, str(s.op.kind))), diff],  # type: ignore[union-attr]
+                on_click=opener,
+                evidence=partial(self._case_evidence, c),
+                accessible=f"{name}: {case_field(c, str(s.op.kind))}",  # type: ignore[union-attr]
+            )
+            self.waiting_rows.append(row)
+        return led
+
+    def _case_tone(self, c) -> str:
+        """The employee's thread: the colour of the first source that holds the differing value."""
+        for src in self.summary.sources:
+            if src.role in c.values:
+                return src.tone
+        return "sec"
+
+    def _activity_list(self) -> QWidget:
+        """.events: what actually happened in this workspace, newest first (three entries)."""
+        entries: list[tuple[str, str, str, str]] = []
+        s = self.summary
+        if s.op is not None:
+            cases = {c.id: c for c in s.open_cases}
+            for e in s.events[:3]:
+                detail = e.detail
+                if e.kind == "decision":
+                    c = cases.get(e.detail)
+                    detail = (c.employee_name or c.employee_key or e.detail) if c else e.detail
+                elif e.kind == "run":
+                    detail = tr("act.run_detail", n=f"{int(e.detail):,}") if e.detail.isdigit() else e.detail
+                entries.append(
+                    (_hhmm(e.at), tr(e.title_key), detail, ("sec", "iris", "gold")[len(entries) % 3])
+                )
+        else:
+            for r in self.records[:3]:
+                entries.append(
+                    (
+                        _hhmm(r.when),
+                        tr("task." + r.task),
+                        r.files_label,
+                        ("sec", "iris", "gold")[len(entries) % 3],
+                    )
+                )
+        if not entries:
+            return empty_block(tr("dash.no_activity"), tr("dash.no_activity_sub"))
+        box = QWidget()
+        bl = QVBoxLayout(box)
+        bl.setContentsMargins(0, 0, 0, 0)
+        bl.setSpacing(0)
+        for when_, title, detail, tone in entries:
+            bl.addWidget(EventRow(when_, title, detail, tone))
+        return box
+
+    # evidence ----------------------------------------------------------------------
+    def _loom_evidence(self, pr):
+        from hrflow.ui.probe import Evidence
+
+        s = self.summary
+        key = pr.key
+        if key.startswith("band:"):
+            src = s.sources[int(key.split(":")[1])]
+            return Evidence(
+                title=tr("ev.source"),
+                lead=src.name,
+                facts=[
+                    (tr("ev.rows"), f"{src.rows:,}"),
+                    (tr("ev.registered"), _when_label(src.registered_at)),
+                    (tr("ev.thread"), tr(f"ev.tone.{src.tone}")),
+                ],
+            )
+        if key.startswith("case:"):
+            k = key.split(":", 1)[1]
+            c = next((c for c in s.open_cases if (c.employee_key or c.id) == k), None)
+            return self._case_evidence(c) if c else None
+        return self._cell_evidence(key)
+
+    def _cell_evidence(self, key: str):
+        from hrflow.ui.probe import Evidence
+
+        s = self.summary
+        if s.op is None:
+            return Evidence(
+                title=tr(f"dash.v.{ {'ready': 'cleared', 'pending': 'open'}.get(key, key) }"),
+                lead="—",
+                facts=[(tr("ev.no_job"), "")],
+            )
+        if key == "ready":
+            facts = [
+                (tr("ev.found"), fmt_int(s.entities)),
+                (tr("ev.in_all"), fmt_int(s.in_all)),
+                (tr("ev.with_open"), f"{len({c.employee_key for c in s.open_cases if c.employee_key}):,}"),
+            ]
+            if s.last_run_at:
+                facts.append((tr("ev.matched_at"), _when_label(s.last_run_at)))
+            return Evidence(
+                title=tr("dash.v.cleared"),
+                lead=tr("dash.of_lead", a=fmt_int(s.cleared), b=fmt_int(s.entities)),
+                facts=facts,
+            )
+        if key == "pending":
+            crit = sum(1 for c in s.open_cases if c.critical)
+            facts = [
+                (tr("ev.amount_cases"), f"{len(s.amount_cases):,}"),
+                (tr("ev.other_cases"), f"{s.open_count - len(s.amount_cases):,}"),
+                (tr("ev.critical"), f"{crit:,}"),
+                (tr("ev.resolved"), f"{s.resolved:,}"),
+            ]
+            return Evidence(
+                title=tr("dash.v.open"),
+                lead=f"{s.open_count:,}",
+                facts=facts,
+                action=(tr("dash.all_cases"), self.open_inbox.emit) if s.open_count else None,
+            )
+        top = max(s.amount_cases, key=lambda c: c.difference or 0, default=None)
+        facts = [(tr("ev.amount_cases"), f"{len(s.amount_cases):,}")]
+        if top is not None:
+            facts.append((tr("ev.largest"), f"{money(top.difference)} {tr('unit.sar')}"))
+            facts.append((tr("ev.largest_who"), top.employee_name or top.employee_key or "—"))
+        return Evidence(
+            title=tr("dash.v.variance"),
+            lead=f"{money(s.variance)} {tr('unit.sar')}",
+            facts=facts,
+            lead_tone="key",
+        )
+
+    def _case_evidence(self, c):
+        from hrflow.ui.probe import Evidence
+
+        s = self.summary
+        names = {src.role: src.name for src in s.sources}
+        facts = []
+        if c.employee_key:
+            facts.append(
+                (tr("ev.employee"), (c.employee_name + " · " if c.employee_name else "") + c.employee_key)
+            )
+        for role, value in c.values.items():
+            row = c.at.get(role)
+            label_ = names.get(role, role)
+            facts.append((label_ + (f" · {tr('ev.row_n', n=row)}" if row else ""), value or "—"))
+        if c.difference is not None:
+            facts.append((tr("th.difference"), signed_money(c)))
+        if c.pct is not None:
+            facts.append((tr("ev.change_pct"), f"{c.pct} %"))
+        facts.append((tr("ev.state"), tr(f"state.{c.state}")))
+        return Evidence(
+            title=case_field(c, str(s.op.kind)) if s.op else tr(f"code.{c.code}"),
+            lead=c.employee_name or c.employee_key or tr(f"code.{c.code}"),
+            facts=facts,
+            suggestion=tr("ev.suggest_review") if c.state == "open" else "",
+            action=(tr("ev.open_case"), partial(self.open_case.emit, s.op.id, str(s.op.kind), c.id))
+            if s.op
+            else None,
+        )
 
     def _quick_run(self, profiles: list[Profile]) -> QPushButton:
         qr = button(tr("dash.quick_run"), "ghost", "play", tr("dash.quick_run_tip"))
@@ -819,3 +1157,105 @@ def _runs_by_day(records: list[RunRecord], days: int) -> list[int]:
 
 def _issues_by_day(records: list[RunRecord], days: int) -> list[int]:
     return _by_day(records, days, lambda r: sum(r.counts.get(k, 0) for k in ("error", "review", "warning")))
+
+
+# ---------------------------------------------------------------------------- Selvedge helpers
+def money(d) -> str:
+    """A Decimal as written in the sheets: thousands separated, no trailing zero decimals."""
+    from decimal import Decimal
+
+    if d is None:
+        return "—"
+    q = Decimal(d).quantize(Decimal("0.01"))
+    text = f"{q:,.2f}"
+    return text[:-3] if text.endswith(".00") else text
+
+
+def signed_money(c) -> str:
+    """The difference as the engine recorded it: signed for a change (+500 SAR), plain for a gap."""
+    if c.delta is not None:
+        sign = "+" if c.delta > 0 else "−" if c.delta < 0 else ""
+        return f"{sign}{money(abs(c.delta))} {tr('unit.sar')}"
+    return f"{money(c.difference)} {tr('unit.sar')}"
+
+
+def case_field(c, op_kind: str) -> str:
+    """Which field a case is about, in words (reconciliation fields, else the column or day)."""
+    if op_kind == "reconcile":
+        from hrflow.reconcile.package import field_label
+
+        return field_label(c.column) or c.source_label or tr(f"code.{c.code}")
+    return c.day or c.column or tr(f"code.{c.code}")
+
+
+def _hhmm(iso: str) -> str:
+    try:
+        t = dt.datetime.fromisoformat(iso)
+    except (TypeError, ValueError):
+        return ""
+    return t.strftime("%H:%M") if t.date() == dt.date.today() else short_date(t.date())
+
+
+def _when_label(iso: str) -> str:
+    return when_text(iso) if iso else "—"
+
+
+def empty_block(title: str, sub: str) -> QWidget:
+    """.empty2: a still woven mark, a title and one plain sentence."""
+    w = QFrame()
+    w.setObjectName("Empty2")
+    col = QVBoxLayout(w)
+    col.setContentsMargins(30, 26, 30, 26)
+    col.setSpacing(5)
+    h = QLabel(title)
+    h.setFont(theme.ui_font(16, QFont.Weight.DemiBold))
+    h.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    col.addWidget(h)
+    p = QLabel(sub)
+    p.setProperty("role", "muted")
+    p.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    p.setWordWrap(True)
+    col.addWidget(p)
+    t = theme.TOKENS[theme.current()]
+    w.setStyleSheet(
+        f"QFrame#Empty2 {{ border: none; border-top: 1px solid {t['line']}; border-bottom: 1px solid {t['line']}; }}"
+    )
+    return w
+
+
+class EventRow(QFrame):
+    """.events li: the time in Consolas, then a 2 px thread line and the event over its detail."""
+
+    def __init__(self, when_: str, title: str, detail: str, tone: str) -> None:
+        super().__init__()
+        self.setObjectName("EventRow")
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 9, 0, 10)
+        row.setSpacing(13)
+        t_ = QLabel(when_)
+        t_.setFont(theme.mono_font(12))
+        t_.setFixedWidth(47)
+        t_.setAlignment(Qt.AlignmentFlag.AlignTop)
+        row.addWidget(t_, 0, Qt.AlignmentFlag.AlignTop)
+        row.addWidget(KeyLineTall(tone))
+        col = QVBoxLayout()
+        col.setSpacing(0)
+        a = QLabel(title)
+        a.setFont(theme.ui_font(14, QFont.Weight.Medium))
+        col.addWidget(a)
+        b = QLabel(detail)
+        b.setProperty("role", "caption")
+        # a Latin file name in the Arabic layout still starts at the reading edge
+        side = Qt.AlignmentFlag.AlignRight if is_rtl() else Qt.AlignmentFlag.AlignLeft
+        for lab in (a, b):
+            lab.setAlignment(Qt.AlignmentFlag.AlignAbsolute | side | Qt.AlignmentFlag.AlignVCenter)
+        col.addWidget(b)
+        row.addLayout(col, 1)
+        tk = theme.TOKENS[theme.current()]
+        self.setStyleSheet(f"QFrame#EventRow {{ border: none; border-bottom: 1px solid {tk['line']}; }}")
+
+
+class KeyLineTall(KeyLine):
+    def __init__(self, tone: str) -> None:
+        super().__init__(tone)
+        self.setFixedSize(2, 38)

@@ -8,6 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QInputDialog,
     QLineEdit,
@@ -25,7 +26,7 @@ from hrflow.app.history import History
 from hrflow.app.tasks import TASK_ICONS, TASKS
 from hrflow.i18n import tr
 from hrflow.profiles.store import ProfileStore
-from hrflow.ui import dialogs, icons
+from hrflow.ui import dialogs, icons, theme
 from hrflow.ui.components import (
     Card,
     ChoiceRow,
@@ -35,7 +36,6 @@ from hrflow.ui.components import (
     button,
     group_list,
     label,
-    page_header,
     toast,
 )
 from hrflow.ui.guards import RingCheckBox, SafeComboBox
@@ -222,37 +222,54 @@ class SettingsPage(QWidget):
     names_cleared = Signal()
 
     def __init__(
-        self, settings: Settings, profiles: ProfileStore | None = None, history: History | None = None
+        self,
+        settings: Settings,
+        profiles: ProfileStore | None = None,
+        history: History | None = None,
+        summary_provider=None,
     ) -> None:
         super().__init__()
+        from hrflow.ui.appearance import AppearancePreview, ThemeShelf
+        from hrflow.ui.page import PageFooter, PageHeader
+
         self.settings = settings
         self.history = history or History()
-        # header and settings share one column, so the tabs end where the rows end
-        outer = QHBoxLayout(self)
-        outer.setContentsMargins(26, 18, 26, 18)
-        page = QWidget()
-        page.setMaximumWidth(PAGE_WIDTH)
-        outer.addWidget(page, 1)
-        outer.addStretch(0)
-        lay = QVBoxLayout(page)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(16)
-        head, self.title, self.subtitle = page_header(tr("nav.settings"), tr("settings.subtitle"))
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(48, 24, 48, 0)
+        outer.setSpacing(0)
+        self._outer = outer
         self.tabs = Segmented(
             [("general", tr("settings.tab_general")), ("workflows", tr("settings.tab_workflows"))]
         )
         self.tabs.changed.connect(self.show_tab)
-        head.addWidget(self.tabs, 0, Qt.AlignmentFlag.AlignVCenter)
-        lay.addLayout(head)
+        self.header = PageHeader(tr("nav.settings"), tr("settings.eyeline"), self.tabs)
+        self.title = self.header.title
+        self.subtitle = self.header.eyeline
+        outer.addWidget(self.header)
+        outer.addSpacing(18)
         self.stack = QStackedWidget()
-        lay.addWidget(self.stack, 1)
+        outer.addWidget(self.stack, 1)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
         general = QWidget()
-        g = QVBoxLayout(general)
-        g.setContentsMargins(0, 0, 8, 0)
+        general.setObjectName("Transparent")
+        prefgrid = QHBoxLayout(general)
+        prefgrid.setContentsMargins(0, 0, 8, 0)
+        prefgrid.setSpacing(32)
+        left = QWidget()
+        g = QVBoxLayout(left)
+        g.setContentsMargins(0, 0, 0, 0)
         g.setSpacing(8)
+        prefgrid.addWidget(left, 135)
+        self._summary_provider = summary_provider
+        self.preview = AppearancePreview(summary_provider)
+        side = QVBoxLayout()
+        side.addWidget(self.preview)
+        side.addStretch(1)
+        self._side = side
+        prefgrid.addLayout(side, 85)
         scroll.setWidget(general)
         self.stack.addWidget(scroll)
         self.profiles_page = ProfilesPage(profiles or ProfileStore())
@@ -275,16 +292,27 @@ class SettingsPage(QWidget):
             self.text_size.addItem(f"{pct}%", pct)
         self.text_size.setCurrentIndex(max(self.text_size.findData(settings.text_scale), 0))
         self.text_preview = label(tr("settings.text_preview"), "body")  # one line, at the chosen size
-        self.motion = RingCheckBox(tr("settings.reduce_motion"))
-        self.motion.setChecked(settings.reduce_motion)
+        self.motion = ChoiceRow()
+        for mode in ("full", "reduced", "off"):
+            self.motion.addItem(tr(f"settings.motion.{mode}"), mode)
+        self.motion.setCurrentIndex(max(self.motion.findData(settings.motion or "full"), 0))
+        self.stars = ChoiceRow()
+        for mode in ("soft", "static", "off"):
+            self.stars.addItem(tr(f"settings.stars.{mode}"), mode)
+        self.stars.setCurrentIndex(max(self.stars.findData(settings.stars or "soft"), 0))
+        self.shelf = ThemeShelf(settings.finish)
+        self.shelf.chosen.connect(lambda _n: self._save())
         self._section(g, tr("settings.appearance"), first=True)
+        g.addWidget(self.shelf)
+        g.addSpacing(4)
         g.addWidget(
             group_list(
                 [
-                    SettingRow(tr("settings.language"), "", self.lang),
-                    SettingRow(tr("settings.theme"), "", self.theme),
+                    SettingRow(tr("settings.theme"), tr("settings.theme_sub"), self.theme),
+                    SettingRow(tr("settings.language"), tr("settings.language_sub"), self.lang),
                     SettingRow(tr("settings.text_size"), self.text_preview, self.text_size),
-                    SettingRow(tr("settings.motion"), "", self.motion),
+                    SettingRow(tr("settings.motion"), tr("settings.motion_sub"), self.motion),
+                    SettingRow(tr("settings.stars"), tr("settings.stars_sub"), self.stars),
                 ]
             )
         )
@@ -363,20 +391,41 @@ class SettingsPage(QWidget):
         self._section(g, tr("settings.about_head"))
         g.addWidget(group_list([SettingRow(f"{APP_NAME} {__version__}", about)]))
         g.addStretch(1)
+        g.addSpacing(24)
+        g.addWidget(PageFooter())
 
-        for w in (self.lang, self.theme, self.report_lang, self.text_size):
+        for w in (self.lang, self.theme, self.report_lang, self.text_size, self.motion, self.stars):
             w.currentIndexChanged.connect(lambda _i: self._save())
-        for c in (self.motion, self.numbers, self.keep_history, self.remember_names):
+        for c in (self.numbers, self.keep_history, self.remember_names):
             c.toggled.connect(lambda _on: self._save())
         self.max_mb.currentIndexChanged.connect(lambda _i: self._save())
         self.out_dir.editingFinished.connect(self._save)
 
     def _section(self, lay: QVBoxLayout, text: str, first: bool = False) -> None:
+        from PySide6.QtGui import QFont as _QFont
+
         if not first:
-            lay.addSpacing(18)
-        head = label(text, "section")
-        head.setContentsMargins(2, 0, 2, 2)
+            lay.addSpacing(22)
+        head = label(text)
+        head.setFont(theme.ui_font(20, _QFont.Weight.DemiBold))
+        head.setContentsMargins(0, 0, 0, 6)
         lay.addWidget(head)
+
+    def resizeEvent(self, e) -> None:
+        super().resizeEvent(e)
+        from hrflow.ui.page import page_margins
+
+        m = page_margins(self.width())
+        self._outer.setContentsMargins(m, 24, m, 0)
+
+    def refresh_preview(self) -> None:
+        """Rebuild the appearance preview from the job in hand (called when the page opens)."""
+        from hrflow.ui.appearance import AppearancePreview
+
+        fresh = AppearancePreview(self._summary_provider)
+        self._side.replaceWidget(self.preview, fresh)
+        self.preview.deleteLater()
+        self.preview = fresh
 
     def show_tab(self, key: str) -> None:
         self.tabs.set_current(key)
@@ -417,12 +466,15 @@ class SettingsPage(QWidget):
             report_language=self.report_lang.currentData(),
             write_numbers_as_numbers=self.numbers.isChecked(),
             confirm_before_export=self.settings.confirm_before_export,
-            reduce_motion=self.motion.isChecked(),
+            reduce_motion=(self.motion.currentData() or "full") != "full",
             sidebar_collapsed=self.settings.sidebar_collapsed,
             keep_history=self.keep_history.isChecked(),
             reviewer_label=self.settings.reviewer_label,
             text_scale=int(str(self.text_size.currentData() or 100)),
             remember_names=self.remember_names.isChecked(),
+            finish=self.shelf.current(),
+            motion=str(self.motion.currentData() or "full"),
+            stars=str(self.stars.currentData() or "soft"),
         ).validate()
 
     def _save(self) -> None:
