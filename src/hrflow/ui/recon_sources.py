@@ -41,7 +41,7 @@ from hrflow.reconcile.schema import (
     SourceSpec,
     mask_id,
 )
-from hrflow.ui import dialogs, motion
+from hrflow.ui import dialogs, motion, theme
 from hrflow.ui.components import Badge, Banner, Card, Expander, button, elide, label, set_variant, toast
 from hrflow.ui.guards import RingCheckBox
 from hrflow.ui.models import FrameModel
@@ -82,6 +82,8 @@ class SourceCard(Card):
         super().__init__(padding=14, spacing=8)
         self.ctl = ctl
         self.role = role
+        self.setObjectName("SourceManifest")
+        self.lay.setContentsMargins(20, 14, 6, 16)
         self._loading = False
         self.system_chosen = False
         self.setProperty("recon_role", role)
@@ -146,6 +148,7 @@ class SourceCard(Card):
         self.as_of.changed.connect(self._edited)
 
         self.info = elide("", "caption")
+        self.info.setProperty("role", "filecode")  # file names in their own isolated mono run
         self.lay.addWidget(self.info)
         self.problem = label("", "caption", tone="error", wrap=True)
         self.problem.hide()
@@ -226,17 +229,38 @@ class SourceCard(Card):
         bl.addWidget(label(tr("recon.map.amount_note"), "caption", wrap=True))
         self.confirm = RingCheckBox(tr("recon.map.confirm"))
         self.confirm.toggled.connect(self._confirm_toggled)
-        self.read_title = label(tr("recon.map.read_as"), "subtitle")
-        self.lay.addWidget(self.read_title)
-        self.lay.addLayout(self.issues)
+        # Column alignment (handoff): the column names and their purpose together, open while the
+        # columns are being checked, folded once they are confirmed; always reachable by keyboard
+        align = QWidget()
+        al = QVBoxLayout(align)
+        al.setContentsMargins(0, 4, 0, 0)
+        al.setSpacing(8)
+        self.read_title = label(tr("recon.map.read_as"), "caption")
+        al.addWidget(self.read_title)
+        al.addLayout(self.issues)
         self.summary = QGridLayout()
         self.summary.setHorizontalSpacing(18)
         self.summary.setVerticalSpacing(4)
         self.summary.setColumnStretch(3, 1)  # values stay beside their column in both directions
-        self.lay.addLayout(self.summary)
-        self.lay.addWidget(self.confirm)
+        al.addLayout(self.summary)
+        al.addWidget(self.confirm)
         self.map_exp = Expander(tr("recon.map.change"), box, expanded=False)
-        self.lay.addWidget(self.map_exp)
+        al.addWidget(self.map_exp)
+        self.align_exp = Expander(tr("recon.map.alignment"), align, expanded=True, icon_name="columns")
+        self.align_exp.setProperty("recon_alignment", role)
+        self.lay.addWidget(self.align_exp)
+        self.restyle()
+
+    def restyle(self) -> None:
+        """.manifestline: the source's own thread colour at its leading edge, a hairline under it."""
+        from hrflow.ui.recon_focus import source_tone
+
+        t = theme.TOKENS[theme.current()]
+        lead = "right" if is_rtl() else "left"
+        self.setStyleSheet(
+            f"QFrame#SourceManifest {{ background: transparent; border: none; border-radius: 0;"
+            f" border-{lead}: 3px solid {t[source_tone(self.role)]}; border-bottom: 1px solid {t['line']}; }}"
+        )
 
     # ------------------------------------------------------------------ state -> widgets
     def set_state(
@@ -362,6 +386,7 @@ class SourceCard(Card):
             else:
                 self.confirmed.setText(tr("recon.map.st.unconfirmed"))
                 self.confirmed.set_tone("review")
+            self.fold_alignment(bool(confirmed) and not review.blocked)
         finally:
             self._loading = False
 
@@ -401,6 +426,14 @@ class SourceCard(Card):
 
     def hide_change(self) -> None:
         self.change_notice.hide()
+
+    def fold_alignment(self, confirmed: bool) -> None:
+        """Confirmed columns fold away; unconfirmed or blocked ones stay open (only when that changes,
+        so a person who reopened the section keeps it open across refreshes)."""
+        if getattr(self, "_aligned", None) is confirmed:
+            return
+        self._aligned = confirmed
+        self.align_exp.set_expanded(not confirmed)
 
     def _confirm_toggled(self, on: bool) -> None:
         if not self._loading:

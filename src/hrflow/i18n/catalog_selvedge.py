@@ -416,3 +416,18 @@ UI_SELVEDGE.update(
         "decision.ev.state": ("State", "الحالة"),
     }
 )
+
+UI_SELVEDGE.update(
+    {
+        "recon.map.alignment": ("Column alignment", "مطابقة الأعمدة"),
+    }
+)
+
+UI_SELVEDGE.update(
+    {
+        "period.checks_of_tail": ("of {total} checks complete", "من {total} خطوات مكتملة"),
+        "period.step_state.complete": ("complete", "مكتملة"),
+        "period.step_state.current": ("current step", "الخطوة الحالية"),
+        "period.step_state.ahead": ("not started", "لم تبدأ"),
+    }
+)

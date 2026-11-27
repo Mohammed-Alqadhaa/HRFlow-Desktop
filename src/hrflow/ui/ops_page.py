@@ -244,8 +244,9 @@ class CreateForm(Card):
 
 # ---------------------------------------------------------------------------- stages
 class StepBand(QWidget):
-    """.stepband: eight thin warp lines; bound (full, in the step's thread) when done, partly woven in
-    the key colour for the current step, loose (90 %) for the steps still ahead."""
+    """.stepband: eight thin warp lines. A completed step keeps its woven thread colour (drawn in once);
+    the current step and the steps still ahead run on a neutral track (handoff: progress comes from
+    completed checks only, never a partly filled band)."""
 
     def __init__(self, state: str, tone: str) -> None:
         super().__init__()
@@ -280,30 +281,43 @@ class StepBand(QWidget):
             if self.state == "complete":
                 length = w * min(1.0, max(0.0, self.progress * (1 + i * 0.035)))
                 color = theme.qcolor(self.tone)
-            elif self.state == "current":
-                length = w * (0.25 + i * 0.05)
-                color = theme.qcolor("key")
             else:
-                length = w * 0.9
-                color = theme.qcolor("line")
+                length = w
+                color = theme.qcolor("line_hi" if self.state == "current" else "line")
             x = w - length if rtl else 0
             p.fillRect(QRectF(x, y, length, 2), color)
         p.end()
 
 
-class PeriodStep(QWidget):
-    def __init__(self, name: str, note: str, state: str, tone: str) -> None:
+class PeriodStep(QFrame):
+    """One joined stage: its band, its name (with the state said in words, not only in colour) and note.
+    The current stage carries a leading rule in the key colour and its name in that colour."""
+
+    def __init__(self, name: str, note: str, state: str, tone: str, first: bool = False) -> None:
         super().__init__()
+        self.setObjectName("PeriodStep")
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setContentsMargins(13, 0, 13, 4)
         lay.setSpacing(2)
         lay.addWidget(StepBand(state, tone))
         b = label(("✓ " if state == "complete" else "") + name)
         b.setFont(theme.ui_font(14, QFont.Weight.DemiBold))
+        if state == "current":
+            b.setStyleSheet(f"color: {theme.color('key')};")
+        b.setAccessibleName(f"{name} · {tr(f'period.step_state.{state}')}")
         lay.addWidget(b)
         s = label(note, "caption", wrap=True)
         lay.addWidget(s)
         self.setProperty("period_step", state)
+        t = theme.TOKENS[theme.current()]
+        lead = "right" if is_rtl() else "left"
+        if state == "current":
+            rule = f"border-{lead}: 2px solid {t['key']};"
+        elif first:
+            rule = "border: none;"
+        else:
+            rule = f"border-{lead}: 1px solid {t['line']};"
+        self.setStyleSheet(f"QFrame#PeriodStep {{ background: transparent; border: none; {rule} }}")
 
 
 class OverviewStage(QScrollArea):
@@ -382,13 +396,22 @@ class OverviewStage(QScrollArea):
         status.setProperty("role", "serif")
         ph.addWidget(status)
         head.addLayout(ph, 1)
-        count = label(tr("period.checks_of", n=n_done, total=4))
+        # the count of completed checks: the figure, and what it counts under it (handoff)
+        tally = QVBoxLayout()
+        tally.setSpacing(0)
+        count = label(f"{n_done}")
         count.setFont(theme.ui_font(29, QFont.Weight(450)))
-        head.addWidget(count, 0, Qt.AlignmentFlag.AlignBottom)
+        count.setProperty("period_count", True)
+        count.setAccessibleName(tr("period.checks_of", n=n_done, total=4))
+        tally.addWidget(count, 0, Qt.AlignmentFlag.AlignTrailing)
+        tally.addWidget(
+            label(tr("period.checks_of_tail", total=4), "caption"), 0, Qt.AlignmentFlag.AlignTrailing
+        )
+        head.addLayout(tally)
         ll.addLayout(head)
         ll.addSpacing(17)
         row = QHBoxLayout()
-        row.setSpacing(5)
+        row.setSpacing(0)  # joined stages, a thin rule between them
         tones = ("sec", "iris", "gold", "key")
         notes = [
             tr("period.note.files", have=have, need=len(needed)),
@@ -412,7 +435,7 @@ class OverviewStage(QScrollArea):
         self.steps: list[PeriodStep] = []
         for i in range(4):
             state = "complete" if i < n_done else "current" if i == n_done else "ahead"
-            st = PeriodStep(names[i], notes[i], state, tones[i])
+            st = PeriodStep(names[i], notes[i], state, tones[i], first=i == 0)
             st.setCursor(Qt.CursorShape.PointingHandCursor)
             probe.attach(st, partial(self._step_evidence, i, names[i], notes[i], state, targets[i]))
             row.addWidget(st, 1)
@@ -450,6 +473,8 @@ class OverviewStage(QScrollArea):
                     if c.difference is not None
                     else cell_label(tr(f"code.{c.code}"), "muted", size=13)
                 )
+                if c.difference is None:
+                    diff.setWordWrap(True)  # a finding's name wraps; it is never cut mid-word
                 led.add_row(
                     [who, cell_label(case_field(c, str(op.kind))), diff],
                     on_click=partial(self.open_stage.emit, "resolve"),

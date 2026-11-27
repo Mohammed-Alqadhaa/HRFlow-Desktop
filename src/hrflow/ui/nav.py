@@ -40,7 +40,7 @@ from hrflow.i18n import is_rtl, tr
 from hrflow.ui import marks, motion, theme
 from hrflow.ui.theme import SIDEBAR_COLLAPSED, SIDEBAR_EXPANDED
 
-ITEM_HEIGHT = 40
+ITEM_HEIGHT = 42  # handoff: 42 px minimum row height on wide windows
 
 # kept for callers that colour by page
 HUES = {
@@ -121,7 +121,7 @@ class NavItem(QAbstractButton):
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.setAccessibleName(text)
         self.setToolTip(text)
-        self.hover = motion.HoverProgress(self, 160)
+        self.hover = motion.HoverProgress(self, 140)  # hover and selection settle in 140 ms
         self._kb_focus = False
 
     def set_collapsed(self, collapsed: bool) -> None:
@@ -184,7 +184,7 @@ class NavItem(QAbstractButton):
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(c)
             p.drawRoundedRect(r, 5, 5)
-        size = 20
+        size = 20 if self.collapsed else 23  # handoff: 23 px glyphs on the wide rail
         edge = r.right() - 12 - size if rtl else r.left() + 12
         gx = (r.width() - size) / 2 if self.collapsed else edge
         tone = "key" if on else ("text" if h > 0.5 else "muted")
@@ -192,6 +192,7 @@ class NavItem(QAbstractButton):
         if not self.collapsed:
             f = theme.ui_font(15, QFont.Weight.DemiBold if on else QFont.Weight.Normal)
             count_w = 0.0
+            mark = 18.0 if on else 0.0  # room for the row's own trailing woven mark
             if self.status is not None and self.status.count:
                 cf = theme.ui_font(13)
                 text = f"{self.status.count:,}"
@@ -199,11 +200,14 @@ class NavItem(QAbstractButton):
                 p.setFont(cf)
                 p.setPen(theme.qcolor("text" if on else "muted"))
                 cr = (
-                    QRectF(r.left() + 9, 0, count_w, r.height())
+                    QRectF(r.left() + 9 + mark, 0, count_w, r.height())
                     if rtl
-                    else QRectF(r.right() - 9 - count_w, 0, count_w, r.height())
+                    else QRectF(r.right() - 9 - mark - count_w, 0, count_w, r.height())
                 )
                 p.drawText(cr, Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignCenter, text)
+                count_w += mark
+            else:
+                count_w = mark
             p.setFont(f)
             p.setPen(theme.qcolor("text") if (on or h > 0.5) else theme.qcolor("muted"))
             if rtl:
@@ -239,9 +243,9 @@ class NavItem(QAbstractButton):
 
 
 class NavIndicator(QWidget):
-    """The woven thread beside the selected page; it glides to the next selection (.46 s)."""
+    """The selected row's own trailing woven mark (12 px); it glides to the next selection (.46 s)."""
 
-    W, H = 13, 32
+    W, H = 12, 26
 
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
@@ -269,19 +273,13 @@ class NavIndicator(QWidget):
     def paintEvent(self, e: QPaintEvent) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.fillRect(self.rect(), theme.qcolor("side"))
         marks.paint_nav_thread(p, QRectF(0.5, 1, self.W - 1, self.H - 2))
         p.end()
 
 
 class _Warp(QWidget):
-    """The rail's thin vertical warp line (linear-gradient at inline-start 7 px)."""
-
-    def paintEvent(self, e: QPaintEvent) -> None:
-        p = QPainter(self)
-        x = self.width() - 8 if is_rtl() else 7
-        p.fillRect(QRectF(x, 0, 1, self.height()), theme.qcolor("line"))
-        p.end()
+    """The rail's item host. The handoff removed the fine vertical rule that ran beside every item:
+    the selected row now carries its own mark, and thin rules end each named group."""
 
 
 class BrandMark(QPushButton):
@@ -442,7 +440,15 @@ class Sidebar(QWidget):
         lab = QLabel(text)
         lab.setProperty("role", "small")
         lab.setObjectName("NavGroup")
-        bl.addWidget(lab)
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(lab)
+        tail = QFrame()
+        tail.setProperty("surface", "divider")
+        tail.setFixedHeight(1)
+        tail.setProperty("navgroup_rule", True)
+        row.addWidget(tail, 1, Qt.AlignmentFlag.AlignVCenter)  # the group's own thin rule
+        bl.addLayout(row)
         self.headers.append(lab)
         box.setProperty("navgroup", True)
         self._groups = getattr(self, "_groups", [])
@@ -529,7 +535,8 @@ class Sidebar(QWidget):
             self.indicator.hide()
             return
         g = b.geometry()
-        x = g.right() + 2 if is_rtl() else g.left() - 11
+        # at the trailing end of the selected row, mirrored in Arabic
+        x = g.left() + 6 if is_rtl() else g.right() - 6 - NavIndicator.W
         if self.collapsed:  # .fold .navthread sits at the item's own edge
             x = self.host.width() - NavIndicator.W if is_rtl() else 0
         self.indicator.glide_to(QRect(x, g.y(), NavIndicator.W, g.height()), None, animate)

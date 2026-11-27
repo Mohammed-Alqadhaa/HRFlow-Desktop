@@ -538,6 +538,13 @@ class InboxPage(QWidget):
 
     def _show_side(self, r: dict[str, Any] | None) -> None:
         self._current = r
+        # the case pane is headed in the case's category colour (iris payroll, gold attendance)
+        tok = theme.TOKENS[theme.current()]
+        tone = KIND_TONE.get(str(r.get("op_kind")), "sec") if r is not None else "key"
+        self.side.setStyleSheet(
+            f'QFrame[surface="profile"] {{ background: {tok["wash"]}; border: none;'
+            f" border-top: 2px solid {tok[tone]}; }}"
+        )
         for w in (self.open_btn, self.assign_btn, self.assignee, self.due):
             w.setEnabled(r is not None)
         if self.s_facts is not None:

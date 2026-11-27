@@ -204,8 +204,8 @@ class RosterDelegate(QStyledItemDelegate):
         hover = bool(opt.state & QStyle.StateFlag.State_MouseOver)
         p.save()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        if selected:
-            p.fillRect(r, theme.qcolor("surface"))
+        if selected:  # the whole chosen row is tinted (handoff: tracing a selected employee)
+            p.fillRect(r, theme.qcolor("tint"))
         elif hover:
             p.fillRect(r, theme.qcolor("wash"))
         p.fillRect(QRectF(r.left(), r.bottom(), r.width(), 1), theme.qcolor("line"))
