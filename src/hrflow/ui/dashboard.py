@@ -495,7 +495,7 @@ class Dashboard(QWidget):
         wl.setContentsMargins(0, 0, 0, 0)
         self.loom = None
         if s.op is not None and s.sources:
-            loom = Weave(looms.LOOM_VIEW, height=238, mirror=is_rtl())
+            loom = Weave(looms.LOOM_VIEW, height=238, mirror=is_rtl(), background="faint")
             fibers, marks_, probes_ = looms.reconciliation_flow(s)
             loom.set_content(fibers, marks_, probes_)
             loom.setAccessibleName(tr("dash.flow_title"))

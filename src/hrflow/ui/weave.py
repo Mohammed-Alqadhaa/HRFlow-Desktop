@@ -30,6 +30,7 @@ from PySide6.QtGui import (
     QPainterPathStroker,
     QPaintEvent,
     QPen,
+    QPixmap,
 )
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
@@ -46,6 +47,15 @@ class _Clock:
         self.timer: QTimer | None = None
         self.clients: set[QWidget] = set()
         self.origin = time.monotonic()
+        self.cost_ms = 0.0  # moving average of the paint time of one tick (all visible weaves)
+        self._tick_cost = 0.0
+
+    def note_paint(self, ms: float) -> None:
+        self._tick_cost += ms
+
+    def interval(self) -> int:
+        """36 fps at most (silkTick); when frames are dear, leave the loop at least 40 % of the time."""
+        return int(min(1000 / 12, max(1000 / FPS, self.cost_ms * 1.7)))
 
     def now(self) -> float:
         return time.monotonic() - self.origin
@@ -63,9 +73,14 @@ class _Clock:
             self.timer.setTimerType(Qt.TimerType.PreciseTimer)
             self.timer.timeout.connect(self._tick)
         if not self.timer.isActive() and self.clients and motion.living():
-            self.timer.start(int(1000 / FPS))
+            self.timer.start(self.interval())
 
     def _tick(self) -> None:
+        if self._tick_cost:
+            self.cost_ms = self.cost_ms * 0.8 + self._tick_cost * 0.2 if self.cost_ms else self._tick_cost
+            self._tick_cost = 0.0
+            if self.timer is not None and abs(self.timer.interval() - self.interval()) > 3:
+                self.timer.setInterval(self.interval())
         alive = False
         for w in list(self.clients):
             try:
@@ -188,6 +203,10 @@ class Weave(QWidget):
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        if background:  # it paints its own ground: Qt need not repaint the page behind every frame
+            self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
+        self._layers: tuple[tuple, QPixmap, QPixmap] | None = None
+        self._version = 0
         if height:
             self.setFixedHeight(height)
 
@@ -240,6 +259,8 @@ class Weave(QWidget):
         self._active = None
         self._pinned = False
         self._kb_index = -1
+        self._version += 1
+        self._layers = None
         CLOCK.add(self)
         self.update()
 
@@ -341,15 +362,51 @@ class Weave(QWidget):
         rest = f.path.nums
         return [r + (ai + (bi - ai) * w - r) * mix for r, ai, bi in zip(rest, a, b, strict=False)]
 
-    def paintEvent(self, e: QPaintEvent) -> None:
-        p = QPainter(self)
+    def _static(self, f: Fiber) -> bool:
+        """A thread that does not move between frames (no ripple, no light, not gliding)."""
+        return not f.frames and not f.tracer and f.morph_from is None
+
+    def _layer_pixmaps(self, s: float, sy: float, ox: float, oy: float) -> tuple[QPixmap, QPixmap]:
+        """The ground, rules, dots and still threads (below) and the labels (above), drawn once."""
+        dpr = self.devicePixelRatioF()
+        key = (self.width(), self.height(), dpr, theme.current(), theme.finish(), self._version)
+        if self._layers is not None and self._layers[0] == key:
+            return self._layers[1], self._layers[2]
+        size = self.size() * dpr
+        below, above = QPixmap(size), QPixmap(size)
+        for pm in (below, above):
+            pm.setDevicePixelRatio(dpr)
+            pm.fill(Qt.GlobalColor.transparent)
+        p = QPainter(below)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         if self.background:
             p.fillRect(self.rect(), theme.qcolor(self.background))
-        s, ox, oy = self._box()
-        sy = self.height() / self.vh if self.aspect == "stretch" else s
         p.translate(ox, oy)
         p.scale(s, sy)
+        for m in self.marks:
+            if m.kind != "text":
+                self._paint_mark(p, m)
+        for f in self.fibers:
+            if self._static(f):
+                self._paint_fiber(p, f, 0.0, None)
+        p.end()
+        p = QPainter(above)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.translate(ox, oy)
+        p.scale(s, sy)
+        for m in self.marks:
+            if m.kind == "text":
+                self._paint_mark(p, m)
+        p.end()
+        self._layers = (key, below, above)
+        return below, above
+
+    def paintEvent(self, e: QPaintEvent) -> None:
+        started = time.perf_counter()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        s, ox, oy = self._box()
+        sy = self.height() / self.vh if self.aspect == "stretch" else s
         now = CLOCK.now()
         reveal = None
         if self._reveal_start is not None:
@@ -357,14 +414,32 @@ class Weave(QWidget):
             if reveal > self._reveal_ms + 600:
                 self._reveal_start = None
                 reveal = None
-        for m in self.marks:
-            if m.kind != "text":
-                self._paint_mark(p, m)
-        for f in self.fibers:
-            self._paint_fiber(p, f, now, reveal)
-        for m in self.marks:
-            if m.kind == "text":
-                self._paint_mark(p, m)
+        if reveal is None and self._morph_start is None:
+            # steady state: the still layers come from the cache, only moving threads are drawn
+            below, above = self._layer_pixmaps(s, sy, ox, oy)
+            p.drawPixmap(0, 0, below)
+            p.translate(ox, oy)
+            p.scale(s, sy)
+            for f in self.fibers:
+                if not self._static(f):
+                    self._paint_fiber(p, f, now, None)
+            p.resetTransform()
+            p.drawPixmap(0, 0, above)
+            p.translate(ox, oy)
+            p.scale(s, sy)
+        else:
+            if self.background:
+                p.fillRect(self.rect(), theme.qcolor(self.background))
+            p.translate(ox, oy)
+            p.scale(s, sy)
+            for m in self.marks:
+                if m.kind != "text":
+                    self._paint_mark(p, m)
+            for f in self.fibers:
+                self._paint_fiber(p, f, now, reveal)
+            for m in self.marks:
+                if m.kind == "text":
+                    self._paint_mark(p, m)
         if self._active is not None and self._active.shape is not None:
             p.setPen(Qt.PenStyle.NoPen)
             c = theme.qcolor("key")
@@ -377,6 +452,7 @@ class Weave(QWidget):
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRect(QRectF(1, 1, self.vw - 2, self.vh - 2))
         p.end()
+        CLOCK.note_paint((time.perf_counter() - started) * 1000.0)
 
     def _paint_fiber(self, p: QPainter, f: Fiber, now: float, reveal: float | None) -> None:
         nums = self._nums(f, now)

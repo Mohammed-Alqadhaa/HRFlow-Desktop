@@ -348,7 +348,7 @@ class TaskPanel(QWidget):
         self.search.setClearButtonEnabled(True)
         self.search.addAction(icons.icon("search", "text3", 16), QLineEdit.ActionPosition.LeadingPosition)
         self.search.setMaximumWidth(220)
-        self.search.setMinimumWidth(150)
+        self.search.setMinimumWidth(120)
         self.search.setToolTip(tr("view.search_tip"))
         self.search.setAccessibleName(tr("view.search"))
         self._search_timer = QTimer(self)
@@ -364,6 +364,15 @@ class TaskPanel(QWidget):
         self.export_btn.setEnabled(False)
         bar.addWidget(self.export_btn)
         tl.addLayout(bar)
+        # a narrow proof desk moves search, inspector and export to a second row instead of scrolling
+        self._bar, self._bar_low_host = bar, QWidget()
+        self._bar_low = QHBoxLayout(self._bar_low_host)
+        self._bar_low.setContentsMargins(0, 0, 0, 0)
+        self._bar_low.setSpacing(8)
+        self._bar_low.addStretch(1)
+        self._bar_low_host.hide()
+        self._two_rows = False
+        tl.addWidget(self._bar_low_host)
 
         self.status_banner = Banner(
             "success", "", tr("results.show_issues"), lambda: self.views.set_current("issues", emit=True)
@@ -1248,6 +1257,12 @@ class TaskPanel(QWidget):
         if compact != getattr(self, "_compact", None):
             self._compact = compact
             self.views.set_compact(compact)
+        two = centre < 720  # the one-row toolbar needs about 680 px
+        if hasattr(self, "_bar_low") and two != self._two_rows:
+            self._two_rows = two
+            for w in (self.search, self.inspector_btn, self.export_btn):
+                (self._bar if not two else self._bar_low).addWidget(w)
+            self._bar_low_host.setVisible(two)
 
     def toggle_config(self) -> None:
         self.set_config(not self.config_open)

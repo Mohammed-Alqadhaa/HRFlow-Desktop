@@ -32,7 +32,8 @@ def _name(w: QWidget) -> str:
     props = ",".join(
         f"{k}" for k in (bytes(p).decode() for p in w.dynamicPropertyNames()) if not k.startswith("_q")
     )
-    return f"{type(w).__name__}({text[:40]!r}{', ' + props if props else ''})"
+    name = f" #{w.objectName()}" if w.objectName() else ""
+    return f"{type(w).__name__}{name}({text[:40]!r}{', ' + props if props else ''})"
 
 
 def _shown(w: QWidget, root: QWidget) -> bool:
