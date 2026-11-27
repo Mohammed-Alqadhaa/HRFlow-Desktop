@@ -431,3 +431,14 @@ UI_SELVEDGE.update(
         "period.step_state.ahead": ("not started", "لم تبدأ"),
     }
 )
+
+UI_SELVEDGE.update(
+    {
+        "ops.chk.th.finding": ("Finding", "النتيجة"),
+        "ops.chk.th.cases": ("Cases", "الحالات"),
+        "ops.chk.th.open": ("Open", "مفتوحة"),
+        "ops.chk.th.tag": ("Tag", "الوسم"),
+    }
+)
+
+UI_SELVEDGE.update({"export.rows_word": ("rows", "صفًا")})

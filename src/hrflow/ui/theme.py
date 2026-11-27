@@ -461,7 +461,8 @@ def _sheet(t: dict[str, str], theme: str, check: str, chevron: str, lead: str, t
     QFrame[surface="grouprow"][first="true"] {{ border-top: none; }}
     QFrame[surface="grouprow"][clickable="true"]:hover {{ background: {t["wash"]}; }}
     QFrame[surface="config"] {{ background: transparent; border: none; border-{trail}: 1px solid {t["line"]}; }}
-    QFrame[surface="banner"] {{ border-radius: 4px; border: 1px solid {t["line"]}; background: {t["surface"]}; }}
+    QFrame[surface="banner"] {{ border-radius: 0; border: none; border-{lead}: 3px solid {t["line_hi"]};
+        background: {t["surface"]}; }}
     QFrame[surface="hairrow"] {{ background: transparent; border: none; border-top: 1px solid {t["line"]}; }}
     QFrame[surface="hairrow"][clickable="true"]:hover {{ background: {t["wash"]}; }}
     QFrame[surface="actionbar"] {{ background: {t["bg"]}; border: none; border-top: 1px solid {t["line"]}; }}
@@ -470,10 +471,10 @@ def _sheet(t: dict[str, str], theme: str, check: str, chevron: str, lead: str, t
     QFrame[surface="choice"][on="true"] {{ background: {t["tint"]}; }}
     QFrame[surface="valuecell"] {{ background: {t["surface"]}; border: 1px solid {t["line"]}; border-radius: 4px; }}
     QFrame[surface="note"] {{ background: {t["surface"]}; border: none; border-{lead}: 2px solid {t["iris"]}; }}
-    QFrame[surface="banner"][tone="error"] {{ background: {t["tint"]}; border-color: {t["key"]}; }}
-    QFrame[surface="banner"][tone="review"] {{ background: {t["gold_tint"]}; border-color: {t["gold"]}; }}
-    QFrame[surface="banner"][tone="success"] {{ background: {t["sec_tint"]}; border-color: {t["sec"]}; }}
-    QFrame[surface="banner"][tone="info"] {{ background: {t["surface"]}; border-color: {t["line"]}; }}
+    QFrame[surface="banner"][tone="error"] {{ background: {t["tint"]}; border-{lead}-color: {t["key"]}; }}
+    QFrame[surface="banner"][tone="review"] {{ background: {t["gold_tint"]}; border-{lead}-color: {t["gold"]}; }}
+    QFrame[surface="banner"][tone="success"] {{ background: {t["sec_tint"]}; border-{lead}-color: {t["sec"]}; }}
+    QFrame[surface="banner"][tone="info"] {{ background: {t["surface"]}; border-{lead}-color: {t["line_hi"]}; }}
     QFrame[surface="drop"] {{ background: {t["wash"]}; border: 1px dashed {t["line_hi"]}; border-radius: 4px; }}
     QFrame[surface="drop"]:hover {{ border-color: {t["key"]}; }}
     QFrame[surface="drop"][active="true"] {{ border: 1px solid {t["key"]}; background: {t["tint"]}; }}
@@ -609,6 +610,11 @@ def _sheet(t: dict[str, str], theme: str, check: str, chevron: str, lead: str, t
     QToolTip {{ background: {t["paper"]}; color: {t["text"]}; border: 1px solid {t["line"]};
         padding: 5px 8px; border-radius: 4px; }}
     QMessageBox QLabel {{ color: {t["text"]}; }}
+    QMessageBox {{ background: {t["paper"]}; border-top: 3px solid {t["key"]}; }}
+    QMessageBox QLabel#qt_msgbox_label {{ font-size: 17px; font-weight: 600; }}
+    QMessageBox QLabel#qt_msgbox_informativelabel {{ color: {t["muted"]}; }}
+    QMessageBox QPushButton:default {{ background: {t["key"]}; color: {t["ink"]}; border: 1px solid {t["key"]}; }}
+    QDialog#EncodingDialog, QDialog#PreExport {{ background: {t["paper"]}; border-top: 3px solid {t["key"]}; }}
     """
 
 

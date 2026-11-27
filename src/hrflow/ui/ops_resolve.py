@@ -11,7 +11,7 @@ from functools import partial
 from typing import Any
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QButtonGroup,
@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from hrflow.core.models import ROW_COL
-from hrflow.i18n import finding_message, tr
+from hrflow.i18n import finding_message, is_rtl, tr
 from hrflow.operations import cases as C
 from hrflow.operations.model import Action, Case, CaseState, Correction, allowed
 from hrflow.operations.store import StaleVersionError
@@ -80,6 +80,30 @@ FILTERS: list[tuple[str, Any]] = [
     ("closed", lambda c: c.state == CaseState.CLOSED),
     ("all", lambda c: True),
 ]
+
+
+def decision_box(card: Any) -> None:
+    """.decisionbox: the surface, a 2 px key edge at its logical start, no frame."""
+    t = theme.TOKENS[theme.current()]
+    lead = "right" if is_rtl() else "left"
+    card.setObjectName("DecisionBox")
+    card.setProperty("focus_decision_box", True)
+    card.setStyleSheet(
+        f"QFrame#DecisionBox {{ background: {t['surface']}; border: none; border-{lead}: 2px solid {t['key']};"
+        f" border-radius: 0; }}"
+    )
+    card.lay.setContentsMargins(20, 17, 20, 17)
+
+
+def flat_facts(card: Any) -> None:
+    """Facts on the page itself, a hairline above and below, no framed card."""
+    t = theme.TOKENS[theme.current()]
+    card.setObjectName("FlatFacts")
+    card.setStyleSheet(
+        f"QFrame#FlatFacts {{ background: transparent; border: none; border-top: 1px solid {t['line']};"
+        f" border-bottom: 1px solid {t['line']}; border-radius: 0; }}"
+    )
+    card.lay.setContentsMargins(0, 12, 0, 12)
 
 
 class CaseModel(QAbstractTableModel):
@@ -225,8 +249,18 @@ class CaseDetails(FitsItsContent, QScrollArea):
     def show_case(self, case: Case) -> None:
         clear_layout(self.lay)
         self.case = case
+        from hrflow.ui.page import Eyeline
+
+        # the review vocabulary of Employee review: eyeline, the person in the record serif, then
+        # the finding as the field heading, the decision box with its key edge, the facts flat below
+        self.lay.addWidget(
+            Eyeline(
+                case.employee_key or tr(case.category), "key" if case.critical and case.outstanding else "sec"
+            )
+        )
         head = QHBoxLayout()
-        title = label(tr(f"code.{case.code}"), "subtitle", wrap=True)
+        title = label(tr(f"code.{case.code}"), wrap=True)
+        title.setFont(theme.ui_font(20, QFont.Weight.DemiBold))
         head.addWidget(title, 1)
         self.state_badge = Badge(tr(f"state.{case.state}"), STATE_TONE.get(case.state, "info"))
         head.addWidget(self.state_badge, 0, Qt.AlignmentFlag.AlignTop)
@@ -242,7 +276,8 @@ class CaseDetails(FitsItsContent, QScrollArea):
         self.lay.addLayout(badges)
         name = CaseModel.names.get(case.employee_key or "")
         if name or case.employee_key:
-            who = label(" · ".join(x for x in (name, case.employee_key) if x), "title", wrap=True)
+            who = label(" · ".join(x for x in (name, case.employee_key) if x), wrap=True)
+            who.setProperty("role", "serif")  # the record serif, sized for the side pane
             who.setProperty("case_person", True)
             self.lay.addWidget(who)
         self.lay.addWidget(label(finding_message(case.code, case.params), "body", wrap=True))
@@ -253,6 +288,7 @@ class CaseDetails(FitsItsContent, QScrollArea):
             self._actions(case)
 
         facts = Card(padding=12, spacing=4)
+        flat_facts(facts)
         rows = [
             ("ops.res.employee", case.employee_key or "—"),
             ("ops.res.source", f"{self.ctl.role_label(case.role)} · {case.source_label}"),
@@ -278,7 +314,10 @@ class CaseDetails(FitsItsContent, QScrollArea):
 
     def _actions(self, case: Case) -> None:
         box = Card(padding=12, spacing=8)
-        box.lay.addWidget(label(tr("ops.res.decide"), "subtitle"))
+        decision_box(box)
+        head = label(tr("ops.res.decide"))
+        head.setFont(theme.ui_font(20, QFont.Weight.DemiBold))
+        box.lay.addWidget(head)
         self.value: QLineEdit | None = None
         self.retain_group: QButtonGroup | None = None
         can_propose = allowed(Action.PROPOSE, case.state) and case.correction != Correction.NONE

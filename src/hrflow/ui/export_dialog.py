@@ -7,13 +7,14 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import (
     QButtonGroup,
     QDialog,
     QFormLayout,
-    QGridLayout,
+    QFrame,
     QHBoxLayout,
+    QLabel,
     QListWidget,
     QListWidgetItem,
     QProgressDialog,
@@ -28,8 +29,8 @@ from hrflow.i18n import language, tr, value_text
 from hrflow.reports.exporter import export_result
 from hrflow.reports.localize import localize_value, table_title
 from hrflow.reports.review import build_review
-from hrflow.ui import dialogs, icons
-from hrflow.ui.components import Banner, Card, Expander, MetricTile, button, label, toast
+from hrflow.ui import dialogs, icons, theme
+from hrflow.ui.components import Banner, Card, Expander, button, label, toast
 from hrflow.ui.guards import RingCheckBox, SafeComboBox
 from hrflow.ui.widgets import show_error
 from hrflow.ui.workers import Worker, start
@@ -70,6 +71,13 @@ class PreExportDialog(QDialog):
         super().__init__(parent)
         self.task_result = result
         self.setWindowTitle(tr("export.title"))
+        self.setObjectName("PreExport")
+        t = theme.TOKENS[theme.current()]
+        # dialog: the paper surface with the key colour along its top edge (prototype dialog)
+        self.setStyleSheet(
+            f"QDialog#PreExport {{ background: {t['paper']}; border-top: 3px solid {t['key']}; }}"
+            f"QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; }}"
+        )
         self.setMinimumSize(680, 600)
         self.resize(760, 720)
         review = build_review(result)
@@ -84,8 +92,12 @@ class PreExportDialog(QDialog):
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
 
-        lay.addWidget(label(tr("export.title"), "title"))
-        lay.addWidget(label(tr("task." + result.task), "caption"))
+        from hrflow.ui.page import Eyeline
+
+        lay.addWidget(Eyeline(tr("task." + result.task), "sec"))
+        heading = label(tr("export.title"))
+        heading.setProperty("role", "serif")
+        lay.addWidget(heading)
         tone = {"export.clean": "success", "export.with_unresolved": "review", "export.incomplete": "error"}
         status = Banner(
             tone[review.export_status],
@@ -101,23 +113,54 @@ class PreExportDialog(QDialog):
                 continue  # already summarised by the status banner
             lay.addWidget(Banner("review", tr(w, errors=review.errors, reviews=review.reviews)))
 
-        grid = QGridLayout()
-        grid.setSpacing(10)
         st = result.stats
-        tiles = [
-            (f"{st.get('input_records', 0):,}", tr("stat.input_records"), "file", "text2"),
-            (f"{st.get('output_records', 0):,}", tr("stat.output_records"), "table", "text2"),
-            (f"{review.errors:,}", tr("sev.error"), "error", "error"),
-            (f"{review.reviews:,}", tr("sev.review"), "review", "review"),
-            (f"{st.get('proposed_changes', 0):,}", tr("stat.proposed_changes"), "edit", "text2"),
-            (f"{st.get('duplicate_candidates', 0):,}", tr("stat.duplicate_candidates"), "compare", "text2"),
+        # .reporthead: what is exported and how many rows, between two rules
+        head = QFrame()
+        head.setObjectName("ReportHead")
+        head.setStyleSheet(
+            f"QFrame#ReportHead {{ border: none; border-top: 2px solid {t['line']}; border-bottom: 2px solid {t['line']}; }}"
+        )
+        hl = QHBoxLayout(head)
+        hl.setContentsMargins(0, 15, 0, 15)
+        hcol = QVBoxLayout()
+        hcol.setSpacing(2)
+        hcol.addWidget(label(tr("export.files_used"), "small"))
+        first = label(isolate(review.files[0]) if review.files else tr("task." + result.task))
+        first.setProperty("role", "filecode")
+        hcol.addWidget(first)
+        hl.addLayout(hcol, 1)
+        rows = QLabel(f"{st.get('output_records', 0):,}")
+        rows.setFont(theme.ui_font(31, QFont.Weight.Medium))
+        rows.setStyleSheet(f"color: {t['sec']};")
+        rows.setProperty("export_rows", True)
+        hl.addWidget(rows, 0, Qt.AlignmentFlag.AlignBottom)
+        hl.addWidget(label(tr("export.rows_word"), "caption"), 0, Qt.AlignmentFlag.AlignBottom)
+        lay.addWidget(head)
+        # .krow: the figures of the run, label and value on one hairlined row each
+        facts = [
+            (tr("stat.input_records"), f"{st.get('input_records', 0):,}", ""),
+            (tr("stat.output_records"), f"{st.get('output_records', 0):,}", ""),
+            (tr("sev.error"), f"{review.errors:,}", "error" if review.errors else ""),
+            (tr("sev.review"), f"{review.reviews:,}", "review" if review.reviews else ""),
+            (tr("stat.proposed_changes"), f"{st.get('proposed_changes', 0):,}", ""),
+            (tr("stat.duplicate_candidates"), f"{st.get('duplicate_candidates', 0):,}", ""),
         ]
-        for i, (v, cap, ic, t) in enumerate(tiles):
-            tile = MetricTile(v, cap, ic, t)
-            tile.setEnabled(False)
-            tile.setStyleSheet("QPushButton:disabled { color: palette(text); }")
-            grid.addWidget(tile, i // 3, i % 3)
-        lay.addLayout(grid)
+        kbox = QWidget()
+        kl = QVBoxLayout(kbox)
+        kl.setContentsMargins(0, 0, 0, 0)
+        kl.setSpacing(0)
+        for cap, value, vt in facts:
+            row = QFrame()
+            row.setObjectName("KRow")
+            row.setStyleSheet(f"QFrame#KRow {{ border: none; border-top: 1px solid {t['line']}; }}")
+            rl = QHBoxLayout(row)
+            rl.setContentsMargins(0, 8, 0, 8)
+            rl.addWidget(label(cap, "body"), 1)
+            v = label(value, "body", tone=vt or None)
+            v.setFont(theme.ui_font(14, QFont.Weight.DemiBold))
+            rl.addWidget(v)
+            kl.addWidget(row)
+        lay.addWidget(kbox)
 
         details = QWidget()
         dl = QFormLayout(details)
@@ -154,6 +197,12 @@ class PreExportDialog(QDialog):
         self.r_xlsx, self.r_pdf, self.r_csv = (self.format_buttons[e] for e in (".xlsx", ".pdf", ".csv"))
 
         self.options_card = Card(padding=12, spacing=8)
+        self.options_card.setObjectName("ExportOptions")
+        self.options_card.setStyleSheet(
+            f"QFrame#ExportOptions {{ background: transparent; border: none; border-top: 1px solid {t['line']};"
+            f" border-radius: 0; }}"
+        )
+        self.options_card.lay.setContentsMargins(0, 12, 0, 0)
         self.tables_label = label(tr("export.tables"), "caption")
         self.options_card.lay.addWidget(self.tables_label)
         self.tables = QListWidget()

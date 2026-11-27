@@ -62,6 +62,7 @@ from hrflow.ui.ops_common import OpsController, clear_layout, empty_card, error_
 from hrflow.ui.ops_files import FilesStage
 from hrflow.ui.ops_output import OutputStage
 from hrflow.ui.ops_resolve import ResolutionCenter
+from hrflow.ui.page import legend, panel_head
 from hrflow.ui.widgets import OptionsForm
 from hrflow.utils.settings import Settings
 
@@ -356,7 +357,7 @@ class OverviewStage(QScrollArea):
         from hrflow.ui import probe
         from hrflow.ui.dashboard import EventRow, case_field, empty_block, money, signed_money
         from hrflow.ui.ledger import Ledger, cell_label
-        from hrflow.ui.page import identity, panel_head
+        from hrflow.ui.page import identity
 
         op = self.ctl.op
         if op is None:
@@ -585,6 +586,20 @@ class OverviewStage(QScrollArea):
         self.next_btn.setProperty("target", target)
 
 
+SEV_TONE = {"error": "error", "review": "review", "warning": "warning", "info": "muted"}
+
+
+def flat_section(card: Any) -> None:
+    """A Selvedge section: no framed card, a hairline above it, the page's own background."""
+    t = theme.TOKENS[theme.current()]
+    card.setObjectName("FlatSection")
+    card.setStyleSheet(
+        f"QFrame#FlatSection {{ background: transparent; border: none; border-top: 1px solid {t['line']};"
+        f" border-radius: 0; }}"
+    )
+    card.lay.setContentsMargins(0, 16, 0, 12)
+
+
 class ChecksStage(QScrollArea):
     open_stage = Signal(str)
 
@@ -600,7 +615,8 @@ class ChecksStage(QScrollArea):
         self.lay.setContentsMargins(0, 0, 6, 0)
         self.lay.setSpacing(12)
         self.opt_card = Card(padding=14, spacing=8)
-        self.opt_card.lay.addWidget(label(tr("ops.chk.policy"), "subtitle"))
+        flat_section(self.opt_card)
+        self.opt_card.lay.addWidget(panel_head(tr("ops.chk.policy"), size=17))
         self.opt_host = QVBoxLayout()
         self.opt_card.lay.addLayout(self.opt_host)
         row = QHBoxLayout()
@@ -616,6 +632,7 @@ class ChecksStage(QScrollArea):
         self.opt_card.lay.addWidget(self.progress)
         self.lay.addWidget(self.opt_card)
         self.result_card = Card(padding=14, spacing=6)
+        flat_section(self.result_card)
         self.lay.addWidget(self.result_card)
         self.lay.addStretch(1)
         self.form: OptionsForm | None = None
@@ -647,7 +664,7 @@ class ChecksStage(QScrollArea):
         # one main button: Run until there are current results, then the way on to the review
         set_variant(self.run_btn, "ghost" if current else "primary")
         clear_layout(self.result_card.lay)
-        self.result_card.lay.addWidget(label(tr("ops.chk.results"), "subtitle"))
+        self.result_card.lay.addWidget(panel_head(tr("ops.chk.results"), size=17))
         if run is None:
             self.result_card.lay.addWidget(label(tr("ops.chk.not_run"), "caption"))
             return
@@ -660,28 +677,43 @@ class ChecksStage(QScrollArea):
             note = label(tr("ops.chk.results_cases", n=run.findings, cases=n_cases), "caption", wrap=True)
             note.setProperty("results_cases_note", True)
             self.result_card.lay.addWidget(note)
-        sev = QHBoxLayout()
-        for s in ("error", "review", "warning", "info"):
-            sev.addWidget(Badge(f"{tr(f'sev.{s}')}  {run.counts.get(s, 0):,}", s))
-        sev.addStretch(1)
-        self.result_card.lay.addLayout(sev)
+        # the result counts as legend knots in their severity colours (.chartfoot)
+        self.result_card.lay.addWidget(
+            legend([(SEV_TONE[s], f"{tr(f'sev.{s}')}  {run.counts.get(s, 0):,}") for s in SEV_TONE])
+        )
         by_code: dict[str, list[Any]] = {}
         for c in self.ctl.service.cases_for(op):
             by_code.setdefault(c.code, []).append(c)
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(16)
-        for i, (code, items) in enumerate(
-            sorted(by_code.items(), key=lambda kv: (-sum(1 for c in kv[1] if c.critical), -len(kv[1])))
+        from hrflow.ui.ledger import Ledger, cell_label
+
+        led = Ledger(
+            [
+                (tr("ops.chk.th.finding"), 6, "start"),
+                (tr("ops.chk.th.cases"), 2, "end"),
+                (tr("ops.chk.th.open"), 2, "end"),
+                (tr("ops.chk.th.tag"), 2, "end"),
+            ]
+        )
+        for code, items in sorted(
+            by_code.items(), key=lambda kv: (-sum(1 for c in kv[1] if c.critical), -len(kv[1]))
         ):
             open_n = sum(1 for c in items if c.outstanding)
-            title = label(tr(f"code.{code}"), "body")
+            title = cell_label(tr(f"code.{code}"))
             title.setToolTip(finding_message(code, items[0].params))
-            grid.addWidget(title, i, 0)
-            grid.addWidget(label(tr("ops.chk.code_counts", n=len(items), open=open_n), "caption"), i, 1)
-            if any(c.critical for c in items):
-                grid.addWidget(Badge(tr("ops.res.critical"), "error"), i, 2)
-        grid.setColumnStretch(3, 1)  # words, counts and the tag stay together
-        self.result_card.lay.addLayout(grid)
+            tag: QWidget = (
+                Badge(tr("ops.res.critical"), "error") if any(c.critical for c in items) else cell_label("")
+            )
+            led.add_row(
+                [
+                    title,
+                    cell_label(f"{len(items):,}"),
+                    cell_label(f"{open_n:,}", "key" if open_n else "muted"),
+                    tag,
+                ],
+                on_click=lambda: self.open_stage.emit("resolve"),
+                accessible=f"{tr(f'code.{code}')} · {tr('ops.chk.code_counts', n=len(items), open=open_n)}",
+            )
+        self.result_card.lay.addWidget(led)
         go = button(
             tr("ops.go.resolve"),
             "primary" if current else "ghost",

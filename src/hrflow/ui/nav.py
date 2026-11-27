@@ -185,14 +185,14 @@ class NavItem(QAbstractButton):
             p.setBrush(c)
             p.drawRoundedRect(r, 5, 5)
         size = 20 if self.collapsed else 23  # handoff: 23 px glyphs on the wide rail
-        edge = r.right() - 12 - size if rtl else r.left() + 12
+        edge = r.right() - 10 - size if rtl else r.left() + 10
         gx = (r.width() - size) / 2 if self.collapsed else edge
         tone = "key" if on else ("text" if h > 0.5 else "muted")
         p.drawPixmap(QPointF(gx, (r.height() - size) / 2), marks.nav_glyph(self.icon_name, tone, size))
         if not self.collapsed:
             f = theme.ui_font(15, QFont.Weight.DemiBold if on else QFont.Weight.Normal)
             count_w = 0.0
-            mark = 18.0 if on else 0.0  # room for the row's own trailing woven mark
+            mark = 14.0 if on else 0.0  # room for the row's own trailing woven mark
             if self.status is not None and self.status.count:
                 cf = theme.ui_font(13)
                 text = f"{self.status.count:,}"
@@ -211,12 +211,12 @@ class NavItem(QAbstractButton):
             p.setFont(f)
             p.setPen(theme.qcolor("text") if (on or h > 0.5) else theme.qcolor("muted"))
             if rtl:
-                left = r.left() + 12 + count_w
-                text_r = QRectF(left, 0, gx - 12 - left, r.height())
+                left = r.left() + 10 + count_w
+                text_r = QRectF(left, 0, gx - 10 - left, r.height())
                 side = Qt.AlignmentFlag.AlignRight
             else:
-                left = gx + size + 12
-                text_r = QRectF(left, 0, r.right() - 12 - count_w - left, r.height())
+                left = gx + size + 10
+                text_r = QRectF(left, 0, r.right() - 10 - count_w - left, r.height())
                 side = Qt.AlignmentFlag.AlignLeft
             txt = QFontMetrics(f).elidedText(
                 self.label_text, Qt.TextElideMode.ElideRight, int(text_r.width())
@@ -536,7 +536,7 @@ class Sidebar(QWidget):
             return
         g = b.geometry()
         # at the trailing end of the selected row, mirrored in Arabic
-        x = g.left() + 6 if is_rtl() else g.right() - 6 - NavIndicator.W
+        x = g.left() + 3 if is_rtl() else g.right() - 3 - NavIndicator.W
         if self.collapsed:  # .fold .navthread sits at the item's own edge
             x = self.host.width() - NavIndicator.W if is_rtl() else 0
         self.indicator.glide_to(QRect(x, g.y(), NavIndicator.W, g.height()), None, animate)
