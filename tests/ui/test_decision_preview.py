@@ -55,7 +55,7 @@ def _ends(pv, j: int) -> list[float]:
 
 
 def test_preview_follows_the_answer_and_never_preselects(qtbot, tmp_path, monkeypatch) -> None:
-    w, page, ctl, case = _amount_case(qtbot, tmp_path, monkeypatch)
+    w, page, _ctl, case = _amount_case(qtbot, tmp_path, monkeypatch)
     d = page.review.focus.details
     pv = d.preview
     assert pv is not None and pv.isVisibleTo(d)
