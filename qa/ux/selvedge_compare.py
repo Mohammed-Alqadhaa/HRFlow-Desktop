@@ -20,15 +20,28 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 PAIRS = [
     ("dashboard", "p0_en", "sv_en_dashboard"),
+    ("dashboard_ar", "p0_ar", "sv_ar_dashboard"),
     ("inbox", "p1_en", "sv_en_inbox"),
     ("compare", "p2_en", "sv_en_compare_matching"),
+    ("compare_ar", "p2_ar", "sv_ar_compare_matching"),
     ("review", "p3_en", "sv_en_review"),
+    ("review_light", "p3_en_light", "sv_en_light_review"),
     ("closing", "p4_en", "sv_en_closing"),
     ("tools", "p5_en", "sv_en_tools"),
-    ("tool_desk", "tool_payroll", "sv_en_tool_payroll"),
     ("settings", "p6_en", "sv_en_settings"),
-    ("dashboard_ar", "p0_ar", "sv_ar_dashboard"),
-    ("review_light", "p3_en_light", "sv_en_light_review"),
+    ("desk_inspect", "tool_inspect", "sv_en_desk_inspect"),
+    ("desk_validate", "tool_validate", "sv_en_desk_validate"),
+    ("desk_clean", "tool_clean", "sv_en_desk_clean"),
+    ("desk_compare", "tool_compare", "sv_en_desk_compare"),
+    ("desk_monthly", "tool_monthly", "sv_en_desk_monthly"),
+    ("desk_merge", "tool_merge", "sv_en_desk_merge"),
+    ("desk_attendance", "tool_attendance", "sv_en_desk_attendance"),
+    ("desk_leave", "tool_leave", "sv_en_desk_leave"),
+    ("desk_payroll", "tool_payroll", "sv_en_desk_payroll"),
+    ("desk_contracts", "tool_contracts", "sv_en_desk_contracts"),
+    ("desk_documents", "tool_documents", "sv_en_desk_documents"),
+    ("desk_department", "tool_department", "sv_en_desk_department"),
+    ("desk_payroll_ar", "tool_payroll_ar", "sv_ar_desk_payroll"),
 ]
 
 
@@ -46,9 +59,19 @@ def sheet(proto: QImage, app: QImage, title: str) -> QImage:
     p.setFont(f)
     p.setPen(QColor("#f2efe7"))
     p.drawText(QRect(gap, 0, w, head), Qt.AlignmentFlag.AlignVCenter, f"Prototype · {title}")
-    p.drawText(QRect(gap * 2 + w, 0, w, head), Qt.AlignmentFlag.AlignVCenter, f"HRFlow (real data, synthetic files) · {title}")
-    p.drawImage(QRect(gap, head, w, h), proto.scaled(w, h, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation))
-    p.drawImage(QRect(gap * 2 + w, head, w, h), app.scaled(w, h, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation))
+    p.drawText(
+        QRect(gap * 2 + w, 0, w, head),
+        Qt.AlignmentFlag.AlignVCenter,
+        f"HRFlow 1.3.0.dev5 (real engine, synthetic files) · {title}",
+    )
+    p.drawImage(
+        QRect(gap, head, w, h),
+        proto.scaled(w, h, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation),
+    )
+    p.drawImage(
+        QRect(gap * 2 + w, head, w, h),
+        app.scaled(w, h, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation),
+    )
     p.end()
     return out.scaledToWidth(2000, Qt.TransformationMode.SmoothTransformation)
 

@@ -335,8 +335,15 @@ class EvidenceDock(QFrame):
         self.setAccessibleName(ev.title)
         self.setAccessibleDescription(ev.lead)
         win = self.window()
-        if win is not None:
-            self.setMaximumHeight(max(90, int(win.height() * 0.34)))
+        cap = max(90, int(win.height() * 0.34)) if win is not None else 300
+        # a scroll area does not report its content's height: size the panel to what it holds, up to
+        # a third of the window, and let it scroll inside beyond that
+        host = self.area.widget()
+        width = max(200, (win.width() if win is not None else 900) - 40)
+        lay = host.layout() if host is not None else None
+        need = lay.totalHeightForWidth(width) if lay is not None and lay.hasHeightForWidth() else 0
+        need = max(need, host.sizeHint().height() if host is not None else 0)
+        self.setFixedHeight(min(cap, need + 6))
 
     def _run(self) -> None:
         fn = self._action_fn

@@ -112,6 +112,9 @@ def test_pinned_record_with_no_safe_place_docks_at_the_bottom(qtbot, tmp_path) -
     assert CONTROLLER.docked and dock.isVisible()
     assert CONTROLLER.popover is not None and CONTROLLER.popover.isHidden()
     assert dock.height() <= int(w.height() * 0.34) + 1  # the work area keeps two thirds
+    host = dock.area.widget()
+    need = host.layout().totalHeightForWidth(dock.area.viewport().width())
+    assert dock.height() >= min(int(w.height() * 0.34), need)  # tall enough for what it holds
     texts = [lab.text() for lab in dock.body_host.findChildren(type(dock.title))]
     assert "+500 SAR" in texts and any("8,500 SAR" in t for t in texts)  # the full record
     # Escape closes it and gives the focus back to the anchor
