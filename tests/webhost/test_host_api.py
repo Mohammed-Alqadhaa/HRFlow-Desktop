@@ -180,7 +180,7 @@ def test_requests_are_validated_before_anything_runs(qtbot: Any, tmp_path: Path,
         "code"] == "invalid_field"  # fmt: skip
     assert h.act("inspect", "runTool", {"options": {"rm_rf": True}})["error"]["code"] == "invalid_field"
     assert h.call("act", {"version": 1, "route": "review", "revision": "r", "operation": "saveDecision",
-                          "fields": {}})["error"]["code"] == "not_implemented"  # declared, not wired yet  # fmt: skip
+                          "fields": {}})["error"]["code"] == "not_implemented"  # no operations store here  # fmt: skip
 
 
 def test_one_job_per_desk_cancellation_and_shutdown(qtbot: Any, tmp_path: Path) -> None:

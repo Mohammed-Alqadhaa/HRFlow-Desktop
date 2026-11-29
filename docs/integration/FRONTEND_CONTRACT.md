@@ -6,8 +6,8 @@ Frontend reviewed: `HRFlow-Selvedge-Frontend-Components.zip` (supersedes the che
 
 Backend code: `src/hrflow/webhost/` — `contract.py` (schemas, validation, value encoding), `api.py` (host
 API on the engine), `present.py` (engine results → your view model), `channel.py` (QWebChannel object),
-`bootstrap.js` (injected adapter), `host.py` (Qt WebEngine window), `__main__.py` (`python -m hrflow.webhost
-FRONTEND_DIR`, HRFlow's own file dialogs). Tests: `tests/webhost/` (32, real engine, synthetic files).
+`workflow.py` (inbox, review, compare, closing), `bootstrap.js` (injected adapter), `host.py` (Qt WebEngine window), `__main__.py` (`python -m hrflow.webhost
+FRONTEND_DIR`, HRFlow's own file dialogs). Tests: `tests/webhost/` (39, real engine and real operations, synthetic files).
 Reference harness: `qa/integration/reference_harness.py`; live host check against the reference browser:
 `qa/integration/webengine_check.py`, results in `WEBENGINE_HOST_CHECK.md`.
 
@@ -109,6 +109,91 @@ one of the six finishes, `motion` full|reduced|off, `stars` soft|static|off, `la
 text). The `slot` index app.js adds to every action is ignored here. Unknown keys or values are refused.
 Saved to the user's existing `settings.json` (same file the installed app uses).
 
+### inbox, review, compare, closing (`src/hrflow/webhost/workflow.py`)
+
+Your adapter has no case or operation picker, so the backend keeps the review position, the inbox filters
+and the open comparison and closing. All four read HRFlow's operations store (the same file the installed
+app uses); every write goes through the same service calls and safeguards as the native screens. Their
+`revision` changes with any case, decision, file, run or package (`<route>:<fingerprint>:<n>`).
+
+**inbox** — every case of every job, as the native inbox lists them (critical first, then most recent).
+
+```
+filters:  [inbox.view (needs_action|proposed|under_review|resolved|all|deferred; labels carry counts),
+           inbox.operation ("" = all, or a job id), inbox.search (text), inbox.critical ("false"|"true")]
+          sent with your Apply button (read with filters); kept for paging and later reads; unknown keys refused
+results:  {title, columns: employee, field, issue, difference, state, operation, updated, case,
+           rows: [{id: case id, <column>: display, facts: [{label, value}]}], empty}   pages of 200, nextCursor
+sections: [{title: "Open decisions · N", note: "N cases · M critical open"}]
+actions:  []  (the inbox only reads)
+data:     {filters, total, page, counts per view, cases}
+```
+
+**review** — one case at a time from the latest comparison, in the native order (corrections waiting for
+acceptance first, cases kept under review last). `read` without a cursor shows the current case (after a
+decision it comes back with `committed: true`, so your seal appears); your Next page button (`nextCursor`)
+moves to the next case; `read({route: "review", filters: {case: "<id>"}})` opens a given case.
+
+```
+review:   {id, name (employee name or number), committed (a decision is recorded), selected,
+           sources: [two {id, label, file, value, evidenceId}] when the case compares two sources, else []}
+evidence: {"source:<slot>": {title, value, facts: [[file], [row], [data as of]]}}
+sections: [critical note (only for an open critical case),
+           {title: headline, note: the finding, table?: values per source when there are three or more},
+           {title: "Your answer", note: question + what each answer leads to,
+            fields: [decision.answer (select; starts empty: nothing is chosen in advance),
+                     decision.value (only when an answer asks for a typed value),
+                     decision.reason]}]
+actions:  [{id: "save", operation: "saveDecision", label: "Save decision", disabled}]
+data.case: {id, code, state, version, critical, employee, values, answers: [{id, label, caption,
+            requiresReason, valueKind?}]}
+```
+
+`saveDecision` fields: `decision.answer` (required), `decision.reason` (required for corrections,
+deferrals, reopening and critical cases: the engine says which, the error names the field),
+`decision.value`. Recorded with `ReconcileService.decide` and the case's current version; `sourceId` from your
+radio is accepted and not used as the decision (it drives your preview; HRFlow never records a pre-selected
+choice). Errors: `invalid_field` with `field` = `decision.answer` / `decision.reason` / `decision.value`;
+`stale_revision` when the case changed meanwhile (nothing recorded).
+
+**compare** — the latest comparison (reconciliation), or a new one.
+
+```
+inputs:   [{label: source name, name: file name or "No file yet", evidenceId: "source:<slot>"}]
+          slots 1-3, then the next free slot once those have files
+status:   one line: job progress / sources still needed / confirm the columns first / last match and whether
+          files, columns or rules changed since
+results:  matching results: employees identified, found in every source, missing from a source that should
+          list them, in one source only, identity questions, repeated identifiers, without identifier, open cases
+sections: per source the column check (problem to fix / to confirm / confirmed), and "New comparison" with
+          compare.period (YYYY-MM) and compare.name
+actions:  "file:<slot>" selectFiles (host picker; the file is hashed, imported and hashed again as a job),
+          "confirm:<slot>" mapColumns (confirms the suggested columns; refused while the check is blocked),
+          "match" runComparison (job; the service refuses it until every source is confirmed),
+          "cancel" cancelJob while a job runs, "create" configureSource (period, name; created in HRFlow's
+          default operations folder, with the usual wage rule, as the native form does)
+```
+
+Opening a comparison loads its registered files (a `loadSources` job; a changed or missing file is reported,
+never substituted).
+
+**closing** — the latest monthly closing (payroll or attendance).
+
+```
+status:   one line (not checked yet / N matters to settle / ready / package written and verified)
+stages:   Files, Checks, Review, Output, Finish — state complete | current | pending, detail = the first
+          blocking check in words, evidenceId → the checks in that stage
+results:  the closing checklist {check, result, detail} (blocking first), from closing.evaluate
+metrics:  open cases, critical open, corrections waiting, closing state, latest package
+closed:   true once the package is prepared, verified and still current
+sections: "Record outstanding issues" with closing.exception_reason, only while open non-critical cases
+          need a recorded reason
+actions:  "check" checkClosing (job: loads the files, evaluates every gate), "exceptions" saveDecision
+          (records the reason on the open non-critical cases; the service refuses critical ones),
+          "close" closePeriod (with a confirm text; refused unless every gate passes; writes, verifies and
+          records the package in the job's folder; input files are never changed), "cancel" cancelJob
+```
+
 ## 4. act
 
 Request: `{version: 1, route, tool?, revision, id, operation, fields}`. The fields your app.js sends are
@@ -126,9 +211,11 @@ Answers: `{accepted: true, revision?, job?, files?, export?, evidence?}` or `{ac
 
 States: `queued → running → completed | failed | cancelled`. Event: `{type: "job", job: {id, operation,
 state, cancellable, progress?: {fraction, stage}, error?}}`. `progress` appears only when the engine reports
-it (never estimated). One job per desk at a time (`job_active`). `cancelJob` cancels the desk's running job;
-the engine stops at its next progress point. On window close every job is cancelled and no late callback
-touches a closed store. Revision events: `{type: "revision", route, tool, revision}`.
+it (never estimated). One job per desk, and one per operational screen (compare, closing, review), at a
+time (`job_active`). `cancelJob` without a job id cancels the running job of the desk or screen it is sent
+from; the engine stops at its next progress point. Job operations: the desk ones plus `loadSources`,
+`selectFiles`, `runComparison`, `checkClosing`, `closePeriod`. On window close every job is cancelled and no
+late callback touches a closed store. Revision events: `{type: "revision", route, tool?, revision}`.
 
 ## 6. Error codes
 
@@ -151,19 +238,29 @@ act {operation:"runTool", fields:{"opt.change_threshold_pct":"10","slot":0}} →
  … event {type:"job", job:{state:"completed"}} → the promise resolves; the client reads again.
 ```
 
-## 8. Not wired yet (backend), and what the frontend needs
+## 8. What the frontend needs
 
-Backend, next step (engine functions identified, contract shaped like the desk): Inbox (`store.inbox`
-pages, filters), Employee review (`ReconService.decide` with case versions), Compare files (sources,
-`register_source`, `confirm`, `match`), Monthly closing (`OpsService` checks, stages, `closePeriod` with the
-existing safeguards). Today these routes answer `not_implemented`; nothing is simulated.
+Every route is wired (dashboard, inbox, review, compare, closing, tools, settings); nothing is simulated.
+What your current files cannot express yet (please implement; the backend side is ready or noted):
 
-Frontend requirements (please implement; the backend side is ready or noted):
-
-1. **Review answers.** HRFlow's decision is not only "which source": the backend sends `review.answers:
-   [{id, label, caption, requiresReason, valueKind?}]` (correct the other source, both are right, keep open;
-   three-source cases change one source to a typed value) and may require a **reason** field. The decision
-   box needs to render these answers and a reason input; the seal stays receipt-dependent as you specified.
+1. **Review answers.** HRFlow's decision is not only "which source": correct the other source, both are
+   right, keep under review; three-source cases change one source to a typed value; missing-person,
+   identity and duplicate cases have their own answers. Today they arrive as the `decision.answer` select
+   plus `decision.reason` (and `decision.value`) in a section, which your files already render; a design for
+   them inside the decision box is welcome (`data.case.answers` has label, caption, requiresReason and
+   valueKind). The radio only previews; the seal stays receipt-dependent as you specified.
+1a. **Review layout for cases that are not two-source comparisons.** Your review screen draws only when
+   `review.sources` has two entries; for the other cases (three sources, missing from a source, identity,
+   duplicate records) only the sections show. A layout for them is needed.
+1b. **Open a case from the inbox.** `read` carries no case id; the backend accepts
+   `read({route: "review", filters: {case: recordId}})`. The inbox needs a control that navigates to the
+   review with that filter (today the review follows its own queue).
+1c. **Compare files.** Choosing the sheet of a workbook with several data sheets, answering a file-encoding
+   question and editing the column mapping need fields (the host takes the first data sheet, reports the
+   encoding question as an error, and offers only confirming the suggested columns; the native screen does
+   the rest).
+1d. **Which comparison / which closing.** Without a picker the backend shows the latest comparison and the
+   latest monthly closing. Creating a monthly closing and importing its files stays in the native screen.
 2. **Multi-value column roles** (e.g. date columns to standardise) need a multi-select field (`multiple:
    true`, `value: [..]`). Until then those roles keep the engine's suggested columns.
 3. **Cancel during a job.** app.js blocks every click while an `act` is pending; a running tool can only

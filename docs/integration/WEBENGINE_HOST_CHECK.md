@@ -46,6 +46,24 @@ curves, and the scrollbar. At 125 % the whole page sits 1-2 device pixels apart 
 round a fractional scale differently); text, colour, weight and layout are the same. Scaling was emulated
 with `QT_SCALE_FACTOR` / `--force-device-scale-factor`, not by changing the Windows display setting.
 
+### Operational screens (inbox, employee review, compare files, monthly closing)
+
+Wired on 2026-11-29 (`src/hrflow/webhost/workflow.py`) and checked the same way, on the real operations store
+(a reconciliation and a payroll closing built from synthetic files): `report_operational_en.json`,
+`report_operational_ar.json`, `en_pair_{inbox,review,compare,closing}.png`, `ar_pair_*.png`.
+
+| Screen | Elements | Max position difference | Text differences | Pixels differing (EN / AR) |
+|---|---|---|---|---|
+| Inbox | 134 | 0 px | 0 | 0.027 % / 0.044 % |
+| Employee review | 47 | 0 px | 0 | 0.146 % / 0.056 % |
+| Compare files | 64 | 0 px | 0 | 0.040 % / 0.055 % |
+| Monthly closing (after "Check again") | 61 | 0 px | 0 | 0.023 % / 0.039 % |
+
+Live, through Astra's own controls: the inbox "Critical only" filter applied with her Apply button showed 7
+rows, the store's own count; a review answer chosen in the decision section and saved recorded the decision
+(case version 1 → 2, "under review"), the page re-read it as committed and drew the seal; the closing
+checklist ran through her "Check again" button. Navigation to these screens took 30-54 ms.
+
 ## 2. Live behaviour through the bridge (real engine, Astra's buttons)
 
 | Check | Result |
@@ -143,4 +161,6 @@ WebEngineWidgets modules: **about 226 MB installed, about 68 MB compressed** (LZ
   build. `python -m hrflow.webhost FRONTEND_DIR` starts the integration build with HRFlow's own dialogs.
 - Windows display scaling changed in Settings (emulated here), and the primary monitor (the owner asked for
   test windows on the other screen).
-- Inbox, employee review, compare files and monthly closing (not wired; see FRONTEND_CONTRACT.md).
+- On the operational screens, what Astra's files cannot express yet (opening a case from the inbox, review
+  layouts for cases that are not two-source comparisons, sheet/encoding/mapping choices on Compare files,
+  choosing among several comparisons or closings): FRONTEND_CONTRACT.md §8.

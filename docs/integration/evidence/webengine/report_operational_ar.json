@@ -1,0 +1,204 @@
+{
+ "run": {
+  "lang": "ar",
+  "scale": 1.0,
+  "viewport_css_px": [
+   1500,
+   920
+  ],
+  "states": [
+   "inbox",
+   "review",
+   "compare",
+   "closing"
+  ],
+  "qt": "6.12.0",
+  "screen": "Odyssey G65B",
+  "screen_dpr": 1.0,
+  "screen_rect": [
+   -2560,
+   0,
+   2560,
+   1440
+  ]
+ },
+ "frontend_sha256": {
+  "index.html": "3b6f0c772e8eb87d704588b55c83de6c37bb2598227c5f7e68141a646b74286e",
+  "selvedge.css": "ff43a877d93b5dde29b5e28e036d43462137f8627d53e691b0a53f3398be032c",
+  "identity.js": "6d5019bb32be1c81c0db48def476c1dae5affe5eca4ffa60e2a9a116a8decc1d",
+  "motion.js": "ac15082c77b817d14f2964b4c16121814e2d847e3d43a5413f011210c7bd69c3",
+  "dashboard.js": "5a61f6a68bc90eb8c7954a5fdc642c4d4c6bb905f2456aa537d4cdbd20494a75",
+  "decision.js": "18867b69219cee90dd1f105da62159ff0ecaa8a905324697ee276a507bccf767",
+  "palette-widgets.js": "13a3edcbf28bab28bedc2e878f57eef507f6f3db01b6ced9694aaebe19ab35c9",
+  "tool-visuals.js": "69b3cab79926d70b3e4040fe2ab7502324aad91c90df57c301e63fb9b25f9d5e",
+  "evidence.js": "d2945ea3a1bb5bbab87a9057cfaa2d9fb51a27aa3c3af7549680240f2d480d9d",
+  "screens.js": "01b7677e5f74e5fe34ddcea37fe285bf3a37e823de107d90112c6c63eebbfefc",
+  "app.js": "33af78941f2e5414395fcec99fa87cc2fc88c41315c2bb294a4c2eba1b6e3a51",
+  "INTEGRATION.md": "f8e29dd9220549992cc2f6b98828952d4e4e7be7b56d19bb6939a21c49f89e75",
+  "VISUAL-BINDINGS.md": "9616a9b58422816137b296b3975e12d50605302e17c6831ba946b7d783064d27"
+ },
+ "startup_ms": {
+  "build_window": 225,
+  "page_loaded": 701,
+  "first_answer_rendered": 745,
+  "viewport": [
+   1500,
+   920
+  ],
+  "process_to_qt_ready_s": 4.9
+ },
+ "memory_after_start": {
+  "rss_mb": 479.6,
+  "private_mb": 427.6,
+  "web_processes": 1,
+  "web_private_mb": 21.2,
+  "python_private_mb": 406.5
+ },
+ "affinity": {
+  "python.exe": true,
+  "QtWebEngineProcess.exe": true
+ },
+ "network_after_start": [],
+ "injected_adapter": "1.1",
+ "navigation_ms": {
+  "inbox": 31,
+  "review": 30,
+  "compare": 32,
+  "closing": 29
+ },
+ "host_viewport": "1500 x 920 x 1",
+ "memory_end": {
+  "rss_mb": 503.7,
+  "private_mb": 470.3,
+  "web_processes": 1,
+  "web_private_mb": 31.8,
+  "python_private_mb": 438.5
+ },
+ "network_end": [],
+ "comparison": {
+  "inbox": {
+   "host_size": [
+    1500,
+    920
+   ],
+   "reference_size": [
+    1500,
+    920
+   ],
+   "pixels_differing_pct": 0.044,
+   "mean_abs_diff": 0.031,
+   "blurred_differing_pct": 0.001,
+   "layout": {
+    "host_elements": 134,
+    "reference_elements": 134,
+    "same_structure": true,
+    "max_position_delta_px": 0,
+    "elements_moved_over_1px": 0,
+    "text_mismatches": 0,
+    "reference_viewports": [
+     [
+      1476,
+      828
+     ],
+     [
+      1500,
+      920
+     ]
+    ]
+   }
+  },
+  "review": {
+   "host_size": [
+    1500,
+    920
+   ],
+   "reference_size": [
+    1500,
+    920
+   ],
+   "pixels_differing_pct": 0.056,
+   "mean_abs_diff": 0.061,
+   "blurred_differing_pct": 0.001,
+   "layout": {
+    "host_elements": 47,
+    "reference_elements": 47,
+    "same_structure": true,
+    "max_position_delta_px": 0,
+    "elements_moved_over_1px": 0,
+    "text_mismatches": 0,
+    "reference_viewports": [
+     [
+      1476,
+      828
+     ],
+     [
+      1500,
+      920
+     ]
+    ]
+   }
+  },
+  "compare": {
+   "host_size": [
+    1500,
+    920
+   ],
+   "reference_size": [
+    1500,
+    920
+   ],
+   "pixels_differing_pct": 0.055,
+   "mean_abs_diff": 0.046,
+   "blurred_differing_pct": 0.001,
+   "layout": {
+    "host_elements": 64,
+    "reference_elements": 64,
+    "same_structure": true,
+    "max_position_delta_px": 0,
+    "elements_moved_over_1px": 0,
+    "text_mismatches": 0,
+    "reference_viewports": [
+     [
+      1476,
+      828
+     ],
+     [
+      1500,
+      920
+     ]
+    ]
+   }
+  },
+  "closing": {
+   "host_size": [
+    1500,
+    920
+   ],
+   "reference_size": [
+    1500,
+    920
+   ],
+   "pixels_differing_pct": 0.039,
+   "mean_abs_diff": 0.029,
+   "blurred_differing_pct": 0.001,
+   "layout": {
+    "host_elements": 61,
+    "reference_elements": 61,
+    "same_structure": true,
+    "max_position_delta_px": 0,
+    "elements_moved_over_1px": 0,
+    "text_mismatches": 0,
+    "reference_viewports": [
+     [
+      1476,
+      828
+     ],
+     [
+      1500,
+      920
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -41,6 +41,8 @@ STATES: dict[str, list[tuple[str, str, str | None]]] = {
     "dashboard": [("button[data-route='dashboard']", "dashboard", None)],
     "settings": [("button[data-route='settings']", "settings", None)],
 }
+for _r in ("inbox", "review", "compare", "closing"):
+    STATES[_r] = [(f"button[data-route='{_r}']", _r, None)]
 for _t in ("payroll", "leave", "contracts", "inspect", "attendance", "documents"):
     STATES[f"tools/{_t}"] = [
         ("button[data-route='tools']", "tools", None),
@@ -169,7 +171,7 @@ class Page:
         return bool(self.js(f"(()=>{{const b=document.querySelector({json.dumps(selector)});"
                             f"if(!b)return false;b.click();return true}})()"))  # fmt: skip
 
-    def go(self, state: str) -> float:
+    def go(self, state: str, api: Any = None) -> float:
         ms = 0.0
         for selector, route, tool in STATES[state]:
             t0 = time.perf_counter()
@@ -177,6 +179,12 @@ class Page:
                 raise RuntimeError(f"no button {selector}")
             self.wait_ready(route, tool)
             ms = (time.perf_counter() - t0) * 1000
+        if api is not None and state == "compare":  # opening a comparison loads its files: show it loaded
+            H.pump_until(lambda: api.flow._job("compare") is None, 60)
+            self.click("button[data-route='compare']")
+            self.wait_ready("compare", None)
+        if api is not None and state == "closing" and self.js("!(model.results&&model.results.rows)"):
+            self.action("checkClosing")  # the checklist, through Astra's own button
         pump(0.6)  # fonts, layout and the last paint
         return ms
 
@@ -289,7 +297,10 @@ def main() -> None:
     ap.add_argument("--lang", default="en")
     ap.add_argument("--scale", type=float, default=1.0)
     ap.add_argument("--size", default="1500x920")
-    ap.add_argument("--states", default="dashboard,tools/payroll,tools/leave,tools/contracts,settings")
+    ap.add_argument(
+        "--states",
+        default="dashboard,inbox,review,compare,closing,tools/payroll,tools/leave,tools/contracts,settings",
+    )
     ap.add_argument("--measure", action="store_true")
     ap.add_argument("--actions", action="store_true")
     ap.add_argument("--security", action="store_true")
@@ -380,7 +391,7 @@ def main() -> None:
     # 1. the states, captured live
     shots: dict[str, Any] = {}
     for state in states:
-        ms = pg.go(state)
+        ms = pg.go(state, api)
         name = state.replace("/", "_")
         pix = view.grab()
         pix.save(str(out / f"host_{name}.png"))
@@ -445,6 +456,33 @@ def main() -> None:
                               for e in events[n0:] if e["type"] == "job"]  # fmt: skip
         pg.go("tools/payroll")
         acts["payroll_run"] = pg.action("runTool")
+        # inbox filter, through Astra's own Apply button
+        from hrflow.ui.inbox_page import OPEN_STATES
+
+        pg.go("inbox")
+        pg.js("document.querySelector('[data-field=\"inbox.critical\"]').value='true'")
+        pg.click("button[data-filter]")
+        pump(0.05)
+        pg.wait_ready()
+        shown = pg.js("(model.results&&model.results.rows||[]).length")
+        acts["inbox_critical_filter"] = {"rows": shown,
+                                         "store": api.store.inbox(OPEN_STATES, critical_only=True)[1]}  # fmt: skip
+        pg.js("document.querySelector('[data-field=\"inbox.critical\"]').value='false'")
+        pg.click("button[data-filter]")
+        pump(0.05)
+        pg.wait_ready()
+        # a review decision through the decision box: the answer, then Save; the seal needs the stored record
+        pg.go("review")
+        case_id = pg.js("model.review&&model.review.id")
+        before = api.store.case(case_id).version if case_id else None
+        pg.js("document.querySelector('[data-field=\"decision.answer\"]').value='ask'")
+        acts["review_save"] = pg.action("saveDecision")
+        after = api.store.case(case_id) if case_id else None
+        acts["review_recorded"] = {"case": case_id, "version_before": before,
+                                   "version_after": after.version if after else None,
+                                   "state": str(after.state) if after else None,
+                                   "committed_shown": pg.js("!!(model.review&&model.review.committed)"),
+                                   "seal_drawn": pg.js("!!document.querySelector('.motion-seal')")}  # fmt: skip
         REPORT["actions"] = acts
 
     # 4. security of the running host

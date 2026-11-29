@@ -513,3 +513,114 @@ UI_SELVEDGE.update(
         "webhost.saved": ("Saved {file}", "حُفظ {file}"),
     }
 )
+
+# Astra's operational screens on the web host (inbox, employee review, compare files, monthly closing)
+UI_SELVEDGE.update(
+    {
+        "webhost.answer": ("Answer", "الإجابة"),
+        "webhost.answer_section": ("Your answer", "إجابتك"),
+        "webhost.answer_gone": (
+            "That answer is no longer available for this case. Read it again.",
+            "لم تعد هذه الإجابة متاحة لهذه الحالة. اعرضها من جديد.",
+        ),
+        "webhost.as_of": ("Data as of", "البيانات بتاريخ"),
+        "webhost.bad_field": ("A value in the request is not valid.", "قيمة في الطلب غير صالحة."),
+        "webhost.bad_period": (
+            "Enter the month as year-month, for example 2026-10.",
+            "أدخل الشهر بصيغة السنة-الشهر، مثل 2026-10.",
+        ),
+        "webhost.check": ("Check", "الفحص"),
+        "webhost.choose_answer": ("Choose an answer…", "اختر إجابة…"),
+        "webhost.choose_source_file": ("Choose file for {source}…", "اختر ملف {source}…"),
+        "webhost.close_confirm": (
+            "Prepare the closing package of {operation}? HRFlow writes the package into {folder}, verifies it and records it. The input files are not changed.",
+            "هل تريد إعداد حزمة إقفال {operation}؟ يكتب HRFlow الحزمة في {folder} ويتحقق منها ويسجلها. لا تتغير ملفات الإدخال.",
+        ),
+        "webhost.closing_not_checked": (
+            "{operation}: run the closing checks to see what is left.",
+            "{operation}: شغّل فحوصات الإقفال لمعرفة ما تبقى.",
+        ),
+        "webhost.closing_state": ("Closing state", "حالة الإقفال"),
+        "webhost.columns_blocked": (
+            "{source}: the column check found a problem to fix in HRFlow's Compare files screen.",
+            "{source}: وجد فحص الأعمدة مشكلة يجب إصلاحها في شاشة مقارنة الملفات في HRFlow.",
+        ),
+        "webhost.columns_confirmed": ("{source}: columns confirmed.", "{source}: تم تأكيد الأعمدة."),
+        "webhost.columns_to_confirm": (
+            "{source}: check the suggested columns, then confirm them.",
+            "{source}: راجع الأعمدة المقترحة ثم أكّدها.",
+        ),
+        "webhost.comparison_name": ("Name (optional)", "الاسم (اختياري)"),
+        "webhost.confirm_columns": ("Confirm columns of {source}", "تأكيد أعمدة {source}"),
+        "webhost.confirm_first": ("Confirm the columns of every source first.", "أكّد أعمدة كل مصدر أولًا."),
+        "webhost.count": ("Count", "العدد"),
+        "webhost.critical_note": (
+            "This case blocks closing the month until it is decided.",
+            "تمنع هذه الحالة إقفال الشهر حتى يُتخذ فيها قرار.",
+        ),
+        "webhost.critical_open": ("Critical open", "حرجة مفتوحة"),
+        "webhost.detail": ("Detail", "التفاصيل"),
+        "webhost.finding": ("Finding", "النتيجة"),
+        "webhost.loading_files": ("Loading the source files…", "جارٍ تحميل ملفات المصادر…"),
+        "webhost.match_results": ("Matching results", "نتائج المطابقة"),
+        "webhost.matched_line": ("Matched {when}: {n} findings.", "تمت المطابقة {when}: {n} نتيجة."),
+        "webhost.measure": ("Measure", "المقياس"),
+        "webhost.need_two_sources": (
+            "Choose at least two source files ({n} chosen).",
+            "اختر ملفي مصدر على الأقل (تم اختيار {n}).",
+        ),
+        "webhost.new_comparison_note": (
+            "Starts a new comparison for the month; the existing ones are kept.",
+            "يبدأ مقارنة جديدة للشهر؛ وتبقى المقارنات الحالية كما هي.",
+        ),
+        "webhost.no_case": ("No case is open in the review.", "لا توجد حالة مفتوحة في المراجعة."),
+        "webhost.no_file": ("No file yet", "لا يوجد ملف بعد"),
+        "webhost.no_monthly": ("No monthly closing yet", "لا يوجد إقفال شهري بعد"),
+        "webhost.no_monthly_note": (
+            "Monthly closings (payroll or attendance) are started in HRFlow's Monthly closing screen; they appear here once they exist.",
+            "يبدأ الإقفال الشهري (الرواتب أو الحضور) من شاشة الإقفال الشهري في HRFlow، ويظهر هنا بعد إنشائه.",
+        ),
+        "webhost.no_reconciliation": (
+            "No comparison yet. Create one to choose the source files.",
+            "لا توجد مقارنة بعد. أنشئ مقارنة لاختيار ملفات المصادر.",
+        ),
+        "webhost.not_checked": ("Not checked yet", "لم يُفحص بعد"),
+        "webhost.nothing_to_record": (
+            "There are no open non-critical cases to record.",
+            "لا توجد حالات غير حرجة مفتوحة لتسجيلها.",
+        ),
+        "webhost.priority": ("Priority", "الأولوية"),
+        "webhost.proposed_waiting": ("Corrections waiting", "تصحيحات بانتظار القرار"),
+        "webhost.ready_to_match": ("Ready to match.", "جاهزة للمطابقة."),
+        "webhost.reason_label": (
+            "Reason (required for corrections, deferrals and critical cases)",
+            "السبب (مطلوب للتصحيحات والتأجيل والحالات الحرجة)",
+        ),
+        "webhost.result": ("Result", "النتيجة"),
+        "webhost.review_done": (
+            "No case is waiting in {operation}.",
+            "لا توجد حالة بانتظار المراجعة في {operation}.",
+        ),
+        "webhost.review_recon_only": (
+            "This screen reviews comparison cases; open payroll and attendance cases in Monthly closing.",
+            "تراجع هذه الشاشة حالات المقارنة؛ افتح حالات الرواتب والحضور من الإقفال الشهري.",
+        ),
+        "webhost.review_title": ("Employee review", "مراجعة الموظف"),
+        "webhost.row_word": ("Row", "الصف"),
+        "webhost.rows": ("Rows", "الصفوف"),
+        "webhost.save_decision": ("Save decision", "حفظ القرار"),
+        "webhost.sheet": ("Sheet", "الورقة"),
+        "webhost.slot": ("Slot", "الخانة"),
+        "webhost.sources_loading": (
+            "The source files are loading; try again in a moment.",
+            "يجري تحميل ملفات المصادر؛ أعد المحاولة بعد لحظة.",
+        ),
+        "webhost.unknown_case": ("Unknown case.", "حالة غير معروفة."),
+        "webhost.value": ("Value", "القيمة"),
+        "webhost.job.loadSources": ("Loading the files", "تحميل الملفات"),
+        "webhost.job.selectFiles": ("Reading the file", "قراءة الملف"),
+        "webhost.job.runComparison": ("Matching the sources", "مطابقة المصادر"),
+        "webhost.job.checkClosing": ("Checking the closing gates", "فحص شروط الإقفال"),
+        "webhost.job.closePeriod": ("Writing and verifying the package", "كتابة الحزمة والتحقق منها"),
+    }
+)

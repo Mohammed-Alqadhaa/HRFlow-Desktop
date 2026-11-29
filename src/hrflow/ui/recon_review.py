@@ -29,6 +29,7 @@ from hrflow.i18n import finding_message, tr
 from hrflow.operations import cases as C
 from hrflow.operations.model import Action, Case, CaseState, Correction, allowed
 from hrflow.operations.store import StaleVersionError
+from hrflow.reconcile.answers import EQUIVALENCE_CODES, MISMATCH_CODES
 from hrflow.reconcile.package import action_label, case_values, conclusion_label, field_label, values_text
 from hrflow.reconcile.schema import norm_text
 from hrflow.reconcile.service import field_kind, source_column
@@ -40,16 +41,6 @@ from hrflow.ui.ops_resolve import STATE_TONE, CaseModel, FitsItsContent, Resolut
 from hrflow.ui.recon_common import VALUE_TONES, ReconController
 from hrflow.ui.widgets import OptDate, compact_combo
 from hrflow.validation.values import parse_decimal
-
-MISMATCH_CODES = {
-    "RECON_STATUS_CONFLICT",
-    "RECON_STATUS_TIMING",
-    "RECON_AMOUNT_MISMATCH",
-    "RECON_AMOUNT_RULE_MISMATCH",
-    "RECON_DATE_MISMATCH",
-    "RECON_TEXT_MISMATCH",
-}
-EQUIVALENCE_CODES = {"RECON_TEXT_MISMATCH", "RECON_STATUS_CONFLICT"}
 
 
 def value_chip(text: str, tone: str | None) -> QLabel:

@@ -24,10 +24,11 @@ from pathlib import Path
 from typing import Any
 
 from hrflow.app.tasks import TASKS, TaskInputs, run_task, suggest_mapping
-from hrflow.core.errors import ConfigError
+from hrflow.core.errors import HRFlowError
 from hrflow.core.models import ROW_COL, Dataset, Severity, TaskResult
 from hrflow.i18n import finding_message, tr
 from hrflow.webhost import contract as K
+from hrflow.webhost import workflow as W
 from hrflow.webhost.contract import ContractError, value
 
 Picker = Callable[[str, bool], list[str]]  # (slot label, multiple) -> chosen paths ([] = cancelled)
@@ -122,6 +123,7 @@ class HostApi:
         self._ids = itertools.count(1)
         self._closed = False
         self._lock = threading.Lock()
+        self.flow = W.Workflows(self)
 
     # ---------------------------------------------------------------------------------------- entry points
     def _sync_language(self) -> None:
@@ -144,6 +146,9 @@ class HostApi:
             rev = f"dashboard:{self._store_revision()}"
         elif route == "settings":
             data, rev = {"preferences": self.preferences()}, "settings:0"
+        elif route in W.ROUTES:
+            data, view = self.flow.read(route, req)
+            rev = self.flow.revision(route)
         else:
             raise ContractError("not_implemented", tr("webhost.not_wired"))
         out: dict[str, Any] = {"version": K.CONTRACT_VERSION, "contract": K.CONTRACT_REVISION, "revision": rev,
@@ -157,6 +162,8 @@ class HostApi:
             out.update(present.dashboard_model(data, out["preferences"]))
         elif route == "settings":
             out.update(present.settings_model())
+        elif route in W.ROUTES:
+            out.update(view)
         out["preferences"] = {**out["preferences"]}
         return out
 
@@ -169,8 +176,10 @@ class HostApi:
         if op == "savePreferences":
             return self._save_preferences(f)
         if op == "cancelJob":
-            job = f.get("job") or (f"tools:{req['tool']}" if req.get("tool") else None)
+            job = f.get("job") or (f"tools:{req['tool']}" if req.get("tool") else req["route"])
             return self._cancel(K.ident(job, "job"))
+        if req["route"] in W.ROUTES:
+            return self.flow.act(req)
         if req["route"] != "tools" or not req.get("tool"):
             raise ContractError("not_implemented", tr("webhost.not_wired"))
         desk = self.desks[req["tool"]]
@@ -576,9 +585,14 @@ class HostApi:
     # ---------------------------------------------------------------------------------------- jobs
     def _start(self, desk: Desk, op: str, fn: Callable[[Any], Any], done: Callable[[Any], None],
                bump: bool = True) -> dict[str, Any]:  # fmt: skip
+        return self._start_scoped(f"tools:{desk.tool}", op, fn, done)
+
+    def _start_scoped(
+        self, scope: str, op: str, fn: Callable[[Any], Any], done: Callable[[Any], None]
+    ) -> dict[str, Any]:
+        """Run ``fn(progress)`` on a worker; one job per scope (a desk, or an operational screen)."""
         from hrflow.ui.workers import Worker, start
 
-        scope = f"tools:{desk.tool}"
         with self._lock:
             if any(j.scope == scope and j.state in ("queued", "running") for j in self.jobs.values()):
                 raise ContractError("job_active", tr("webhost.job_active"), retryable=True)
@@ -604,10 +618,12 @@ class HostApi:
             if self._closed:
                 return
             job.state = "failed"
-            msg = exc.user_message() if isinstance(exc, ConfigError) else tr("webhost.engine_failed")
+            known = isinstance(exc, HRFlowError)  # the engine's own, user-facing messages
             job.error = {
-                "code": "engine_error" if isinstance(exc, ConfigError) else "io_error",
-                "message": msg,
+                "code": "engine_error" if known else "io_error",
+                "message": exc.user_message()
+                if isinstance(exc, HRFlowError)
+                else tr("webhost.engine_failed"),
             }
             self._event(job)
 
@@ -627,7 +643,7 @@ class HostApi:
         return {"accepted": True, "job": job.to_json()}
 
     def _cancel(self, job_id: str) -> dict[str, Any]:
-        if job_id.startswith("tools:"):  # Astra's cancel action names the desk, not the job
+        if job_id.startswith("tools:") or job_id in ("compare", "closing", "review"):  # a scope, not a job
             job_id = next((j.id for j in self.jobs.values() if j.scope == job_id and j.state in
                            ("queued", "running")), "job-0")  # fmt: skip
         job = self.jobs.get(job_id)
