@@ -242,6 +242,23 @@ def test_preferences_round_trip_and_are_validated(tmp_path: Path) -> None:
     assert json.loads((tmp_path / "settings.json").read_text(encoding="utf-8"))["finish"] == "copper"
     assert h.call("act", {**req, "fields": {"theme": "neon"}})["error"]["code"] == "invalid_field"
     assert h.call("act", {**req, "fields": {"default_output_dir": "C:/"}})["error"]["code"] == "invalid_field"
+    # Astra's settings panel: the backend supplies the save action; app.js sends its fields flat, as text,
+    # with the input index it adds to every action
+    panel = h.ok("read", {"version": 1, "route": "settings"})
+    assert [a["operation"] for a in panel["actions"]] == ["savePreferences"]
+    flat = {"theme": "copper", "appearance": "light", "locale": "en", "largeText": "true", "motion": "off",
+            "stars": "static", "slot": 0}  # fmt: skip
+    after = h.ok("act", {**req, "fields": flat})["preferences"]
+    assert (after["appearance"], after["largeText"], after["textScale"], after["motion"]) == (
+        "light",
+        True,
+        115,
+        "off",
+    )
+    assert (
+        h.ok("act", {**req, "fields": {"largeText": "false", "slot": 0}})["preferences"]["textScale"] == 100
+    )
+    assert h.call("act", {**req, "fields": {"largeText": "maybe"}})["error"]["code"] == "invalid_field"
 
 
 def test_values_are_exact_and_never_turn_unreadable_into_zero() -> None:
@@ -293,7 +310,15 @@ def test_astra_desk_model_and_flat_actions(tid: str, qtbot: Any, tmp_path: Path,
     model = h.read(tid)
     assert [i["name"] for i in model["inputs"]][: len(slots)] and all(
         model["inputs"][[s.id for s in spec.slots].index(sid)]["name"] for sid in slots)  # fmt: skip
-    fields = {f"opt.{k}": str(v) for k, v in options.items()}
+    # what app.js sends: every rendered [data-field] value as text (a <select> falls back to its first
+    # option), then the values a user would type for this check
+    rendered = [f for sec in model["sections"] for f in sec.get("fields", [])] + model["inputs"][0]["fields"]
+    fields = {}
+    for f in rendered:
+        ids = [o["id"] for o in f.get("options") or []]
+        text = "" if f.get("value") is None else str(f["value"])
+        fields[f["id"]] = text if not ids or text in ids else ids[0]
+    fields.update({f"opt.{k}": str(v) for k, v in options.items()})
     if tid == "payroll" and model["data"].get("mappingReview", {}).get("needsConfirmation"):
         fields["confirmMapping"] = model["data"]["mappingReview"]["fingerprint"]
     r = h.act(tid, "runTool", {**fields, "slot": 0})
@@ -327,3 +352,64 @@ def tr_(key: str, **kw: Any) -> str:
     from hrflow.i18n import tr
 
     return tr(key, **kw)
+
+
+def test_working_days_are_shown_as_names_and_read_back() -> None:
+    from hrflow.i18n import set_language
+    from hrflow.webhost.api import days_text, parse_days
+
+    set_language("en")
+    assert days_text([6, 0, 1, 2, 3]) == "Sunday, Monday, Tuesday, Wednesday, Thursday"
+    assert parse_days(days_text([6, 0, 1, 2, 3]), "opt.working_days") == [6, 0, 1, 2, 3]
+    set_language("ar")
+    try:
+        assert parse_days(days_text([4, 5]), "opt.working_days") == [4, 5]
+        assert parse_days("الأحد، الاثنين", "opt.working_days") == [6, 0]  # Arabic comma
+    finally:
+        set_language("en")
+    assert parse_days("sun, Mon, 2", "opt.working_days") == [6, 0, 2]
+    for bad in ("[6, 0]", "", "funday"):
+        with pytest.raises(K.ContractError):
+            parse_days(bad, "opt.working_days")
+
+
+def test_host_serves_only_frontend_files(tmp_path: Path) -> None:
+    """The private scheme resolves only files inside the frontend folder, of the allowed types."""
+    from hrflow.webhost import host
+
+    site = tmp_path / "site"
+    site.mkdir()
+    for name in ("index.html", "app.js", "selvedge.css", "notes.md"):
+        (site / name).write_text("x", encoding="utf-8")
+    (tmp_path / "secret.json").write_text("{}", encoding="utf-8")
+    assert host.resolve(site, "/") == (site / "index.html").resolve()
+    assert host.resolve(site, "/app.js") == (site / "app.js").resolve()
+    assert host._MIME[".js"] == b"text/javascript"  # never the registry's guess
+    for bad in ("/notes.md", "/../secret.json", r"/..\secret.json", "/missing.js", "/%2e%2e/secret.json"):
+        assert host.resolve(site, bad) is None, bad
+
+
+def test_the_page_cannot_delete_the_bridge(qtbot: Any, tmp_path: Path) -> None:
+    """QWebChannel exposes QObject.deleteLater to the page; the bridge object ignores it."""
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    from hrflow.webhost.channel import make_channel_object
+
+    h = Harness(tmp_path)
+    obj = make_channel_object(h.api)
+    obj.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    QCoreApplication.processEvents()
+    assert json.loads(obj.read(json.dumps({"version": 1, "route": "settings"})))["ok"]
+
+
+def test_the_bridge_keeps_its_event_signal(qtbot: Any, tmp_path: Path) -> None:
+    """Job and revision events reach the page through the bridge's ``event`` signal."""
+    from hrflow.webhost.channel import make_channel_object
+
+    h = Harness(tmp_path)
+    obj = make_channel_object(h.api)
+    got: list[str] = []
+    obj.event.connect(got.append)
+    h.api.emit({"type": "revision", "route": "tools", "tool": "inspect", "revision": "1"})
+    assert got and json.loads(got[0])["type"] == "revision"

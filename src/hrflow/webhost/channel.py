@@ -1,6 +1,6 @@
 """The QWebChannel object the frontend talks to: JSON text in, JSON text out, nothing else.
 
-Exactly three members are visible to JavaScript: ``read(text)``, ``act(text)`` (each answering
+Three members are meant for JavaScript: ``read(text)``, ``act(text)`` (each answering
 ``{"ok": true, "value": ...}`` or ``{"ok": false, "error": {code, message, field?, retryable}}``) and the
 ``event`` signal (job and revision events as JSON). There is no generic call, no evaluation, no path and
 no Python object crossing the boundary. ``dispatch`` holds the logic so it is tested without a browser.
@@ -61,4 +61,15 @@ def make_channel_object(api: Any) -> Any:
         def act(self, text: str) -> str:
             return dispatch(api, "act", text)
 
-    return HRFlowChannel()
+    class KeepAlive(qtcore.QObject):  # type: ignore[name-defined]
+        """QWebChannel publishes QObject's public slots, deleteLater among them: measured live, a page script
+        could delete the bridge. This filter drops deferred deletion (Qt still destroys the bridge with
+        its owner). A filter, because ``event`` is the bridge's signal name."""
+
+        def eventFilter(self, _watched: Any, e: Any) -> bool:
+            return bool(e.type() == qtcore.QEvent.Type.DeferredDelete)
+
+    bridge = HRFlowChannel()
+    bridge._keep_alive = KeepAlive(bridge)
+    bridge.installEventFilter(bridge._keep_alive)
+    return bridge

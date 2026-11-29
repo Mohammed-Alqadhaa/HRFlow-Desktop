@@ -155,6 +155,8 @@ class HostApi:
             out.update(present.desk_model(self, tool, start))
         elif route == "dashboard":
             out.update(present.dashboard_model(data, out["preferences"]))
+        elif route == "settings":
+            out.update(present.settings_model())
         out["preferences"] = {**out["preferences"]}
         return out
 
@@ -551,6 +553,15 @@ class HostApi:
         allowed = {"locale": ("language", ("en", "ar")), "appearance": ("theme", ("dark", "light")),
                    "theme": ("finish", tuple(FINISH_NAMES)), "motion": ("motion", tuple(MOTION_MODES)),
                    "stars": ("stars", tuple(STAR_MODES)), "textScale": ("text_scale", (100, 115, 130, 150))}  # fmt: skip
+        f = {k: v for k, v in f.items() if k != "slot"}  # app.js adds its input index to every action
+        if isinstance(f.get("textScale"), str) and f["textScale"].isdigit():
+            f["textScale"] = int(f["textScale"])
+        if "largeText" in f:  # the frontend's two-step text size; HRFlow keeps its finer steps
+            large = {"true": True, "false": False, True: True, False: False}.get(f.pop("largeText"))
+            if large is None:
+                raise ContractError("invalid_field", tr("webhost.bad_preference"), "largeText")
+            if "textScale" not in f:
+                f["textScale"] = (s.text_scale if s.text_scale > 100 else 115) if large else 100
         changes: dict[str, Any] = {}
         for k, v in f.items():
             if k not in allowed:
@@ -755,12 +766,44 @@ def _parse_option(o: Any, text: Any) -> Any:
         except ValueError as exc:
             raise ContractError("invalid_field", tr("webhost.bad_options"), f"opt.{o.id}") from exc
     if o.kind == "decimal":
+        if not t:  # an amount left empty keeps the tool's default, as in the native form
+            return o.default
         if K._dec(t) is None:
             raise ContractError("invalid_field", tr("webhost.bad_options"), f"opt.{o.id}")
         return t
     if o.kind == "days":
-        return [x for x in (p.strip() for p in t.split(",")) if x]
+        return parse_days(t, f"opt.{o.id}")
     return t
+
+
+_WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")  # Python's weekday numbers 0-6
+
+
+def days_text(days: Any) -> str:
+    """Working days as the user reads them ("Sunday, Monday, ...") in the current language."""
+    return ", ".join(tr(f"day.{_WEEKDAYS[int(d)]}") for d in days)
+
+
+def parse_days(text: str, field: str) -> list[int]:
+    """Day names (full or short, English or Arabic) or numbers 0-6 back to weekday numbers."""
+    names: dict[str, int] = {}
+    for i, k in enumerate(_WEEKDAYS):
+        for lang in ("en", "ar"):
+            for key in (f"day.{k}", f"day.{k}.short"):
+                names[tr(key, lang).casefold()] = i
+        names[str(i)] = i
+    out: list[int] = []
+    for part in text.replace("،", ",").split(","):
+        p = part.strip().casefold()
+        if not p:
+            continue
+        if p not in names:
+            raise ContractError("invalid_field", tr("webhost.bad_options"), field)
+        if names[p] not in out:
+            out.append(names[p])
+    if not out:
+        raise ContractError("invalid_field", tr("webhost.bad_options"), field)
+    return out
 
 
 def adapt_fields(desk: Desk, op: str, f: dict[str, Any]) -> dict[str, Any]:

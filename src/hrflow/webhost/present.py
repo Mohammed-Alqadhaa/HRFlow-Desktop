@@ -137,6 +137,10 @@ def desk_model(api: Any, tool: str, start: int) -> dict[str, Any]:
             "label": tr(o.label),
             "value": "" if val is None else str(val),
         }
+        if o.kind == "days" and val:
+            from hrflow.webhost.api import days_text
+
+            fld["value"] = days_text(val)
         if o.choices:
             fld["options"] = [{"id": c[0], "label": tr(c[1])} for c in o.choices]
         elif o.kind == "bool":
@@ -278,6 +282,15 @@ def dashboard_model(data: dict[str, Any], prefs: dict[str, Any]) -> dict[str, An
     if len(targets) == 3:
         out["flowTargets"] = targets
     return out
+
+
+def settings_model() -> dict[str, Any]:
+    """The settings panel renders its own controls from ``preferences``; the backend supplies the save action."""
+    return {
+        "sections": [],
+        "evidence": {},
+        "actions": [{"id": "save", "operation": "savePreferences", "label": tr("settings.save")}],
+    }
 
 
 def file_label(path: str) -> str:

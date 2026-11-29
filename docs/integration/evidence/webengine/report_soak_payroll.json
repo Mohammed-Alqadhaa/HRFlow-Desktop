@@ -1,0 +1,333 @@
+{
+ "run": {
+  "lang": "en",
+  "scale": 1.0,
+  "viewport_css_px": [
+   1500,
+   920
+  ],
+  "states": [
+   "tools/payroll"
+  ],
+  "qt": "6.12.0",
+  "screen": "Odyssey G65B",
+  "screen_dpr": 1.0,
+  "screen_rect": [
+   -2560,
+   0,
+   2560,
+   1440
+  ]
+ },
+ "frontend_sha256": {
+  "index.html": "3b6f0c772e8eb87d704588b55c83de6c37bb2598227c5f7e68141a646b74286e",
+  "selvedge.css": "ff43a877d93b5dde29b5e28e036d43462137f8627d53e691b0a53f3398be032c",
+  "identity.js": "6d5019bb32be1c81c0db48def476c1dae5affe5eca4ffa60e2a9a116a8decc1d",
+  "motion.js": "ac15082c77b817d14f2964b4c16121814e2d847e3d43a5413f011210c7bd69c3",
+  "dashboard.js": "5a61f6a68bc90eb8c7954a5fdc642c4d4c6bb905f2456aa537d4cdbd20494a75",
+  "decision.js": "18867b69219cee90dd1f105da62159ff0ecaa8a905324697ee276a507bccf767",
+  "palette-widgets.js": "13a3edcbf28bab28bedc2e878f57eef507f6f3db01b6ced9694aaebe19ab35c9",
+  "tool-visuals.js": "69b3cab79926d70b3e4040fe2ab7502324aad91c90df57c301e63fb9b25f9d5e",
+  "evidence.js": "d2945ea3a1bb5bbab87a9057cfaa2d9fb51a27aa3c3af7549680240f2d480d9d",
+  "screens.js": "01b7677e5f74e5fe34ddcea37fe285bf3a37e823de107d90112c6c63eebbfefc",
+  "app.js": "33af78941f2e5414395fcec99fa87cc2fc88c41315c2bb294a4c2eba1b6e3a51",
+  "INTEGRATION.md": "f8e29dd9220549992cc2f6b98828952d4e4e7be7b56d19bb6939a21c49f89e75",
+  "VISUAL-BINDINGS.md": "9616a9b58422816137b296b3975e12d50605302e17c6831ba946b7d783064d27"
+ },
+ "startup_ms": {
+  "build_window": 247,
+  "page_loaded": 726,
+  "first_answer_rendered": 763,
+  "viewport": [
+   1500,
+   920
+  ],
+  "process_to_qt_ready_s": 6.1
+ },
+ "memory_after_start": {
+  "rss_mb": 478.2,
+  "private_mb": 433.0,
+  "web_processes": 1,
+  "web_private_mb": 21.0,
+  "python_private_mb": 412.0
+ },
+ "affinity": {
+  "python.exe": true,
+  "QtWebEngineProcess.exe": true
+ },
+ "network_after_start": [],
+ "injected_adapter": "1.1",
+ "navigation_ms": {
+  "tools/payroll": 44
+ },
+ "host_viewport": "1500 x 920 x 1",
+ "performance": {
+  "idle_motion_off": {
+   "cpu_pct_of_one_core": 5.5,
+   "cpu_pct_of_machine": 0.34,
+   "renderer_cpu_pct_of_one_core": 2.9,
+   "cpu_pct_while_counting_frames": 8.1,
+   "fps": 60.2,
+   "frame_ms_p50": 16.7,
+   "frame_ms_p95": 16.7,
+   "frame_ms_max": 16.8,
+   "frames_over_50ms": 0,
+   "memory": {
+    "rss_mb": 499.4,
+    "private_mb": 457.7,
+    "web_processes": 1,
+    "web_private_mb": 28.9,
+    "python_private_mb": 428.9
+   },
+   "page_visibility": "visible",
+   "frames_counted": 363
+  },
+  "save_preferences": {
+   "clicked": true,
+   "ms": 46,
+   "error": ""
+  },
+  "motion_after_save": "full",
+  "motion_full_dashboard": {
+   "cpu_pct_of_one_core": 31.0,
+   "cpu_pct_of_machine": 1.94,
+   "renderer_cpu_pct_of_one_core": 11.3,
+   "cpu_pct_while_counting_frames": 34.6,
+   "fps": 60.1,
+   "frame_ms_p50": 16.7,
+   "frame_ms_p95": 16.8,
+   "frame_ms_max": 16.8,
+   "frames_over_50ms": 0,
+   "memory": {
+    "rss_mb": 504.1,
+    "private_mb": 513.9,
+    "web_processes": 1,
+    "web_private_mb": 31.4,
+    "python_private_mb": 482.5
+   },
+   "page_visibility": "visible",
+   "frames_counted": 483
+  },
+  "motion_full_tools/payroll": {
+   "cpu_pct_of_one_core": 45.8,
+   "cpu_pct_of_machine": 2.86,
+   "renderer_cpu_pct_of_one_core": 23.4,
+   "cpu_pct_while_counting_frames": 47.8,
+   "fps": 60.1,
+   "frame_ms_p50": 16.7,
+   "frame_ms_p95": 16.7,
+   "frame_ms_max": 16.8,
+   "frames_over_50ms": 0,
+   "memory": {
+    "rss_mb": 511.6,
+    "private_mb": 541.2,
+    "web_processes": 1,
+    "web_private_mb": 38.5,
+    "python_private_mb": 502.7
+   },
+   "page_visibility": "visible",
+   "frames_counted": 483
+  },
+  "motion_full_tools/leave": {
+   "cpu_pct_of_one_core": 45.2,
+   "cpu_pct_of_machine": 2.83,
+   "renderer_cpu_pct_of_one_core": 22.8,
+   "cpu_pct_while_counting_frames": 43.1,
+   "fps": 60.0,
+   "frame_ms_p50": 16.7,
+   "frame_ms_p95": 16.7,
+   "frame_ms_max": 16.8,
+   "frames_over_50ms": 0,
+   "memory": {
+    "rss_mb": 515.3,
+    "private_mb": 548.0,
+    "web_processes": 1,
+    "web_private_mb": 40.9,
+    "python_private_mb": 507.1
+   },
+   "page_visibility": "visible",
+   "frames_counted": 483
+  },
+  "motion_full_dashboard_e_cores": {
+   "cpu_pct_of_one_core": 84.1,
+   "cpu_pct_of_machine": 5.26,
+   "renderer_cpu_pct_of_one_core": 34.3,
+   "cpu_pct_while_counting_frames": 82.6,
+   "fps": 60.0,
+   "frame_ms_p50": 16.7,
+   "frame_ms_p95": 16.8,
+   "frame_ms_max": 49.9,
+   "frames_over_50ms": 0,
+   "memory": {
+    "rss_mb": 514.8,
+    "private_mb": 547.8,
+    "web_processes": 1,
+    "web_private_mb": 40.8,
+    "python_private_mb": 507.1
+   },
+   "page_visibility": "visible",
+   "frames_counted": 482
+  },
+  "memory_after_motion": {
+   "rss_mb": 514.8,
+   "private_mb": 547.8,
+   "web_processes": 1,
+   "web_private_mb": 40.8,
+   "python_private_mb": 507.1
+  },
+  "soak_motion_full": {
+   "state": "tools/payroll",
+   "series": [
+    {
+     "t_s": 15,
+     "rss_mb": 519.5,
+     "private_mb": 552.2,
+     "web_processes": 1,
+     "web_private_mb": 44.6,
+     "python_private_mb": 507.6,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 30,
+     "rss_mb": 519.8,
+     "private_mb": 552.4,
+     "web_processes": 1,
+     "web_private_mb": 44.8,
+     "python_private_mb": 507.6,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 45,
+     "rss_mb": 520.1,
+     "private_mb": 552.8,
+     "web_processes": 1,
+     "web_private_mb": 45.2,
+     "python_private_mb": 507.6,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 60,
+     "rss_mb": 520.5,
+     "private_mb": 553.1,
+     "web_processes": 1,
+     "web_private_mb": 45.4,
+     "python_private_mb": 507.7,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 75,
+     "rss_mb": 504.1,
+     "private_mb": 553.5,
+     "web_processes": 1,
+     "web_private_mb": 45.8,
+     "python_private_mb": 507.7,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 90,
+     "rss_mb": 504.2,
+     "private_mb": 553.6,
+     "web_processes": 1,
+     "web_private_mb": 45.9,
+     "python_private_mb": 507.7,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 105,
+     "rss_mb": 504.7,
+     "private_mb": 554.1,
+     "web_processes": 1,
+     "web_private_mb": 46.4,
+     "python_private_mb": 507.7,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 120,
+     "rss_mb": 505.2,
+     "private_mb": 554.6,
+     "web_processes": 1,
+     "web_private_mb": 46.9,
+     "python_private_mb": 507.7,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 135,
+     "rss_mb": 505.7,
+     "private_mb": 555.1,
+     "web_processes": 1,
+     "web_private_mb": 47.4,
+     "python_private_mb": 507.7,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 150,
+     "rss_mb": 506.2,
+     "private_mb": 555.6,
+     "web_processes": 1,
+     "web_private_mb": 47.9,
+     "python_private_mb": 507.7,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 165,
+     "rss_mb": 506.6,
+     "private_mb": 556.1,
+     "web_processes": 1,
+     "web_private_mb": 48.4,
+     "python_private_mb": 507.7,
+     "js_heap_mb": 10.0
+    },
+    {
+     "t_s": 180,
+     "rss_mb": 508.3,
+     "private_mb": 557.7,
+     "web_processes": 1,
+     "web_private_mb": 50.0,
+     "python_private_mb": 507.7,
+     "js_heap_mb": 10.0
+    }
+   ]
+  }
+ },
+ "memory_end": {
+  "rss_mb": 508.3,
+  "private_mb": 557.7,
+  "web_processes": 1,
+  "web_private_mb": 50.0,
+  "python_private_mb": 507.7
+ },
+ "network_end": [],
+ "comparison": {
+  "tools/payroll": {
+   "host_size": [
+    1500,
+    920
+   ],
+   "reference_size": [
+    1500,
+    920
+   ],
+   "pixels_differing_pct": 0.052,
+   "mean_abs_diff": 0.037,
+   "blurred_differing_pct": 0.001,
+   "layout": {
+    "host_elements": 318,
+    "reference_elements": 318,
+    "same_structure": true,
+    "max_position_delta_px": 0,
+    "elements_moved_over_1px": 0,
+    "text_mismatches": 0,
+    "reference_viewports": [
+     [
+      1476,
+      828
+     ],
+     [
+      1500,
+      920
+     ]
+    ]
+   }
+  }
+ }
+}

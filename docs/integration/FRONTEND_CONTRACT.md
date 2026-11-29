@@ -6,8 +6,10 @@ Frontend reviewed: `HRFlow-Selvedge-Frontend-Components.zip` (supersedes the che
 
 Backend code: `src/hrflow/webhost/` — `contract.py` (schemas, validation, value encoding), `api.py` (host
 API on the engine), `present.py` (engine results → your view model), `channel.py` (QWebChannel object),
-`bootstrap.js` (injected adapter), `host.py` (Qt WebEngine window). Tests: `tests/webhost/` (28, real engine,
-synthetic files). Reference harness: `qa/integration/reference_harness.py`.
+`bootstrap.js` (injected adapter), `host.py` (Qt WebEngine window), `__main__.py` (`python -m hrflow.webhost
+FRONTEND_DIR`, HRFlow's own file dialogs). Tests: `tests/webhost/` (32, real engine, synthetic files).
+Reference harness: `qa/integration/reference_harness.py`; live host check against the reference browser:
+`qa/integration/webengine_check.py`, results in `WEBENGINE_HOST_CHECK.md`.
 
 HRFlow's existing `operations/bridge.py` (closing column mapping) is unrelated to this frontend bridge.
 
@@ -33,11 +35,17 @@ Corrections and additions (all already implemented on the backend):
   page's own CSP enforced. Every other URL is blocked by a request interceptor (no network, no remote fonts,
   no `file://`). Navigation is locked to the app; pop-ups, plugins, local storage and WebGL are off; the
   profile is off-the-record.
-- One QWebChannel object, `hrflow`, with exactly `read(text)`, `act(text)` (JSON in, JSON out) and the
-  `event` signal. No evaluation, no generic call, no path or Python object crosses. Requests over 256 KB
-  are refused before parsing; every field is validated (`contract.py`) before anything runs.
+- One QWebChannel object, `hrflow`, with `read(text)`, `act(text)` (JSON in, JSON out) and the `event`
+  signal; QWebChannel also lists QObject's own `objectNameChanged`, `destroyed` and `deleteLater`, and the
+  bridge ignores `deleteLater` (checked live). No evaluation, no generic call, no path or Python object
+  crosses. Requests over 256 KB are refused before parsing; every field is validated (`contract.py`) before
+  anything runs.
 - `bootstrap.js` (with Qt's `qwebchannel.js`) is injected by the host into the main world, so `index.html`
-  needs no extra script tag.
+  needs no extra script tag. Verified live: the adapter attaches under your CSP, which still blocks `eval`
+  and inline handlers.
+- The host also runs a renderer garbage collection every 5 s in its own script world (Qt WebEngine 6.12
+  does not collect animation garbage on its own; see `WEBENGINE_HOST_CHECK.md` §4). Nothing in your files
+  needs to change for it.
 
 ## 3. read
 
@@ -93,17 +101,23 @@ gets no `visual` (status findings, a leave record with no attendance inside it).
 
 ### settings
 
-`preferences: {locale, appearance, theme, largeText, textScale, motion, stars}`; `savePreferences` fields:
-`locale` en|ar, `appearance` dark|light, `theme` one of the six finishes, `motion` full|reduced|off,
-`stars` soft|static|off, `textScale` 100|115|130|150. Unknown keys or values are refused. Saved to the
-user's existing `settings.json` (same file the installed app uses).
+`preferences: {locale, appearance, theme, largeText, textScale, motion, stars}` and
+`actions: [{id: "save", operation: "savePreferences", label}]` (your panel renders its own controls; the
+backend supplies the save action). `savePreferences` fields: `locale` en|ar, `appearance` dark|light, `theme`
+one of the six finishes, `motion` full|reduced|off, `stars` soft|static|off, `largeText` "true"|"false"
+(larger = HRFlow's 115 % step, or the user's existing larger step), `textScale` 100|115|130|150 (number or
+text). The `slot` index app.js adds to every action is ignored here. Unknown keys or values are refused.
+Saved to the user's existing `settings.json` (same file the installed app uses).
 
 ## 4. act
 
 Request: `{version: 1, route, tool?, revision, id, operation, fields}`. The fields your app.js sends are
 accepted as they are: `slot` (index), `map.<role>`, `opt.<option>` (parsed by the option's type: bool
 "true"/"false", int with its range, ISO date, decimal, list), `export.format`, `export.language`,
-`recordId`, `sourceId`. A stale `revision` is refused (`stale_revision`, retryable: read and retry).
+`recordId`, `sourceId`. Every option field can be sent back exactly as the backend rendered it: an empty
+amount keeps the tool's default (as in the native form), and working days are shown and read as day names
+("Sunday, Monday, …", English or Arabic, either comma). A stale `revision` is refused (`stale_revision`,
+retryable: read and retry).
 
 Answers: `{accepted: true, revision?, job?, files?, export?, evidence?}` or `{accepted: false, cancelled: true}`
 (the user closed the picker or save dialog: nothing written).
@@ -157,14 +171,24 @@ Frontend requirements (please implement; the backend side is ready or noted):
 4. **Action emphasis.** All actions render as filled buttons; the backend can send `emphasis: "primary"`
    on the one main action if the design wants a single filled button.
 5. **Payroll column check.** `data.mappingReview` (fingerprint, needsConfirmation, issues) must be shown and
-   confirmed (`confirmMapping` = fingerprint) before payroll runs; the engine refuses otherwise.
+   confirmed (`confirmMapping` = fingerprint) before payroll runs when `needsConfirmation` is true; the
+   engine refuses otherwise. (The synthetic files in the live check needed no confirmation.)
+6. **Optional, performance.** In Qt WebEngine 6.12 the star particles (a new element animated with
+   `element.animate()` for every star) produce the most renderer garbage; the host's collector keeps it in
+   check, but reusing a fixed set of star elements with CSS animations would remove the load (a trivial CSS
+   animation page measured flat). Your choice: nothing breaks without it.
 
 ## 9. Limitations found
 
-- **Qt WebEngine is not installed** in this development environment (it is in the separate PySide6-Addons
-  package; PyPI is not reachable from here, and installing needs the owner's approval). The host code is
-  written; live QWebChannel communication, packaged-host rendering, scaling, CPU and memory have **not**
-  been measured yet. The reference-browser half (your files, real backend answers, Chromium) is verified.
+- **Live host verified** (2026-11-29, Qt WebEngine 6.12 in a separate test environment): your unchanged
+  files on the real backend match the reference browser element for element (0 px layout difference on
+  every checked screen, English and Arabic, 100/125/150 %), at 60 fps. Details and figures:
+  `WEBENGINE_HOST_CHECK.md`.
+- Qt WebEngine 6.12 memory: without the host's periodic collection the renderer grows tens of MB per minute
+  with motion on (Edge does not); with it, a small residual remains over 3-5 minute soaks. A longer soak and
+  other PCs are still to be checked.
+- Idle CPU with motion off is higher than the native build (about 7.5 % of one core against 1-3 %).
 - Arabic digits: the backend's display strings use Western digits (HRFlow's existing convention, matching
   the source sheets); your `N()` formats with Arabic-Indic digits in Arabic. One convention should be chosen.
-- Packaging: PySide6-Addons adds Qt WebEngine (Chromium) to the installer — expect roughly +150-200 MB.
+- Packaging: Qt WebEngine adds about 226 MB installed, about 68 MB to the installer (66 MB → about 134 MB).
+  No packaged build has been made yet.

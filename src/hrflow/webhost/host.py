@@ -9,20 +9,48 @@ Security boundary:
 - The only bridge is the QWebChannel object ``hrflow`` (``channel.py``) with read/act/event; its helper
   scripts are injected by the host into the main world, so Astra's files need no change.
 
+Memory: Qt WebEngine 6.12's renderer does not collect the garbage that script-driven animation leaves
+(SVG paths rewritten every frame, short-lived animated elements) on its own; measured, it grows tens of MB
+per minute with motion on, where Edge stays flat. The host therefore starts the engine with ``gc`` exposed
+and runs a collection in its own script world every few seconds while the window is shown (no visible
+frame cost in the measurements). See docs/integration/WEBENGINE_HOST_CHECK.md.
+
 The QtWebEngine modules are imported when the window is built, so the rest of HRFlow runs without them.
 """
 
 from __future__ import annotations
 
 import importlib
-import mimetypes
+import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 SCHEME = b"hrflow"
 ORIGIN = "hrflow://app/"
-_ALLOWED_TYPES = {".html", ".js", ".css", ".svg", ".png", ".woff2", ".woff", ".ttf", ".json"}
+# A fixed table, not the Windows registry (which maps .js to text/plain on some PCs).
+_MIME = {
+    ".html": b"text/html",
+    ".js": b"text/javascript",
+    ".css": b"text/css",
+    ".svg": b"image/svg+xml",
+    ".png": b"image/png",
+    ".woff2": b"font/woff2",
+    ".woff": b"font/woff",
+    ".ttf": b"font/ttf",
+    ".json": b"application/json",
+}
+_ALLOWED_TYPES = set(_MIME)
+COLLECT_EVERY_MS = 5000  # periodic renderer garbage collection (see the module notes)
+_GC_FLAG = "--js-flags=--expose-gc"
+
+
+def configure_engine() -> None:
+    """Call once before QApplication is created: the engine flags and the private scheme."""
+    flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
+    if _GC_FLAG not in flags:
+        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = f"{flags} {_GC_FLAG}".strip()
+    register_scheme()
 
 
 def register_scheme() -> None:
@@ -30,7 +58,8 @@ def register_scheme() -> None:
     core = importlib.import_module("PySide6.QtWebEngineCore")
     s = core.QWebEngineUrlScheme(SCHEME)
     s.setSyntax(core.QWebEngineUrlScheme.Syntax.Host)
-    s.setFlags(core.QWebEngineUrlScheme.Flag.SecureScheme | core.QWebEngineUrlScheme.Flag.LocalScheme)
+    F = core.QWebEngineUrlScheme.Flag  # local (unreachable from web content) and allowed to load itself
+    s.setFlags(F.SecureScheme | F.LocalScheme | F.LocalAccessAllowed)
     core.QWebEngineUrlScheme.registerScheme(s)
 
 
@@ -64,13 +93,16 @@ def build_window(frontend: Path, api: Any, title: str = "HRFlow Desktop") -> Any
                 return
             buf = qtcore.QBuffer(job)
             buf.setData(target.read_bytes())
-            mime = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
-            job.reply(mime.encode(), buf)
+            buf.open(qtcore.QIODevice.OpenModeFlag.ReadOnly)  # an unopened device reaches the page empty
+            job.reply(_MIME[target.suffix.lower()], buf)
 
     class LocalOnly(core.QWebEngineUrlRequestInterceptor):  # type: ignore[name-defined]
+        blocked = 0  # how many requests were refused (a count only: URLs are never logged)
+
         def interceptRequest(self, info: Any) -> None:
             u = info.requestUrl()
             if not (u.scheme() == "hrflow" and u.host() == "app"):
+                self.blocked += 1
                 info.block(True)
 
     class HostPage(core.QWebEnginePage):  # type: ignore[name-defined]
@@ -124,14 +156,24 @@ def build_window(frontend: Path, api: Any, title: str = "HRFlow Desktop") -> Any
     win.setWindowTitle(title)
     win.setCentralWidget(view)
     win.resize(1500, 920)
-    win._keep = (profile, scheme, interceptor, page, channel, obj)  # Qt objects live as long as the window
+    world = core.QWebEngineScript.ScriptWorldId.ApplicationWorld  # the host's own world, not the page's
+
+    def collect() -> None:
+        if win.isVisible() and not win.isMinimized():
+            page.runJavaScript("typeof gc==='function'&&gc()", world, lambda _r: None)
+
+    collector = qtcore.QTimer(win)
+    collector.setInterval(COLLECT_EVERY_MS)
+    collector.timeout.connect(collect)
+    collector.start()
+    win._keep = (profile, scheme, interceptor, page, channel, obj, collector)  # live as long as the window
     view.load(qtcore.QUrl(ORIGIN + "index.html"))
     return win
 
 
 def run(frontend: Path, make_api: Callable[[Any], Any]) -> int:
     """Start the host: ``make_api(window)`` builds the HostApi with the window's native file pickers."""
-    register_scheme()
+    configure_engine()
     qtw = importlib.import_module("PySide6.QtWidgets")
     app = qtw.QApplication.instance() or qtw.QApplication([])
     api = make_api(None)

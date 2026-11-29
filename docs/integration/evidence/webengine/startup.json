@@ -1,0 +1,41 @@
+{
+ "runs": [
+  {
+   "process_start_to_first_screen_s": 2.06,
+   "imports_and_qt_s": 1.03,
+   "window_to_first_screen_ms": 1022,
+   "memory": {
+    "rss_mb": 335.0,
+    "private_mb": 265.2,
+    "web_processes": 1,
+    "web_private_mb": 22.4,
+    "python_private_mb": 242.8
+   }
+  },
+  {
+   "process_start_to_first_screen_s": 2.03,
+   "imports_and_qt_s": 1.05,
+   "window_to_first_screen_ms": 977,
+   "memory": {
+    "rss_mb": 336.8,
+    "private_mb": 253.4,
+    "web_processes": 1,
+    "web_private_mb": 20.6,
+    "python_private_mb": 232.8
+   }
+  },
+  {
+   "process_start_to_first_screen_s": 2.03,
+   "imports_and_qt_s": 1.03,
+   "window_to_first_screen_ms": 994,
+   "memory": {
+    "rss_mb": 336.2,
+    "private_mb": 263.1,
+    "web_processes": 1,
+    "web_private_mb": 20.6,
+    "python_private_mb": 242.5
+   }
+  }
+ ],
+ "note": "fresh process, empty workspace, motion full; process start to Astra first screen rendered"
+}
