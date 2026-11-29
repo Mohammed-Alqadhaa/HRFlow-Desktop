@@ -451,3 +451,65 @@ UI_SELVEDGE.update(
         "inbox.kind.attendance": ("Attendance checks", "فحوصات الحضور"),
     }
 )
+
+# frontend host (webhost): messages the backend returns across the contract
+UI_SELVEDGE.update(
+    {
+        "webhost.not_wired": (
+            "This part is not connected in this build yet.",
+            "هذا الجزء غير موصول في هذا الإصدار بعد.",
+        ),
+        "webhost.closing": ("HRFlow is closing.", "يُغلق HRFlow الآن."),
+        "webhost.stale": (
+            "The workspace changed. Read it again before retrying.",
+            "تغيّرت مساحة العمل. أعد قراءتها قبل المحاولة.",
+        ),
+        "webhost.not_here": ("This action is not available here.", "هذا الإجراء غير متاح هنا."),
+        "webhost.files_needed": ("Choose the file first.", "اختر الملف أولًا."),
+        "webhost.unknown_role": ("Unknown column role.", "دور عمود غير معروف."),
+        "webhost.unknown_column": ("That column is not in the file.", "هذا العمود غير موجود في الملف."),
+        "webhost.bad_options": (
+            "An option has a value this tool does not accept.",
+            "قيمة أحد الخيارات غير مقبولة لهذه الأداة.",
+        ),
+        "webhost.no_result": ("Run the tool first.", "شغّل الأداة أولًا."),
+        "webhost.unknown_output": ("Unknown result table.", "جدول نتائج غير معروف."),
+        "webhost.bad_format": ("Choose Excel, PDF or CSV.", "اختر Excel أو PDF أو CSV."),
+        "webhost.bad_language": ("Choose English or Arabic.", "اختر الإنجليزية أو العربية."),
+        "webhost.unknown_preference": ("Unknown preference.", "تفضيل غير معروف."),
+        "webhost.bad_preference": ("That preference value is not available.", "قيمة التفضيل هذه غير متاحة."),
+        "webhost.job_active": (
+            "This tool is already working. Wait for it or cancel it.",
+            "الأداة تعمل الآن. انتظر انتهاءها أو ألغِها.",
+        ),
+        "webhost.engine_failed": ("The file could not be processed.", "تعذّرت معالجة الملف."),
+        "webhost.unknown_job": ("Unknown job.", "مهمة غير معروفة."),
+        "webhost.not_cancellable": ("This job can no longer be cancelled.", "لم يعد ممكنًا إلغاء هذه المهمة."),
+        "webhost.unknown_slot": ("Unknown input.", "مُدخل غير معروف."),
+        "webhost.role_required": ("Choose the {role} column of {slot}.", "اختر عمود {role} في {slot}."),
+        "webhost.unknown_file": (
+            "That file is no longer available. Choose it again.",
+            "الملف لم يعد متاحًا. اختره مرة أخرى.",
+        ),
+        "webhost.bad_row": ("Unknown row.", "صف غير معروف."),
+    }
+)
+
+UI_SELVEDGE.update({"webhost.unknown_operation": ("Unknown job.", "عملية غير معروفة.")})
+
+UI_SELVEDGE.update(
+    {
+        "webhost.working": ("Working", "قيد المعالجة"),
+        "webhost.needed": ("Still needed", "ما زال مطلوبًا"),
+        "webhost.job.configureSource": ("Reading the file", "قراءة الملف"),
+        "webhost.job.runTool": ("Running the tool", "تشغيل الأداة"),
+        "webhost.job.exportFile": ("Writing the export", "كتابة ملف التصدير"),
+        "webhost.no_rows": ("No records in this result", "لا توجد سجلات في هذه النتيجة"),
+        "webhost.apply_columns": ("Apply columns", "تطبيق الأعمدة"),
+        "webhost.local": ("Local workspace", "مساحة عمل محلية"),
+        "webhost.no_job": ("No job open yet", "لا يوجد عمل مفتوح بعد"),
+        "webhost.open_cases": ("Open cases", "الحالات المفتوحة"),
+        "webhost.job_name": ("Job", "العمل"),
+        "webhost.saved": ("Saved {file}", "حُفظ {file}"),
+    }
+)
