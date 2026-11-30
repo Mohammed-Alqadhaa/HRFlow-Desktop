@@ -9,7 +9,7 @@ Backend code: `src/hrflow/webhost/` — `contract.py` (schemas, validation, valu
 API on the engine), `present.py` (engine results → your view model), `workflow.py` (inbox, review, compare,
 closing), `channel.py` (QWebChannel object), `bootstrap.js` (injected adapter), `host.py` (Qt WebEngine
 window), `__main__.py` (`python -m hrflow.webhost FRONTEND_DIR`, HRFlow's own file dialogs). Tests:
-`tests/webhost/` (47, real engine and real operations, synthetic files). Live host check against the
+`tests/webhost/` (42, real engine and real operations, synthetic files). Live host check against the
 reference browser: `qa/integration/webengine_check.py`, results in `WEBENGINE_HOST_CHECK.md`. Request/answer
 examples produced by the real backend: `qa/integration/contract_examples.py` (in the handoff package as
 `examples/*.json`).
@@ -239,7 +239,8 @@ it (never estimated). One job per desk, and one per operational screen (compare,
 time (`job_active`). `cancelJob` without a job id cancels the running job of the desk or screen it is sent
 from; the engine stops at its next progress point. Job operations: the desk ones plus `loadSources`,
 `selectFiles`, `runComparison`, `checkClosing`, `closePeriod`. On window close every job is cancelled and no
-late callback touches a closed store. Revision events: `{type: "revision", route, tool?, revision}`.
+late callback touches a closed store. `closePeriod` is not cancellable (one recorded step). Revision events:
+`{type: "revision", route, tool?, revision}`. The full specification is `LIFECYCLE.md`.
 
 ## 6. Error codes
 

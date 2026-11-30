@@ -1,10 +1,12 @@
 """Representative request/response pairs for every route of the frontend contract, produced by the real
 HRFlow backend on synthetic files (all records invented), for the frontend developer.
 
-Run:  python qa/integration/contract_examples.py OUT_DIR
+Run:  python qa/integration/contract_examples.py OUT_DIR [SCHEMA_DIR]
 Builds a reconciliation and a payroll closing from the test fixtures in an isolated HRFLOW_HOME, then sends
 each request through the same JSON boundary the QWebChannel uses (``channel.dispatch``) and writes one JSON
 file per topic: the request, the answer (long lists trimmed, marked "…"), and the job events it caused.
+SCHEMA_DIR receives the exact shapes of the untrimmed answers (per route, per action, per event and error;
+"key?" = present only in some answers) and the contract's constants.
 """
 
 from __future__ import annotations
@@ -28,6 +30,59 @@ from PySide6.QtCore import QCoreApplication  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 TERMINAL = ("completed", "failed", "cancelled")
+MAPS = {"evidence", "values", "counts", "stats", "options", "slots", "mapping"}  # keyed by ids, not by fields
+
+
+def shape(v: Any, parent: str = "") -> Any:
+    """The structure of a JSON value: field names kept, values replaced by their JSON type."""
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "boolean"
+    if isinstance(v, int):
+        return "integer"
+    if isinstance(v, float):
+        return "number"
+    if isinstance(v, str):
+        return "string"
+    if isinstance(v, list):
+        items = [shape(x, parent) for x in v]
+        if not items:
+            return []
+        merged = items[0]
+        for x in items[1:]:
+            merged = merge(merged, x)
+        return [merged]
+    if parent in MAPS and v:
+        merged = None
+        for x in v.values():
+            sx = shape(x)
+            merged = sx if merged is None else merge(merged, sx)
+        return {"<id>": merged}
+    return {k: shape(x, k) for k, x in v.items()}
+
+
+def merge(a: Any, b: Any) -> Any:
+    if a == b:
+        return a
+    if isinstance(a, dict) and isinstance(b, dict):
+        da = {k.rstrip("?"): (v, k.endswith("?")) for k, v in a.items()}
+        db = {k.rstrip("?"): (v, k.endswith("?")) for k, v in b.items()}
+        out: dict[str, Any] = {}
+        for k in dict.fromkeys([*da, *db]):
+            if k in da and k in db:
+                v, optional = merge(da[k][0], db[k][0]), da[k][1] or db[k][1]
+            else:
+                v, optional = (da.get(k) or db[k])[0], True
+            out[k + ("?" if optional else "")] = v
+        return out
+    if isinstance(a, list) and isinstance(b, list):
+        if not a or not b:
+            return a or b
+        return [merge(a[0], b[0])]
+    if isinstance(a, str) and isinstance(b, str):
+        return "|".join(sorted(set(a.split("|")) | set(b.split("|"))))
+    return {"oneOf": [a, b]}
 
 
 def trim(v: Any, depth: int = 0) -> Any:
@@ -56,6 +111,7 @@ class Recorder:
         self.events: list[dict[str, Any]] = []
         api.emit = self.events.append
         self.topics: dict[str, list[dict[str, Any]]] = {}
+        self.shapes: dict[str, Any] = {}
 
     def call(
         self, topic: str, title: str, method: str, req: dict[str, Any], wait: bool = True
@@ -79,6 +135,15 @@ class Recorder:
         ):
             QCoreApplication.processEvents()
             time.sleep(0.005)
+        if answer.get("ok"):
+            route = req.get("route", "")
+            key = (f"read.{route}" + (".desk" if req.get("tool") else ".directory" if route == "tools" else "")
+                   if method == "read" else f"act.{req.get('operation')}")  # fmt: skip
+            self._keep(key, answer["value"])
+        else:
+            self._keep("error", answer["error"])
+        for e in self.events[n0:]:
+            self._keep(f"event.{e['type']}", e)
         entry: dict[str, Any] = {"title": title, "method": method, "request": req, "answer": trim(answer)}
         events = self.events[n0:]
         if events:
@@ -89,6 +154,10 @@ class Recorder:
             )
         self.topics.setdefault(topic, []).append(entry)
         return answer
+
+    def _keep(self, key: str, value: Any) -> None:
+        sv = shape(value)
+        self.shapes[key] = sv if key not in self.shapes else merge(self.shapes[key], sv)
 
     def read(self, topic: str, title: str, route: str, **kw: Any) -> dict[str, Any]:
         r = self.call(topic, title, "read", {"version": 1, "route": route, **kw})
@@ -220,6 +289,22 @@ def main() -> None:
         (out / f"{topic}.json").write_text(
             json.dumps(entries, indent=1, ensure_ascii=False), encoding="utf-8"
         )
+    schemas = Path(sys.argv[2]) if len(sys.argv) > 2 else out.parent / "schemas"
+    schemas.mkdir(parents=True, exist_ok=True)
+    for key, sv in sorted(rec.shapes.items()):
+        (schemas / f"{key}.json").write_text(json.dumps(sv, indent=1, ensure_ascii=False), encoding="utf-8")
+    from hrflow.webhost import contract as K
+    from hrflow.webhost import workflow as W
+    from hrflow.webhost.channel import MAX_REQUEST
+
+    constants = {
+        "contractVersion": K.CONTRACT_VERSION, "contractRevision": K.CONTRACT_REVISION, "routes": list(K.ROUTES),
+        "operationalRoutes": list(W.ROUTES), "tools": list(K.TOOLS), "operations": list(K.OPERATIONS),
+        "jobStates": list(K.JOB_STATES), "pageSize": K.PAGE_SIZE, "maxPageSize": K.MAX_PAGE_SIZE,
+        "errorCodes": list(K.ERROR_CODES), "maxRequestBytes": MAX_REQUEST,
+        "patterns": {"id": K._ID.pattern, "fileToken": K._TOKEN.pattern, "cursor": K._CURSOR.pattern},
+    }  # fmt: skip
+    (schemas / "constants.json").write_text(json.dumps(constants, indent=1), encoding="utf-8")
     api.shutdown()
     print(json.dumps({t: len(e) for t, e in rec.topics.items()}))
 

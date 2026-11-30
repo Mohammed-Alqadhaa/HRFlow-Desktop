@@ -1038,7 +1038,8 @@ class Workflows:
             svc.refresh_state(op.id, datasets or None)
             self.bump()
 
-        return self.api._start_scoped("closing", "closePeriod", job, done)
+        # writing, verifying and recording the package is one step: it is not offered for cancelling
+        return self.api._start_scoped("closing", "closePeriod", job, done, cancellable=False)
 
     def _record_exceptions(self, aid: str, f: dict[str, Any]) -> dict[str, Any]:
         from hrflow.operations import cases as C

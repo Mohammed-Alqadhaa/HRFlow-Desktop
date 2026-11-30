@@ -589,9 +589,17 @@ class HostApi:
         return self._start_scoped(f"tools:{desk.tool}", op, fn, done)
 
     def _start_scoped(
-        self, scope: str, op: str, fn: Callable[[Any], Any], done: Callable[[Any], None]
+        self,
+        scope: str,
+        op: str,
+        fn: Callable[[Any], Any],
+        done: Callable[[Any], None],
+        cancellable: bool = True,
     ) -> dict[str, Any]:
-        """Run ``fn(progress)`` on a worker; one job per scope (a desk, or an operational screen)."""
+        """Run ``fn(progress)`` on a worker; one job per scope (a desk, or an operational screen).
+
+        ``cancellable=False`` for work that cannot stop part-way and records its own result (it would report
+        "cancelled" for something already done)."""
         from hrflow.ui.workers import Worker, start
 
         with self._lock:
@@ -602,7 +610,7 @@ class HostApi:
                     raise ContractError("job_active", tr("webhost.job_active"), retryable=True)
                 raise ContractError("job_active", tr("webhost.job_active_screen", job=tr(f"webhost.job.{busy.operation}")),
                                     retryable=True)  # fmt: skip
-            job = Job(id=f"job-{next(self._ids)}", operation=op, scope=scope)
+            job = Job(id=f"job-{next(self._ids)}", operation=op, scope=scope, cancellable=cancellable)
             self.jobs[job.id] = job
         w = Worker(fn)
         job.worker = w
@@ -659,7 +667,7 @@ class HostApi:
         job = self.jobs.get(job_id)
         if job is None:
             raise ContractError("unknown_job", tr("webhost.unknown_job"), "job")
-        if job.state not in ("queued", "running") or job.worker is None:
+        if job.state not in ("queued", "running") or job.worker is None or not job.cancellable:
             raise ContractError("not_cancellable", tr("webhost.not_cancellable"), "job")
         job.worker.cancel()
         return {"accepted": True, "job": job.to_json()}

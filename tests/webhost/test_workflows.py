@@ -258,7 +258,11 @@ def test_closing_checks_exceptions_and_package(tmp_path: Path, qtbot: Any) -> No
         (r["check"], r["result"], r["detail"]) for r in view["results"]["rows"] if r["result"] != "Passed"
     ]
     assert next(a for a in view["actions"] if a["operation"] == "closePeriod")["disabled"] is False
-    assert f.job(qtbot, f.act("closing", "closePeriod", aid="close"))["state"] == "completed"
+    started = f.act("closing", "closePeriod", aid="close")
+    assert started["ok"] and started["value"]["job"]["cancellable"] is False, started  # one recorded step
+    refused = f.act("closing", "cancelJob", aid="cancel")
+    assert refused["ok"] is False and refused["error"]["code"] in ("not_cancellable", "unknown_job")
+    assert f.job(qtbot, started)["state"] == "completed"
     view = f.read("closing")
     assert view["closed"] is True and view["stages"][-1]["state"] == "complete"
     pkgs = f.store.packages(op.id)
