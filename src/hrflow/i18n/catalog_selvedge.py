@@ -618,6 +618,10 @@ UI_SELVEDGE.update(
         "webhost.unknown_case": ("Unknown case.", "حالة غير معروفة."),
         "webhost.value": ("Value", "القيمة"),
         "webhost.job.loadSources": ("Loading the files", "تحميل الملفات"),
+        "webhost.job_active_screen": (
+            "HRFlow is still working on this screen ({job}). Wait for it to finish or cancel it.",
+            "ما زال HRFlow يعمل على هذه الشاشة ({job}). انتظر حتى ينتهي أو ألغِه.",
+        ),
         "webhost.job.selectFiles": ("Reading the file", "قراءة الملف"),
         "webhost.job.runComparison": ("Matching the sources", "مطابقة المصادر"),
         "webhost.job.checkClosing": ("Checking the closing gates", "فحص شروط الإقفال"),

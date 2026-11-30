@@ -1,4 +1,4 @@
-"""The frontend/backend contract between Astra's Selvedge frontend and the HRFlow engine (v1.1).
+"""The frontend/backend contract between Astra's Selvedge frontend and the HRFlow engine (v1.2).
 
 Everything that crosses the boundary is plain JSON (dicts, lists, strings, numbers, booleans, null). The
 frontend sends a request; the backend validates every field against this module before anything runs.
@@ -22,7 +22,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 CONTRACT_VERSION = 1
-CONTRACT_REVISION = "1.1"  # v1 adapter shape (attachHRFlow / read / act) plus typed data, jobs and events
+CONTRACT_REVISION = "1.2"  # 1.1 + inbox, review, compare and closing (v1 adapter shape unchanged)
 
 ROUTES = ("dashboard", "inbox", "compare", "review", "closing", "tools", "settings")
 TOOLS = (

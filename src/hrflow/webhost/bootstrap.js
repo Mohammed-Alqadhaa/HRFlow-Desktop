@@ -44,7 +44,7 @@
     });
     const adapter = Object.freeze({
       version: 1,
-      contract: '1.1',
+      contract: '1.2',
       read: (request) => call('read', request),
       act,
       subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },

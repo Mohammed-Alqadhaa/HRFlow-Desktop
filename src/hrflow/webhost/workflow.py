@@ -56,6 +56,11 @@ def _text(v: Any, limit: int = 200) -> str:
     return v.strip()[:limit]
 
 
+def _folder_name(path: str) -> str:
+    """A folder as the page may show it: its name, never the path."""
+    return (path or "").replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
+
+
 def _user_text(exc: BaseException) -> str:
     um = getattr(exc, "user_message", None)
     return um() if callable(um) else tr("webhost.engine_failed")
@@ -130,8 +135,18 @@ class Workflows:
 
     def _job(self, scope: str) -> Any:
         return next(
-            (j for j in self.api.jobs.values() if j.scope == scope and j.state in ("queued", "running")), None
+            (
+                j
+                for j in self.api.jobs.values()
+                if j.scope == scope and j.state in ("queued", "running") and not j.superseded
+            ),
+            None,
         )
+
+    def _busy(self, scope: str) -> None:
+        j = self._job(scope)
+        raise ContractError("job_active", tr("webhost.job_active_screen", job=tr(f"webhost.job.{j.operation if j else ''}")),
+                            retryable=True)  # fmt: skip
 
     def _job_note(self, scope: str) -> str | None:
         j = self._job(scope)
@@ -158,10 +173,11 @@ class Workflows:
             return loaded, errors
 
         def done(result: tuple[dict[str, Any], dict[str, str]]) -> None:
+            # loading changes nothing stored: the revision stays, so an action built on the page shown while
+            # the files loaded is not refused as stale (the job event says the files are there)
             self.datasets[op.id], self.load_errors[op.id] = result
             if then is not None:
                 then()
-            self.bump()
 
         return self.api._start_scoped(scope, "loadSources", job, done)
 
@@ -717,6 +733,12 @@ class Workflows:
         if not _PERIOD.match(period):
             raise ContractError("invalid_field", tr("webhost.bad_period"), "compare.period")
         name = _text(f.get("compare.name"), 80)
+        running = self._job("compare")
+        if running is not None:
+            if running.operation != "loadSources" or running.worker is None:
+                self._busy("compare")
+            running.superseded = True
+            running.worker.cancel()
         op = self.recon.create_reconciliation(period, default_workspace(), name, {"amount_rules": [dict(WAGE_RULE)]},
                                               self._reviewer())  # fmt: skip
         self.compare_op = op.id
@@ -739,7 +761,7 @@ class Workflows:
         op = self._compare_op_or_refuse()
         role = self._role(aid, "file:")
         if self._job("compare") is not None:
-            raise ContractError("job_active", tr("webhost.job_active"), retryable=True)
+            self._busy("compare")
         spec = self.recon.spec(op.id, role)
         paths = self.api.picker(spec.name, False)
         if not paths:
@@ -906,7 +928,7 @@ class Workflows:
         elif report is None:
             status = tr("webhost.closing_not_checked", operation=op.name)
         elif closed and latest is not None:
-            status = tr("ops.cl.prepared", folder=(latest.folder or "").replace("\\", "/").rsplit("/", 1)[-1])
+            status = tr("ops.cl.prepared", folder=_folder_name(latest.folder))
         elif report.ready:
             status = tr("ops.cl.ready")
         else:
@@ -940,8 +962,9 @@ class Workflows:
                 {"id": "exceptions", "operation": "saveDecision", "label": tr("ops.cl.record_exceptions")}
             )
         ready = report is not None and report.ready and job_note is None
+        confirm = tr("webhost.close_confirm", operation=op.name, folder=_folder_name(op.workspace))
         actions.append({"id": "close", "operation": "closePeriod", "label": tr("ops.cl.prepare"), "disabled": not ready,
-                        "confirm": tr("webhost.close_confirm", operation=op.name, folder=op.workspace)})  # fmt: skip
+                        "confirm": confirm})  # fmt: skip
         job = self._job("closing")
         if job is not None and job.cancellable:
             actions.append({"id": "cancel", "operation": "cancelJob", "label": tr("common.cancel")})

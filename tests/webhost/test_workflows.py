@@ -327,3 +327,47 @@ def test_closing_records_a_reason_for_open_non_critical_cases(tmp_path: Path, qt
     rows = {r["id"]: r for r in view["results"]["rows"]}
     assert rows["check:outstanding_recorded"]["result"] != "Blocking"
     assert not any(a["id"] == "exceptions" for a in view["actions"])
+
+
+def test_no_answer_carries_a_path(tmp_path: Path, qtbot: Any) -> None:
+    """The frontend never sees a path: not in any route's answer, not in a confirmation text."""
+    _recon(tmp_path / "r")
+    _ready_operation(tmp_path / "r")
+    f = Flow(tmp_path / "r")
+    f.job(qtbot, f.act("closing", "checkClosing", aid="check"))
+    texts = [json.dumps(f.read(route), ensure_ascii=False) for route in
+             ("dashboard", "inbox", "review", "compare", "closing", "settings")]  # fmt: skip
+    qtbot.waitUntil(lambda: f.api.flow._job("compare") is None, timeout=60000)
+    texts.append(json.dumps(f.read("compare"), ensure_ascii=False))
+    for text in texts:
+        assert str(tmp_path) not in text and str(tmp_path).replace("\\", "/") not in text
+        assert str(tmp_path).replace("\\", "\\\\") not in text
+
+
+def test_a_new_comparison_stops_the_automatic_loading(tmp_path: Path, qtbot: Any, monkeypatch: Any) -> None:
+    import hrflow.ui.ops_page as ops_page
+
+    monkeypatch.setattr(ops_page, "default_workspace", lambda: str(tmp_path / "workspace-2"))
+    _recon(tmp_path)
+    f = Flow(tmp_path)
+    f.read("compare")  # opening the comparison starts loading its files
+    assert f.api.flow._job("compare") is not None
+    made = f.act("compare", "configureSource", {"compare.period": "2026-11"}, "create")
+    assert made["ok"], made  # not refused by the previous comparison's loading
+    files = R.write_files(tmp_path / "inputs-2")
+    f.picks[:] = [str(files["s1"])]
+    first = f.act("compare", "selectFiles", aid="file:s1")
+    assert first["ok"], first
+    again = f.act("compare", "selectFiles", aid="file:s2")
+    assert again["error"]["code"] == "job_active" and "screen" in again["error"]["message"]
+    f.finish(qtbot, first["value"]["job"]["id"])
+
+
+def test_loading_files_does_not_make_the_page_stale(tmp_path: Path, qtbot: Any) -> None:
+    """Opening a comparison loads its files; an action built on the page shown meanwhile is not refused."""
+    _recon(tmp_path)
+    f = Flow(tmp_path)
+    shown = f.read("compare")
+    qtbot.waitUntil(lambda: f.api.flow._job("compare") is None, timeout=60000)
+    r = f.act("compare", "configureSource", {"compare.period": "Oct"}, "create", revision=shown["revision"])
+    assert r["error"]["code"] == "invalid_field"  # judged on its content, not refused as stale

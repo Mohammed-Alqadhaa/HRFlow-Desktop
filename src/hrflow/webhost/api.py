@@ -92,6 +92,7 @@ class Job:
     stage: str = ""
     error: dict[str, Any] | None = None
     cancellable: bool = True
+    superseded: bool = False  # stopped because the screen moved on: never blocks it, result discarded
     worker: Any = None
 
     def to_json(self) -> dict[str, Any]:
@@ -594,8 +595,13 @@ class HostApi:
         from hrflow.ui.workers import Worker, start
 
         with self._lock:
-            if any(j.scope == scope and j.state in ("queued", "running") for j in self.jobs.values()):
-                raise ContractError("job_active", tr("webhost.job_active"), retryable=True)
+            busy = next((j for j in self.jobs.values() if j.scope == scope and j.state in ("queued", "running")
+                         and not j.superseded), None)  # fmt: skip
+            if busy is not None:
+                if scope.startswith("tools:"):
+                    raise ContractError("job_active", tr("webhost.job_active"), retryable=True)
+                raise ContractError("job_active", tr("webhost.job_active_screen", job=tr(f"webhost.job.{busy.operation}")),
+                                    retryable=True)  # fmt: skip
             job = Job(id=f"job-{next(self._ids)}", operation=op, scope=scope)
             self.jobs[job.id] = job
         w = Worker(fn)
@@ -609,6 +615,10 @@ class HostApi:
 
         def finished(result: Any) -> None:
             if self._closed:
+                return
+            if job.superseded:  # finished before it noticed the cancel: its result is no longer wanted
+                job.state = "cancelled"
+                self._event(job)
                 return
             done(result)
             job.state = "completed"

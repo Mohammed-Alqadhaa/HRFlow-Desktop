@@ -1,17 +1,41 @@
-# HRFlow frontend/backend contract v1.1 — technical response to Astra
+# HRFlow frontend/backend contract v1.2 — technical response to Astra
 
-Status 2026-11-29. Source: private repository `Mohammed-Alqadhaa/HRFlow-Desktop`, branch
+Status 2026-11-30. Source: private repository `Mohammed-Alqadhaa/HRFlow-Desktop`, branch
 `integration/webengine-host` (from `feature/ux-calm-ledger`, HRFlow 1.3.0.dev5, which stays the rollback).
-Frontend reviewed: `HRFlow-Selvedge-Frontend-Components.zip` (supersedes the checkpoint), read in full.
+Frontend reviewed: `HRFlow-Selvedge-Frontend-Components.zip` (supersedes the checkpoint), read in full; your
+files are loaded unchanged.
 
 Backend code: `src/hrflow/webhost/` — `contract.py` (schemas, validation, value encoding), `api.py` (host
-API on the engine), `present.py` (engine results → your view model), `channel.py` (QWebChannel object),
-`workflow.py` (inbox, review, compare, closing), `bootstrap.js` (injected adapter), `host.py` (Qt WebEngine window), `__main__.py` (`python -m hrflow.webhost
-FRONTEND_DIR`, HRFlow's own file dialogs). Tests: `tests/webhost/` (39, real engine and real operations, synthetic files).
-Reference harness: `qa/integration/reference_harness.py`; live host check against the reference browser:
-`qa/integration/webengine_check.py`, results in `WEBENGINE_HOST_CHECK.md`.
+API on the engine), `present.py` (engine results → your view model), `workflow.py` (inbox, review, compare,
+closing), `channel.py` (QWebChannel object), `bootstrap.js` (injected adapter), `host.py` (Qt WebEngine
+window), `__main__.py` (`python -m hrflow.webhost FRONTEND_DIR`, HRFlow's own file dialogs). Tests:
+`tests/webhost/` (47, real engine and real operations, synthetic files). Live host check against the
+reference browser: `qa/integration/webengine_check.py`, results in `WEBENGINE_HOST_CHECK.md`. Request/answer
+examples produced by the real backend: `qa/integration/contract_examples.py` (in the handoff package as
+`examples/*.json`).
 
 HRFlow's existing `operations/bridge.py` (closing column mapping) is unrelated to this frontend bridge.
+
+## 0. Changes in 1.2 (since the 1.1 response)
+
+- **All seven routes answer.** Inbox, employee review, compare files and monthly closing are wired to HRFlow's
+  operations store (§3 "inbox, review, compare, closing"); nothing is simulated. Operations they use:
+  `saveDecision`, `configureSource` (id `create`), `selectFiles` (id `file:<slot>`), `mapColumns`
+  (id `confirm:<slot>`), `runComparison`, `checkClosing`, `closePeriod`, `cancelJob`.
+- **Review:** nothing is chosen in advance. The answer arrives as a `decision.answer` select with
+  `decision.reason` (and `decision.value`); your radio previews only. After saving, the same case returns
+  with `committed: true` (your seal); Next page moves on.
+- **Settings:** the backend supplies the save action; `largeText` and the `slot` app.js adds are accepted.
+- **Tool forms:** every option field can be sent back exactly as rendered (an empty amount keeps the default;
+  working days are day names).
+- **Jobs:** one job per desk and per screen; new job operations `loadSources`, `runComparison`,
+  `checkClosing`, `closePeriod`; a busy screen answers `job_active` with the job's name.
+- **Revisions** of the operational routes change with any stored change (cases, decisions, files, runs,
+  packages), not when files are merely loaded for display.
+- **Live host verified** in Qt WebEngine (§9 and `WEBENGINE_HOST_CHECK.md`); host fixes found that way: the
+  private scheme now serves your files, the bridge ignores `deleteLater`, the host collects renderer garbage.
+- **New frontend needs:** §8 items 1a-1d (review layouts, opening a case from the inbox, compare choices,
+  choosing a comparison or closing).
 
 ## 1. Decisions on your provisional adapter
 
@@ -22,7 +46,7 @@ Corrections and additions (all already implemented on the backend):
 
 | # | Topic | Contract |
 |---|---|---|
-| 1 | Adapter | The host also passes `contract: "1.1"` and `subscribe(fn) → unsubscribe` (job and revision events). |
+| 1 | Adapter | The host also passes `contract: "1.2"` and `subscribe(fn) → unsubscribe` (job and revision events). |
 | 2 | Long work | `act` for `selectFiles` (it loads the file), `runTool` and `exportFile` starts a job and resolves only when the job **completed**; it rejects with the engine's message when it **failed** or was **cancelled**. |
 | 3 | Values | Every read also carries typed `data` with exact values (`{kind, raw, display, unit?}`, decimals as strings). Your view model uses the display strings; nothing is computed in the frontend. |
 | 4 | Errors | A rejected promise is an `Error` with `code`, `message` (localized), optional `field`, `retryable`. |
@@ -52,7 +76,7 @@ Corrections and additions (all already implemented on the backend):
 Request: `{version: 1, route, tool?, cursor?, filters?, operation?}` (`operation` = a job id for the
 dashboard; `cursor` = the opaque `nextCursor`).
 
-Common answer: `{version: 1, contract: "1.1", revision, preferences, workspace?, period?, sections, actions,
+Common answer: `{version: 1, contract: "1.2", revision, preferences, workspace?, period?, sections, actions,
 evidence, nextCursor?, jobs, data}`.
 
 ### tools (directory) and tools/{tool} (desk)
@@ -258,7 +282,8 @@ What your current files cannot express yet (please implement; the backend side i
 1c. **Compare files.** Choosing the sheet of a workbook with several data sheets, answering a file-encoding
    question and editing the column mapping need fields (the host takes the first data sheet, reports the
    encoding question as an error, and offers only confirming the suggested columns; the native screen does
-   the rest).
+   the rest). Opening a comparison loads its files as a `loadSources` job: the status line says "Loading"
+   until the page reads again, so re-read when that job's `completed` event arrives (`subscribe`).
 1d. **Which comparison / which closing.** Without a picker the backend shows the latest comparison and the
    latest monthly closing. Creating a monthly closing and importing its files stays in the native screen.
 2. **Multi-value column roles** (e.g. date columns to standardise) need a multi-select field (`multiple:
@@ -278,9 +303,10 @@ What your current files cannot express yet (please implement; the backend side i
 ## 9. Limitations found
 
 - **Live host verified** (2026-11-29, Qt WebEngine 6.12 in a separate test environment): your unchanged
-  files on the real backend match the reference browser element for element (0 px layout difference on
-  every checked screen, English and Arabic, 100/125/150 %), at 60 fps. Details and figures:
-  `WEBENGINE_HOST_CHECK.md`.
+  files on the real backend match the reference browser element for element on all nine checked screens
+  (dashboard, inbox, review, compare, closing, three tool desks, settings; 0 px layout difference, English;
+  Arabic for eight of them; 100/125/150 % for two), at 60 fps. An inbox filter and a review decision with the
+  seal worked through your own controls. Details and figures: `WEBENGINE_HOST_CHECK.md`.
 - Qt WebEngine 6.12 memory: without the host's periodic collection the renderer grows tens of MB per minute
   with motion on (Edge does not); with it, a small residual remains over 3-5 minute soaks. A longer soak and
   other PCs are still to be checked.
