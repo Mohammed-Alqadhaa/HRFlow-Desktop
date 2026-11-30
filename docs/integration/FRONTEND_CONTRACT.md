@@ -291,8 +291,9 @@ What your current files cannot express yet (please implement; the backend side i
    true`, `value: [..]`). Until then those roles keep the engine's suggested columns.
 3. **Cancel during a job.** app.js blocks every click while an `act` is pending; a running tool can only
    be cancelled if the cancel action stays clickable (or the client uses `subscribe` for progress).
-4. **Action emphasis.** All actions render as filled buttons; the backend can send `emphasis: "primary"`
-   on the one main action if the design wants a single filled button.
+4. **Action emphasis (optional).** Every action renders the same way today. If the design wants one action
+   marked as the main one, the backend could send a marker such as `emphasis: "primary"`; nothing is sent
+   today.
 5. **Payroll column check.** `data.mappingReview` (fingerprint, needsConfirmation, issues) must be shown and
    confirmed (`confirmMapping` = fingerprint) before payroll runs when `needsConfirmation` is true; the
    engine refuses otherwise. (The synthetic files in the live check needed no confirmation.)

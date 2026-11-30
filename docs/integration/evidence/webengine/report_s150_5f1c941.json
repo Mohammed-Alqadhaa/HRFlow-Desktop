@@ -1,0 +1,138 @@
+{
+ "run": {
+  "lang": "en",
+  "scale": 1.5,
+  "viewport_css_px": [
+   1500,
+   920
+  ],
+  "states": [
+   "dashboard",
+   "tools/payroll"
+  ],
+  "qt": "6.12.0",
+  "screen": "Odyssey G65B",
+  "screen_dpr": 1.5,
+  "screen_rect": [
+   -2560,
+   0,
+   1707,
+   960
+  ]
+ },
+ "frontend_sha256": {
+  "index.html": "3b6f0c772e8eb87d704588b55c83de6c37bb2598227c5f7e68141a646b74286e",
+  "selvedge.css": "ff43a877d93b5dde29b5e28e036d43462137f8627d53e691b0a53f3398be032c",
+  "identity.js": "6d5019bb32be1c81c0db48def476c1dae5affe5eca4ffa60e2a9a116a8decc1d",
+  "motion.js": "ac15082c77b817d14f2964b4c16121814e2d847e3d43a5413f011210c7bd69c3",
+  "dashboard.js": "5a61f6a68bc90eb8c7954a5fdc642c4d4c6bb905f2456aa537d4cdbd20494a75",
+  "decision.js": "18867b69219cee90dd1f105da62159ff0ecaa8a905324697ee276a507bccf767",
+  "palette-widgets.js": "13a3edcbf28bab28bedc2e878f57eef507f6f3db01b6ced9694aaebe19ab35c9",
+  "tool-visuals.js": "69b3cab79926d70b3e4040fe2ab7502324aad91c90df57c301e63fb9b25f9d5e",
+  "evidence.js": "d2945ea3a1bb5bbab87a9057cfaa2d9fb51a27aa3c3af7549680240f2d480d9d",
+  "screens.js": "01b7677e5f74e5fe34ddcea37fe285bf3a37e823de107d90112c6c63eebbfefc",
+  "app.js": "33af78941f2e5414395fcec99fa87cc2fc88c41315c2bb294a4c2eba1b6e3a51",
+  "INTEGRATION.md": "f8e29dd9220549992cc2f6b98828952d4e4e7be7b56d19bb6939a21c49f89e75",
+  "VISUAL-BINDINGS.md": "9616a9b58422816137b296b3975e12d50605302e17c6831ba946b7d783064d27"
+ },
+ "startup_ms": {
+  "build_window": 217,
+  "page_loaded": 675,
+  "first_answer_rendered": 708,
+  "viewport": [
+   1500,
+   920
+  ],
+  "process_to_qt_ready_s": 5.0
+ },
+ "memory_after_start": {
+  "rss_mb": 492.2,
+  "private_mb": 488.2,
+  "web_processes": 1,
+  "web_private_mb": 23.5,
+  "python_private_mb": 464.7
+ },
+ "affinity": {
+  "python.exe": true,
+  "QtWebEngineProcess.exe": true
+ },
+ "network_after_start": [],
+ "injected_adapter": "1.2",
+ "navigation_ms": {
+  "dashboard": 23,
+  "tools/payroll": 51
+ },
+ "host_viewport": "1500 x 920 x 1.5",
+ "memory_end": {
+  "rss_mb": 532.0,
+  "private_mb": 540.4,
+  "web_processes": 1,
+  "web_private_mb": 31.5,
+  "python_private_mb": 508.9
+ },
+ "network_end": [],
+ "comparison": {
+  "dashboard": {
+   "host_size": [
+    2250,
+    1380
+   ],
+   "reference_size": [
+    2250,
+    1380
+   ],
+   "pixels_differing_pct": 0.026,
+   "mean_abs_diff": 0.019,
+   "blurred_differing_pct": 0.005,
+   "layout": {
+    "host_elements": 25,
+    "reference_elements": 25,
+    "same_structure": true,
+    "max_position_delta_px": 0,
+    "elements_moved_over_1px": 0,
+    "text_mismatches": 0,
+    "reference_viewports": [
+     [
+      1476,
+      828
+     ],
+     [
+      1500,
+      920
+     ]
+    ]
+   }
+  },
+  "tools/payroll": {
+   "host_size": [
+    2250,
+    1380
+   ],
+   "reference_size": [
+    2250,
+    1380
+   ],
+   "pixels_differing_pct": 0.048,
+   "mean_abs_diff": 0.032,
+   "blurred_differing_pct": 0.008,
+   "layout": {
+    "host_elements": 318,
+    "reference_elements": 318,
+    "same_structure": true,
+    "max_position_delta_px": 0,
+    "elements_moved_over_1px": 0,
+    "text_mismatches": 0,
+    "reference_viewports": [
+     [
+      1476,
+      828
+     ],
+     [
+      1500,
+      920
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -1,7 +1,30 @@
 # Qt WebEngine host — live check of Astra's frontend on the real backend
 
-Status 2026-11-29. Branch `integration/webengine-host`. Not installed, not merged, not released; HRFlow
+Status 2026-11-30. Branch `integration/webengine-host`. Not installed, not merged, not released; HRFlow
 1.3.0.dev5 (native Qt) stays the installed build and the rollback.
+
+## 0. Verification on the delivered code (`5f1c941`, 30 November 2026)
+
+Re-run in full on the delivered commit, with the same method as below (`measurements/host_check_*_5f1c941.json`
+in the handoff package; screenshots from this run). The injected adapter reported contract `1.2`.
+
+| Run | Screens | Max position difference | Text differences | Pixels differing | After blur |
+|---|---|---|---|---|---|
+| English, 1500 x 920, 100 % | dashboard, inbox, review, compare, closing, payroll, leave, contracts, settings (3,095 elements) | 0 px | 0 | 0.023-0.158 % | 0.000-0.002 % |
+| Arabic, 100 % | dashboard, inbox, review, compare, closing, payroll, leave, settings | 0 px | 0 | 0.039-0.173 % | 0.000-0.001 % |
+| 125 % | dashboard, payroll | 0 px | 0 | 0.24 % / 2.32 % | 0.06 % / 0.85 % |
+| 150 % | dashboard, payroll | 0 px | 0 | 0.03 % / 0.05 % | 0.005 % / 0.008 % |
+
+Live on the same run: the inbox "Critical only" filter through Astra's Apply button showed 7 rows (the
+store's own count); a review answer saved through her decision section was recorded (case version 1 → 2,
+"under review"), re-read as committed and sealed; choosing a file, running a tool, preparing an export,
+running the payroll pre-check and saving settings worked. Security: `eval` and inline handlers blocked by
+the CSP, local storage off, `window.open` null, `https:` and `file:` navigation blocked, https, http, file and
+data loads blocked by the interceptor, no network connections, the bridge still answering after
+`deleteLater`. Navigation 23-80 ms. The full regression suite passed on this commit: 541 tests.
+
+The sections below record how the host was first measured (performance and memory figures come from the
+code committed as `9032c5a`; the host code that animation, memory and startup depend on has not changed since).
 
 ## How it was run
 
