@@ -979,7 +979,10 @@ class Workflows:
         seen_current = False
         for key, ids in CLOSING_STAGES:
             group = [checks[i] for i in ids if i in checks]
-            if group and all(c.status in ("pass", "exception", "na") for c in group):
+            if (group and all(c.status in ("pass", "exception", "na") for c in group)) or (
+                closed and not checks
+            ):
+                # a prepared, verified package was written only once every gate passed
                 st = "complete"
                 detail = tr("ops.status.pass")
             else:
@@ -998,10 +1001,10 @@ class Workflows:
         job_note = self._job_note("closing")
         if job_note:
             status = job_note
-        elif report is None:
-            status = tr("webhost.closing_not_checked", operation=op.name)
         elif closed and latest is not None:
             status = tr("ops.cl.prepared", folder=_folder_name(latest.folder))
+        elif report is None:
+            status = tr("webhost.closing_not_checked", operation=op.name)
         elif report.ready:
             status = tr("ops.cl.ready")
         else:

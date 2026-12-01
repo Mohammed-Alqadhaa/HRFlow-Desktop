@@ -355,7 +355,8 @@ def run_ops(out: Path, exe: Path) -> dict[str, Any]:
             {"do": "wait", "name": "Prepare closing package", "enabled": True, "timeout": 60},
             {"do": "invoke", "name": "Prepare closing package"}, {"do": "wait", "name": "Confirm", "timeout": 30},
             {"do": "invoke", "name": "Confirm"}, {"do": "sleep", "ms": 2000},
-            {"do": "wait", "name": "Prepare closing package", "gone": True, "timeout": 300}], trail)  # fmt: skip
+            {"do": "wait", "type": "Text", "name": "Package prepared", "timeout": 300},
+            {"do": "wait", "type": "Text", "name": "Verified", "timeout": 60}], trail)  # fmt: skip
         report["closing_screen"] = [x for t, x, _e in tree(app, out, "closing_done") if t == "Text"][:60]
         # 6. a previous operation reopened from the dashboard's picker
         run(app, out, "previous_operation", [
@@ -381,7 +382,7 @@ def verify_store(home: Path) -> dict[str, Any]:
     """What the UI did, read back from the operations store the app wrote (not from the screen)."""
     from hrflow.operations.store import OperationStore
 
-    db = home / "state" / "ops.db"
+    db = home / "operations" / "hrflow_operations.db"  # where the app keeps it under HRFLOW_HOME
     if not db.exists():
         return {"error": "no operations store"}
     store = OperationStore(db)

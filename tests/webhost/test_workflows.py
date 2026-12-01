@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 
+from hrflow.i18n import tr
 from hrflow.operations import cases as C
 from hrflow.operations.closing import evaluate
 from hrflow.operations.model import Action, CaseState
@@ -269,6 +270,8 @@ def test_closing_checks_exceptions_and_package(tmp_path: Path, qtbot: Any) -> No
     assert f.job(qtbot, started)["state"] == "completed"
     view = f.read("closing")
     assert view["closed"] is True and view["stages"][-1]["state"] == "complete"
+    assert all(st["state"] == "complete" for st in view["stages"])  # not "not checked yet" after the package
+    assert view["status"] != tr("webhost.closing_not_checked", operation=op.name)
     pkgs = f.store.packages(op.id)
     assert pkgs and pkgs[0].status == "valid" and Path(pkgs[0].folder).is_dir()
     assert fingerprint(str(src)) == before  # the payroll file itself is never modified
