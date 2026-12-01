@@ -1,0 +1,2 @@
+# Astra's delivered frontend is pinned by SHA-256 (frontend.sha256): never convert its line endings.
+src/hrflow/webui/** -text

@@ -562,6 +562,17 @@ def run_self_test(output_dir: str) -> int:
             return str(settings_path())
 
         step("settings persistence", settings_roundtrip)
+
+        def web_screens() -> str:
+            # the web screens' engine and Astra's delivered files are in the build, byte for byte
+            from hrflow.webhost import launch
+
+            reason = launch.unavailable()
+            if reason is not None:
+                raise AssertionError(reason)
+            return launch.FRONTEND_REVISION
+
+        step("web screens: engine and delivered frontend", web_screens)
     finally:
         socket.socket = original_socket  # type: ignore[misc]
 

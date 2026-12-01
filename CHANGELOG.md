@@ -3,7 +3,26 @@
 All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
-## [Unreleased] - development version 1.3.0.dev5 (branch `feature/ux-calm-ledger`)
+## [Unreleased] - development version 1.3.0.dev6 (branch `integration/webengine-host`)
+
+### Web screens: Astra's Selvedge frontend in Qt WebEngine (1.3.0.dev6)
+
+- The app starts Astra's frontend (revision `selvedge-caca2bb28f2a9c01`, 11 files pinned by her
+  `frontend.sha256`) in Qt WebEngine on HRFlow's own engine; `HRFlow.exe --classic` starts the native
+  screens on the same settings, history and operations store (the rollback), and they also start on their
+  own if the web screens cannot (the reason goes to the local log).
+- Frontend contract revision 1.3 (wire level 1.2): comparison sheet, encoding and editable column choices;
+  stored comparisons and closings chosen by id; monthly closing creation, file intake, columns and run;
+  closing cases in the employee review; the export action with outdated previews dropped and late export
+  cancels reported truthfully; job scope; dashboard priorities, activity and operator label from stored
+  data only. See `docs/integration/FRONTEND_CONTRACT.md`.
+- Security: the engine runs with its normal renderer sandbox (inherited weakening variables are dropped),
+  only the manifest's files with their delivered bytes are served, engine messages reach the page without
+  paths, every request outside the app's private scheme is blocked.
+- Fixed (native and web): a duplicate payroll record's message showed "{first_row}" instead of the row.
+- No engine, calculation or stored-data format change.
+
+## Earlier in this development line (1.3.0.dev5, branch `feature/ux-calm-ledger`)
 
 ### Selvedge completed against the final references (1.3.0.dev5)
 

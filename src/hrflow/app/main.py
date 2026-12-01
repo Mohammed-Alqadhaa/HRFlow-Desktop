@@ -19,6 +19,11 @@ def _parse(argv: list[str]) -> argparse.Namespace:
         metavar="OUTPUT_DIR",
         help="run an offline import/process/export check on synthetic data and exit",
     )
+    ap.add_argument(
+        "--classic",
+        action="store_true",
+        help="start the classic native screens instead of the web screens (same data and settings)",
+    )
     return ap.parse_known_args(argv)[0]
 
 
@@ -35,6 +40,14 @@ def main(argv: list[str] | None = None) -> int:
         from hrflow.app.selftest import run_self_test
 
         return run_self_test(args.self_test)
+
+    if not args.classic:  # the web screens (Astra's frontend) unless the classic screens are asked for
+        from hrflow.webhost import launch
+
+        reason = launch.unavailable()
+        if reason is None:
+            return launch.run()
+        log.warning("web screens unavailable (%s): starting the classic screens", reason)
 
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QIcon

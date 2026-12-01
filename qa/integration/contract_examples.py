@@ -46,7 +46,7 @@ def shape(v: Any, parent: str = "") -> Any:
     if isinstance(v, str):
         return "string"
     if isinstance(v, list):
-        items = [shape(x, parent) for x in v]
+        items = [shape(x) for x in v]  # records in a list are shaped by their fields
         if not items:
             return []
         merged = items[0]
@@ -62,9 +62,24 @@ def shape(v: Any, parent: str = "") -> Any:
     return {k: shape(x, k) for k, x in v.items()}
 
 
+def _alts(x: Any) -> list[Any]:
+    return list(x["oneOf"]) if isinstance(x, dict) and set(x) == {"oneOf"} else [x]
+
+
+def _kind(x: Any) -> str:
+    return "text" if isinstance(x, str) else "list" if isinstance(x, list) else "object"
+
+
 def merge(a: Any, b: Any) -> Any:
     if a == b:
         return a
+    if len(_alts(a)) > 1 or len(_alts(b)) > 1 or _kind(a) != _kind(b):  # a choice of kinds: one entry per kind
+        kinds: dict[str, Any] = {}
+        for x in _alts(a) + _alts(b):
+            k = _kind(x)
+            kinds[k] = merge(kinds[k], x) if k in kinds else x
+        alts = list(kinds.values())
+        return alts[0] if len(alts) == 1 else {"oneOf": alts}
     if isinstance(a, dict) and isinstance(b, dict):
         da = {k.rstrip("?"): (v, k.endswith("?")) for k, v in a.items()}
         db = {k.rstrip("?"): (v, k.endswith("?")) for k, v in b.items()}
@@ -82,11 +97,17 @@ def merge(a: Any, b: Any) -> Any:
         return [merge(a[0], b[0])]
     if isinstance(a, str) and isinstance(b, str):
         return "|".join(sorted(set(a.split("|")) | set(b.split("|"))))
-    return {"oneOf": [a, b]}
+    return {"oneOf": [a, b]}  # not reached: kinds differ above
 
 
-def trim(v: Any, depth: int = 0) -> Any:
-    """Keep the shape, drop the bulk: lists to 3 items, dictionaries of records to 3 keys, long text cut."""
+WHOLE = {"sections", "actions", "fields", "answers", "operations", "options", "events"}  # structure, kept whole
+
+
+def trim(v: Any, depth: int = 0, key: str = "") -> Any:
+    """Keep the shape, drop the bulk: data lists to 3 items, dictionaries of records to 3 keys, long text cut
+    (the page structure itself, sections, fields, actions and answers, is kept whole)."""
+    if isinstance(v, list) and key in WHOLE:
+        return [trim(x, depth + 1) for x in v]
     if isinstance(v, list):
         out = [trim(x, depth + 1) for x in v[:3]]
         if len(v) > 3:
@@ -96,7 +117,7 @@ def trim(v: Any, depth: int = 0) -> Any:
         keys = list(v)
         record_map = len(keys) > 6 and all(isinstance(v[k], dict) for k in keys)  # e.g. evidence by id
         kept = keys[:3] if record_map else keys
-        out = {k: trim(v[k], depth + 1) for k in kept}
+        out = {k: trim(v[k], depth + 1, k) for k in kept}
         if record_map:
             out["…"] = f"{len(keys) - 3} more"
         return out
@@ -171,6 +192,117 @@ class Recorder:
         return self.call(topic, title, "act", req)
 
 
+def field_of(view: dict[str, Any], fid: str) -> dict[str, Any] | None:
+    return next((x for s in view["sections"] for x in s.get("fields", []) if x["id"] == fid), None)
+
+
+def contract13(rec: Recorder, api: Any, tmp: Path, picks: list[str]) -> None:
+    """The additions of contract revision 1.3, on the same synthetic store."""
+    from tests.conftest import write_xlsx
+    from tests.operations.helpers import write_files as closing_files
+    from tests.reconcile import helpers as R
+
+    rev = api.flow.revision
+    # B: stored operations chosen by id (compare, closing, review)
+    c = rec.read("10_operations", "Compare files: data.operations lists the stored comparisons", "compare")
+    first = c["data"]["operations"][-1]["id"]
+    rec.read("10_operations", "Compare files with a chosen comparison (read.operation)", "compare", operation=first)
+    k = rec.read("10_operations", "Monthly closing: data.operations lists the stored closings", "closing")
+    closing_id = k["data"]["operation"]["id"]
+    rec.read("10_operations", "Monthly closing with a chosen closing", "closing", operation=closing_id)
+    rec.read("10_operations", "Employee review limited to one stored operation", "review", operation=first)
+    rec.call("10_operations", "A closing id on the compare screen (refused)", "read",
+             {"version": 1, "route": "compare", "operation": closing_id})  # fmt: skip
+
+    # A: a new comparison; a workbook with two data sheets, a Windows-1256 CSV, editable columns
+    rec.act("11_sources", "Create a comparison", "compare", "configureSource",
+            {"compare.period": "2026-12", "compare.name": "December 2026 — Sources", "slot": 0}, "create",
+            rev("compare"))  # fmt: skip
+    (tmp / "inputs-3").mkdir(exist_ok=True)
+    book = write_xlsx(tmp / "inputs-3" / "hr_two_sheets.xlsx", {"Notes": (["Remark"], [["prepared by HR"]]),
+                      "Employees": (R.MASTER_HEAD, R.MASTER)})  # fmt: skip
+    picks[:] = [str(book)]
+    rec.act("11_sources", "Choose a workbook with two data sheets: the sheet is asked first (no job yet)",
+            "compare", "selectFiles", {"slot": 0}, "file:s1", rev("compare"))  # fmt: skip
+    rec.read("11_sources", "The sheet question (intake.s1.sheet) and its action sheet:s1", "compare")
+    rec.act("11_sources", "Answer a sheet that is not in the workbook (refused)", "compare", "configureSource",
+            {"intake.s1.sheet": "Payroll", "slot": 0}, "sheet:s1", rev("compare"))  # fmt: skip
+    rec.act("11_sources", "Answer the sheet: the file is read as a job", "compare", "configureSource",
+            {"intake.s1.sheet": "Employees", "slot": 0}, "sheet:s1", rev("compare"))  # fmt: skip
+    csv = tmp / "inputs-3" / "payroll_cp1256.csv"
+    text = "رقم الموظف;الاسم;القسم\n000101;Lina Haddad;Finance\n000102;Omar Saleh;Sales\n"
+    csv.write_bytes(text.encode("cp1256"))
+    picks[:] = [str(csv)]
+    rec.act("11_sources", "Choose a CSV whose encoding cannot be decided: the job fails asking for it", "compare",
+            "selectFiles", {"slot": 0}, "file:s2", rev("compare"))  # fmt: skip
+    v = rec.read("11_sources", "The encoding question (intake.s2.encoding) with the suggested encoding", "compare")
+    enc = field_of(v, "intake.s2.encoding")
+    rec.act("11_sources", "Answer the encoding: the file is read with it", "compare", "configureSource",
+            {"intake.s2.encoding": (enc or {}).get("value") or "cp1256", "slot": 0}, "encoding:s2",
+            rev("compare"))  # fmt: skip
+    rec.read("11_sources", "Editable source description and columns (src.<slot>.*, action mapping:<slot>)",
+             "compare")  # fmt: skip
+    rec.act("11_sources", "Map a column the file does not have (refused, names the field)", "compare",
+            "mapColumns", {"src.s1.field.department": "Cost centre", "slot": 0}, "mapping:s1", rev("compare"))  # fmt: skip
+    rec.act("11_sources", "Save the description and columns (the column confirmation is withdrawn)", "compare",
+            "mapColumns", {"src.s1.name": "HR master — December", "src.s1.as_of": "2026-12-31", "slot": 0},
+            "mapping:s1", rev("compare"))  # fmt: skip
+    rec.read("11_sources", "After saving: the columns are confirmed again before matching", "compare")
+
+    # B: a new monthly closing, its files, its columns, the payroll check and the run
+    rec.act("12_closing_setup", "Create a monthly closing", "closing", "configureSource",
+            {"closing.kind": "payroll", "closing.period": "2026-12", "closing.name": "December 2026 payroll",
+             "slot": 0}, "create", rev("closing"))  # fmt: skip
+    files = closing_files(tmp / "inputs-4")
+    for role, path in files.items():
+        picks[:] = [str(path)]
+        rec.act("12_closing_setup", f"Choose the {role} file (host picker; read as a job)", "closing",
+                "selectFiles", {"slot": 0}, f"file:{role}", rev("closing"))  # fmt: skip
+    v = rec.read("12_closing_setup", "Files, column fields per role, the payroll check and the check settings",
+                 "closing")  # fmt: skip
+    col = next((x for s in v["sections"] for x in s.get("fields", []) if x["id"].startswith("role.current.")), None)
+    if col is not None:
+        rec.act("12_closing_setup", "Save the columns of the current payroll (as rendered)", "closing",
+                "mapColumns", {col["id"]: col["value"], "slot": 0}, "mapping:current", rev("closing"))  # fmt: skip
+    v = rec.read("12_closing_setup", "Before the payroll column check", "closing")
+    if any(a["id"] == "confirm:current" for a in v["actions"]):
+        rec.act("12_closing_setup", "Confirm the payroll columns", "closing", "mapColumns", {"slot": 0},
+                "confirm:current", rev("closing"))  # fmt: skip
+    rec.act("12_closing_setup", "Run the checks of this closing (job)", "closing", "runTool",
+            {"opt.change_threshold_pct": "10", "slot": 0}, "process", rev("closing"))  # fmt: skip
+    k = rec.read("12_closing_setup", "The closing after its run: stages, counts and its cases", "closing")
+
+    # C: a closing case in the employee review, with the native decisions
+    from hrflow.operations.service import OperationService
+
+    op = api.flow.store.operation(k["data"]["operation"]["id"])
+    cases = OperationService(api.flow.store).cases_for(op)
+    case = next((x for x in cases if x.code == "PAYROLL_INVALID_AMOUNT"), cases[0])
+    v = rec.read("13_case_review", "A closing case in the review: facts, history and data.case.answers",
+                 "review", filters={"case": case.id})  # fmt: skip
+    rec.act("13_case_review", "Propose a corrected amount without a reason (refused)", "review", "saveDecision",
+            {"decision.answer": "propose_correction", "decision.value": "1750.00", "slot": 0}, "save",
+            v["revision"])  # fmt: skip
+    rec.act("13_case_review", "Propose a corrected amount with a reason (recorded)", "review", "saveDecision",
+            {"decision.answer": "propose_correction", "decision.value": "1750.00",
+             "decision.reason": "Letter O typed for zero", "slot": 0}, "save", v["revision"])  # fmt: skip
+    v = rec.read("13_case_review", "The same case, committed, with the next answers", "review")
+    rec.act("13_case_review", "Accept the proposal for the output", "review", "saveDecision",
+            {"decision.answer": "accept_for_output", "slot": 0}, "save", v["revision"])  # fmt: skip
+    dup = next((x for x in cases if x.code == "PAYROLL_DUPLICATE"), None)
+    if dup is not None:
+        rec.read("13_case_review", "A duplicate: the correction is a row choice (decision.row)", "review",
+                 filters={"case": dup.id})  # fmt: skip
+
+    # F: dashboard priorities, activity and operator
+    from hrflow.utils.settings import Settings, save_settings
+
+    rec.read("14_dashboard", "Dashboard without an operator label (none is invented)", "dashboard",
+             operation=op.id)  # fmt: skip
+    save_settings(Settings(reviewer_label="Payroll desk").validate(), api.settings_path)
+    rec.read("14_dashboard", "Dashboard with the reviewer label from settings", "dashboard", operation=op.id)
+
+
 def main() -> None:
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
@@ -190,8 +322,9 @@ def main() -> None:
     R.run(svc, op, ds)
     _ready_operation(tmp)  # a payroll closing in the same operations file
     picks: list[str] = []
-    api = HostApi(lambda _l, _m: list(picks), lambda _s, _e: None, None, OperationStore(tmp / "state" / "ops.db"),
-                  tmp / "settings.json")  # fmt: skip
+    saves: list[str] = []  # what the host's save dialog answers (empty: the user cancelled it)
+    api = HostApi(lambda _l, _m: list(picks), lambda _s, _e: saves.pop(0) if saves else None, None,
+                  OperationStore(tmp / "state" / "ops.db"), tmp / "settings.json")  # fmt: skip
     rec = Recorder(api)
 
     # dashboard and settings
@@ -222,6 +355,19 @@ def main() -> None:
     d = rec.read("03_tools", "Payroll desk with results, visuals and evidence", "tools", tool="payroll")
     rec.act("03_tools", "Prepare the export view", "tools", "prepareExport", {"slot": 0}, "export", d["revision"],
             "payroll")  # fmt: skip
+    # 1.3 (D): the desk itself returns the exportFile action while its export view is current
+    d = rec.read("09_export", "Desk with a current export view: the exportFile action is in actions", "tools",
+                 tool="payroll")  # fmt: skip
+    (tmp / "exports").mkdir(exist_ok=True)
+    saves[:] = [str(tmp / "exports" / "payroll-review.xlsx")]
+    rec.act("09_export", "Save the export (host save dialog; written as a job, receipt afterwards)", "tools",
+            "exportFile", {"export.format": "xlsx", "export.language": "en", "slot": 0}, "exportFile",
+            d["revision"], "payroll")  # fmt: skip
+    rec.read("09_export", "Desk after saving: the receipt (file name only, never a path)", "tools", tool="payroll")
+    d = rec.read("09_export", "Desk before running again", "tools", tool="payroll")
+    rec.act("09_export", "Run again: a new result drops the old export view and receipt", "tools", "runTool",
+            {**fields, "slot": 0}, "run", d["revision"], "payroll")  # fmt: skip
+    rec.read("09_export", "Desk after the new run: no export view, no exportFile action", "tools", tool="payroll")
 
     # inbox
     rec.read("04_inbox", "Inbox, default view", "inbox")
@@ -276,6 +422,8 @@ def main() -> None:
     rec.act("07_closing", "Prepare the package while gates fail (refused)", "closing", "closePeriod", {"slot": 0},
             "close", k["revision"])  # fmt: skip
 
+    contract13(rec, api, tmp, picks)
+
     # errors
     rec.call("08_errors", "Unknown route", "read", {"version": 1, "route": "admin"})
     rec.call("08_errors", "Unsupported version", "read", {"version": 2, "route": "dashboard"})
@@ -298,7 +446,8 @@ def main() -> None:
     from hrflow.webhost.channel import MAX_REQUEST
 
     constants = {
-        "contractVersion": K.CONTRACT_VERSION, "contractRevision": K.CONTRACT_REVISION, "routes": list(K.ROUTES),
+        "contractVersion": K.CONTRACT_VERSION, "contract": K.CONTRACT_REVISION,
+        "contractRevision": K.CONTRACT_ADDITIONS, "routes": list(K.ROUTES),
         "operationalRoutes": list(W.ROUTES), "tools": list(K.TOOLS), "operations": list(K.OPERATIONS),
         "jobStates": list(K.JOB_STATES), "pageSize": K.PAGE_SIZE, "maxPageSize": K.MAX_PAGE_SIZE,
         "errorCodes": list(K.ERROR_CODES), "maxRequestBytes": MAX_REQUEST,

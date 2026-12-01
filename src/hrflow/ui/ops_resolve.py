@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 from hrflow.core.models import ROW_COL
 from hrflow.i18n import finding_message, is_rtl, tr
 from hrflow.operations import cases as C
+from hrflow.operations.answers import sentence_params
 from hrflow.operations.model import Action, Case, CaseState, Correction, allowed
 from hrflow.operations.store import StaleVersionError
 from hrflow.ui import icons, motion, theme
@@ -186,7 +187,7 @@ class CaseModel(QAbstractTableModel):
             sev = "error" if c.critical and c.outstanding else c.severity
             return icons.icon(icons.SEVERITY_ICON.get(sev, "info"), sev, 14)
         if role == Qt.ItemDataRole.ToolTipRole and col == "issue":
-            return finding_message(c.code, c.params)
+            return finding_message(c.code, sentence_params(c))
         return None
 
     def case(self, row: int) -> Case:
@@ -280,7 +281,7 @@ class CaseDetails(FitsItsContent, QScrollArea):
             who.setProperty("role", "serif")  # the record serif, sized for the side pane
             who.setProperty("case_person", True)
             self.lay.addWidget(who)
-        self.lay.addWidget(label(finding_message(case.code, case.params), "body", wrap=True))
+        self.lay.addWidget(label(finding_message(case.code, sentence_params(case)), "body", wrap=True))
         # the decision comes before the facts, so its buttons are in view on a small screen (UX-42)
         if case.state == CaseState.CLOSED:
             self.lay.addWidget(label(tr("ops.res.closed_note"), "caption", wrap=True))
@@ -357,29 +358,12 @@ class CaseDetails(FitsItsContent, QScrollArea):
         box.lay.addWidget(self.reason_msg)
         buttons: list[Any] = []
 
-        def add(action: Action, key: str, variant: str = "ghost") -> None:
-            if not allowed(action, case.state):
-                return
-            if action == Action.PROPOSE and case.correction == Correction.NONE:
-                return
-            if action == Action.EXCEPTION and case.critical:
-                return
-            b = button(tr(key), variant, on_click=partial(self._do, action))
+        from hrflow.operations.answers import case_actions  # the same actions the web host offers
+
+        for action, key, primary in case_actions(case):
+            b = button(tr(key), "primary" if primary else "ghost", on_click=partial(self._do, action))
             b.setProperty("ops_action", str(action))
             buttons.append(b)
-
-        add(
-            Action.PROPOSE,
-            "ops.act.propose_exclude" if case.correction == Correction.EXCLUDE else "ops.act.propose",
-            "primary",
-        )
-        add(Action.ACCEPT, "ops.act.accept", "primary")
-        add(Action.REJECT, "ops.act.reject")
-        add(Action.CONFIRM, "ops.act.confirm")
-        add(Action.REVIEW, "ops.act.review")
-        add(Action.DEFER, "ops.act.defer")
-        add(Action.EXCEPTION, "ops.act.exception")
-        add(Action.REOPEN, "ops.act.reopen")
         # the main decision first; the buttons wrap to the next line instead of being cut off (UX-42)
         flow = FlowLayout()
         for b in buttons:

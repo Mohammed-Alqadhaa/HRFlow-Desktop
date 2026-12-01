@@ -1,4 +1,4 @@
-"""The frontend/backend contract between Astra's Selvedge frontend and the HRFlow engine (v1.2).
+"""The frontend/backend contract between Astra's Selvedge frontend and the HRFlow engine (revision 1.3, wire level 1.2).
 
 Everything that crosses the boundary is plain JSON (dicts, lists, strings, numbers, booleans, null). The
 frontend sends a request; the backend validates every field against this module before anything runs.
@@ -22,7 +22,8 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 CONTRACT_VERSION = 1
-CONTRACT_REVISION = "1.2"  # 1.1 + inbox, review, compare and closing (v1 adapter shape unchanged)
+CONTRACT_REVISION = "1.2"  # the wire level (`contract`) the delivered frontend checks: unchanged
+CONTRACT_ADDITIONS = "1.3"  # `contractRevision`: backward-compatible additions since 1.2
 
 ROUTES = ("dashboard", "inbox", "compare", "review", "closing", "tools", "settings")
 TOOLS = (
@@ -81,6 +82,28 @@ class ContractError(Exception):
 _ID = re.compile(r"^[A-Za-z0-9_.:-]{1,80}$")
 _TOKEN = re.compile(r"^f-[0-9a-f]{16}$")
 _CURSOR = re.compile(r"^[0-9]{1,9}$")
+
+
+def engine_text(exc: BaseException) -> str:
+    """The engine's localized message for the page, with any file path reduced to the file's name (the
+    frontend never sees a path; some engine messages name the file they refer to)."""
+    import ntpath
+
+    from hrflow.i18n import tr
+
+    key, params = getattr(exc, "key", None), getattr(exc, "params", None)
+    if not isinstance(key, str) or not isinstance(params, dict):
+        return tr("webhost.engine_failed")
+    clean = {k: (ntpath.basename(v.rstrip("\\/")) if isinstance(v, str) and _is_path(v) else v)
+             for k, v in params.items()}  # fmt: skip
+    return tr(key, None, **clean)
+
+
+def _is_path(v: str) -> bool:
+    import ntpath
+    import posixpath
+
+    return ntpath.isabs(v) or posixpath.isabs(v) or ("\\" in v and ":" in v)
 
 
 def need(obj: dict[str, Any], key: str, kind: type | tuple[type, ...], field: str | None = None) -> Any:

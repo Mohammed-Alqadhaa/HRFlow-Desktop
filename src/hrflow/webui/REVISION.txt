@@ -1,0 +1,3 @@
+selvedge-caca2bb28f2a9c01
+Runtime manifest SHA-256 caca2bb28f2a9c019c1dc3f2f0bb1c2b10dbdf2634c1ad9ae1549107e016c098
+Contract 1.2. Backend implementation 5f1c941. Evidence revision ca2459c.

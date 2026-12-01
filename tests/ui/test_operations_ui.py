@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QDate
-from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QPushButton
+from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QMessageBox, QPushButton
 
 from hrflow.app.history import History
 from hrflow.i18n import set_language, tr
@@ -130,6 +130,8 @@ def test_payroll_closing_through_the_window(qtbot, tmp_path: Path, monkeypatch) 
     assert store.case(change.id).state == CaseState.ACCEPTED
     _press_count = len(store.decisions(change.id))
     _select(page, dup.id)
+    shown = " ".join(w.text() for w in details.findChildren(QLabel))
+    assert "{first_row}" not in shown and "(first at row " in shown  # the first record is named
     rb = next(b for b in details.retain_group.buttons() if b.property("row") == 4)
     rb.setChecked(True)
     details.reason.setText("same record exported twice")

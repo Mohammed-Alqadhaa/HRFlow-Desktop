@@ -129,27 +129,7 @@ def desk_model(api: Any, tool: str, start: int) -> dict[str, Any]:
                    "required": r.required, "options": [{"id": "", "label": "—"}] + [{"id": c, "label": c} for c in cols]}
                   for r in s.roles if not r.multi and cols]  # fmt: skip
         inputs.append({"label": tr(s.label), "name": name, "fields": fields})
-    option_fields = []
-    for o in spec.options:
-        val = desk.options.get(o.id, o.default)
-        fld: dict[str, Any] = {
-            "id": f"opt.{o.id}",
-            "label": tr(o.label),
-            "value": "" if val is None else str(val),
-        }
-        if o.kind == "days" and val:
-            from hrflow.webhost.api import days_text
-
-            fld["value"] = days_text(val)
-        if o.choices:
-            fld["options"] = [{"id": c[0], "label": tr(c[1])} for c in o.choices]
-        elif o.kind == "bool":
-            fld["value"] = "true" if val else "false"
-            fld["options"] = [
-                {"id": "true", "label": tr("common.yes")},
-                {"id": "false", "label": tr("common.no")},
-            ]
-        option_fields.append(fld)
+    option_fields = [option_field(o, desk.options.get(o.id, o.default)) for o in spec.options]
     model: dict[str, Any] = {"inputs": inputs, "evidence": {}, "sections": [], "actions": []}
     if option_fields:
         model["sections"].append({"title": tr("step.options"), "fields": option_fields})
@@ -238,6 +218,9 @@ def desk_model(api: Any, tool: str, start: int) -> dict[str, Any]:
         acts.append({"id": "cancel", "operation": "cancelJob", "label": tr("common.cancel")})
     if res is not None:
         acts.append({"id": "export", "operation": "prepareExport", "label": tr("export.button_short")})
+    if res is not None and desk.export_view is not None:  # the documented save action of the export view
+        acts.append({"id": "exportFile", "operation": "exportFile", "label": tr("webhost.save_export"),
+                     "disabled": running is not None})  # fmt: skip
     model["actions"] = acts
     if desk.export_view is not None:
         model["export"] = desk.export_view
@@ -282,6 +265,28 @@ def dashboard_model(data: dict[str, Any], prefs: dict[str, Any]) -> dict[str, An
     if len(targets) == 3:
         out["flowTargets"] = targets
     return out
+
+
+def option_field(o: Any, val: Any) -> dict[str, Any]:
+    """An engine option as a form field (``opt.<id>``), with the value as the user reads it."""
+    fld: dict[str, Any] = {
+        "id": f"opt.{o.id}",
+        "label": tr(o.label),
+        "value": "" if val is None else str(val),
+    }
+    if o.kind == "days" and val:
+        from hrflow.webhost.api import days_text
+
+        fld["value"] = days_text(val)
+    if o.choices:
+        fld["options"] = [{"id": c[0], "label": tr(c[1])} for c in o.choices]
+    elif o.kind == "bool":
+        fld["value"] = "true" if val else "false"
+        fld["options"] = [
+            {"id": "true", "label": tr("common.yes")},
+            {"id": "false", "label": tr("common.no")},
+        ]
+    return fld
 
 
 def settings_model() -> dict[str, Any]:

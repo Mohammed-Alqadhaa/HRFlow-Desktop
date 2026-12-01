@@ -29,7 +29,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "qa" / "ux"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
-os.environ["HRFLOW_HOME"] = tempfile.mkdtemp(prefix="hrflow-harness-")  # never the user's own data
+# never the user's own data: a fresh scratch folder, or the one a QA run names (HRFLOW_QA_HOME)
+os.environ["HRFLOW_HOME"] = os.environ.get("HRFLOW_QA_HOME") or tempfile.mkdtemp(prefix="hrflow-harness-")
 
 from PySide6.QtCore import QCoreApplication  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
@@ -47,10 +48,8 @@ FILES = tuple(  # Astra's production files (the dev/ harness folder is not part 
         "evidence.js",
         "screens.js",
         "app.js",
-        "INTEGRATION.md",
-        "VISUAL-BINDINGS.md",
     ]
-)
+)  # the 11 files of Astra's frontend.sha256 (her documents travel beside the folder, not in it)
 
 
 def pump_until(pred, limit: float = 120.0) -> None:
@@ -98,8 +97,11 @@ def native_window(C: Any, settings: Any) -> Any:
     return w
 
 
-def copy_frontend(frontend: Path, site: Path) -> dict[str, str]:
-    """Astra's production files, byte for byte (SHA-256 checked); answers the hashes."""
+def copy_frontend(frontend: Path, site: Path, manifest: bool = False) -> dict[str, str]:
+    """Astra's production files, byte for byte (SHA-256 checked); answers the hashes.
+
+    ``manifest``: also place Astra's ``frontend.sha256`` beside the copy, so the host serves it under the
+    installed app's rule (listed files with their delivered bytes only)."""
     if site.exists():
         shutil.rmtree(site)
     site.mkdir(parents=True)
@@ -109,10 +111,14 @@ def copy_frontend(frontend: Path, site: Path) -> dict[str, str]:
         shutil.copyfile(src, site / name)
         hashes[name] = hashlib.sha256(src.read_bytes()).hexdigest()
         assert hashlib.sha256((site / name).read_bytes()).hexdigest() == hashes[name]
+    if manifest:
+        assert site.name == frontend.name, "the manifest names the folder"
+        shutil.copyfile(frontend.parent / "frontend.sha256", site.parent / "frontend.sha256")
     return hashes
 
 
-def prepare(lang: str, motion: str = "full", stars: str = "soft") -> tuple[Any, Any]:
+def prepare(lang: str, motion: str = "full", stars: str = "soft", finish: str = "selvedge",
+            appearance: str = "dark") -> tuple[Any, Any]:
     """Real jobs on synthetic files (needs a QApplication): answers ``(HostApi, native window)``."""
     from hrflow.i18n import set_language
     from hrflow.ui.theme import apply_theme
@@ -125,7 +131,8 @@ def prepare(lang: str, motion: str = "full", stars: str = "soft") -> tuple[Any, 
 
     C.HOME = Path(os.environ["HRFLOW_HOME"])
     w = native_window(C, Settings(language=lang, motion="reduced").validate())
-    save_settings(Settings(language=lang, motion=motion, stars=stars).validate(), C.HOME / "settings.json")
+    save_settings(Settings(language=lang, motion=motion, stars=stars, finish=finish, theme=appearance).validate(),
+                  C.HOME / "settings.json")
     C.build_jobs(w)  # a real reconciliation and payroll closing from synthetic files
     from tests.conftest import EXAMPLES
     from tests.ui.desk_plan import DESKS
@@ -223,8 +230,11 @@ HARNESS_JS = r"""'use strict';
   const q = new URLSearchParams(location.search);
   route = q.get('route') || 'dashboard';
   tool = q.get('tool') || null;
-  window.attachHRFlow({
+  window.attachHRFlow({  // the same envelope the host's adapter has (app.js checks contract and subscribe)
     version: 1,
+    contract: '1.2',
+    contractRevision: '1.3',
+    subscribe: () => () => {},
     read: (r) => Promise.resolve(rec[r.route + (r.tool ? '/' + r.tool : '')] || rec[r.route] || rec.dashboard),
     act: () => Promise.reject(new Error('This page replays recorded answers; actions need the desktop host.')),
   });

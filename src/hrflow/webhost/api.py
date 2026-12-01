@@ -93,16 +93,27 @@ class Job:
     error: dict[str, Any] | None = None
     cancellable: bool = True
     superseded: bool = False  # stopped because the screen moved on: never blocks it, result discarded
+    written: bool = (
+        False  # the job's result was committed (e.g. the export file replaced) before a late cancel
+    )
     worker: Any = None
 
     def to_json(self) -> dict[str, Any]:
+        route, _, tool = self.scope.partition(":")  # "tools:payroll" -> tools/payroll; "compare" -> compare
         out: dict[str, Any] = {"id": self.id, "operation": self.operation, "state": self.state,
-                               "cancellable": self.cancellable and self.state in ("queued", "running")}  # fmt: skip
+                               "cancellable": self.cancellable and self.state in ("queued", "running"),
+                               "scope": self.scope, "route": route, "tool": tool or None}  # fmt: skip
+        if self.written:  # the file exists even though a cancel arrived after it was written
+            out["lateCancel"] = True
         if self.fraction is not None:  # engine-reported progress only; absent when the engine reports none
             out["progress"] = {"fraction": round(self.fraction, 3), "stage": self.stage}
         if self.error:
             out["error"] = self.error
         return out
+
+
+PRIORITIES_SHOWN = 10  # open cases listed on the dashboard (the total is sent beside them)
+ACTIVITY_SHOWN = 12  # activity entries on the dashboard
 
 
 class HostApi:
@@ -152,8 +163,8 @@ class HostApi:
             rev = self.flow.revision(route)
         else:
             raise ContractError("not_implemented", tr("webhost.not_wired"))
-        out: dict[str, Any] = {"version": K.CONTRACT_VERSION, "contract": K.CONTRACT_REVISION, "revision": rev,
-               "preferences": self.preferences(), "data": data,
+        out: dict[str, Any] = {"version": K.CONTRACT_VERSION, "contract": K.CONTRACT_REVISION,
+               "contractRevision": K.CONTRACT_ADDITIONS, "revision": rev, "preferences": self.preferences(), "data": data,
                "jobs": [j.to_json() for j in self.jobs.values() if j.state in ("queued", "running")]}  # fmt: skip
         from hrflow.webhost import present
 
@@ -336,6 +347,11 @@ class HostApi:
         def opt(n: int | None) -> dict[str, Any]:
             return value(n, "int")
 
+        # the native dashboard's review order: amount differences first, largest first, then the rest
+        ordered = sorted(
+            s.open_cases, key=lambda c: (c.difference is None, -(c.difference or 0), not c.critical)
+        )
+
         return {
             "operation": {"id": s.op.id, "name": s.op.name, "kind": str(s.op.kind), "period": s.op.period},
             "operations": [{"id": o.id, "name": o.name, "kind": str(o.kind)} for o in self.store.operations()],
@@ -345,10 +361,52 @@ class HostApi:
             "unresolved": value(s.open_employees, "int"), "openCases": value(s.open_count, "int"),
             "variance": value(s.variance, "money", "SAR") if s.amount_cases else value(None, "money"),
             "priorities": [{"caseId": c.id, "employee": c.employee_key, "name": c.employee_name,
-                            "field": field_words(c, str(s.op.kind)), "difference": value(c.difference, "money", "SAR"),
+                            "field": field_words(c, str(s.op.kind)), "issue": tr(f"code.{c.code}"),
+                            "critical": c.critical, "difference": value(c.difference, "money", "SAR"),
                             "delta": value(c.delta, "money", "SAR"), "percent": value(c.pct, "percent")}
-                           for c in s.open_cases[:8]],
+                           for c in ordered[:PRIORITIES_SHOWN]],
+            "prioritiesTotal": len(ordered),
+            "activity": self._activity(s),
+            "operator": {"label": self._operator()},
         }  # fmt: skip
+
+    def _operator(self) -> str | None:
+        """The reviewer label set in Settings (shown with locally recorded decisions; not an identity check)."""
+        from hrflow.utils.settings import load_settings
+
+        label = load_settings(self.settings_path).validate().reviewer_label
+        return label.strip() or None if isinstance(label, str) else None
+
+    def _activity(self, s: Any) -> list[dict[str, Any]]:
+        """What happened in this job, newest first: files taken in, runs, recorded decisions (the native
+        dashboard's activity). ``by`` is the label stored with a decision, when one was recorded."""
+        assert self.store is not None
+        decisions = {(d.case_id, d.at): d for d in self.store.all_decisions(s.op.id)}
+        names = self.store.names(s.op.id)
+        out = []
+        for e in s.events[:ACTIVITY_SHOWN]:
+            item: dict[str, Any] = {"at": e.at, "kind": e.kind, "title": tr(e.title_key)}
+            if e.kind == "decision":
+                d = decisions.get((e.detail, e.at))
+                try:
+                    case = self.store.case(e.detail)
+                    item["subject"] = (
+                        names.get(case.employee_key or "") or case.employee_key or tr(f"code.{case.code}")
+                    )
+                except Exception:
+                    item["subject"] = e.detail
+                item["caseId"] = e.detail
+                item["by"] = (d.entered_by or None) if d is not None else None
+                if d is not None:
+                    item["action"] = tr(f"act.{d.action}")
+            elif e.kind == "run":
+                item["subject"] = (
+                    tr("act.run_detail", n=f"{int(e.detail):,}") if e.detail.isdigit() else e.detail
+                )
+            else:
+                item["subject"] = e.detail
+            out.append(item)
+        return out
 
     # ---------------------------------------------------------------------------------------- operations
     def _select_files(self, desk: Desk, f: dict[str, Any]) -> dict[str, Any]:
@@ -379,6 +437,8 @@ class HostApi:
             desk.files[slot.id] = [r.token for r in refs]
             desk.datasets[slot.id] = dss
             desk.mapping[slot.id] = suggest_mapping(slot, dss[0]) if slot.roles else {}
+            desk.result = None  # a new file makes the previous result stale, as on the native desk
+            self._drop_export(desk)
             self._changed(desk)
 
         return self._start(desk, "configureSource", job, done)
@@ -400,6 +460,7 @@ class HostApi:
                 raise ContractError("invalid_field", tr("webhost.unknown_column"), f"mapping.{rid}")
             clean[rid] = [x for x in vals if x] if roles[rid].multi else (vals[0] if vals else None)
         desk.mapping.setdefault(slot.id, {}).update(clean)
+        self._drop_export(desk)
         self._changed(desk)
         return {"accepted": True, "revision": f"tools:{desk.tool}:{desk.revision}"}
 
@@ -443,7 +504,7 @@ class HostApi:
         def done(res: TaskResult) -> None:
             desk.result = res
             desk.run_id += 1
-            desk.exported = ""
+            self._drop_export(desk)  # the preview and receipt belonged to the previous result
             self._changed(desk)
 
         return self._start(desk, "runTool", lambda p: run_task(desk.tool, inputs, p), done)
@@ -544,7 +605,7 @@ class HostApi:
                 desk.export_view["receipt"] = tr("webhost.saved", file=desk.exported)
             self._changed(desk)
 
-        return self._start(desk, "exportFile", job, done, bump=False)
+        return self._start(desk, "exportFile", job, done, bump=False, commits=True)
 
     # ---------------------------------------------------------------------------------------- preferences
     def preferences(self) -> dict[str, Any]:
@@ -585,8 +646,8 @@ class HostApi:
 
     # ---------------------------------------------------------------------------------------- jobs
     def _start(self, desk: Desk, op: str, fn: Callable[[Any], Any], done: Callable[[Any], None],
-               bump: bool = True) -> dict[str, Any]:  # fmt: skip
-        return self._start_scoped(f"tools:{desk.tool}", op, fn, done)
+               bump: bool = True, commits: bool = False) -> dict[str, Any]:  # fmt: skip
+        return self._start_scoped(f"tools:{desk.tool}", op, fn, done, commits=commits)
 
     def _start_scoped(
         self,
@@ -595,11 +656,15 @@ class HostApi:
         fn: Callable[[Any], Any],
         done: Callable[[Any], None],
         cancellable: bool = True,
+        commits: bool = False,
+        on_failed: Callable[[BaseException], None] | None = None,
     ) -> dict[str, Any]:
         """Run ``fn(progress)`` on a worker; one job per scope (a desk, or an operational screen).
 
         ``cancellable=False`` for work that cannot stop part-way and records its own result (it would report
-        "cancelled" for something already done)."""
+        "cancelled" for something already done). ``commits=True`` for work whose result exists once ``fn``
+        returns (an export's file has been moved into place): a cancel that arrives after that point cannot
+        undo it, so the job completes (``lateCancel``) instead of claiming nothing was written."""
         from hrflow.ui.workers import Worker, start
 
         with self._lock:
@@ -612,7 +677,15 @@ class HostApi:
                                     retryable=True)  # fmt: skip
             job = Job(id=f"job-{next(self._ids)}", operation=op, scope=scope, cancellable=cancellable)
             self.jobs[job.id] = job
-        w = Worker(fn)
+            self._prune_jobs()
+        kept: dict[str, Any] = {}
+
+        def run(progress: Any) -> Any:
+            result = fn(progress)
+            kept["result"] = result  # committed: from here a cancel cannot undo the work
+            return result
+
+        w = Worker(run if commits else fn)
         job.worker = w
 
         def progress(fr: float, stage: str) -> None:
@@ -635,18 +708,24 @@ class HostApi:
         def failed(exc: BaseException) -> None:
             if self._closed:
                 return
+            if on_failed is not None:  # e.g. an ambiguous text encoding becomes a choice on the page
+                on_failed(exc)
             job.state = "failed"
             known = isinstance(exc, HRFlowError)  # the engine's own, user-facing messages
             job.error = {
                 "code": "engine_error" if known else "io_error",
-                "message": exc.user_message()
-                if isinstance(exc, HRFlowError)
-                else tr("webhost.engine_failed"),
+                "message": K.engine_text(exc) if known else tr("webhost.engine_failed"),
             }
             self._event(job)
 
         def cancelled() -> None:
             if self._closed:
+                return
+            if commits and "result" in kept and not job.superseded:
+                job.written = True  # the cancel came after the result was committed: report what happened
+                done(kept["result"])
+                job.state = "completed"
+                self._event(job)
                 return
             job.state = "cancelled"
             self._event(job)
@@ -659,6 +738,13 @@ class HostApi:
         job.state = "running"
         self._event(job)
         return {"accepted": True, "job": job.to_json()}
+
+    JOBS_KEPT = 200  # finished jobs remembered for reads and late cancels; older ones are forgotten
+
+    def _prune_jobs(self) -> None:
+        ended = [j for j in self.jobs.values() if j.state in ("completed", "failed", "cancelled")]
+        for j in ended[: max(0, len(ended) - self.JOBS_KEPT)]:
+            del self.jobs[j.id]
 
     def _cancel(self, job_id: str) -> dict[str, Any]:
         if job_id.startswith("tools:") or job_id in ("compare", "closing", "review"):  # a scope, not a job
@@ -674,6 +760,12 @@ class HostApi:
 
     def _event(self, job: Job) -> None:
         self.emit({"type": "job", "job": job.to_json()})
+
+    @staticmethod
+    def _drop_export(desk: Desk) -> None:
+        """An export view or receipt never outlives the data it was prepared from."""
+        desk.export_view = None
+        desk.exported = ""
 
     def _changed(self, desk: Desk) -> None:
         desk.revision += 1

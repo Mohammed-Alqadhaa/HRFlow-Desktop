@@ -62,8 +62,7 @@ def _folder_name(path: str) -> str:
 
 
 def _user_text(exc: BaseException) -> str:
-    um = getattr(exc, "user_message", None)
-    return um() if callable(um) else tr("webhost.engine_failed")
+    return K.engine_text(exc)
 
 
 class Workflows:
@@ -81,6 +80,9 @@ class Workflows:
         self.local = dict.fromkeys(ROUTES, 0)
         self._recon: Any = None
         self._ops: Any = None
+        from hrflow.webhost.intake import Intake
+
+        self.intake = Intake(self)
 
     # ------------------------------------------------------------------------------------------ plumbing
     @property
@@ -194,13 +196,37 @@ class Workflows:
         if not isinstance(filters, dict):
             raise ContractError("invalid_field", tr("webhost.bad_field"), "filters")
         start = K.cursor(req.get("cursor"))
+        chosen = K.ident(req["operation"], "operation") if req.get("operation") is not None else None
         if route == "inbox":
             return self._inbox(filters, start)
         if route == "review":
-            return self._review(filters, req.get("cursor") is not None, start)
+            data, view = self._review(filters, req.get("cursor") is not None, start, chosen)
+            data["operations"] = self._operations(("reconcile", "payroll", "attendance"))  # for a picker
+            return data, view
         if route == "compare":
+            if chosen is not None:
+                self.compare_op = self._stored(chosen, ("reconcile",)).id
             return self._compare()
+        if chosen is not None:
+            from hrflow.operations.model import MONTHLY_KINDS
+
+            self.closing_op = self._stored(chosen, tuple(str(k) for k in MONTHLY_KINDS)).id
         return self._closing()
+
+    def _stored(self, op_id: str, kinds: tuple[str, ...]) -> Any:
+        """A stored operation of one of ``kinds``, refused otherwise."""
+        try:
+            op = self.store.operation(op_id)
+        except Exception as exc:
+            raise ContractError("invalid_field", tr("webhost.unknown_operation"), "operation") from exc
+        if str(op.kind) not in kinds:
+            raise ContractError("invalid_field", tr("webhost.wrong_operation_kind"), "operation")
+        return op
+
+    def _operations(self, kinds: tuple[str, ...]) -> list[dict[str, Any]]:
+        return [{"id": o.id, "name": o.name, "kind": str(o.kind), "period": o.period, "updated": o.updated_at}
+                for o in sorted(self.store.operations(), key=lambda o: o.updated_at, reverse=True)
+                if str(o.kind) in kinds]  # fmt: skip
 
     def act(self, req: dict[str, Any]) -> dict[str, Any]:
         route, op, f = req["route"], req["operation"], req.get("fields") or {}
@@ -211,10 +237,14 @@ class Workflows:
             raise ContractError("stale_revision", tr("webhost.stale"), retryable=True)
         handler = {
             ("review", "saveDecision"): self._save_decision,
-            ("compare", "configureSource"): self._create_comparison,
+            ("compare", "configureSource"): self._compare_configure,
             ("compare", "selectFiles"): self._choose_source,
-            ("compare", "mapColumns"): self._confirm_source,
+            ("compare", "mapColumns"): self._compare_map,
             ("compare", "runComparison"): self._match,
+            ("closing", "configureSource"): self._closing_configure,
+            ("closing", "selectFiles"): self._closing_file,
+            ("closing", "mapColumns"): self._closing_map,
+            ("closing", "runTool"): self._closing_process,
             ("closing", "checkClosing"): self._check_closing,
             ("closing", "closePeriod"): self._close_period,
             ("closing", "saveDecision"): self._record_exceptions,
@@ -313,17 +343,16 @@ class Workflows:
         return data, view
 
     # ------------------------------------------------------------------------------------------ review
-    def _review_operation(self, case_id: str | None) -> Any:
+    def _review_operation(self, case_id: str | None, chosen: str | None = None) -> Any:
         store = self.store
         if case_id:
             try:
                 case = store.case(case_id)
             except Exception as exc:
                 raise ContractError("invalid_field", tr("webhost.unknown_case"), "case") from exc
-            op = store.operation(case.operation_id)
-            if str(op.kind) != "reconcile":
-                raise ContractError("not_permitted", tr("webhost.review_recon_only"), "case")
-            return op
+            return store.operation(case.operation_id)  # a comparison case or a closing case
+        if chosen is not None:
+            return self._stored(chosen, ("reconcile", "payroll", "attendance"))
         if self.review_op:
             try:
                 return store.operation(self.review_op)
@@ -379,7 +408,7 @@ class Workflows:
         return str(value)
 
     def _review(
-        self, filters: dict[str, Any], moved: bool, start: int
+        self, filters: dict[str, Any], moved: bool, start: int, chosen: str | None = None
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         from hrflow.operations import cases as C
         from hrflow.operations.model import CaseState
@@ -392,7 +421,7 @@ class Workflows:
         wanted = filters.get("case")
         if wanted is not None:
             wanted = K.ident(wanted, "case")
-        op = self._review_operation(wanted)
+        op = self._review_operation(wanted, chosen)
         empty: dict[str, Any] = {"sections": [], "actions": [], "evidence": {}}
         if op is None:
             empty["sections"] = [
@@ -402,7 +431,8 @@ class Workflows:
         if op.id != self.review_op:
             self.review_op, self.review_case, self.review_order = op.id, None, []
         store = self.store
-        cases = {c.id: c for c in self.recon.cases_for(op)}
+        monthly = str(op.kind) != "reconcile"
+        cases = {c.id: c for c in (self.ops.cases_for(op) if monthly else self.recon.cases_for(op))}
         queue = [c.id for c in self._queue(list(cases.values()))]
         if wanted is not None:
             self.review_case = wanted
@@ -425,6 +455,10 @@ class Workflows:
             # the snapshot is used up but cases remain (newly reopened or sorted): start a fresh round
             self.review_order = [case.id, *[i for i in queue if i != case.id]]
             nxt = 1 if len(self.review_order) > 1 else None
+        if monthly:  # a payroll or attendance closing case: the native case decisions
+            from hrflow.webhost import case_review
+
+            return case_review.view(self, op, case, queue, at, nxt)
         specs = self.recon.specs(op)
 
         def name(role: str) -> str:
@@ -540,6 +574,10 @@ class Workflows:
         store = self.store
         op = store.operation(self.review_op)
         case = store.case(self.review_case)
+        if str(op.kind) != "reconcile":
+            from hrflow.webhost import case_review
+
+            return case_review.save(self, op, case, f)
         specs = self.recon.specs(op)
 
         def name(role: str) -> str:
@@ -573,7 +611,7 @@ class Workflows:
             field = ("decision.reason" if exc.key == "err.ops_reason_required" else
                      "decision.value" if o.get("ask_value") and exc.key in VALUE_ERRORS else
                      "decision.answer")  # fmt: skip
-            raise ContractError("invalid_field", exc.user_message(), field) from exc
+            raise ContractError("invalid_field", K.engine_text(exc), field) from exc
         self.bump()
         return {
             "accepted": True,
@@ -608,7 +646,7 @@ class Workflows:
         if op is None:
             view: dict[str, Any] = {"inputs": [], "status": tr("webhost.no_reconciliation"), "results": None,
                     "sections": [self._new_comparison_section()], "actions": [create], "evidence": {}}  # fmt: skip
-            return {"operation": None}, view
+            return {"operation": None, "operations": []}, view
         store = self.store
         files = store.active_files(op.id)
         if files and self._needs_load(op) and self._job("compare") is None:
@@ -648,6 +686,10 @@ class Workflows:
             }
             actions.append({"id": f"file:{role}", "operation": "selectFiles",
                             "label": tr("webhost.choose_source_file", source=spec.name)})  # fmt: skip
+            q_sections, q_actions = self.intake.sections("compare", op, role, spec.name,
+                                                         (sf.path, sf.sheet) if sf else None)  # fmt: skip
+            sections += q_sections
+            actions += q_actions
             if sf is None:
                 continue
             ds = datasets.get(role)
@@ -656,6 +698,12 @@ class Workflows:
                 continue
             if ds is None:
                 continue
+            from hrflow.webhost.sources_form import recon_fields
+
+            sections.append({"title": tr("webhost.columns_of", source=spec.name),
+                             "fields": recon_fields(role, spec, list(ds.columns))})  # fmt: skip
+            actions.append({"id": f"mapping:{role}", "operation": "mapColumns",
+                            "label": tr("webhost.save_columns", source=spec.name)})  # fmt: skip
             rv = self.recon.review(op, role, ds)
             is_confirmed = rv.confirmed_by(store.confirmed_fp(op.id, role))
             issues = " ".join(tr(i.code, **i.params) for i in rv.issues if i.level != "info")[:600]
@@ -713,6 +761,7 @@ class Workflows:
                 "workspace": {"name": op.name, "team": tr("ops.kind.reconcile")}}  # fmt: skip
         data = {
             "operation": {"id": op.id, "name": op.name, "period": op.period},
+            "operations": self._operations(("reconcile",)),
             "sources": [{"role": r, "file": files[r].file_name if r in files else None,
                          "loaded": r in datasets, "confirmed": r in confirmed, "blocked": r in blocked,
                          "error": errors.get(r)} for r in shown],
@@ -725,6 +774,52 @@ class Workflows:
         if op is None:
             raise ContractError("missing_input", tr("webhost.no_reconciliation"), "operation")
         return op
+
+    def _compare_configure(self, aid: str, f: dict[str, Any]) -> dict[str, Any]:
+        if aid == "create":
+            return self._create_comparison(aid, f)
+        if aid.startswith(("sheet:", "encoding:")):
+            op = self._compare_op_or_refuse()
+            role = self._role(aid, aid.split(":", 1)[0] + ":")
+            if self._job("compare") is not None:
+                self._busy("compare")
+
+            def registered(r: str) -> tuple[str, str | None] | None:
+                sf = self.store.active_file(op.id, r)
+                return (sf.path, sf.sheet) if sf is not None else None
+
+            return self.intake.answer("compare", op, aid, f, self._source_register(op, role), registered)
+        raise ContractError("not_permitted", tr("webhost.not_here"), "id")
+
+    def _compare_map(self, aid: str, f: dict[str, Any]) -> dict[str, Any]:
+        if aid.startswith("confirm:"):
+            return self._confirm_source(aid, f)
+        if aid.startswith("mapping:"):
+            from hrflow.webhost.sources_form import recon_spec
+
+            op = self._compare_op_or_refuse()
+            role = self._role(aid, "mapping:")
+            ds = self.datasets.get(op.id, {}).get(role)
+            if ds is None:
+                raise ContractError("missing_input", tr("webhost.loading_files"), "id", retryable=True)
+            spec = recon_spec(role, self.recon.spec(op.id, role), list(ds.columns), f)
+            self.recon.save_spec(op.id, spec, self._reviewer())  # a change withdraws the confirmation
+            self.bump()
+            return {"accepted": True}
+        raise ContractError("not_permitted", tr("webhost.not_here"), "id")
+
+    def _source_register(self, op: Any, role: str) -> Any:
+        from hrflow.reconcile.mapping import guess_system
+
+        had_mapping = self.store.mapping(op.id, role) is not None
+
+        def register(req: Any, ds: Any, size: int, sha: str) -> None:
+            system = None if had_mapping else guess_system(ds.columns)
+            self.recon.register_source(op, role, req, ds, size, sha, self._reviewer(), system, None)
+            self.datasets.setdefault(op.id, {})[role] = ds
+            self.load_errors.get(op.id, {}).pop(role, None)
+
+        return register
 
     def _create_comparison(self, _aid: str, f: dict[str, Any]) -> dict[str, Any]:
         from hrflow.ui.ops_page import default_workspace
@@ -754,38 +849,12 @@ class Workflows:
         return role
 
     def _choose_source(self, aid: str, _f: dict[str, Any]) -> dict[str, Any]:
-        from hrflow.importers.loader import ImportRequest, file_sheets
-        from hrflow.operations.service import import_file
-        from hrflow.reconcile.mapping import guess_system
-
         op = self._compare_op_or_refuse()
         role = self._role(aid, "file:")
         if self._job("compare") is not None:
             self._busy("compare")
         spec = self.recon.spec(op.id, role)
-        paths = self.api.picker(spec.name, False)
-        if not paths:
-            return {"accepted": False, "cancelled": True}
-        path = paths[0]
-        max_bytes = self.recon.max_bytes
-        had_mapping = self.store.mapping(op.id, role) is not None
-
-        def job(progress: Any) -> tuple[Any, int, str, Any]:
-            kind, sheets = file_sheets(path, max_bytes)
-            data_sheets = [s for s, has in sheets if has] if kind != "csv" else []
-            req = ImportRequest(path, data_sheets[0] if data_sheets else None)
-            ds, size, sha = import_file(req, progress, max_bytes)
-            return ds, size, sha, req
-
-        def done(result: tuple[Any, int, str, Any]) -> None:
-            ds, size, sha, req = result
-            system = None if had_mapping else guess_system(ds.columns)
-            self.recon.register_source(op, role, req, ds, size, sha, self._reviewer(), system, None)
-            self.datasets.setdefault(op.id, {})[role] = ds
-            self.load_errors.get(op.id, {}).pop(role, None)
-            self.bump()
-
-        return self.api._start_scoped("compare", "selectFiles", job, done)
+        return self.intake.begin("compare", op, role, spec.name, self._source_register(op, role))
 
     def _confirm_source(self, aid: str, _f: dict[str, Any]) -> dict[str, Any]:
         op = self._compare_op_or_refuse()
@@ -885,14 +954,18 @@ class Workflows:
 
     def _closing(self) -> tuple[dict[str, Any], dict[str, Any]]:
         from hrflow.operations.model import ClosingState
+        from hrflow.webhost import closing_setup
 
         op = self._closing_operation()
+        create = {"id": "create", "operation": "configureSource", "label": tr("ops.new.create")}
         if op is None:
             view: dict[str, Any] = {"status": tr("webhost.no_monthly"), "stages": [], "results": None, "metrics": [],
-                    "sections": [{"title": tr("ops.stage.closing"), "note": tr("webhost.no_monthly_note")}],
-                    "actions": [], "evidence": {}}  # fmt: skip
-            return {"operation": None}, view
+                    "sections": [closing_setup.new_section()], "actions": [create], "evidence": {}}  # fmt: skip
+            return {"operation": None, "operations": []}, view
         svc = self.ops
+        if self.store.active_files(op.id) and self._needs_load(op) and self._job("closing") is None:
+            self._load(op, "closing", svc)  # opening a closing loads its files, as the native page does
+        setup_sections, setup_actions, setup_data = closing_setup.view(self, op)
         report = self.reports.get(op.id)
         if report is not None and report.dependency_fp and report.dependency_fp != svc.dependency_fp(op.id):
             report = None  # something it depends on changed: the old answer is not shown as current
@@ -949,9 +1022,10 @@ class Workflows:
         if latest is not None:
             metrics.append({"label": tr("ops.cl.packages"), "value": tr(f"ops.cl.pkg_{latest.status}")
                             if latest.status in ("valid", "invalid", "missing", "stale") else latest.status})  # fmt: skip
-        sections: list[dict[str, Any]] = []
+        sections: list[dict[str, Any]] = list(setup_sections)
         nonc = checks.get("outstanding_recorded")
-        actions: list[dict[str, Any]] = [{"id": "check", "operation": "checkClosing", "label": tr("ops.cl.evaluate"),
+        actions: list[dict[str, Any]] = [*setup_actions,
+                                         {"id": "check", "operation": "checkClosing", "label": tr("ops.cl.evaluate"),
                                           "disabled": job_note is not None}]  # fmt: skip
         if nonc is not None and nonc.status == "fail":
             text = tr("ops.cl.exceptions_text", n=nonc.params.get("count", 0))
@@ -968,6 +1042,8 @@ class Workflows:
         job = self._job("closing")
         if job is not None and job.cancellable:
             actions.append({"id": "cancel", "operation": "cancelJob", "label": tr("common.cancel")})
+        sections.append(closing_setup.new_section())
+        actions.append(create)
         view = {"status": status, "stages": stages, "results": results, "metrics": metrics, "sections": sections,
                 "actions": actions, "evidence": evidence, "closed": closed, "period": op.name,
                 "workspace": {"name": op.name, "team": tr(f"ops.kind.{op.kind}")}}  # fmt: skip
@@ -978,8 +1054,39 @@ class Workflows:
                       if report is not None else None,
             "ready": bool(report is not None and report.ready),
             "closed": closed,
+            "operations": self._operations(("payroll", "attendance")),
+            **setup_data,
         }  # fmt: skip
         return data, view
+
+    def _closing_configure(self, aid: str, f: dict[str, Any]) -> dict[str, Any]:
+        from hrflow.webhost import closing_setup
+
+        if aid == "create":
+            return closing_setup.create(self, f)
+        if aid.startswith(("sheet:", "encoding:")):
+            return closing_setup.answer(self, self._closing_op_or_refuse(), aid, f)
+        raise ContractError("not_permitted", tr("webhost.not_here"), "id")
+
+    def _closing_file(self, aid: str, _f: dict[str, Any]) -> dict[str, Any]:
+        from hrflow.webhost import closing_setup
+
+        return closing_setup.choose(self, self._closing_op_or_refuse(), aid)
+
+    def _closing_map(self, aid: str, f: dict[str, Any]) -> dict[str, Any]:
+        from hrflow.webhost import closing_setup
+
+        op = self._closing_op_or_refuse()
+        if aid == "confirm:current":
+            return closing_setup.confirm_payroll(self, op)
+        return closing_setup.save_mapping(self, op, aid, f)
+
+    def _closing_process(self, aid: str, f: dict[str, Any]) -> dict[str, Any]:
+        from hrflow.webhost import closing_setup
+
+        if aid != "process":
+            raise ContractError("not_permitted", tr("webhost.not_here"), "id")
+        return closing_setup.process(self, self._closing_op_or_refuse(), f)
 
     def _closing_op_or_refuse(self) -> Any:
         op = self._closing_operation()
@@ -1058,7 +1165,7 @@ class Workflows:
                 self.store, list(chk.blockers), Action.EXCEPTION, reason, self._reviewer()
             )
         except C.DecisionError as exc:
-            raise ContractError("invalid_field", exc.user_message(), "closing.exception_reason") from exc
+            raise ContractError("invalid_field", K.engine_text(exc), "closing.exception_reason") from exc
         self.reports.pop(op.id, None)  # the checks must run again on the recorded state
         self.bump()
         return {"accepted": True, "recorded": changed, "refused": len(refused)}

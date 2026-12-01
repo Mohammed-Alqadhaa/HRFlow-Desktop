@@ -8,6 +8,11 @@ Security boundary:
 - The profile is off-the-record: no disk cache, cookies or local storage outside the app's control.
 - The only bridge is the QWebChannel object ``hrflow`` (``channel.py``) with read/act/event; its helper
   scripts are injected by the host into the main world, so Astra's files need no change.
+- The engine runs with its normal protections (the Chromium renderer sandbox): ``configure_engine`` sets
+  the host's own flags and drops inherited variables that would weaken them (sandbox off, remote debugging,
+  extra Chromium flags). Diagnostic settings exist only as an explicit argument for test processes.
+- With a manifest (Astra's ``frontend.sha256``), only the listed files are served, and only while their
+  bytes match; the installed app requires it.
 
 Memory: Qt WebEngine 6.12's renderer does not collect the garbage that script-driven animation leaves
 (SVG paths rewritten every frame, short-lived animated elements) on its own; measured, it grows tens of MB
@@ -43,14 +48,38 @@ _MIME = {
 _ALLOWED_TYPES = set(_MIME)
 COLLECT_EVERY_MS = 5000  # periodic renderer garbage collection (see the module notes)
 _GC_FLAG = "--js-flags=--expose-gc"
+APPROVED_FLAGS = (_GC_FLAG,)  # the only Chromium flags the installed app runs with
+# inherited settings that would weaken the engine; never honoured by the app
+_UNSAFE_ENV = ("QTWEBENGINE_DISABLE_SANDBOX", "QTWEBENGINE_REMOTE_DEBUGGING", "QTWEBENGINE_CHROMIUM_FLAGS",
+               "QTWEBENGINE_DISABLE_GPU_THREAD")  # fmt: skip
 
 
-def configure_engine() -> None:
-    """Call once before QApplication is created: the engine flags and the private scheme."""
-    flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
-    if _GC_FLAG not in flags:
-        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = f"{flags} {_GC_FLAG}".strip()
+def configure_engine(diagnostic_flags: tuple[str, ...] = ()) -> None:
+    """Call once before QApplication is created: the engine flags and the private scheme.
+
+    ``diagnostic_flags`` is for test processes only (for example a runner without a usable GPU); the app's
+    own entry point never passes any."""
+    for name in _UNSAFE_ENV:
+        os.environ.pop(name, None)
+    os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = " ".join((*APPROVED_FLAGS, *diagnostic_flags))
     register_scheme()
+
+
+def load_manifest(frontend: Path) -> dict[str, str] | None:
+    """Astra's ``frontend.sha256`` beside the frontend folder: served path -> SHA-256 (None without one)."""
+    path = frontend.parent / "frontend.sha256"
+    if not path.is_file():
+        return None
+    out: dict[str, str] = {}
+    prefix = frontend.name + "/"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        digest, rel = line.split(None, 1)
+        rel = rel.strip().lstrip("*").replace("\\", "/")
+        if rel.startswith(prefix):
+            out[rel[len(prefix) :]] = digest.lower()
+    return out
 
 
 def register_scheme() -> None:
@@ -76,7 +105,25 @@ def resolve(root: Path, url_path: str) -> Path | None:
     return target
 
 
-def build_window(frontend: Path, api: Any, title: str = "HRFlow Desktop") -> Any:
+def served_bytes(frontend: Path, manifest: dict[str, str] | None, url_path: str) -> bytes | None:
+    """The bytes the private scheme serves for a path: inside the frontend folder, an allowed type, and -
+    with a manifest - listed there with matching SHA-256. None for anything else."""
+    import hashlib
+
+    target = resolve(frontend, url_path)
+    if target is None:
+        return None
+    data = target.read_bytes()
+    if manifest is not None:
+        rel = target.relative_to(frontend.resolve()).as_posix()
+        if manifest.get(rel) != hashlib.sha256(data).hexdigest():
+            return None  # not listed, or not the delivered bytes
+    return data
+
+
+def build_window(
+    frontend: Path, api: Any, title: str = "HRFlow Desktop", manifest_required: bool = False
+) -> Any:
     qtcore = importlib.import_module("PySide6.QtCore")
     core = importlib.import_module("PySide6.QtWebEngineCore")
     widgets = importlib.import_module("PySide6.QtWebEngineWidgets")
@@ -84,15 +131,20 @@ def build_window(frontend: Path, api: Any, title: str = "HRFlow Desktop") -> Any
     qtw = importlib.import_module("PySide6.QtWidgets")
     from hrflow.webhost.channel import make_channel_object
 
+    manifest = load_manifest(frontend)
+    if manifest_required and not manifest:
+        raise FileNotFoundError("frontend.sha256 is required beside the frontend folder")
+
     class FrontendScheme(core.QWebEngineUrlSchemeHandler):  # type: ignore[name-defined]
         def requestStarted(self, job: Any) -> None:
             url = job.requestUrl()
-            target = resolve(frontend, url.path()) if url.host() == "app" else None
-            if target is None:
+            data = served_bytes(frontend, manifest, url.path()) if url.host() == "app" else None
+            target = resolve(frontend, url.path()) if data is not None else None
+            if target is None or data is None:
                 job.fail(core.QWebEngineUrlRequestJob.Error.UrlNotFound)
                 return
             buf = qtcore.QBuffer(job)
-            buf.setData(target.read_bytes())
+            buf.setData(data)
             buf.open(qtcore.QIODevice.OpenModeFlag.ReadOnly)  # an unopened device reaches the page empty
             job.reply(_MIME[target.suffix.lower()], buf)
 
@@ -177,7 +229,7 @@ def run(frontend: Path, make_api: Callable[[Any], Any]) -> int:
     qtw = importlib.import_module("PySide6.QtWidgets")
     app = qtw.QApplication.instance() or qtw.QApplication([])
     api = make_api(None)
-    win = build_window(frontend, api)
+    win = build_window(frontend, api, manifest_required=True)
     app.aboutToQuit.connect(api.shutdown)
     win.show()
     return int(app.exec())

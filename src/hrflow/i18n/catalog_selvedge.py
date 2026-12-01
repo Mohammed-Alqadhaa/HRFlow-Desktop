@@ -628,3 +628,61 @@ UI_SELVEDGE.update(
         "webhost.job.closePeriod": ("Writing and verifying the package", "كتابة الحزمة والتحقق منها"),
     }
 )
+
+# contract 1.3: source configuration, closing set-up, closing-case review, exports, dashboard
+UI_SELVEDGE.update(
+    {
+        "webhost.bad_date": (
+            "Enter the date as year-month-day, for example 2026-10-31.",
+            "أدخل التاريخ بصيغة السنة-الشهر-اليوم، مثل 2026-10-31.",
+        ),
+        "webhost.choose_encoding": ("Choose one of the listed encodings.", "اختر أحد الترميزات المعروضة."),
+        "webhost.choose_record": ("Choose the record to keep.", "اختر السجل الذي يبقى."),
+        "webhost.choose_sheet": ("Choose one of the workbook's sheets.", "اختر إحدى أوراق المصنف."),
+        "webhost.columns_of": ("{source}: description and columns", "{source}: الوصف والأعمدة"),
+        "webhost.confirm_payroll": ("Confirm the payroll columns", "تأكيد أعمدة الرواتب"),
+        "webhost.day": ("Day", "اليوم"),
+        "webhost.encoding": ("Text encoding", "ترميز النص"),
+        "webhost.encoding_title": ("{source}: text encoding", "{source}: ترميز النص"),
+        "webhost.fact": ("Detail", "البيان"),
+        "webhost.kept_record": ("Record kept", "السجل المعتمد"),
+        "webhost.new_closing_note": (
+            "Starts a monthly closing for the month in HRFlow's operations folder; existing closings are kept.",
+            "يبدأ إقفالًا شهريًا للشهر في مجلد عمليات HRFlow؛ وتبقى عمليات الإقفال الحالية كما هي.",
+        ),
+        "webhost.not_mapped": ("— not in this file —", "— غير موجود في هذا الملف —"),
+        "webhost.optional": ("Optional", "اختياري"),
+        "webhost.payroll_check": ("Payroll column check", "فحص أعمدة الرواتب"),
+        "webhost.payroll_confirmed": ("The payroll columns are confirmed.", "أعمدة الرواتب مؤكدة."),
+        "webhost.read_sheet": ("Read the chosen sheet of {source}", "قراءة الورقة المختارة من {source}"),
+        "webhost.read_with_encoding": ("Read {source} with this encoding", "قراءة {source} بهذا الترميز"),
+        "webhost.recorded_value": ("Value in the file", "القيمة في الملف"),
+        "webhost.required": ("Required", "مطلوب"),
+        "webhost.save_columns": ("Save the columns of {source}", "حفظ أعمدة {source}"),
+        "webhost.save_export": ("Save export…", "حفظ ملف التصدير…"),
+        "webhost.sheet_note": (
+            "{file} has several sheets with data. Choose the one to read.",
+            "يحتوي {file} على عدة أوراق فيها بيانات. اختر الورقة المطلوب قراءتها.",
+        ),
+        "webhost.sheet_title": ("{source}: sheet", "{source}: الورقة"),
+        "webhost.source_as_of": ("Data as of (year-month-day)", "البيانات بتاريخ (السنة-الشهر-اليوم)"),
+        "webhost.source_coverage": ("Who the file lists", "من يشمل الملف"),
+        "webhost.source_name": ("Source name", "اسم المصدر"),
+        "webhost.source_name_needed": ("Give the source a name.", "اكتب اسمًا للمصدر."),
+        "webhost.source_owner": ("Who maintains it", "الجهة التي تديره"),
+        "webhost.source_system": ("What the file is", "نوع الملف"),
+        "webhost.wrong_operation_kind": (
+            "That job cannot be opened on this screen.",
+            "لا يمكن فتح هذا العمل في هذه الشاشة.",
+        ),
+        "webhost.hist.at": ("When", "الوقت"),
+        "webhost.hist.action": ("Decision", "القرار"),
+        "webhost.hist.state": ("Status", "الحالة"),
+        "webhost.hist.by": ("Recorded by", "سجّله"),
+        "webhost.hist.detail": ("Detail", "التفاصيل"),
+        "webhost.files.file": ("File", "الملف"),
+        "webhost.files.name": ("Name", "الاسم"),
+        "webhost.files.rows": ("Rows", "الصفوف"),
+        "webhost.files.state": ("Status", "الحالة"),
+    }
+)

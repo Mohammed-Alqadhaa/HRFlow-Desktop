@@ -226,8 +226,12 @@ def test_closing_checks_exceptions_and_package(tmp_path: Path, qtbot: Any) -> No
     src = Path(f.store.active_file(op.id, "current").path) if (f := Flow(tmp_path)) else None
     assert src is not None
     before = fingerprint(str(src))
-    view = f.read("closing")
+    view = f.read("closing")  # opening the closing loads its files (a job), as the native page does
     assert view["results"] is None and view["stages"][0]["state"] == "current"
+    if f.api.flow._job("closing") is not None:  # while the files load, the checks cannot start
+        assert next(a for a in view["actions"] if a["id"] == "check")["disabled"] is True
+    qtbot.waitUntil(lambda: f.api.flow._job("closing") is None, timeout=60000)
+    view = f.read("closing")
     close = next(a for a in view["actions"] if a["operation"] == "closePeriod")
     assert close["disabled"] is True and close["confirm"]
     assert f.job(qtbot, f.act("closing", "checkClosing", aid="check"))["state"] == "completed"
@@ -270,13 +274,18 @@ def test_closing_checks_exceptions_and_package(tmp_path: Path, qtbot: Any) -> No
     assert fingerprint(str(src)) == before  # the payroll file itself is never modified
 
 
-def test_review_refuses_payroll_cases_and_routes_validate_requests(tmp_path: Path) -> None:
+def test_review_opens_closing_cases_and_routes_validate_requests(tmp_path: Path) -> None:
     svc, op, _ds = _ready_operation(tmp_path)
     f = Flow(tmp_path)
     payroll_case = svc.cases_for(op)[0].id
-    r = f.call("read", {"version": 1, "route": "review", "filters": {"case": payroll_case}})
-    assert r["error"]["code"] == "not_permitted"
     assert f.read("review")["data"]["operation"] is None  # no comparison yet: nothing invented
+    r = f.read("review", filters={"case": payroll_case})  # 1.3: closing cases open with their own decisions
+    assert (
+        r["review"]["id"] == payroll_case
+        and r["data"]["operation"]["id"] == op.id
+        and r["data"]["case"]["answers"]
+    )
+    assert f.read("review")["review"]["id"] == payroll_case  # the review stays on the case it opened
     assert f.call("read", {"version": 1, "route": "review", "filters": {"case": "x" * 200}})["error"][
         "code"
     ] == ("invalid_field")

@@ -3,6 +3,8 @@
 (function () {
   'use strict';
   if (typeof QWebChannel !== 'function' || !window.qt || !qt.webChannelTransport) return;
+  const TERMINAL = ['completed', 'failed', 'cancelled'];
+  const ENDED_MAX = 200; // finished jobs remembered for late waiters (a cancel's answer, a slow act reply)
   new QWebChannel(qt.webChannelTransport, function (channel) {
     const backend = channel.objects.hrflow;
     const listeners = new Set();
@@ -21,30 +23,45 @@
       try { event = JSON.parse(text); } catch (_) { return; }
       listeners.forEach((fn) => { try { fn(event); } catch (_) { /* a listener must not break others */ } });
     });
-    // A job (file load, tool run, export) is accepted at once and finishes later: act resolves only when
-    // the job really completed, and rejects with the engine's message when it failed or was cancelled.
-    const terminal = new Map();
-    const ended = new Map(); // a job that finished before its waiter was registered
+    // A job (file load, tool run, export, …) is accepted at once and finishes later. Every act that names a
+    // job waits for that job's terminal event: the original action and a cancel request can both wait on the
+    // same job, and a job that ended before its waiter arrived is still delivered from a bounded memory.
+    const waiters = new Map(); // job id -> [settle, …]
+    const ended = new Map(); // job id -> terminal job, oldest first
+    const remember = (job) => {
+      ended.delete(job.id);
+      ended.set(job.id, job);
+      while (ended.size > ENDED_MAX) ended.delete(ended.keys().next().value);
+    };
     listeners.add((e) => {
-      if (e.type !== 'job' || !['completed', 'failed', 'cancelled'].includes(e.job.state)) return;
-      const waiter = terminal.get(e.job.id);
-      if (waiter) { terminal.delete(e.job.id); waiter(e.job); } else ended.set(e.job.id, e.job);
+      if (e.type !== 'job' || !TERMINAL.includes(e.job.state)) return;
+      remember(e.job);
+      const list = waiters.get(e.job.id);
+      if (!list) return;
+      waiters.delete(e.job.id);
+      list.forEach((settle) => settle(e.job));
     });
     const act = (request) => call('act', request).then((value) => {
       const job = value && value.job;
-      if (!job || ['completed', 'failed', 'cancelled'].includes(job.state)) return value;
+      if (!job) return value;
       return new Promise((resolve, reject) => {
         const settle = (end) => {
-          if (end.state === 'completed') resolve(value);
-          else reject(Object.assign(new Error(end.error ? end.error.message : end.state), end.error || { code: end.state }));
+          if (end.state === 'completed') { resolve(Object.assign({}, value, { job: end })); return; }
+          const err = new Error(end.error ? end.error.message : end.state);
+          Object.assign(err, end.error || {}, { code: end.error ? end.error.code : end.state, job: end });
+          reject(err);
         };
-        if (ended.has(job.id)) { const end = ended.get(job.id); ended.delete(job.id); settle(end); }
-        else terminal.set(job.id, settle);
+        if (TERMINAL.includes(job.state)) { remember(job); settle(job); return; }
+        if (ended.has(job.id)) { settle(ended.get(job.id)); return; }
+        const list = waiters.get(job.id) || [];
+        list.push(settle);
+        waiters.set(job.id, list);
       });
     });
     const adapter = Object.freeze({
       version: 1,
-      contract: '1.2',
+      contract: '1.2', // the wire level the delivered frontend checks; unchanged
+      contractRevision: '1.3', // additions since 1.2, all backward compatible (see FRONTEND_CONTRACT.md §0)
       read: (request) => call('read', request),
       act,
       subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },

@@ -2,9 +2,9 @@
 
     python -m hrflow.webhost FRONTEND_DIR
 
-Needs PySide6-Addons and PySide6_WebEngine, which the installed app does not include yet; nothing here is
-installed. It uses the user's existing settings, operation store and output folder, and HRFlow's own
-native file dialogs (the frontend never sees a path).
+A development entry point for a frontend folder of one's choice (the installed app starts the delivered
+revision through ``hrflow.webhost.launch``). It uses the user's existing settings, operation store and
+output folder, and HRFlow's own native file dialogs (the frontend never sees a path).
 """
 
 from __future__ import annotations

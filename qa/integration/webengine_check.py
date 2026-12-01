@@ -301,6 +301,8 @@ def main() -> None:
         "--states",
         default="dashboard,inbox,review,compare,closing,tools/payroll,tools/leave,tools/contracts,settings",
     )
+    ap.add_argument("--finish", default="selvedge", help="one of the six finishes")
+    ap.add_argument("--appearance", default="dark", help="dark or light")
     ap.add_argument("--measure", action="store_true")
     ap.add_argument("--actions", action="store_true")
     ap.add_argument("--security", action="store_true")
@@ -328,7 +330,7 @@ def main() -> None:
 
     configure_engine()
     app = QApplication([sys.argv[0]])
-    REPORT["run"] = {"lang": args.lang, "scale": args.scale, "viewport_css_px": size, "states": states,
+    REPORT["run"] = {"lang": args.lang, "scale": args.scale, "finish": args.finish, "appearance": args.appearance, "viewport_css_px": size, "states": states,
                      "qt": __import__("PySide6.QtCore", fromlist=["qVersion"]).qVersion(),
                      "screen": H.qa_screen(app).name(), "screen_dpr": H.qa_screen(app).devicePixelRatio(),
                      "screen_rect": H.qa_screen(app).geometry().getRect()}  # fmt: skip
@@ -336,7 +338,7 @@ def main() -> None:
     if args.startup:
         startup_only(args, app, me, out, size)
         return
-    api, native = H.prepare(args.lang, motion="off", stars="static")  # real jobs on synthetic files
+    api, native = H.prepare(args.lang, motion="off", stars="static", finish=args.finish, appearance=args.appearance)
     native.close()
     pump(0.3)
     answers: dict[str, Any] = {}
@@ -350,11 +352,13 @@ def main() -> None:
         return value
 
     api.read = logged_read
-    site = out / "site"
-    REPORT["frontend_sha256"] = H.copy_frontend(args.frontend, site)
+    site = out / "frontend"  # served under the installed app's rule: Astra's manifest beside it
+    REPORT["frontend_sha256"] = H.copy_frontend(args.frontend, site, manifest=True)
+    if args.security:  # a file in the folder that the manifest does not list: must never be served
+        (site / "unlisted.js").write_text("window.__unlisted=1", encoding="utf-8")
 
     t0 = time.perf_counter()
-    win = build_window(site, api)
+    win = build_window(site, api, manifest_required=True)
     t_built = time.perf_counter()
     events: list[dict[str, Any]] = []
     live_emit = api.emit
@@ -561,10 +565,10 @@ def startup_only(args: Any, app: Any, me: Any, out: Path, size: tuple[int, ...])
     save_settings(Settings(language=args.lang, motion="full").validate(), home / "settings.json")
     api = HostApi(lambda _l, _m: [], lambda _s, _e: None, None, OperationStore(home / "state" / "ops.db"),
                   home / "settings.json")  # fmt: skip
-    site = out / "site"
-    H.copy_frontend(args.frontend, site)
+    site = out / "frontend"
+    H.copy_frontend(args.frontend, site, manifest=True)
     t_qt = time.time()
-    win = build_window(site, api)
+    win = build_window(site, api, manifest_required=True)
     win.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
     win.resize(*size)
     H.place(win, app)
@@ -668,7 +672,8 @@ def security(pg: Page, win: Any, me: Any, out: Path) -> dict[str, Any]:
         "hrflow://app/%2e%2e/%2e%2e/pyproject.toml",
         "hrflow://app/..%5c..%5creport.json",
         "hrflow://other/index.html",
-        "hrflow://app/INTEGRATION.md",
+        "hrflow://app/unlisted.js",
+        "hrflow://app/../frontend.sha256",
     ):
         results.clear()
         probe.load(QUrl(url))
@@ -679,6 +684,9 @@ def security(pg: Page, win: Any, me: Any, out: Path) -> dict[str, Any]:
         traversal[url] = {"loaded": results["ok"], "served_bytes": len(text["t"])}
     sec["scheme_requests_outside_frontend"] = traversal
     sec["network_connections"] = connections(me)
+    import sandbox_probe  # the renderer sandbox, read from the processes themselves
+
+    sec["sandbox"] = sandbox_probe.probe(me.pid)
     # the members the channel exposes to JavaScript (done last: a second client takes over the transport)
     pg.js("new QWebChannel(qt.webChannelTransport,c=>{window.__members=Object.keys(c.objects.hrflow)"
           ".filter(k=>!k.startsWith('__'))})")  # fmt: skip

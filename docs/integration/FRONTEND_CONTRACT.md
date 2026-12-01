@@ -1,22 +1,124 @@
-# HRFlow frontend/backend contract v1.2 — technical response to Astra
+# HRFlow frontend/backend contract revision 1.3 (wire level 1.2) — technical response to Astra
 
-Status 2026-11-30. Source: private repository `Mohammed-Alqadhaa/HRFlow-Desktop`, branch
+Status 2026-12-01. Source: private repository `Mohammed-Alqadhaa/HRFlow-Desktop`, branch
 `integration/webengine-host` (from `feature/ux-calm-ledger`, HRFlow 1.3.0.dev5, which stays the rollback).
-Frontend reviewed: `HRFlow-Selvedge-Frontend-Components.zip` (supersedes the checkpoint), read in full; your
-files are loaded unchanged.
+Frontend checked: `HRFlow-Selvedge-Frontend-1.2.zip`, revision `selvedge-caca2bb28f2a9c01` (manifest
+SHA-256 `caca2bb2…c098`), read in full; your 11 files are loaded unchanged and their checksums match before
+and after every run.
 
 Backend code: `src/hrflow/webhost/` — `contract.py` (schemas, validation, value encoding), `api.py` (host
 API on the engine), `present.py` (engine results → your view model), `workflow.py` (inbox, review, compare,
 closing), `channel.py` (QWebChannel object), `bootstrap.js` (injected adapter), `host.py` (Qt WebEngine
 window), `__main__.py` (`python -m hrflow.webhost FRONTEND_DIR`, HRFlow's own file dialogs). Tests:
-`tests/webhost/` (42, real engine and real operations, synthetic files). Live host check against the
+`tests/webhost/` (60, real engine and real operations, synthetic files; the adapter's own test runs in
+Node against a fake QWebChannel). Live host check against the
 reference browser: `qa/integration/webengine_check.py`, results in `WEBENGINE_HOST_CHECK.md`. Request/answer
 examples produced by the real backend: `qa/integration/contract_examples.py` (in the handoff package as
 `examples/*.json`).
 
 HRFlow's existing `operations/bridge.py` (closing column mapping) is unrelated to this frontend bridge.
 
-## 0. Changes in 1.2 (since the 1.1 response)
+## 0. Revision 1.3 (since 1.2): the six backend dependencies
+
+Additive and backward compatible. The wire level your files check stays `contract: "1.2"` (adapter and every
+read answer); the new marker `contractRevision: "1.3"` is on the adapter and on every read answer. Nothing
+in 1.2 was removed or renamed. Real answers for every item: `examples/09_export.json` to
+`examples/14_dashboard.json`; exact shapes: `schemas/`; tests: `tests/webhost/test_contract13.py`,
+`tests/webhost/test_bootstrap.py`.
+
+**A. Comparison sources (route `compare`).** All of these are revision-bound acts like any other.
+
+| Need | Read (the question appears as a section) | Act |
+|---|---|---|
+| Sheet of a workbook with more than one data sheet | `selectFiles` id `file:<slot>` answers `{accepted: true, needs: "sheet"}` and starts no job. The next read has a section `{title: "<source>: sheet", note, fields: [{id: "intake.<slot>.sheet", value, required: true, options: [{id: sheet, label: sheet}]}]}` | `configureSource` id `sheet:<slot>`, fields `{"intake.<slot>.sheet": "<sheet>"}`: starts the import job. A registered workbook keeps the field, so its sheet can be chosen again. |
+| Text encoding of a CSV that is not valid UTF-8 and is ambiguous | The import job ends `failed` (`engine_error`; the message names the file by name only). The next read has `intake.<slot>.encoding` (options = the importer's candidates, value = its suggestion) | `configureSource` id `encoding:<slot>`, fields `{"intake.<slot>.encoding": "<id>"}`: imports with that encoding. |
+| Editable description and columns | Per loaded source a section `"<source>: description and columns"`: `src.<slot>.name` (text, required), `.system`, `.owner`, `.coverage`, `.date_format` (selects), `.as_of` (YYYY-MM-DD or empty), `.alt_key` (text), `.id.<type>`, `.field.<field>`, `.amount.<amount>` (select: `""` = not mapped, or a column of the loaded file) | `mapColumns` id `mapping:<slot>`, any subset of those fields (a field left out keeps its value). Saving withdraws the column confirmation: `confirm:<slot>` is needed again before matching. Errors: `invalid_field` naming the field (a column the file does not have, a date that is not a date, an empty name, a value outside the list). |
+
+**B. Stored operations and the monthly closing.**
+
+- `read` takes `operation` (a stored operation id) on `compare`, `closing` and `review`, not only on the
+  dashboard. `compare` accepts comparisons, `closing` payroll or attendance closings, `review` any of them.
+  An unknown id or the wrong kind is `invalid_field` with `field: "operation"`. The choice is kept for later
+  reads of that screen until another is chosen or a new one is created.
+- `data.operations: [{id, name, kind, period, updated}]` on `compare`, `closing` and `review` (newest first),
+  for a picker. Your dashboard already has one (`data-dash-operation`); the other three need one (§8).
+- **Create a closing:** section "New monthly operation" with `closing.kind` (`payroll` | `attendance`),
+  `closing.period` (YYYY-MM), `closing.name` (optional); act `configureSource` id `create` answers
+  `{accepted: true, operation: {id, name}}`. It is created in HRFlow's operations folder, as the native form
+  does, and becomes the chosen closing.
+- **File intake of a closing:** a "Files" table section (role, file name, rows, state) and per role the act
+  `selectFiles` id `file:<role>` (host picker, then an import job). The sheet and encoding questions work
+  as in A, with `intake.<role>.sheet` / `intake.<role>.encoding` and `sheet:<role>` / `encoding:<role>`.
+- **Columns of a closing file:** per loaded role a section with `role.<role>.<roleId>`: a select, or for a
+  role that takes several columns `multiple: true` with `value: [..]` (your multi-select). Act `mapColumns`
+  id `mapping:<role>`. The payroll column check (`data.mappingReview`) asks for `mapColumns` id
+  `confirm:current` when the engine needs a confirmation.
+- **Run:** section "Check settings" with `opt.<option>` (the native options); act `runTool` id `process`
+  starts a job that runs the closing's checks and records the run (the same calls as the native Process
+  step). Then `checkClosing`, `saveDecision` (exceptions) and `closePeriod` work as in 1.2.
+- `data` of `closing` adds `files: [{role, file, state, loaded, error}]`, `mappingReview: {fingerprint,
+  needsConfirmation, blocked, confirmed} | null`, `run: {findings, at, current} | null`, `operations`.
+
+**C. Closing cases in the employee review.** `read({route: "review", filters: {case: <id>}})` now opens
+payroll and attendance cases (1.2 answered `not_permitted`), with the native case details' decisions:
+
+```
+sections: [critical note (an open critical case only),
+           {title: the kind of case, note: the finding in words, table: [{fact, value}] (employee, day or
+            field, original value, proposal, decision)},
+           {title: "History", table} (when decisions exist),
+           {title: "Your answer", note: who it is recorded as,
+            fields: [decision.answer (select, nothing chosen in advance), decision.value (a new amount or a
+                     time, when the answer asks for one), decision.row (the record to keep, for a duplicate),
+                     decision.reason]}]
+actions:  [{id: "save", operation: "saveDecision"}]
+data.case: {id, code, state, version, critical, employee, day, column, original, proposed, rows,
+            answers: [{id, label, caption, requiresReason, valueKind?: "value" | "time", choice?: "row"}]}
+```
+
+Answer ids are HRFlow's actions: `propose_correction`, `accept_for_output`, `reject_correction`,
+`confirm_correct`, `request_review`, `defer`, `record_exception`, `reopen` (only those the case's state
+allows; never `record_exception` for a critical case). After saving, the same case comes back with
+`review.committed: true` and the answers its new state allows (for example `accept_for_output` after a
+proposal). Errors name the field (`decision.reason`, `decision.value`, `decision.row`).
+
+**D. Exports (tool desks).**
+
+- While the desk's export view is current, `actions` contains `{id: "exportFile", operation: "exportFile",
+  label, disabled}` (disabled while a job runs). Your `data-save-export` button keeps working.
+- A new result, a column change or a new file drops the export view and its receipt (`export` and the
+  `exportFile` action are absent until `prepareExport` again). A receipt never describes an older result.
+- Cancel: a cancel that arrives before the file is in place ends the job `cancelled`, and the destination
+  is untouched (written to a temporary file, then replaced in one step; a file that was already there stays
+  as it was). A cancel that arrives after the file was written ends the job `completed` with
+  `lateCancel: true` and the receipt; the backend never says "not written" for a file that exists.
+
+**E. Jobs.**
+
+- Every job carries `scope` (`"tools:<tool>"`, `"compare"`, `"closing"` or `"review"`), `route` and `tool`
+  (`null` outside the tool desks), in act answers, `jobs` and events.
+- The adapter keeps any number of waiters per job and remembers the last 200 finished jobs, so a job that a
+  read started, an act answer that arrives after the job's terminal event, and a second caller waiting on
+  the same job all settle. A job a newer request replaced ends `cancelled`.
+- The host keeps the last 200 finished jobs; only one job per desk or screen runs at a time (`job_active`).
+
+**F. Dashboard (from the native dashboard's own data; nothing synthesized).**
+
+```
+data.priorities:      up to 10 open cases, largest money difference first, then critical:
+                      [{caseId, employee, name, field, issue, critical, difference, delta, percent}]
+data.prioritiesTotal: all open cases behind that list
+data.activity:        up to 12 events, newest first: [{at, kind: "file" | "run" | "decision", title, subject,
+                      caseId?, action?, by?}]   (by = the label stored with that decision, or null)
+data.operator:        {label}   the reviewer label from Settings, or null when none is set
+```
+
+**Host (no change to your files).** The installed app runs Chromium with its normal renderer sandbox; inherited
+variables that would weaken it (sandbox off, remote debugging, extra Chromium flags) are dropped at start.
+With your `frontend.sha256` beside the folder, only the 11 listed files are served, and only while their
+bytes match the manifest. Engine messages reach the page with file names only, never paths.
+
+## 0b. Changes in 1.2 (since the 1.1 response)
 
 - **All seven routes answer.** Inbox, employee review, compare files and monthly closing are wired to HRFlow's
   operations store (§3 "inbox, review, compare, closing"); nothing is simulated. Operations they use:
@@ -46,7 +148,7 @@ Corrections and additions (all already implemented on the backend):
 
 | # | Topic | Contract |
 |---|---|---|
-| 1 | Adapter | The host also passes `contract: "1.2"` and `subscribe(fn) → unsubscribe` (job and revision events). |
+| 1 | Adapter | The host also passes `contract: "1.2"`, `contractRevision: "1.3"` and `subscribe(fn) → unsubscribe` (job and revision events). |
 | 2 | Long work | `act` for `selectFiles` (it loads the file), `runTool` and `exportFile` starts a job and resolves only when the job **completed**; it rejects with the engine's message when it **failed** or was **cancelled**. |
 | 3 | Values | Every read also carries typed `data` with exact values (`{kind, raw, display, unit?}`, decimals as strings). Your view model uses the display strings; nothing is computed in the frontend. |
 | 4 | Errors | A rejected promise is an `Error` with `code`, `message` (localized), optional `field`, `retryable`. |
@@ -76,8 +178,9 @@ Corrections and additions (all already implemented on the backend):
 Request: `{version: 1, route, tool?, cursor?, filters?, operation?}` (`operation` = a job id for the
 dashboard; `cursor` = the opaque `nextCursor`).
 
-Common answer: `{version: 1, contract: "1.2", revision, preferences, workspace?, period?, sections, actions,
-evidence, nextCursor?, jobs, data}`.
+Common answer: `{version: 1, contract: "1.2", contractRevision: "1.3", revision, preferences, workspace?,
+period?, sections, actions, evidence, nextCursor?, jobs, data}`. `operation` is accepted on `dashboard`,
+`compare`, `closing` and `review` (§0 B).
 
 ### tools (directory) and tools/{tool} (desk)
 
@@ -91,7 +194,8 @@ results:  {title, columns: [{id, label}], rows: [{id: "row:N", <columnId>: displ
            empty}                     // pages of 200; nextCursor when more
 evidence: {"row:N": {title, value, facts: [[label, value]], suggestion?}}
 actions:  selectFiles · mapColumns · runTool (disabled while inputs are missing or a job runs) ·
-          cancelJob (only while a cancellable job runs) · prepareExport · exportFile (after prepareExport)
+          cancelJob (only while a cancellable job runs) · prepareExport ·
+          exportFile (1.3: in actions while the export view is current; §0 D)
 export:   {title, fields: [export.format, export.language], summary: [{label, value}], preview: table,
            receipt?}                  // receipt only after the file exists
 data:     {tool, slots, options, missing, mappingReview? (payroll), result: {summary, outputs, proof, findings}}
@@ -121,7 +225,8 @@ gets no `visual` (status findings, a leave record with no attendance inside it).
 
 `cleared`, `unresolved` (integers only when the job has a matched employee count; omitted otherwise),
 `metrics: [{label, value, evidenceId}]`, `flowTargets: [3 evidence ids]` (the three sources),
-`workspace: {name, team}`, `period`, `evidence`, `data.operations` (to pick a job with `operation`).
+`workspace: {name, team}`, `period`, `evidence`, `data.operations` (to pick a job with `operation`),
+and since 1.3 `data.priorities`, `data.prioritiesTotal`, `data.activity`, `data.operator` (§0 F).
 
 ### settings
 
@@ -135,8 +240,8 @@ Saved to the user's existing `settings.json` (same file the installed app uses).
 
 ### inbox, review, compare, closing (`src/hrflow/webhost/workflow.py`)
 
-Your adapter has no case or operation picker, so the backend keeps the review position, the inbox filters
-and the open comparison and closing. All four read HRFlow's operations store (the same file the installed
+The backend keeps the review position, the inbox filters and the chosen comparison and closing (chosen
+with `read.operation` since 1.3, else the latest). All four read HRFlow's operations store (the same file the installed
 app uses); every write goes through the same service calls and safeguards as the native screens. Their
 `revision` changes with any case, decision, file, run or package (`<route>:<fingerprint>:<n>`).
 
@@ -153,7 +258,8 @@ actions:  []  (the inbox only reads)
 data:     {filters, total, page, counts per view, cases}
 ```
 
-**review** — one case at a time from the latest comparison, in the native order (corrections waiting for
+**review** — one case at a time from the chosen comparison or closing (§0 C for closing cases), in the
+native order (corrections waiting for
 acceptance first, cases kept under review last). `read` without a cursor shows the current case (after a
 decision it comes back with `committed: true`, so your seal appears); your Next page button (`nextCursor`)
 moves to the next case; `read({route: "review", filters: {case: "<id>"}})` opens a given case.
@@ -195,7 +301,10 @@ actions:  "file:<slot>" selectFiles (host picker; the file is hashed, imported a
           "confirm:<slot>" mapColumns (confirms the suggested columns; refused while the check is blocked),
           "match" runComparison (job; the service refuses it until every source is confirmed),
           "cancel" cancelJob while a job runs, "create" configureSource (period, name; created in HRFlow's
-          default operations folder, with the usual wage rule, as the native form does)
+          default operations folder, with the usual wage rule, as the native form does);
+          1.3: "sheet:<slot>" / "encoding:<slot>" configureSource, "mapping:<slot>" mapColumns (§0 A)
+data:     {operation, operations, sources: [{role, file, loaded, confirmed, blocked, error}],
+           run: {findings, current, stats} | null}
 ```
 
 Opening a comparison loads its registered files (a `loadSources` job; a changed or missing file is reported,
@@ -215,7 +324,9 @@ sections: "Record outstanding issues" with closing.exception_reason, only while 
 actions:  "check" checkClosing (job: loads the files, evaluates every gate), "exceptions" saveDecision
           (records the reason on the open non-critical cases; the service refuses critical ones),
           "close" closePeriod (with a confirm text; refused unless every gate passes; writes, verifies and
-          records the package in the job's folder; input files are never changed), "cancel" cancelJob
+          records the package in the job's folder; input files are never changed), "cancel" cancelJob;
+          1.3: "create", "file:<role>", "sheet:<role>", "encoding:<role>", "mapping:<role>",
+          "confirm:current", "process" (§0 B)
 ```
 
 ## 4. act
@@ -228,17 +339,20 @@ amount keeps the tool's default (as in the native form), and working days are sh
 ("Sunday, Monday, …", English or Arabic, either comma). A stale `revision` is refused (`stale_revision`,
 retryable: read and retry).
 
-Answers: `{accepted: true, revision?, job?, files?, export?, evidence?}` or `{accepted: false, cancelled: true}`
-(the user closed the picker or save dialog: nothing written).
+Answers: `{accepted: true, revision?, job?, files?, export?, evidence?, operation?, needs?}` or
+`{accepted: false, cancelled: true}` (the user closed the picker or save dialog: nothing written).
+`needs: "sheet"` means a question is waiting on the page (§0 A); `operation: {id, name}` answers `create`.
 
 ## 5. Jobs and events
 
 States: `queued → running → completed | failed | cancelled`. Event: `{type: "job", job: {id, operation,
-state, cancellable, progress?: {fraction, stage}, error?}}`. `progress` appears only when the engine reports
+state, cancellable, scope, route, tool, progress?: {fraction, stage}, error?, lateCancel?}}` (`scope`,
+`route`, `tool`, `lateCancel` since 1.3). `progress` appears only when the engine reports
 it (never estimated). One job per desk, and one per operational screen (compare, closing, review), at a
 time (`job_active`). `cancelJob` without a job id cancels the running job of the desk or screen it is sent
 from; the engine stops at its next progress point. Job operations: the desk ones plus `loadSources`,
-`selectFiles`, `runComparison`, `checkClosing`, `closePeriod`. On window close every job is cancelled and no
+`selectFiles`, `runComparison`, `checkClosing`, `closePeriod`, and `runTool` (closing `process`). An
+export cancelled after its file was written ends `completed` with `lateCancel: true`. On window close every job is cancelled and no
 late callback touches a closed store. `closePeriod` is not cancellable (one recorded step). Revision events:
 `{type: "revision", route, tool?, revision}`. The full specification is `LIFECYCLE.md`.
 
@@ -263,57 +377,64 @@ act {operation:"runTool", fields:{"opt.change_threshold_pct":"10","slot":0}} →
  … event {type:"job", job:{state:"completed"}} → the promise resolves; the client reads again.
 ```
 
-## 8. What the frontend needs
+## 8. What the frontend needs (for Astra; the backend side is done)
 
-Every route is wired (dashboard, inbox, review, compare, closing, tools, settings); nothing is simulated.
-What your current files cannot express yet (please implement; the backend side is ready or noted):
+Checked against revision `selvedge-caca2bb28f2a9c01`. Already handled by your files and verified live:
+opening a case from the inbox (`data-open-case`), closing cases from the closing screen
+(`data-closing-cases`), the dashboard operation picker, multi-select fields, the cancel button during a job,
+the payroll column check consent, the `exportFile` save button, re-reading on job and revision events.
 
-1. **Review answers.** HRFlow's decision is not only "which source": correct the other source, both are
-   right, keep under review; three-source cases change one source to a typed value; missing-person,
-   identity and duplicate cases have their own answers. Today they arrive as the `decision.answer` select
-   plus `decision.reason` (and `decision.value`) in a section, which your files already render; a design for
-   them inside the decision box is welcome (`data.case.answers` has label, caption, requiresReason and
-   valueKind). The radio only previews; the seal stays receipt-dependent as you specified.
-1a. **Review layout for cases that are not two-source comparisons.** Your review screen draws only when
-   `review.sources` has two entries; for the other cases (three sources, missing from a source, identity,
-   duplicate records) only the sections show. A layout for them is needed.
-1b. **Open a case from the inbox.** `read` carries no case id; the backend accepts
-   `read({route: "review", filters: {case: recordId}})`. The inbox needs a control that navigates to the
-   review with that filter (today the review follows its own queue).
-1c. **Compare files.** Choosing the sheet of a workbook with several data sheets, answering a file-encoding
-   question and editing the column mapping need fields (the host takes the first data sheet, reports the
-   encoding question as an error, and offers only confirming the suggested columns; the native screen does
-   the rest). Opening a comparison loads its files as a `loadSources` job: the status line says "Loading"
-   until the page reads again, so re-read when that job's `completed` event arrives (`subscribe`).
-1d. **Which comparison / which closing.** Without a picker the backend shows the latest comparison and the
-   latest monthly closing. Creating a monthly closing and importing its files stays in the native screen.
-2. **Multi-value column roles** (e.g. date columns to standardise) need a multi-select field (`multiple:
-   true`, `value: [..]`). Until then those roles keep the engine's suggested columns.
-3. **Cancel during a job.** app.js blocks every click while an `act` is pending; a running tool can only
-   be cancelled if the cancel action stays clickable (or the client uses `subscribe` for progress).
-4. **Action emphasis (optional).** Every action renders the same way today. If the design wants one action
-   marked as the main one, the backend could send a marker such as `emphasis: "primary"`; nothing is sent
-   today.
-5. **Payroll column check.** `data.mappingReview` (fingerprint, needsConfirmation, issues) must be shown and
-   confirmed (`confirmMapping` = fingerprint) before payroll runs when `needsConfirmation` is true; the
-   engine refuses otherwise. (The synthetic files in the live check needed no confirmation.)
-6. **Optional, performance.** In Qt WebEngine 6.12 the star particles (a new element animated with
-   `element.animate()` for every star) produce the most renderer garbage; the host's collector keeps it in
-   check, but reusing a fixed set of star elements with CSS animations would remove the load (a trivial CSS
-   animation page measured flat). Your choice: nothing breaks without it.
+Needed to use what 1.3 adds (each works today only through your generic section and action rendering):
+
+1. **Operation picker on compare, closing and review.** `data.operations: [{id, name, kind, period,
+   updated}]` is on all three; read with `operation: <id>` (your `load(cursor, filters, operation)` already
+   sends it). Today only the dashboard has a picker, so the other screens follow the backend's choice (the
+   last chosen or created, else the latest).
+2. **Closing creation and file intake.** The "New monthly operation" section, the files table, the per-role
+   column fields and the `create`, `file:<role>`, `mapping:<role>`, `confirm:current` and `process` actions
+   arrive as generic sections and buttons. A designed set-up stage is your decision; nothing needs to change
+   for it to work.
+3. **Sheet and encoding questions.** `selectFiles` can answer `{accepted: true, needs: "sheet"}` with no job:
+   read again and the question is a section with one select (`intake.<slot>.sheet`) and its action. An
+   ambiguous CSV encoding ends the import job `failed` with a message, then the same kind of question
+   (`intake.<slot>.encoding`) appears. Both render today; a dedicated design is optional.
+4. **Editable source mapping on compare.** `src.<slot>.*` fields and the `mapping:<slot>` action render as a
+   long generic section (about 20 fields per source). A compact layout is welcome.
+5. **Closing-case answers.** `syncAnswer` shows `decision.value` for `valueKind`; please also show and
+   require `decision.row` when the chosen answer has `choice: "row"` (a duplicate record: which row to keep),
+   and hide it otherwise. The backend ignores `decision.row` for every other answer, so nothing breaks
+   meanwhile.
+6. **Dashboard activity and operator.** `data.activity` (what happened, newest first, with `by` when a label
+   was stored with a decision) and `data.operator.label` (from Settings, or `null`) are not drawn yet.
+   `data.prioritiesTotal` says how many open cases stand behind the first ten priorities. Do not show a name
+   when `by` or `label` is `null`: HRFlow has no user accounts and invents none.
+7. **Late export cancel.** When an `exportFile` job ends `completed` with `lateCancel: true`, the file was
+   already written; a short notice ("The file was already saved") would make that clear. The receipt is in
+   the next read either way.
+8. **Job events by scope (optional, efficiency).** `workEvents` re-reads the current screen for every job
+   event; filtering on `job.route` / `job.tool` (new in 1.3) avoids reads for jobs of other screens.
+9. **`contractRevision`.** Your adapter check (`contract === '1.2'`) stays correct. If a screen depends on
+   a 1.3 field, check `contractRevision === '1.3'` (or the field's presence) rather than changing the
+   `contract` check.
+10. **Optional, performance.** In Qt WebEngine 6.12 the star particles (a new element animated with
+    `element.animate()` for every star) produce the most renderer garbage; the host's collector keeps it in
+    check, but reusing a fixed set of star elements with CSS animations would remove the load. Your choice:
+    nothing breaks without it.
 
 ## 9. Limitations found
 
-- **Live host verified** (2026-11-29, Qt WebEngine 6.12 in a separate test environment): your unchanged
-  files on the real backend match the reference browser element for element on all nine checked screens
-  (dashboard, inbox, review, compare, closing, three tool desks, settings; 0 px layout difference, English;
-  Arabic for eight of them; 100/125/150 % for two), at 60 fps. An inbox filter and a review decision with the
-  seal worked through your own controls. Details and figures: `WEBENGINE_HOST_CHECK.md`.
+- **Browser-to-host rendering parity** (2026-12-01, Qt WebEngine 6.12, revision `caca2bb2`): your unchanged
+  files on the real backend match headless Edge element for element on the nine checked screens (dashboard,
+  inbox, review, compare, closing, three tool desks, settings; English, 1500×920, scale 1.0): identical
+  structure, 0 px layout difference, at most 0.16 % of pixels differing (anti-aliasing). This is browser-to-
+  host parity only; it says nothing about how closely the frontend matches the Studio v8 design, which is
+  between you and the design owner. Details: `WEBENGINE_HOST_CHECK.md`.
 - Qt WebEngine 6.12 memory: without the host's periodic collection the renderer grows tens of MB per minute
-  with motion on (Edge does not); with it, a small residual remains over 3-5 minute soaks. A longer soak and
-  other PCs are still to be checked.
+  with motion on (Edge does not); with it, a small residual remains over 3-5 minute soaks.
 - Idle CPU with motion off is higher than the native build (about 7.5 % of one core against 1-3 %).
 - Arabic digits: the backend's display strings use Western digits (HRFlow's existing convention, matching
-  the source sheets); your `N()` formats with Arabic-Indic digits in Arabic. One convention should be chosen.
-- Packaging: Qt WebEngine adds about 226 MB installed, about 68 MB to the installer (66 MB → about 134 MB).
-  No packaged build has been made yet.
+  the source sheets); your `N()` uses `ar-SA-u-nu-latn`, which matches.
+- A failed CSV encoding import reports `engine_error` with the importer's message; the question itself is
+  the next read's section (there is no separate error code for "question waiting").
+- The activity list shows the same three kinds of event as HRFlow's own dashboard: files taken in, runs and
+  decisions. Closing checks and package preparation are not part of that list (they show on the closing screen).
