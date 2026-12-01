@@ -331,8 +331,10 @@ actions:  "check" checkClosing (job: loads the files, evaluates every gate), "ex
 
 ## 4. act
 
-Request: `{version: 1, route, tool?, revision, id, operation, fields}`. The fields your app.js sends are
-accepted as they are: `slot` (index), `map.<role>`, `opt.<option>` (parsed by the option's type: bool
+Request: `{version: 1, route, tool?, revision, id, operation, fields}`. `fields` may carry every field on
+screen, as your `fieldValues()` sends them (up to 512 per action since 1.3; 1.2 refused more than 64, which
+blocked the comparison screen's actions once its editable source fields appeared). The fields your app.js
+sends are accepted as they are: `slot` (index), `map.<role>`, `opt.<option>` (parsed by the option's type: bool
 "true"/"false", int with its range, ISO date, decimal, list), `export.format`, `export.language`,
 `recordId`, `sourceId`. Every option field can be sent back exactly as the backend rendered it: an empty
 amount keeps the tool's default (as in the native form), and working days are shown and read as day names
@@ -416,7 +418,12 @@ Needed to use what 1.3 adds (each works today only through your generic section 
 9. **`contractRevision`.** Your adapter check (`contract === '1.2'`) stays correct. If a screen depends on
    a 1.3 field, check `contractRevision === '1.3'` (or the field's presence) rather than changing the
    `contract` check.
-10. **Optional, performance.** In Qt WebEngine 6.12 the star particles (a new element animated with
+10. **Typed values survive a re-render.** A desk re-renders from the backend after any action (for
+    example Apply columns), so option values typed but not yet sent are replaced by the stored ones; a user
+    who types a reference date and then applies the columns runs with the old date. Found in the packaged
+    app. Keeping unsent field values across a repaint of the same screen (or sending them with every action
+    of that screen) would avoid it.
+11. **Optional, performance.** In Qt WebEngine 6.12 the star particles (a new element animated with
     `element.animate()` for every star) produce the most renderer garbage; the host's collector keeps it in
     check, but reusing a fixed set of star elements with CSS animations would remove the load. Your choice:
     nothing breaks without it.

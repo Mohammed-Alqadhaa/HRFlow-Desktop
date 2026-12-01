@@ -111,6 +111,13 @@ STAGE_ICONS = {
 
 
 def default_workspace() -> str:
+    r"""Where new operations keep their packages: ``Documents\HRFlow Operations``, or inside the data-folder
+    override (``HRFLOW_HOME``) when one is set, so a test or QA workspace writes nothing elsewhere."""
+    import os
+
+    override = os.environ.get("HRFLOW_HOME")
+    if override:
+        return str(Path(override) / "HRFlow Operations")
     docs = Path.home() / "Documents"
     return str((docs if docs.is_dir() else Path.home()) / "HRFlow Operations")
 

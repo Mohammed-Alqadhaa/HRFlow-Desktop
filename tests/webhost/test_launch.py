@@ -47,3 +47,12 @@ def test_classic_screens_on_request() -> None:
 
     assert _parse(["--classic"]).classic is True
     assert _parse([]).classic is False
+
+
+def test_a_data_folder_override_keeps_new_operations_inside_it(tmp_path: Path, monkeypatch: object) -> None:
+    from hrflow.ui.ops_page import default_workspace
+
+    monkeypatch.setenv("HRFLOW_HOME", str(tmp_path))  # type: ignore[attr-defined]
+    assert Path(default_workspace()) == tmp_path / "HRFlow Operations"
+    monkeypatch.delenv("HRFLOW_HOME")  # type: ignore[attr-defined]
+    assert Path(default_workspace()).name == "HRFlow Operations" and str(tmp_path) not in default_workspace()
