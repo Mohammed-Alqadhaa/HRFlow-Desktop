@@ -84,6 +84,11 @@ _TOKEN = re.compile(r"^f-[0-9a-f]{16}$")
 _CURSOR = re.compile(r"^[0-9]{1,9}$")
 
 
+# fields in one action: the page sends every field on screen (a comparison with four sources shows about 90);
+# the request itself is capped at 256 KB by the channel, and each handler validates the fields it reads
+MAX_FIELDS = 512
+
+
 def engine_text(exc: BaseException) -> str:
     """The engine's localized message for the page, with any file path reduced to the file's name (the
     frontend never sees a path; some engine messages name the file they refer to)."""
@@ -154,7 +159,7 @@ def envelope(req: Any, mutation: bool) -> dict[str, Any]:
         if op not in OPERATIONS:
             raise ContractError("unknown_operation", "operation is not in the allowlist", "operation")
         fields = req.get("fields", {})
-        if not isinstance(fields, dict) or len(fields) > 64:
+        if not isinstance(fields, dict) or len(fields) > MAX_FIELDS:
             raise ContractError("bad_request", "fields must be an object", "fields")
         for k, v in fields.items():
             ident(k, "fields")

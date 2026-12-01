@@ -412,3 +412,42 @@ def test_engine_messages_reach_the_page_without_paths() -> None:
     gone = engine_text(FileImportError("err.file_not_found", file="/home/someone/march.xlsx"))
     assert gone.startswith("march.xlsx") and "/home/" not in gone
     assert engine_text(ValueError("C:/secret/x")) == engine_text(RuntimeError())  # not an engine message
+
+
+def test_comparison_actions_accept_every_field_the_page_sends(
+    tmp_path: Path, qtbot: Any, monkeypatch: Any
+) -> None:
+    """Astra's page sends all the fields on screen with every action: a confirm must still confirm."""
+    _workspace(monkeypatch, tmp_path)
+    f = Flow(tmp_path)
+    assert f.act("compare", "configureSource", {"compare.period": "2026-10"}, "create")["ok"]
+    for i, path in enumerate(R.write_files(tmp_path / "inputs").values(), start=1):
+        f.picks[:] = [str(path)]
+        f.job(qtbot, f.act("compare", "selectFiles", aid=f"file:s{i}"))
+    _wait_idle(f, qtbot, "compare")
+
+    def on_screen() -> dict[str, Any]:
+        view = f.read("compare")
+        return {x["id"]: x["value"] for s in view["sections"] for x in s.get("fields", [])}
+
+    for role in ("s1", "s2", "s3"):
+        r = f.act("compare", "mapColumns", on_screen(), f"confirm:{role}")
+        assert r["ok"], r
+    op_id = f.read("compare")["data"]["operation"]["id"]
+    assert all(f.store.confirmed_fp(op_id, r) for r in ("s1", "s2", "s3"))
+    saved = f.act("compare", "mapColumns", {**on_screen(), "src.s1.as_of": "2026-10-31"}, "mapping:s1")
+    assert saved["ok"], saved
+    assert f.store.confirmed_fp(op_id, "s1") is None  # a saved change is checked again
+
+
+def test_an_action_may_carry_every_field_on_screen_but_not_without_bound(tmp_path: Path) -> None:
+    from hrflow.webhost.contract import MAX_FIELDS
+
+    f = Flow(tmp_path)
+
+    def save(fields: dict[str, Any]) -> dict[str, Any]:
+        return f.call("act", {"version": 1, "route": "settings", "revision": "settings:0", "id": "save",
+                              "operation": "savePreferences", "fields": fields})  # fmt: skip
+
+    assert save({f"x{i}": "" for i in range(200)})["error"]["code"] == "invalid_field"  # the handler decides
+    assert save({f"x{i}": "" for i in range(MAX_FIELDS + 1)})["error"]["code"] == "bad_request"
