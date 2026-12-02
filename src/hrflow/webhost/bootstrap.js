@@ -61,7 +61,7 @@
     const adapter = Object.freeze({
       version: 1,
       contract: '1.2', // the wire level the delivered frontend checks; unchanged
-      contractRevision: '1.3', // additions since 1.2, all backward compatible (see FRONTEND_CONTRACT.md §0)
+      contractRevision: '1.4', // additions since 1.2, all backward compatible (see FRONTEND_CONTRACT.md §0)
       read: (request) => call('read', request),
       act,
       subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },

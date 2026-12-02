@@ -177,7 +177,22 @@ class HostApi:
         elif route in W.ROUTES:
             out.update(view)
         out["preferences"] = {**out["preferences"]}
+        out["nav"] = {"inbox": self._open_total()}  # 1.4: the rail's inbox count, on every screen
         return out
+
+    def _open_total(self) -> int:
+        """Cases waiting for a decision across every job (the native inbox's count); cached per store state."""
+        if self.store is None:
+            return 0
+        from hrflow.operations.model import OUTSTANDING
+
+        rev = self._store_revision()
+        if getattr(self, "_open_cache", (None, 0))[0] != rev:
+            n = sum(
+                1 for o in self.store.operations() for c in self.store.cases(o.id) if c.state in OUTSTANDING
+            )
+            self._open_cache = (rev, n)
+        return self._open_cache[1]
 
     def act(self, req: dict[str, Any]) -> dict[str, Any]:
         K.envelope(req, mutation=True)
@@ -353,22 +368,109 @@ class HostApi:
         )
 
         return {
-            "operation": {"id": s.op.id, "name": s.op.name, "kind": str(s.op.kind), "period": s.op.period},
+            "operation": {"id": s.op.id, "name": s.op.name, "kind": str(s.op.kind), "period": s.op.period,
+                          "periodLabel": period_label(s.op.period)},
             "operations": [{"id": o.id, "name": o.name, "kind": str(o.kind)} for o in self.store.operations()],
             "sources": [{"role": x.role, "name": x.name, "file": x.file_name, "rows": value(x.rows, "int"),
                          "tone": x.tone} for x in s.sources],
             "entities": opt(s.entities), "inAll": opt(s.in_all), "cleared": opt(s.cleared),
             "unresolved": value(s.open_employees, "int"), "openCases": value(s.open_count, "int"),
             "variance": value(s.variance, "money", "SAR") if s.amount_cases else value(None, "money"),
-            "priorities": [{"caseId": c.id, "employee": c.employee_key, "name": c.employee_name,
-                            "field": field_words(c, str(s.op.kind)), "issue": tr(f"code.{c.code}"),
-                            "critical": c.critical, "difference": value(c.difference, "money", "SAR"),
-                            "delta": value(c.delta, "money", "SAR"), "percent": value(c.pct, "percent")}
-                           for c in ordered[:PRIORITIES_SHOWN]],
+            "priorities": self.priority_items(s.op, ordered[:PRIORITIES_SHOWN]),
             "prioritiesTotal": len(ordered),
+            "flow": self._flow(s),
+            "kpis": self._kpis(s),
             "activity": self._activity(s),
             "operator": {"label": self._operator()},
         }  # fmt: skip
+
+    def priority_items(self, op: Any, cases: list[Any]) -> list[dict[str, Any]]:
+        """Open cases as the dashboard and the closing screen list them. 1.4 adds ``fieldLabel`` (the field in
+        the user's language: the engine role a column was mapped to, else the column as the file names it)
+        and ``day`` (the date an attendance case is about)."""
+        return [{"caseId": c.id, "employee": c.employee_key, "name": c.employee_name,
+                 "field": field_words(c, str(op.kind)), "fieldLabel": self._field_label(op, c), "day": c.day,
+                 "issue": tr(f"code.{c.code}"), "critical": c.critical,
+                 "difference": value(c.difference, "money", "SAR"), "delta": value(c.delta, "money", "SAR"),
+                 "percent": value(c.pct, "percent")} for c in cases]  # fmt: skip
+
+    def _field_label(self, op: Any, c: Any) -> str:
+        if str(op.kind) == "reconcile":
+            from hrflow.reconcile.package import field_label
+
+            return field_label(c.column) or tr(f"code.{c.code}")
+        if not c.column:
+            return tr(f"code.{c.code}")
+        assert self.store is not None
+        try:
+            case = self.store.case(c.id)
+        except Exception:  # a case removed meanwhile: the column as written
+            return str(c.column)
+        from hrflow.webhost.sources_form import role_defs
+
+        labels = {r.id: r.label for r in role_defs(self.flow.ops, op, case.role)}
+        for rid, col in (self.store.mapping(op.id, case.role) or {}).items():
+            if rid in labels and isinstance(col, str) and col == c.column:
+                return tr(labels[rid])  # a single-column role: its name in the user's language
+        return str(c.column)  # one of several compared columns (an amount): the column says more
+
+    def _flow(self, s: Any) -> dict[str, Any] | None:
+        """1.4: the dashboard's flow for every kind of job, by the native dashboard's own rule
+        (``ui/looms.reconciliation_flow``): one band per source (first three; threads by rows), one thread per
+        open employee, the endpoints counting employees for a comparison and cases for a closing."""
+        import math
+
+        if not s.sources:
+            return None
+        sources = s.sources[:3]
+        biggest = max([src.rows for src in sources] + [1])
+        bands = [{"name": src.name, "file": src.file_name, "tone": src.tone, "rows": value(src.rows, "int"),
+                  "threads": max(5, min(17, round(17 * math.sqrt(src.rows / biggest)))) if src.rows else 5}
+                 for src in sources]  # fmt: skip
+        keyed: list[str] = []
+        for c in s.open_cases[:40]:
+            k = c.employee_key or c.id
+            if k not in keyed:
+                keyed.append(k)
+        employees = s.counts_employees
+        top, top_word = (s.cleared, "dash.cleared_word") if employees else (s.resolved, "dash.decided_word")
+        bottom = s.open_employees if employees else s.open_count
+        third = "dash.stage.fields" if s.kind == "reconcile" else "dash.stage.checks"
+        return {
+            "basis": "employees" if employees else "cases",
+            "title": tr("dash.flow_title"),
+            "top": {"value": value(top, "int"), "label": tr(top_word)},
+            "bottom": {"value": value(bottom, "int"), "label": tr("dash.open_word")},
+            "stages": [
+                tr(k) for k in ("dash.stage.sources", "dash.stage.identity", third, "dash.stage.review")
+            ],
+            "bands": bands,
+            "openThreads": len(keyed),
+            "legend": [{"label": b["name"], "tone": b["tone"]} for b in bands]
+            + [{"label": tr("dash.legend.exceptions"), "tone": "key"}],
+            "endpointsNote": tr("dash.endpoints" if employees else "dash.endpoints_cases"),
+            "aria": tr("dash.flow_aria"),
+        }
+
+    def _kpis(self, s: Any) -> list[dict[str, Any]]:
+        """1.4: the three value cells of the native dashboard. A closing counts decided cases of all cases;
+        money appears only for jobs that compare amounts (never an attendance closing)."""
+        employees = s.counts_employees
+        ready: dict[str, Any]
+        if employees:
+            ready = {"id": "ready", "label": tr("dash.v.cleared"), "value": value(s.cleared, "int"),
+                     "of": value(s.entities, "int")}  # fmt: skip
+        else:
+            ready = {"id": "ready", "label": tr("dash.v.decided"), "value": value(s.resolved, "int"),
+                     "of": value(s.cases_total, "int")}  # fmt: skip
+        ready["ofLabel"] = (
+            tr("dash.of_n", n=ready["of"]["display"]) if ready["of"]["raw"] is not None else None
+        )
+        pending = {"id": "pending", "label": tr("dash.v.open"), "value": value(s.open_count, "int")}
+        money = s.kind in ("reconcile", "payroll")
+        variance = {"id": "variance", "label": tr("dash.v.variance" if s.kind == "reconcile" else "dash.v.changes"),
+                    "value": value(s.variance if money else None, "money", "SAR")}  # fmt: skip
+        return [ready, pending, variance]
 
     def _operator(self) -> str | None:
         """The reviewer label set in Settings (shown with locally recorded decisions; not an identity check)."""
@@ -858,6 +960,19 @@ def need_index(v: Any, n: int) -> int:
     if not isinstance(v, int) or isinstance(v, bool) or not 0 <= v < n:
         raise ContractError("invalid_field", tr("webhost.bad_row"), "row")
     return v
+
+
+def period_label(period: str | None) -> str | None:
+    """'2026-10' as the user reads it ('October 2026', 'أكتوبر 2026'); None when it is not a month."""
+    import datetime as _dt
+
+    from hrflow.i18n.dates import month_year
+
+    try:
+        y, m = (int(x) for x in str(period or "").split("-")[:2])
+        return month_year(_dt.date(y, m, 1))
+    except (TypeError, ValueError):
+        return None
 
 
 def field_words(c: Any, op_kind: str) -> str:

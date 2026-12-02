@@ -23,7 +23,7 @@ from typing import Any
 
 CONTRACT_VERSION = 1
 CONTRACT_REVISION = "1.2"  # the wire level (`contract`) the delivered frontend checks: unchanged
-CONTRACT_ADDITIONS = "1.3"  # `contractRevision`: backward-compatible additions since 1.2
+CONTRACT_ADDITIONS = "1.4"  # `contractRevision`: backward-compatible additions since 1.2 (1.3, then 1.4)
 
 ROUTES = ("dashboard", "inbox", "compare", "review", "closing", "tools", "settings")
 TOOLS = (

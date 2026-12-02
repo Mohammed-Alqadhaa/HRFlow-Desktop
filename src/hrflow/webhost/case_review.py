@@ -131,6 +131,8 @@ def view(
     }  # fmt: skip
     if nxt is not None:
         view_model["nextCursor"] = str(nxt)
+    if at > 0:  # 1.4: the case before this one (the Previous button)
+        view_model["previousCursor"] = str(at - 1)
     data = {
         "operation": {"id": op.id, "name": op.name, "kind": str(op.kind)},
         "case": {"id": case.id, "code": case.code, "state": str(case.state), "version": case.version,

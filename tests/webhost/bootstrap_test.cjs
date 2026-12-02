@@ -50,7 +50,7 @@ async function main() {
     const a = h.adapter();
     assert.strictEqual(a.version, 1);
     assert.strictEqual(a.contract, '1.2');
-    assert.strictEqual(a.contractRevision, '1.3');
+    assert.strictEqual(a.contractRevision, '1.4');
     assert.ok(Object.isFrozen(a));
     results.adapter = 'ok';
   }

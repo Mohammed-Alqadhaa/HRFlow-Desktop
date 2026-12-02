@@ -213,6 +213,17 @@ class Workflows:
             self.closing_op = self._stored(chosen, tuple(str(k) for k in MONTHLY_KINDS)).id
         return self._closing()
 
+    def _blocking(self, op: Any) -> dict[str, Any]:
+        """The closing's open cases, critical first then largest difference (the dashboard's order), up to 10."""
+        from hrflow.operations.summary import summarize
+
+        s = summarize(self.store, op)
+        ordered = sorted(
+            s.open_cases, key=lambda c: (not c.critical, c.difference is None, -(c.difference or 0))
+        )
+        return {"total": len(ordered), "critical": sum(1 for c in ordered if c.critical),
+                "cases": self.api.priority_items(op, ordered[:10])}  # fmt: skip
+
     def _stored(self, op_id: str, kinds: tuple[str, ...]) -> Any:
         """A stored operation of one of ``kinds``, refused otherwise."""
         try:
@@ -323,7 +334,7 @@ class Workflows:
             out_rows.append({"id": r["id"], "employee": who, "field": where(r) or "—",
                              "issue": tr(f"code.{r['code']}"), "difference": case_difference(r) or "—",
                              "state": tr(f"state.{r['state']}"), "operation": r["op_name"], "updated": updated,
-                             "case": r["id"], "facts": facts})  # fmt: skip
+                             "case": r["id"], "group": r["task"], "facts": facts})  # fmt: skip
         critical = sum(1 for r in rows if r["critical"] and r["state"] in OPEN_STATES)
         summary = tr("inbox.summary", n=f"{total:,}", critical=critical)
         any_cases = store.inbox(limit=1)[1] > 0
@@ -339,8 +350,30 @@ class Workflows:
         if start + PAGE < total:
             view["nextCursor"] = str(start + PAGE)
         data = {"filters": f, "total": total, "page": {"start": start, "rows": len(out_rows)},
-                "counts": counts, "cases": [r["id"] for r in page]}  # fmt: skip
+                "counts": counts, "cases": [r["id"] for r in page],
+                "categories": self._inbox_categories(f["inbox.operation"] or None)}  # fmt: skip
         return data, view
+
+    def _inbox_categories(self, op_id: str | None) -> list[dict[str, Any]]:
+        """1.4: open cases per kind of check (payroll, attendance, leave, comparison), for the inbox's summary
+        line and its group headings; rows carry the same key as ``group``."""
+        from collections import Counter
+
+        from hrflow.i18n import has_key
+        from hrflow.ui.inbox_page import OPEN_STATES
+
+        open_states = {str(x) for x in OPEN_STATES}
+        ops = (
+            [self._stored(op_id, ("reconcile", "payroll", "attendance"))]
+            if op_id
+            else self.store.operations()
+        )
+        counts = Counter(c.task for o in ops for c in self.store.cases(o.id) if str(c.state) in open_states)
+        out = []
+        for task, n in counts.most_common():
+            key = f"task.{task}" if has_key(f"task.{task}") else f"ops.kind.{task}"
+            out.append({"key": task, "label": tr(key) if has_key(key) else str(task), "open": int(n)})
+        return out
 
     # ------------------------------------------------------------------------------------------ review
     def _review_operation(self, case_id: str | None, chosen: str | None = None) -> Any:
@@ -548,6 +581,8 @@ class Workflows:
         }  # fmt: skip
         if nxt is not None:
             view["nextCursor"] = str(nxt)
+        if at > 0:  # 1.4: the case before this one in the same order (the Previous button)
+            view["previousCursor"] = str(at - 1)
         data = {
             "operation": {"id": op.id, "name": op.name},
             "case": {"id": case.id, "code": case.code, "state": str(case.state), "version": case.version,
@@ -759,15 +794,35 @@ class Workflows:
         view = {"inputs": inputs, "status": status, "results": results, "sections": sections,
                 "actions": actions, "evidence": evidence, "period": op.name,
                 "workspace": {"name": op.name, "team": tr("ops.kind.reconcile")}}  # fmt: skip
+        specs = self.recon.specs(op)
         data = {
             "operation": {"id": op.id, "name": op.name, "period": op.period},
             "operations": self._operations(("reconcile",)),
-            "sources": [{"role": r, "file": files[r].file_name if r in files else None,
+            # 1.4: each source's name and rows (the match sheet), and how the sources' columns line up
+            "sources": [{"role": r, "name": specs[r].name if r in specs else None,
+                         "file": files[r].file_name if r in files else None,
+                         "rows": K.value(files[r].rows if r in files else None, "int"),
                          "loaded": r in datasets, "confirmed": r in confirmed, "blocked": r in blocked,
                          "error": errors.get(r)} for r in shown],
+            "alignment": self._alignment(specs, [r for r in shown if r in specs]),
             "run": {"findings": run.findings, "current": current, "stats": run.counts} if run else None,
         }  # fmt: skip
         return data, view
+
+    @staticmethod
+    def _alignment(specs: dict[str, Any], roles: list[str]) -> list[dict[str, Any]]:
+        """Every identifier, field and amount at least one source maps: its name and each source's column."""
+        from hrflow.reconcile.schema import AMOUNTS, FIELDS, ID_TYPES
+
+        out = []
+        for group, keys, prefix in (("ids", ID_TYPES, "rec.id."), ("fields", FIELDS, "rec.field."),
+                                    ("amounts", AMOUNTS, "rec.amount.")):  # fmt: skip
+            for k in keys:
+                cols = {r: (getattr(specs[r], group).get(k) or None) for r in roles}
+                if any(cols.values()):
+                    out.append({"key": f"{group}.{k}", "label": tr(prefix + k), "matching": group == "ids",
+                                "columns": cols})  # fmt: skip
+        return out
 
     def _compare_op_or_refuse(self) -> Any:
         op = self._compare_operation()
@@ -1057,6 +1112,9 @@ class Workflows:
                       if report is not None else None,
             "ready": bool(report is not None and report.ready),
             "closed": closed,
+            # 1.4: how far the period is (complete stages of all stages), and the open cases that block it
+            "progress": {"complete": sum(1 for st in stages if st["state"] == "complete"), "total": len(stages)},
+            "blocking": self._blocking(op),
             "operations": self._operations(("payroll", "attendance")),
             **setup_data,
         }  # fmt: skip

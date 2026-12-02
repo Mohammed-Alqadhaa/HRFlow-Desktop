@@ -241,19 +241,17 @@ def dashboard_model(data: dict[str, Any], prefs: dict[str, Any]) -> dict[str, An
     if data["cleared"]["raw"] is not None:
         out["cleared"] = data["cleared"]["raw"]
         out["unresolved"] = data["unresolved"]["raw"]
-    for key, label in (
-        ("cleared", "dash.v.cleared"),
-        ("openCases", "webhost.open_cases"),
-        ("variance", "dash.v.variance"),
-    ):
-        val = data[key]
-        if val["raw"] is None and key != "openCases":
-            continue
-        disp = val["display"] + (f" {tr('unit.sar')}" if val.get("unit") else "")
-        out["metrics"].append({"label": tr(label), "value": disp, "evidenceId": f"metric:{key}"})
-        out["evidence"][f"metric:{key}"] = {
-            "title": tr(label),
-            "value": disp,
+    # the three value cells of the native dashboard (1.4): ready of all, waiting, money (where it applies)
+    for k in data.get("kpis") or []:
+        val = k["value"]
+        disp = val["display"] + (f" {tr('unit.sar')}" if val.get("unit") and val["raw"] is not None else "")
+        cell = {"label": k["label"], "value": disp, "evidenceId": f"metric:{k['id']}"}
+        if k.get("ofLabel"):
+            cell["detail"] = k["ofLabel"]
+        out["metrics"].append(cell)
+        out["evidence"][f"metric:{k['id']}"] = {
+            "title": k["label"],
+            "value": disp + (f" {k['ofLabel']}" if k.get("ofLabel") else ""),
             "facts": [[tr("webhost.job_name"), op["name"]]],
         }
     targets = []

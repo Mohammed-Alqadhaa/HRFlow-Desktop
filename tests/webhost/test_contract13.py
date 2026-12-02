@@ -32,7 +32,7 @@ def test_wire_level_stays_1_2_and_announces_1_3(tmp_path: Path) -> None:
     f = Flow(tmp_path)
     for route in ("dashboard", "settings", "tools", "inbox"):
         answer = f.read(route)
-        assert answer["contract"] == "1.2" and answer["contractRevision"] == "1.3"
+        assert answer["contract"] == "1.2" and answer["contractRevision"] == "1.4"
 
 
 # ---------------------------------------------------------------------------------------------- E: job scope

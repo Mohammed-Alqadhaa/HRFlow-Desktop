@@ -1,6 +1,6 @@
-# HRFlow frontend/backend contract revision 1.3 (wire level 1.2) — technical response to Astra
+# HRFlow frontend/backend contract revision 1.4 (wire level 1.2) — technical response to Astra
 
-Status 2026-12-01. Source: private repository `Mohammed-Alqadhaa/HRFlow-Desktop`, branch
+Status 2026-12-02. Source: private repository `Mohammed-Alqadhaa/HRFlow-Desktop`, branch
 `integration/webengine-host` (from `feature/ux-calm-ledger`, HRFlow 1.3.0.dev5, which stays the rollback).
 Frontend checked: `HRFlow-Selvedge-Frontend-1.2.zip`, revision `selvedge-caca2bb28f2a9c01` (manifest
 SHA-256 `caca2bb2…c098`), read in full; your 11 files are loaded unchanged and their checksums match before
@@ -18,7 +18,76 @@ examples produced by the real backend: `qa/integration/contract_examples.py` (in
 
 HRFlow's existing `operations/bridge.py` (closing column mapping) is unrelated to this frontend bridge.
 
-## 0. Revision 1.3 (since 1.2): the six backend dependencies
+## 0. Revision 1.4 (since 1.3): data for the approved compositions, for every kind of job
+
+Additive and backward compatible; `contract` stays `"1.2"`, `contractRevision` is now `"1.4"` (adapter and
+every read answer). Everything below comes from stored figures, by the rules HRFlow's native Selvedge
+dashboard already uses (`ui/dashboard.py`, `ui/looms.py`); nothing is estimated or invented. Found by the
+design-fidelity investigation (`DESIGN_FIDELITY_REPORT.md`). Tests: `tests/webhost/test_contract14.py`.
+
+**Dashboard flow for every kind of job (`data.flow`).** The living weave today needs `cleared` and
+`unresolved`, which exist only for comparisons, so a payroll or attendance closing shows "No reconciliation
+totals available". `data.flow` is present whenever the job has source files:
+
+```
+data.flow = {
+  basis: "employees" | "cases",          // a comparison counts employees, a closing counts cases
+  title,                                  // "Reconciliation flow" (the native title for every job)
+  top:    {value: {kind:"int",raw,display}, label},   // comparison: cleared employees, "cleared"
+                                                      // closing: decided cases, "decided"
+  bottom: {value, label},                             // open employees / open cases, "open"
+  stages: [4 labels],                     // Source registers, Employee ID, Field match (comparison) or
+                                          // Checks (closing), Review: the weave's four dashed rules
+  bands:  [{name, file, tone, rows, threads}],   // first three sources; threads 5..17 by rows (sqrt rule)
+  openThreads: n,                         // one key thread per open employee (first 40 open cases)
+  legend: [{label, tone}],                // the bands, then {Exceptions, "key"}
+  endpointsNote,                          // "Endpoints count employees" / "Endpoints count cases"
+  aria
+}
+```
+
+`cleared` / `unresolved` stay as they were (comparisons only); do not reuse them for closings.
+
+**The three value cells (`data.kpis`, and `metrics[]` in the view model).**
+
+```
+data.kpis = [
+  {id:"ready",    label: "Cleared for closing" | "Decided cases", value, of, ofLabel: "of 240"},
+  {id:"pending",  label: "Awaiting a decision", value},
+  {id:"variance", label: "Open payroll variance" | "Open pay changes", value: money (raw null, display "—"
+                  for a job without amounts, e.g. an attendance closing)}
+]
+metrics[] = [{label, value, detail?: "of 240", evidenceId}]   // the same three, ready to render
+```
+
+**Field names in the user's language (`priorities[]`, `blocking.cases[]`).** Each item adds
+`fieldLabel` (a closing case's column given as the engine role it was mapped to, e.g. "الرقم الوظيفي" for an
+"Employee ID" column; the column itself when it is one of several compared amounts; comparisons as before)
+and `day` (the date an attendance case is about). `field` (the column as the file names it), `issue`,
+`critical`, `difference` are unchanged.
+
+**Period (`data.operation.periodLabel`)** on the dashboard: "October 2026" / "أكتوبر 2026" for the
+editorial title and date line.
+
+**Inbox count on every answer (`nav.inbox`)**: cases waiting for a decision across every job, for the rail's
+Inbox badge.
+
+**Inbox (`data.categories`, `results.rows[].group`)**: open cases per kind of check
+`[{key: "payroll" | "attendance" | "leave" | "reconcile", label, open}]` (for "Payroll differences · 3
+open" and the group headings); each row names its `group`.
+
+**Review (`previousCursor`)**: the case before the current one in the same order (Previous; `nextCursor`
+and `data.open` / `data.position` give Next and "1 / 5").
+
+**Compare files (`data.sources[]`, `data.alignment`)**: each source adds `name` and `rows`;
+`data.alignment = [{key, label, matching, columns: {<slot>: column | null}}]` lists every identifier, field
+and amount at least one source maps (the Column alignment table; `matching` marks the matching keys).
+
+**Monthly closing (`data.progress`, `data.blocking`)**: `progress = {complete, total}` (stages complete of
+all stages: "2 of 5 checks complete"); `blocking = {total, critical, cases: [as priorities, critical first,
+up to 10]}` (Cases blocking closing).
+
+## 0a. Revision 1.3 (since 1.2): the six backend dependencies
 
 Additive and backward compatible. The wire level your files check stays `contract: "1.2"` (adapter and every
 read answer); the new marker `contractRevision: "1.3"` is on the adapter and on every read answer. Nothing
@@ -380,6 +449,11 @@ act {operation:"runTool", fields:{"opt.change_threshold_pct":"10","slot":0}} →
 ```
 
 ## 8. What the frontend needs (for Astra; the backend side is done)
+
+> **2026-12-02, design fidelity:** the owner rejected the installed dev6 visuals against Studio v8.
+> `DESIGN_FIDELITY_REPORT.md` compares every screen and desk side by side, assigns each difference to the
+> frontend, the backend or a design decision, and lists the corrections in order (§6). Its backend items are
+> provided in revision 1.4 (§0 above). The list below remains valid.
 
 Checked against revision `selvedge-caca2bb28f2a9c01`. Already handled by your files and verified live:
 opening a case from the inbox (`data-open-case`), closing cases from the closing screen
