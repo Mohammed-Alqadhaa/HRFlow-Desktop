@@ -430,6 +430,10 @@ Needed to use what 1.3 adds (each works today only through your generic section 
 
 ## 9. Limitations found
 
+- **The packaged app is qualified** (`QUALIFICATION.md`): renderer sandbox on, every tool and the
+  comparison, review, closing and package workflows end to end through your page with exports identical to
+  independent engine runs, the packaged app against Edge within 0.16 % of pixels, performance, soak and
+  accessibility, with its remaining limitations.
 - **Browser-to-host rendering parity** (2026-12-01, Qt WebEngine 6.12, revision `caca2bb2`): your unchanged
   files on the real backend match headless Edge element for element on the nine checked screens (dashboard,
   inbox, review, compare, closing, three tool desks, settings; English, 1500×920, scale 1.0): identical
