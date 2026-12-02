@@ -1,7 +1,12 @@
 # Qt WebEngine host — live check of Astra's frontend on the real backend
 
-Status 2026-11-30. Branch `integration/webengine-host`. Not installed, not merged, not released; HRFlow
-1.3.0.dev5 (native Qt) stays the installed build and the rollback.
+Status 2026-11-30, with a 2026-12-02 note. Branch `integration/webengine-host`. Not installed, not merged,
+not released; HRFlow 1.3.0.dev5 (native Qt) stays the installed build and the rollback.
+
+> **2026-12-02:** the packaged app (1.3.0.dev6) with Astra's revision `selvedge-caca2bb2` has since been
+> built and qualified: security with the renderer sandbox on, every workflow end to end through the page,
+> rendering against Edge, performance and accessibility. See `QUALIFICATION.md`; this file records how the
+> host was first checked (on the earlier frontend and contract 1.2) and the engine memory problem it found.
 
 ## 0. Verification on the delivered code (`5f1c941`, 30 November 2026)
 
@@ -169,7 +174,7 @@ reproduces the engine problem on trivial pages for re-testing any newer Qt WebEn
 7. The page could delete the bridge through `deleteLater`.
 8. Renderer memory growth with motion (section 4).
 
-## 7. Packaging (estimate, no installer built)
+## 7. Packaging (estimate made before the build; the built figures are in QUALIFICATION.md §1)
 
 Runtime needed beside today's files: `Qt6WebEngineCore.dll` (194 MB), `QtWebEngineProcess.exe`, `icudtl.dat`,
 the resource and V8 snapshot files, the English and Arabic locale packs, Qt Quick/QML/WebChannel/
@@ -177,7 +182,7 @@ WebEngineWidgets modules: **about 226 MB installed, about 68 MB compressed** (LZ
 66 MB, so roughly 134 MB with Qt WebEngine. The devtools and debug resource files are not needed. A frozen
 (PyInstaller) build with Qt WebEngine has not been made yet.
 
-## 8. Not covered yet
+## 8. Not covered yet (at the time; QUALIFICATION.md §7 is current)
 
 - A soak of an hour or more with the collector; other PCs and GPUs (only this RTX 4060 PC).
 - The real native file picker inside the host (the check's picker returns synthetic files), and a packaged

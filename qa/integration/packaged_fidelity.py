@@ -94,17 +94,28 @@ def main() -> None:
     ap.add_argument("--finish", default="selvedge")
     ap.add_argument("--appearance", default="dark")
     ap.add_argument("--exe", type=Path, default=ROOT / "dist" / "HRFlow" / "HRFlow.exe")
+    ap.add_argument("--reuse", action="store_true", help="keep the host run and Edge images already in OUT_DIR/host")
     args = ap.parse_args()
     out: Path = args.out
     home = out / "home"
     home.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "HRFLOW_QA_HOME": str(home)}
     states = ",".join(STATES)
-    r = subprocess.run([sys.executable, str(HERE / "webengine_check.py"), str(args.frontend), str(out / "host"),  # noqa: S603
-                        "--lang", args.lang, "--states", states, "--finish", args.finish,
-                        "--appearance", args.appearance], env=env, capture_output=True, text=True, timeout=1800)  # fmt: skip
-    if r.returncode != 0:
-        raise SystemExit("webengine_check failed:\n" + r.stderr[-3000:])
+    if not (args.reuse and (out / "host" / "report.json").exists()):
+        r = subprocess.run([sys.executable, str(HERE / "webengine_check.py"), str(args.frontend), str(out / "host"),  # noqa: S603
+                            "--lang", args.lang, "--states", states, "--finish", args.finish,
+                            "--appearance", args.appearance], env=env, capture_output=True, text=True, timeout=1800)  # fmt: skip
+        if r.returncode != 0:
+            raise SystemExit("webengine_check failed:\n" + r.stderr[-3000:])
+    # the harness keeps its synthetic store in state/ops.db; the app reads operations/hrflow_operations.db
+    import shutil
+
+    store = home / "operations" / "hrflow_operations.db"
+    store.parent.mkdir(exist_ok=True)
+    for suffix in ("", "-wal", "-shm"):
+        src = home / "state" / f"ops.db{suffix}"
+        if src.exists():
+            shutil.copyfile(src, store.with_name(store.name + suffix))
     sys.path.insert(0, str(HERE))
     from webengine_check import compare
 
@@ -118,9 +129,8 @@ def main() -> None:
             if state == "compare":  # opening a comparison loads its files: show it loaded, as the host check does
                 steps += [{"do": "wait", "name": "Cancel", "gone": True, "timeout": 120}, {"do": "invoke", "name": button},
                           {"do": "sleep", "ms": 1200}]  # fmt: skip
-            if state == "closing":
-                steps += [{"do": "invoke", "name": "Check again", "optional": True}, {"do": "sleep", "ms": 1500},
-                          {"do": "wait", "name": "Cancel", "gone": True, "timeout": 120}, {"do": "sleep", "ms": 1000}]  # fmt: skip
+            if state == "closing":  # its files load on opening; invoking a lower button would scroll the page
+                steps += [{"do": "wait", "name": "Cancel", "gone": True, "timeout": 120}, {"do": "sleep", "ms": 1000}]
             log = app.plan(steps, out / f"{state}.log")
             png = out / f"packaged_{state}.png"
             size = capture(app.hwnd, png)

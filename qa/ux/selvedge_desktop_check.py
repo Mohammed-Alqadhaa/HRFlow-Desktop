@@ -26,7 +26,7 @@ LANG = (sys.argv[1] if len(sys.argv) > 1 else "en").lower()
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp(prefix="hrflow-desktop-check-"))
 OUT.mkdir(parents=True, exist_ok=True)
 os.environ.pop("QT_QPA_PLATFORM", None)  # the real Windows platform plugin
-HOME = Path(tempfile.mkdtemp(prefix="hrflow-desktop-home-"))
+HOME = Path(os.environ.get("HRFLOW_QA_HOME") or tempfile.mkdtemp(prefix="hrflow-desktop-home-"))  # named or fresh
 os.environ["HRFLOW_HOME"] = str(HOME)
 
 from PySide6.QtCore import QCoreApplication, QDate, QPoint, Qt, QTimer  # noqa: E402

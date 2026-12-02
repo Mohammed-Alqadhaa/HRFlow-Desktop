@@ -46,6 +46,13 @@ public class FD {
   }
   public static bool SetText(IntPtr edit, string text) { SendMessage(edit, 0x000C, IntPtr.Zero, text); return true; }
   public static bool Ok(IntPtr dlg) { return PostMessage(dlg, 0x0111, (IntPtr)1, IntPtr.Zero); }  // WM_COMMAND IDOK
+  public static bool Yes(IntPtr dlg) { return PostMessage(dlg, 0x0111, (IntPtr)6, IntPtr.Zero); }  // WM_COMMAND IDYES
+  public static IntPtr Other(int pid, IntPtr not) {  // another visible dialog of the process (a question)
+    IntPtr found = IntPtr.Zero;
+    EnumWindows((h, l) => { int p; GetWindowThreadProcessId(h, out p);
+      if (p == pid && h != not && IsWindowVisible(h) && Cls(h) == "#32770") { found = h; return false; } return true; }, IntPtr.Zero);
+    return found;
+  }
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint type);
   public static IntPtr MainWin(int pid) {
@@ -153,8 +160,13 @@ function Answer-Dialog($path, $editIds) {
   Start-Sleep -Milliseconds 150
   [void][FD]::Ok($dlg)
   $end = (Get-Date).AddSeconds(15)
-  while ((Get-Date) -lt $end) {  # the dialog closes (a replace question would keep it open: reported)
+  while ((Get-Date) -lt $end) {
     if (-not [FD]::IsWindow($dlg) -or -not [FD]::IsWindowVisible($dlg)) { return $title }
+    $ask = [FD]::Other($ProcessId, $dlg)  # Windows asks before replacing an existing file
+    if ($ask -ne [IntPtr]::Zero) {
+      if (-not $s.replace) { throw "Windows asked '$([FD]::Txt($ask))' and the step does not allow replacing" }
+      [void][FD]::Yes($ask); $title += " (replace confirmed)"; Start-Sleep -Milliseconds 300
+    }
     Start-Sleep -Milliseconds 200
   }
   throw "the dialog '$title' did not close"

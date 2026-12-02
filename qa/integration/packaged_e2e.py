@@ -1,7 +1,7 @@
 """QA only: end-to-end workflows in the packaged HRFlow.exe, driven through UI Automation (no mouse, no
 keyboard, no focus change), on an isolated workspace and synthetic files.
 
-    python qa/integration/packaged_e2e.py tools|ops OUT_DIR [EXE]
+    python qa/integration/packaged_e2e.py tools|ops|cancel OUT_DIR [EXE]
 
 tools: every tool desk, fresh: choose the files in Windows' own open dialog → set the options → apply the
 columns → run → export view → save in Windows' own save dialog → the receipt. Each saved workbook is then
@@ -403,6 +403,65 @@ def verify_store(home: Path) -> dict[str, Any]:
     return out
 
 
+# ------------------------------------------------------------------------------------------------ cancel
+def run_cancel(out: Path, exe: Path, rows: int = 150000) -> dict[str, Any]:
+    """Export cancellation on a large result: the screen and the disk must tell the same story.
+
+    a) a new file: cancel while writing → either cancelled (no file, no leftover) or completed with the
+       receipt (the file exists); b) over an existing file of the user's: cancel while writing → the existing
+       file is either untouched (cancelled) or replaced by the complete export (completed); never deleted."""
+    from hrflow.demo import synthetic as S
+
+    home, inputs, outputs = setup(out)
+    big = S.write_xlsx(inputs / "big_staff.xlsx", {"Employees": S.employees(rows)}, "Synthetic staff")
+    mine = outputs / "my_own_report.xlsx"
+    mine.write_bytes(b"the user's own file - must never be deleted")
+    report: dict[str, Any] = {"rows": rows, "cases": {}}
+    app = P.App(exe, home)
+    trail: list[Any] = []
+    try:
+        run(app, out, "cancel_setup", [
+            {"do": "wait", "name": "Tools", "timeout": 90}, {"do": "invoke", "name": "Tools"},
+            {"do": "invoke", "prefix": "Clean employee data "}, {"do": "invoke", "name": "Choose file…"},
+            {"do": "open", "path": str(big)}, {"do": "wait", "type": "Any", "contains": "big_staff.xlsx", "timeout": 600},
+            {"do": "wait", "name": "Cancel", "gone": True, "timeout": 600},
+            {"do": "invoke", "name": "Run"}, {"do": "wait", "name": "Export", "timeout": 900},
+            {"do": "invoke", "name": "Export"}, {"do": "wait", "prefix": "Save export", "timeout": 120}], trail)  # fmt: skip
+        for case, target, replace in (("new_file", outputs / "cancelled_export.xlsx", False), ("existing_file", mine, True)):
+            before = sha(target) if target.exists() else None
+            t0 = time.perf_counter()
+            log = app.plan([
+                {"do": "invoke", "prefix": "Save export"},
+                {"do": "save", "path": str(target), "replace": replace},
+                {"do": "invoke", "name": "Cancel", "timeout": 20},
+                {"do": "sleep", "ms": 1500},
+                {"do": "wait", "name": "Cancel", "gone": True, "timeout": 600}, {"do": "sleep", "ms": 1500},
+                {"do": "dump", "file": str(out / f"cancel_{case}.txt")}], out / f"cancel_{case}.log", timeout=900)  # fmt: skip
+            texts = [x.split(" | ")[1].strip() for x in (out / f"cancel_{case}.txt").read_text(encoding="utf-8-sig").splitlines()
+                     if " | " in x and x.strip().startswith("Text |")]  # fmt: skip
+            receipt = next((t for t in texts if t.startswith("Saved ")), None)
+            after = sha(target) if target.exists() else None
+            leftovers = sorted(p.name for p in outputs.iterdir() if p.name not in (target.name, mine.name, "cancelled_export.xlsx"))
+            entry = {"steps_ok": all(x.get("ok") for x in log), "seconds": round(time.perf_counter() - t0, 1),
+                     "receipt_shown": receipt, "file_exists": target.exists(), "file_changed": before != after,
+                     "other_files_in_folder": leftovers,
+                     "failed_step": next((x for x in log if not x.get("ok")), None)}  # fmt: skip
+            if case == "new_file":
+                entry["consistent"] = (receipt is None and not target.exists()) or (receipt is not None and target.exists())
+            else:
+                entry["consistent"] = target.exists() and ((receipt is None and not entry["file_changed"]) or
+                                                           (receipt is not None and entry["file_changed"]))  # fmt: skip
+                entry["user_file_kept"] = target.exists()
+            report["cases"][case] = entry
+            print(case, json.dumps(entry, default=str)[:400], flush=True)
+    except Failed as exc:
+        report["failed_at"] = str(exc)
+    finally:
+        report["exit_code"] = app.close()
+    (out / "cancel.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
+    return report
+
+
 def main() -> None:
     what, out = sys.argv[1], Path(sys.argv[2])
     exe = Path(sys.argv[3]) if len(sys.argv) > 3 else EXE
@@ -410,6 +469,9 @@ def main() -> None:
         r = run_tools(out, exe)
         print(json.dumps({t: (e["ok"], (e.get("comparison") or {}).get("identical")) for t, e in r["tools"].items()}))
         print("inputs unchanged:", r["inputs_unchanged"], "exit:", r["exit_code"])
+    elif what == "cancel":
+        r = run_cancel(out, exe)
+        print(json.dumps(r, indent=1, default=str)[:2000])
     elif what == "ops":
         r = run_ops(out, exe)
         print(json.dumps({k: r.get(k) for k in ("completed", "failed_at", "inputs_unchanged", "exit_code")}))
